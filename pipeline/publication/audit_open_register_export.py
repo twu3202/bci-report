@@ -1,16 +1,18 @@
-"""Independent audit of the frozen open register (package B8b of the 20261020 release; package R5 of the 20261028 round).
+"""Independent audit of the frozen open register (package B8b of the 20261020 release; package R5 of the 20261028 round;
+the register package of the 20261106 round).
 
     python3 pipeline/publication/audit_open_register_export.py          # audit and write the audit record
     python3 pipeline/publication/audit_open_register_export.py --check  # audit only; exit 1 on any failure
 
 A separate program from the export: it imports nothing from export_open_register.py or the site-row exporter. It reads
 the served bytes (site/src/data and site/public/data), the release manifest and the files the manifest pins, the A5
-census and the 20261028 A3 census that extends it, the MOABB catalog, i18n.ts as text and the external rows file, and
+census, the 20261028 A3 census that extends it and the 20261106 census that extends both, the MOABB catalog, i18n.ts as text and the external rows file, and
 re-derives from them what the served file must say: every site row from the censuses (its level by the plan rule, its
 gaps, its status, its findings), every merge of an external row into a site row, the counts (and the counts the plan
-expects for this version), the CSV, the rows this round adds, and the words the register may never carry. It also
-checks that the 20261020 files are still served byte for byte. It writes
-research/publication_review_20261028/register/open-register-export-audit.json.
+expects for this version, computed from the switches the payloads give), the CSV, the rows each round adds, and the
+words the register may never carry (the NSP row also by the NSP guard). It also checks that the 20261028 and 20261020
+files are still served byte for byte, and that no register research file names a private host. It writes
+research/publication_review_20261106/register/open-register-export-audit.json.
 """
 from __future__ import annotations
 
@@ -25,24 +27,33 @@ from collections import Counter
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-D = '20261028'
-PREV = '20261020'
+D = '20261106'
+PREV = '20261028'
+BASE = '20261020'
 RELEASE = f'open-register-update-{D}'
 REVIEW = PROJECT / f'research/publication_review_{D}'
 REGISTER = REVIEW / 'register'
 REVIEW_PREV = PROJECT / f'research/publication_review_{PREV}'
+REVIEW_BASE = PROJECT / f'research/publication_review_{BASE}'
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nsp_guard  # noqa: E402
 SERVED = (PROJECT / f'site/src/data/open-register-{D}.json', PROJECT / f'site/public/data/open-register-{D}.json')
 CSV_PATH = PROJECT / f'site/public/data/open-register-{D}.csv'
 MANIFEST = REGISTER / 'open-register-release-manifest.json'
 EXTERNAL = REGISTER / f'open-register-external-{D}.json'
 SITE_ROWS = REGISTER / f'site-register-rows-{D}.json'
-A5 = REVIEW_PREV / 'notes/site-step-evidence.json'
-A3C = REGISTER / f'site-step-evidence-{D}.json'
-# The register version this one follows, served unchanged (its bytes cite the 20261020 hold ids).
+A5 = REVIEW_BASE / 'notes/site-step-evidence.json'
+A3C = REVIEW_PREV / f'register/site-step-evidence-{PREV}.json'
+C6 = REGISTER / f'site-step-evidence-{D}.json'
+# The register versions this one follows, served unchanged (their bytes cite their releases' hold ids).
 PREV_SERVED = (PROJECT / f'site/src/data/open-register-{PREV}.json', PROJECT / f'site/public/data/open-register-{PREV}.json')
-PREV_JSON_SHA256 = 'c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558'
+PREV_JSON_SHA256 = '0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff'
 PREV_CSV = PROJECT / f'site/public/data/open-register-{PREV}.csv'
-PREV_CSV_SHA256 = 'aef5cffcac9fa23b14a0276ee0a8d9cb79aecf1d0f81eb95613f7d7874b7a9fe'
+PREV_CSV_SHA256 = 'c499d614dd3999c7679cc2f7e5701e0e93f20fdefebc7c23707b49ec632432c5'
+BASE_SERVED = (PROJECT / f'site/src/data/open-register-{BASE}.json', PROJECT / f'site/public/data/open-register-{BASE}.json')
+BASE_JSON_SHA256 = 'c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558'
+BASE_CSV = PROJECT / f'site/public/data/open-register-{BASE}.csv'
+BASE_CSV_SHA256 = 'aef5cffcac9fa23b14a0276ee0a8d9cb79aecf1d0f81eb95613f7d7874b7a9fe'
 MOABB_CATALOG = PROJECT / 'research/moabb_expansion_20261019/evidence/moabb-catalog.json'
 I18N = PROJECT / 'site/src/data/i18n.ts'
 REGISTER_TS = PROJECT / 'site/src/data/open-register.ts'
@@ -52,6 +63,16 @@ DATASET_CHECKS = PROJECT / 'site/src/data/dataset-checks-update.json'
 NEURORVQ = PROJECT / 'site/src/data/neurorvq-update.json'
 TEN_SECOND = PROJECT / 'site/src/data/eegmat-ten-second-update.json'
 REFRESH = PROJECT / 'research/research_refresh_20261025/models/EEG model refresh evidence.json'
+# The 20261106 round's payloads and capture (switches: Signal-JEPA's file served, NSP released, the capture made).
+FC = PROJECT / 'site/src/data/foundation-checkpoints-update.json'
+SJX = PROJECT / 'site/src/data/signal-jepa-eegsimpleconv-update.json'
+NSPX = PROJECT / 'site/src/data/nsp-components-update.json'
+EBC = PROJECT / 'site/src/data/eldbeta-cohort-update.json'
+ASG = PROJECT / 'site/src/data/clinical-aseeg-update.json'
+CAPTURE = REGISTER / f'model-rows-capture-{D}.json'
+SJ_ON = SJX.exists()
+NSP_ON = json.loads(NSPX.read_text()).get('publication') == 'released'
+SURVEY = [m['id'] for m in json.loads(CAPTURE.read_text())['models']] if CAPTURE.exists() else []
 OUT = REGISTER / 'open-register-export-audit.json'
 
 ANCHOR = {1: 'host_record', 2: 'files_opened', 3: 'original_terms', 4: 'fixed_protocol_baseline',
@@ -60,15 +81,14 @@ MODEL_ANCHOR = {1: 'official_record', 2: 'weights_terms', 3: 'files_checked', 4:
 STATUS = {'published': 'published', 'score held': 'score_held', 'status only': 'status_only', 'listed': 'listed',
           'planned': 'planned'}
 # What the register never carries (the site rules, D4, D6, the HF boundary), assembled so this file does not spell all.
-FORBIDDEN_TEXT = [r'/(?:Users|home|Volumes|mnt)/', r'\btrx50\b', r'\bGal4\b', 'BCI_Arena', r'\btwu\b',
+FORBIDDEN_TEXT = [r'/(?:Users|home|Volumes|mnt|private|root)/', r'\btrx50\b', r'\btrx\b', r'\bGal4\b', 'BCI_Arena', r'\btwu\b', 'workstation',
                   'IC' + r'LR\s*2027', 'open' + 'review', r'\bsub' + r'mission\b', r'(?<![\d.])55 ?%']
 FORBIDDEN_KEYS = {'downloads', 'likes', 'createdAt', 'lastModified', 'description', 'readme', 'one_line_en', 'one_line_zh',
                   'notes', 'trendingScore', 'consent_or_ethics_statement', 'source_claim', 'Gender',
                   'Age Mean', 'Age Min', 'Age Max', 'Handedness'}
 # The holds open on site rows (plan sections 2.6 and 3), row by row: row -> (reason code, hold id on the site, the payload
 # that opens it). This audit's own table; the export's is register_findings.SITE_HOLDS.
-SITE_HOLDS = {'r-site-eldbeta': ('one_person_score', 'eldbeta-one-participant-score', DATA_QUALITY),
-              'r-site-zuco2': ('converted_run_timing', 'zuco2-converted-run-timing', DATA_QUALITY),
+SITE_HOLDS = {'r-site-zuco2': ('converted_run_timing', 'zuco2-converted-run-timing', DATA_QUALITY),
               'r-site-kim2025-beta-range': ('amplitude_units_unresolved', 'kim-amplitude-dependent-models', DATASET_CHECKS),
               'r-site-damm-finger-imagery': ('one_person_score', 'damm-one-participant-score', DATASET_CHECKS),
               'r-site-nebula': ('one_person_score', 'nebula-one-participant-scores', DATASET_CHECKS)}
@@ -78,21 +98,40 @@ SITE_HOLDS = {'r-site-eldbeta': ('one_person_score', 'eldbeta-one-participant-sc
 BASE_HOLD_REASONS = {'released_ids_duplicated', 'targets_stored_with_outputs', 'deposits_differ',
                      'release_family_unchecked', 'one_offline_session', 'weights_licence_not_found',
                      'code_licence_not_found', 'no_released_checkpoint', 'code_not_reachable', 'not_human_scalp_eeg',
-                     'noncommercial_noderivs_weights', 'acceptance_not_verified', 'data_not_public', 'no_release_found'}
+                     'noncommercial_noderivs_weights', 'acceptance_not_verified', 'data_not_public', 'no_release_found',
+                     'no_checkpoint_found'}
 # A record DOI's repository by registrant prefix, as this audit states it (the CSV's host is never the resolver).
 DOI_REPOSITORY = {'10.18112': 'OpenNeuro', '10.5281': 'Zenodo', '10.6084': 'Figshare', '10.25452': 'Figshare',
                   '10.48324': 'DANDI', '10.82901': 'NEMAR', '10.13026': 'PhysioNet', '10.5524': 'GigaDB',
                   '10.1184': 'KiltHub', '10.22002': 'CaltechDATA', '10.57760': 'ScienceDB'}
-# What the plan (section 3) expects this version's counts to be, from the 20261020 file's: the export computes the
-# counts from the rows, and this audit checks them against both the rows and these.
-EXPECTED = {'total': 535, 'dataset': 487, 'model': 48, 'moabb': 136, 'site': 51, 'published': 60, 'score_held': 4,
-            'listed': 463, 'moabb_merged': 22, 'dataset_level_1': 435, 'dataset_level_4': 31, 'model_level_1': 16,
-            'model_level_4': 17, 'model_external_rows': 30}
-# The rows this round adds and the MOABB record groups it folds into site rows (plan section 3).
+# What the plan (section 6) expects this version's counts to be, from the 20261028 file's and the switches: the export
+# computes the counts from the rows, and this audit checks them against both the rows and these. R3 served lifts
+# Signal-JEPA (2 -> 4) and EEGSimpleConv (1 -> 4); NSP released adds a row at step 3; each survey row adds one at step 2.
+m_ = len(SURVEY)
+EXPECTED = {'total': 539 + int(NSP_ON) + m_, 'dataset': 488, 'model': 51 + int(NSP_ON) + m_, 'moabb': 136, 'site': 52,
+            'published': 65 + 2 * int(SJ_ON), 'score_held': 3, 'listed': 461 + int(NSP_ON) + m_ + 2 - 2 * int(SJ_ON),
+            'moabb_merged': 22, 'dataset_level_1': 435, 'dataset_level_4': 32,
+            'model_level_1': 15 + int(not SJ_ON), 'model_level_2': 5 + m_ + int(not SJ_ON), 'model_level_3': int(NSP_ON),
+            'model_level_4': 17 + 2 * int(SJ_ON), 'model_level_5': 12, 'model_external_rows': 31 + int(NSP_ON) + m_}
+# The rows the 20261028 round added and the MOABB record groups it folded into site rows (plan section 3).
 NEW_SITE_ROWS = {'r-site-kim2025-beta-range': ('r-moabb-0071', 'Kim2025BetaRange'), 'r-site-mind2026': ('r-moabb-0095', 'MIND2026'),
                  'r-site-damm-finger-imagery': ('r-moabb-0048', 'Damm2026'), 'r-site-nebula': ('r-moabb-0106', 'NeBULA2025')}
 SCORED_MODELS = {'r-model-neurorvq': '/topics/pilot-studies/#neurorvq', 'r-model-eeg-captioner': '/topics/pilot-studies/#eegmat-ten-second',
                  'r-model-axon': '/topics/pilot-studies/#eegmat-ten-second'}
+# The 20261106 round (plan section 6): ASEEG's new site row; models scored beside the matrix, with their cases; the
+# methods that enter the core matrix; the core file as further step-5 evidence (M30); NSP (M7, D63); the core datasets
+# the further checkpoints' pretraining lists name.
+ROUND_1106_SITE = {'r-site-aseeg': '/topics/clinical-groups/#aseeg'}
+SJ_CASES = ['/protocols/mi-rest/#signal-jepa-eegsimpleconv', '/protocols/arithmetic-rest/#signal-jepa-eegsimpleconv']
+SCORED_1106 = {'r-model-labram-at-scale': ['/topics/does-pretraining-help/#more-checkpoints', '/methods/labram/#labram-at-scale'],
+               **({'r-model-signal-jepa': SJ_CASES, 'r-model-eegsimpleconv': SJ_CASES} if SJ_ON else {})}
+STEP5_MODELS = {'r-model-fbcca', 'r-model-riemannian', 'r-model-xdawn'}
+CORE_FILE_MODELS = STEP5_MODELS | {'r-model-shallowfbcspnet', 'r-model-deep4net', 'r-model-csp-lda'}
+NSP_ROW = {'id': 'r-model-nsp', 'level': 3, 'urls': {'paper': 'https://arxiv.org/abs/2609.31167v1'},
+           'code': {'state': 'stated', 'value': 'MIT (reference code, not linked)', 'by': 'site_release'},
+           'findings': [{'code': 'hold', 'params': {'reason_code': 'no_checkpoint_found'}}],
+           'cases': ['/topics/pilot-studies/#nsp-components']}
+CORPUS_ROWS = ['r-site-ds003810', 'r-site-ds005342', 'r-site-eegmat', 'r-site-ds006593', 'r-site-tmnred']
 REFRESH_MODELS = {'r-model-fame': 'no_release_found', 'r-model-eeg-prime': 'code_not_reachable', 'r-model-stst-jepa': 'no_release_found',
                   'r-model-bandvq': 'no_release_found', 'r-model-use-fm': 'no_release_found'}
 PARTICIPANT = re.compile(r'(?<![a-z0-9])(?:sub|subj|subject|participant|pt)[-_ ]?\d+(?![a-z0-9])', re.I)
@@ -146,13 +185,23 @@ class Audit:
         S = json.loads(SITE_ROWS.read_text())
         census = json.loads(A5.read_text())
         a3c = json.loads(A3C.read_text())
+        c6 = json.loads(C6.read_text())
         self.ok('the A3 census extends the A5 census as it stands, and repeats none of its sources',
-                a3c['release_freeze'] == D and a3c['extends']['sha256'] == sha(A5.read_bytes())
+                a3c['release_freeze'] == PREV and a3c['extends']['sha256'] == sha(A5.read_bytes())
                 and not {s['id'] for s in a3c['sources']} & {s['id'] for s in census['sources']})
-        census = {**census, 'sources': census['sources'] + a3c['sources']}
-        self.a3c = a3c
-        self.ok('the 20261020 register files are still served byte for byte',
+        superseded = {s['id'] for s in c6['sources'] if s.get('supersedes')}
+        self.ok('the 20261106 census extends A5 and A3 as they stand, adds ASEEG and supersedes eldBETA only',
+                c6['release_freeze'] == D and [x['sha256'] for x in c6['extends']] == [sha(A5.read_bytes()), sha(A3C.read_bytes())]
+                and superseded == {'site-eldbeta'} and {s['id'] for s in c6['sources']} == {'site-aseeg', 'site-eldbeta'})
+        census = {**census, 'sources': [s for s in census['sources'] if s['id'] not in superseded] + a3c['sources'] + c6['sources']}
+        self.a3c, self.c6 = a3c, c6
+        self.ok('the 20261028 register files are still served byte for byte',
                 all(sha(p.read_bytes()) == PREV_JSON_SHA256 for p in PREV_SERVED) and sha(PREV_CSV.read_bytes()) == PREV_CSV_SHA256)
+        self.ok('the 20261020 register files are still served byte for byte',
+                all(sha(p.read_bytes()) == BASE_JSON_SHA256 for p in BASE_SERVED) and sha(BASE_CSV.read_bytes()) == BASE_CSV_SHA256)
+        hosts = [p.name for p in sorted(REGISTER.glob('*.json')) if re.search(r'/(?:Users|home|Volumes|mnt|private|root)/|\btrx50\b|\btrx\b|\bGal4\b|BCI_Arena|\btwu\b',
+                                                                           re.sub(r'https?://[^\s"]+', ' ', p.read_text()), re.I)]
+        self.ok('no register research file names a private path or host', not hosts, ', '.join(hosts))
         self.ok('the release and the frozen status', R['release_id'] == RELEASE and R['status'] == 'frozen'
                 and M['release_id'] == RELEASE)
         prov = R.get('provenance') or {}
@@ -164,7 +213,7 @@ class Audit:
         self.ok('every file the manifest pins has the SHA-256 it gives', not drift, ', '.join(drift))
         self.ok('the site rows were re-read cleanly at the freeze',
                 not S['reread']['mismatches'] and not S['reread']['unresolved'] and S['census']['sha256'] == sha(A5.read_bytes())
-                and S['census_supplement']['sha256'] == sha(A3C.read_bytes()))
+                and [x['sha256'] for x in S['census_supplement']] == [sha(A3C.read_bytes()), sha(C6.read_bytes())])
         rows = R['entries']
         by_id = {e['id']: e for e in rows}
         self.ok('every row id is unique', len(by_id) == len(rows))
@@ -172,26 +221,28 @@ class Audit:
                                                        r'site-[a-z0-9-]+)$', e['id']) for e in rows))
         self.ok('every row has its correction mail', all(
             e['correction']['mailto'] == f'mailto:contact@bci.report?subject=Register%20row%20{e["id"]}' for e in rows))
-        # The checked date is the day a row's evidence was checked: a row the 20261020 file holds unchanged in every other
+        # The checked date is the day a row's evidence was checked: a row the 20261028 file holds unchanged in every other
         # field keeps that file's date; a new or changed site row carries the freeze day.
         prev = {e['id']: e for e in json.loads(PREV_SERVED[0].read_text())['entries']}
         rest = lambda e: {k: v for k, v in e.items() if k != 'checked'}
         day = f'{D[:4]}-{D[4:6]}-{D[6:]}'
         same = [e for e in rows if e['id'] in prev and rest(prev[e['id']]) == rest(e)]
         moved = [e['id'] for e in same if e['checked'] != prev[e['id']]['checked']]
-        self.ok('a row the 20261020 file holds unchanged keeps the date that file gives it', not moved, ', '.join(moved[:8]))
+        self.ok('a row the 20261028 file holds unchanged keeps the date that file gives it', not moved, ', '.join(moved[:8]))
         fresh = [e['id'] for e in rows if e not in same and (e['group'] == 'site' or e.get('kind') == 'site_model') and e['checked'] != day]
         self.ok('a new or changed site row carries the freeze day', not fresh, ', '.join(fresh[:8]))
-        # The rows the 20261020 version stamped with its own freeze day (its site rows) and holds unchanged.
-        prev_day = f'{PREV[:4]}-{PREV[4:6]}-{PREV[6:]}'
+        # The rows the site-row exporter stamps with the freeze day (its dataset and model rows) that the 20261028 file holds
+        # unchanged: each keeps that file's earlier date.
+        site_ids = {f'r-site-{r["slug"]}' for r in S['datasets']} | {f'r-model-{r["key"]}' for r in S['models']}
         self.ok('the manifest counts the rows that keep an earlier date', M['rules'].get('checked_kept_from_previous') == len(
-            [e for e in same if e['checked'] == prev_day]))
+            [e for e in same if e['id'] in site_ids and e['checked'] < day]))
         self.site_dataset_rows(R, census, by_id)
         self.named_rows(R, census, by_id)
         self.round_rows(R, X, by_id)
         self.merges(R, X, by_id)
         self.model_rows(R, S, by_id)
         self.round_models(R, by_id)
+        self.round_1106(R, by_id)
         self.counts(R)
         self.expected_counts(R)
         self.csv_file(R)
@@ -216,7 +267,7 @@ class Audit:
         have = {e['id'] for e in R['entries'] if e['group'] == 'site'}
         self.ok('one site row per census source, and no other', set(want) == have,
                 f'{sorted(set(want) ^ have)}')
-        freeze_items = {'shin2022', 'iesseeg', 'eldbeta', 'zuco2'}
+        freeze_items = {'shin2022', 'iesseeg', 'eldbeta', 'zuco2', 'aseeg'}
         level_rule_deviation = []
         for rid, src in want.items():
             e = by_id.get(rid)
@@ -259,10 +310,9 @@ class Audit:
                 ies.get('status') == 'published' and ies.get('links', {}).get('page') == '/topics/clinical-groups/#iesseeg'
                 and any(a['value'] == 'Capur/IESSEEG' for a in ies.get('aliases', [])))
         worded = self.worded_holds()
-        self.ok('eldBETA: score held, its case linked, no score in the row',
-                eld.get('status') == 'score_held' and eld.get('links', {}).get('case') == '/topics/data-quality/#eldbeta'
-                and sorted(f['code'] for f in eld.get('findings', []))
-                == sorted(['named_in_corpus'] + (['hold'] if 'one_person_score' in worded else [])))
+        self.ok('eldBETA: published with its cohort result, its case linked, no hold, its chance level and share stated',
+                eld.get('status') == 'published' and eld.get('links', {}).get('case') == '/topics/data-quality/#eldbeta'
+                and sorted(f['code'] for f in eld.get('findings', [])) == ['named_in_corpus'] and not eld.get('gaps'))
         sing = [f for f in eld.get('findings', []) if f['code'] == 'named_in_corpus']
         self.ok('eldBETA: named in SingLEM\'s corpus, release resolved',
                 sing and sing[0]['params'] == {'models': ['SingLEM'], 'release_resolved': True})
@@ -385,6 +435,59 @@ class Audit:
         self.ok('FAME is a model row, apart from the L-FAME dataset row', fame.get('ladder') == 'model' and fame.get('name') == 'FAME'
                 and (by_id.get('r-site-lfame') or {}).get('ladder') == 'dataset')
 
+    def round_1106(self, R, by_id) -> None:
+        """The 20261106 round's rows (plan section 6), each from the payload or capture it rests on."""
+        fc = json.loads(FC.read_text())
+        a = by_id.get('r-site-aseeg') or {}
+        asg = json.loads(ASG.read_text())
+        self.ok('ASEEG: this site\'s row at step 4, published, linking its section, its terms as its rights record states them',
+                a.get('group') == 'site' and a.get('level') == 4 and a.get('status') == 'published'
+                and a.get('links', {}).get('page') == ROUND_1106_SITE['r-site-aseeg'] and not a.get('findings')
+                and a.get('terms_as_stated') == {'value': asg['rights']['license'].replace(' ', '-'), 'by': 'site_release'}
+                and a.get('name') == asg['rights']['name'])
+        for rid, cases in SCORED_1106.items():
+            e = by_id.get(rid) or {}
+            self.ok(f'{rid}: step 4, published, linking {", ".join(cases)}, no venue',
+                    e.get('level') == 4 and e.get('status') == 'published' and e.get('links', {}).get('cases') == cases
+                    and 'venue' not in e and e.get('kind') == 'model')
+        las = by_id.get('r-model-labram-at-scale') or {}
+        names = {x['name'] for x in fc['models'] if x.get('family') == 'labram-at-scale'} | {fc['quark_giant']['model']['name']}
+        self.ok('LaBraM at Scale: every checkpoint by name (Quark-G included), the authors\' weights MIT, no exposure field',
+                names <= {x['value'] for x in las.get('aliases', []) if x['kind'] == 'name'} and 'exposure' not in las
+                and las.get('terms_by_part', {}).get('weights', {}).get('value') == fc['rights']['labram_at_scale']['weights']
+                and any(x['kind'] == 'official_weights' and x['value'] == fc['quark_giant']['model']['checkpoint']['repository'] for x in las.get('aliases', [])))
+        self.ok('LaBraM at Scale: Quark-G\'s weights file among its file listing', any(
+            i.get('source') == 'site/src/data/foundation-checkpoints-update.json#quark_giant.model.checkpoint.file'
+            for b in las.get('step_evidence', {}).values() for i in b.get('items', [])))
+        for rid in STEP5_MODELS:
+            self.ok(f'{rid}: at step 5', (by_id.get(rid) or {}).get('level') == 5)
+        for rid in CORE_FILE_MODELS:
+            self.ok(f'{rid}: the core file is its step-5 evidence (M30)', any(
+                (i.get('source') or '').startswith('site/src/data/core-matrix-20261106.json#') and i['item'] == 'in_matrix'
+                for i in (by_id.get(rid) or {}).get('step_evidence', {}).get('5', {}).get('items', [])))
+        n = by_id.get(NSP_ROW['id'])
+        self.ok('the NSP row exactly while its study is released', bool(n) == NSP_ON)
+        if n:
+            self.ok('NSP: step 3, its arXiv v1 record only, its code terms as D63 states them, weights not found, one hold',
+                    n['level'] == NSP_ROW['level'] and n['urls'] == NSP_ROW['urls'] and n['terms_by_part']['code'] == NSP_ROW['code']
+                    and n['terms_by_part']['weights']['state'] == 'not_found' and n['findings'] == NSP_ROW['findings']
+                    and n['links'] == {'cases': NSP_ROW['cases']} and 'venue' not in n and 'exposure' not in n)
+            found = [f for _, x in nsp_guard._strings(n) for f in nsp_guard.string_findings(x, 'nsp')]
+            self.ok('NSP: no string of its row that the NSP guard refuses (tokens, checkpoint claims, the NSP plain-word list)', not found)
+        for rid in CORPUS_ROWS:
+            self.ok(f'{rid}: named in the further checkpoints\' pretraining lists', any(
+                f['code'] == 'named_in_corpus' and any(x.startswith('LaBraM at Scale ') for x in f['params']['models'])
+                for f in (by_id.get(rid) or {}).get('findings', [])))
+        for k in SURVEY:
+            e = by_id.get(f'r-model-{k}') or {}
+            self.ok(f'r-model-{k}: step 2, listed, its code and weights terms stated, no venue and no hold',
+                    e.get('level') == 2 and e.get('status') == 'listed' and 'venue' not in e and not e.get('findings')
+                    and e.get('terms_by_part', {}).get('code', {}).get('state') == 'stated'
+                    and e.get('terms_by_part', {}).get('weights', {}).get('state') == 'stated')
+        prev = {e['id']: e for e in json.loads(PREV_SERVED[0].read_text())['entries']}
+        self.ok('eeg-fm-masking: its row as the 20261028 file holds it (D40)',
+                by_id.get('r-model-eeg-fm-masking') == prev.get('r-model-eeg-fm-masking'))
+
     def expected_counts(self, R) -> None:
         c = R['counts']
         got = {'total': c['rows']['total'], 'dataset': c['rows']['dataset'], 'model': c['rows']['model'],
@@ -392,9 +495,9 @@ class Audit:
                'published': c['rows']['by_status']['published'], 'score_held': c['rows']['by_status']['score_held'],
                'listed': c['rows']['by_status']['listed'], 'moabb_merged': c['moabb']['merged_into_site_rows'],
                'dataset_level_1': c['rows']['dataset_by_level']['1'], 'dataset_level_4': c['rows']['dataset_by_level']['4'],
-               'model_level_1': c['rows']['model_by_level']['1'], 'model_level_4': c['rows']['model_by_level']['4'],
+               **{f'model_level_{k}': c['rows']['model_by_level'].get(str(k), 0) for k in range(1, 6)},
                'model_external_rows': c['models']['external_rows']}
-        self.ok('the counts the plan expects for this version (section 3)', got == EXPECTED,
+        self.ok('the counts the plan expects for this version (section 6, from the switches)', got == EXPECTED,
                 ', '.join(f'{k}: {got[k]} (plan {EXPECTED[k]})' for k in EXPECTED if got[k] != EXPECTED[k]))
 
     def merges(self, R, X, by_id) -> None:
@@ -584,13 +687,16 @@ def main(argv=None) -> int:
         'csv_sha256': sha(CSV_PATH.read_bytes()),
         'auditor': 'pipeline/publication/audit_open_register_export.py',
         'independence': ('A separate program from the export, importing nothing from it or from the site-row exporter. '
-                         'It reads the served bytes, the release manifest and the files it pins, the A5 census and the '
-                         'A3 census that extends it, the MOABB catalog (the export reads the shortlist), i18n.ts as text, '
+                         'It reads the served bytes, the release manifest and the files it pins, the A5 census, the '
+                         'A3 census that extends it and the 20261106 census that extends both, the MOABB catalog (the export reads the shortlist), i18n.ts as text, '
                          'the payloads the new rows rest on and the external rows, and re-derives every site row\'s level, '
                          'gaps and status from the censuses, every merge from the external rows, the counts from the rows '
                          '(and against the counts the plan expects), and the CSV from the JSON.'),
         'previous_version': {'release_id': f'open-register-update-{PREV}', 'json_sha256': PREV_JSON_SHA256,
                              'csv_sha256': PREV_CSV_SHA256, 'served_unchanged': True},
+        'base_version': {'release_id': f'open-register-update-{BASE}', 'json_sha256': BASE_JSON_SHA256,
+                         'csv_sha256': BASE_CSV_SHA256, 'served_unchanged': True},
+        'switches': {'signal_jepa_served': SJ_ON, 'nsp_released': NSP_ON, 'survey_rows': len(SURVEY)},
         'expected_counts': EXPECTED,
         'rows': {'total': R['counts']['rows']['total'], 'dataset': R['counts']['rows']['dataset'],
                  'model': R['counts']['rows']['model'], 'site_dataset': R['counts']['rows']['dataset_by_group']['site']},

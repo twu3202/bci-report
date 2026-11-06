@@ -1,0 +1,42 @@
+{
+  "status": "pass",
+  "release_id": "logpower-ridge-update-20261106",
+  "export_sha256": "152ded611dadf5d16732bd2a888afa407cafa7918f6ba6bda21579fe3b6b0ec5",
+  "manifest_sha256": "e022d08a3582b1ae825539d48fd64e44fc0aaa6f127c77868b97ee43dd4c03c8",
+  "auditor": "pipeline/publication/audit_logpower_ridge_export.py",
+  "independence": "A separate program from the export, importing nothing from it or from the rounding helper. It reads the served bytes, the release manifest, the read-only copies of the records the manifest pins and the three comparison payloads. The cells and contrasts are checked against the results handoff’s full-precision tables as well as the aggregate; the selection and its count are recomputed from the three payloads and checked against the numeric audit’s own count; every printed figure is formatted here by the half-away rule and by the site’s toFixed, and the two must agree.",
+  "figures_compared": 277,
+  "printed_strings_checked": 120,
+  "ties": [
+    {
+      "value": -40.625,
+      "fmt": "sgr2",
+      "prints": "−40.63"
+    },
+    {
+      "value": -9.75,
+      "fmt": "sgr1",
+      "prints": "−9.8"
+    },
+    {
+      "value": 4.75,
+      "fmt": "pct1raw",
+      "prints": "4.8%"
+    }
+  ],
+  "withheld_values_checked_absent": 200,
+  "checks": [
+    "the two served copies are byte-identical, and the served file names the manifest it was built from",
+    "the six quoted owner decisions are the current values of the neutral copy at their keys",
+    "every record is read from its read-only copy, whose hash equals the pin and the original",
+    "every number, flag and null in the served file has an expected value derived here, type included, and every expected value is in the file",
+    "the comparator cells and the P1 and S1 contrasts equal the aggregate and the results handoff’s full-precision tables",
+    "the comparison row of each protocol is the maximum over the rows the selection rule names, and the count equals the numeric audit’s; BETA carries no count and no ordering word",
+    "SingLEM (mi-rest), REVE Large (arithmetic-rest) and ST-EEGFormer Large (sleep-scalp) are stored equal to their served leaves of foundation-models-update.json",
+    "readings follow the intervals and chance flags the core rule",
+    "every printed figure prints its exact value rounded half away from zero, and rounding.ties holds every half of this payload with its printed string",
+    "the label, definition, approved methods lines, caveat placement, licences and not-published list are the approved strings",
+    "no arm B or C value, internal contrast value, validity-gate fraction or bridge figure is in the file",
+    "no refused key, word, identity token, private root, private name, version label, update marker, ordering word or unsupported claim is in the file"
+  ]
+}

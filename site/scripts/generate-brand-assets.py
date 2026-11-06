@@ -98,13 +98,20 @@ def read_site_config() -> dict[str, str]:
 
 
 def core_counts() -> dict[str, int]:
-    """The core matrix's counts, derived as the home page derives its stat rail."""
+    """The core matrix's counts, merged as src/data/core-matrix.ts matrixCounts merges them.
+
+    mvp.json holds the released rows; core-matrix-20261106.json holds the rows added under the
+    same protocols. A comparison is a row; a method is a distinct name over both.
+    """
     data = json.loads((SITE / "src/data/mvp.json").read_text(encoding="utf-8"))
+    added = json.loads((SITE / "src/data/core-matrix-20261106.json").read_text(encoding="utf-8"))
+    released_rows = [r for t in data["tracks"] for r in t["rows"]]
+    added_rows = [r for t in added["tracks"] for r in t["rows"]]
     return {
-        "protocols": data["coverage"]["displayedProtocols"],
+        "protocols": len(data["tracks"]),
         "datasets": len({t["dataset"] for t in data["tracks"]}),
-        "comparisons": data["coverage"]["displayedComparisons"],
-        "methods": len({r["name"] for t in data["tracks"] for r in t["rows"]}),
+        "comparisons": len(released_rows) + len(added_rows),
+        "methods": len({r["name"] for r in released_rows} | {r["name"] for r in added_rows}),
     }
 
 

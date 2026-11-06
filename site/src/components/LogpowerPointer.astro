@@ -1,0 +1,17 @@
+---
+/**
+ * The one figure-free pointer from does-pretraining-help to the log band-power ridge (areas/beside.md 6.8), in the
+ * page's #methods-and-limits pointer group beside the other low-key pointers, outside the further-encoder component.
+ */
+import { hrefFor, type Locale } from '../data/i18n';
+import { LOGPOWER_METHODS_ANCHOR } from '../data/logpower-ridge';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props as Props;
+const POINTER = {
+  en: ['A log band-power ridge (5 bands, visible channels) sits beside the Spectral ridge row on seven core protocols, with its paired difference from one frozen-encoder row on each: ', 'how it is built and where it appears →'],
+  zh: ['对数频带功率岭回归（5 个频带，可见通道）列在七个核心协议的 Spectral ridge 一行旁边，并给出它与每个协议上一行冻结编码器的配对差值：', '它的做法与所在位置 →'],
+} as const;
+const [lead, link] = POINTER[locale];
+---
+<p class="citation-note" data-logpower-pointer="true">{lead}<a href={hrefFor(`/methods/#${LOGPOWER_METHODS_ANCHOR}`, locale)}>{link}</a></p>

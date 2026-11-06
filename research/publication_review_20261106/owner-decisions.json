@@ -1,0 +1,40 @@
+{
+ "recorded_at": "2026-11-06",
+ "source": {
+  "file": "research/site_round_20261105/owner-decisions.json",
+  "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+  "kept_local": true,
+  "informational": true
+ },
+ "decisions": {
+  "D36": "NSP is published in this version as a panel behind a release switch, cited by its arXiv v1 record (2609.31167) only, with no other identifier or link, no author inferred from any source other than arXiv, and no per-seed or per-fold value.",
+  "D37": "E1, E2, E3 and E4 run as planned; code and weights are downloaded through a proxy.",
+  "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+  "D39": "Downloads this round go to internal storage, with the external drive left unmounted; the owner frees space on the GPU machine once told how much is needed.",
+  "D40": "Published rows of earlier releases stay as they are.",
+  "D41": "NSP: a panel on the pilot-studies page with pointers from three pages; a register row at step 3; comparator label \"log band-power ridge (5 bands, visible channels)\"; foundation-models-update.json keeps its bytes.",
+  "D42": "The site version is released first; the Medium articles follow and print only numbers the site publishes.",
+  "D43": "GPU work runs only when the card is idle; for this round D55 applies instead.",
+  "D44": "Datasets under no-derivatives licences are decided later; BNCI2015-001 stays held.",
+  "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+  "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+  "D47": "Model and dataset licences follow the plan’s lists: register rows carry their terms, a checkpoint without a licence is never run, no agreement is signed, and the stricter terms apply where sources disagree.",
+  "D48": "The arithmetic-rest protocol carries one limitation line saying EEGMAT rest is always recorded before the task; the four wording changes the plan proposed apply; MetaBCI is reimplemented rather than used; transductive alignment appears only as a separately labelled arm; benchmark numbers from work without a code licence are cited as literature only.",
+  "D49": "Vocabulary rows and the overlap table come in a later version; the ten use statements are added only if there is time to check them independently.",
+  "D50": "The second GPU machine is not used this round.",
+  "D51": "Rows run under the exact core protocol and recipe (E1 FBCCA on beta-8ch and beta-4ch; E2 ShallowFBCSPNet, Deep4Net and CSP+LDA; E5 TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR) join the core matrix through a new dated core-matrix file, with mvp.json and experiments.json unchanged byte for byte and \"not applicable\" marked apart from \"not run\"; every other new result (the log band-power ridge, Signal-JEPA and EEGSimpleConv, the foundation-model and random-initialization rows) stays beside the matrix.",
+  "D52": "ASEEG gets a section #aseeg on the clinical-groups topic page after #iesseeg and a register row, as IESSEEG did: outside every leaderboard, with no dataset page, and with the page’s pinned question unchanged.",
+  "D53": "Both eldBETA person counts print (people reaching the one-person binomial threshold under CCA and under FBCCA; FBCCA higher than, equal to or lower than CCA) for the cohort of 100, without identifiers, recounted by the independent audit.",
+  "D54": "GPU work starts now and the site version is prepared in parallel, to deploy as soon as the remaining results land.",
+  "D55": "This round’s GPU work has priority until this version is released.",
+  "D56": "Process decision with no site effect.",
+  "D57": "Paired contrasts against the matrix’s single-seed EEGNet cells print (E1 C2 and C4, the E2 primary family, the Signal-JEPA difference, E5 S1–S8 and the idle EEGNet difference), each labelled beside its numbers \"against the matrix's one-seed EEGNet cell; training variance not included\".",
+  "D58": "New idle rows print the cohort size n = 4 as a protocol fact; no count of people meeting a criterion prints for that cohort.",
+  "D59": "Experiment records stay local; release manifests pin them by SHA-256, and exporters read only read-only copies whose hashes match those pins.",
+  "D60": "The release waits for the Quark-G follow-up and publishes it with the foundation-checkpoint rows.",
+  "D61": "New core-matrix cells leave the seconds field empty.",
+  "D62": "No local data or feature copy is deleted before the release.",
+  "D63": "The NSP panel credits the paper’s MIT-licensed reference code without a link, and the register records the code terms as \"MIT (reference code, not linked)\"; the identity rules of D36 apply.",
+  "D64": "On beta-8ch and beta-4ch, Temporal ridge, xDAWN+LDA and XDAWNCov+TS+LR are marked not run."
+ }
+}

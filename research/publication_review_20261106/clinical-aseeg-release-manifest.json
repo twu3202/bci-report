@@ -1,0 +1,134 @@
+{
+  "schema_version": "bci-report-clinical-aseeg-release-manifest-v1",
+  "release_id": "clinical-aseeg-update-20261106",
+  "release_date": "2026-11-06",
+  "payload": {
+    "schema_version": "bci-report-clinical-aseeg-update-v1",
+    "file": "clinical-aseeg-update.json",
+    "served": [
+      "site/src/data/clinical-aseeg-update.json",
+      "site/public/data/clinical-aseeg-update.json"
+    ],
+    "exporter": "pipeline/publication/export_clinical_aseeg_update.py",
+    "export_audit": "pipeline/publication/audit_clinical_aseeg_export.py",
+    "test": "pipeline/publication/test_clinical_aseeg_update.py"
+  },
+  "records": {
+    "audit": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/audit.json",
+      "sha256": "566bc7b13cea35f012245c11ab96a53c1e2fc973fbc9bf93bd88ba4cb611e35b",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/audit.json",
+      "read_for": "the verdict and every check; the cohort counts it recounted from the released files; the seven exported arms and six contrasts as it recomputed them, which are the values published; its largest metric difference; the hashes it binds, the aggregate’s among them"
+    },
+    "interpretationCheck": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/review/interpretation-review.json",
+      "sha256": "9bb0afa6d94065dbb9db4479237db789950a84d8b18a5ca7b52daf98c278b10d",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/interpretation-check.json",
+      "read_for": "its pass; the readings it confirms for P1 and S1 to S5; the approved frozen-encoder line; the caveats to print once and its wording notes; the hashes it binds"
+    },
+    "preExecutionCheck": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/review/pre-execution-review.json",
+      "sha256": "f1af30636795801e538ac7f8c35111454fd461c52cd4a84bd8ed0830788a0e8e",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/pre-execution-check.json",
+      "read_for": "its pass and its time, which precede the sealed run"
+    },
+    "protocol": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/protocol.json",
+      "sha256": "913fd57660d1339f15c3b778dde5ba30b863663719a347d36680fa1f20c300b7",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/protocol.json",
+      "read_for": "method facts (signals, windows, features, probe, folds, bootstrap, metrics, chance), the arm and contrast definitions with the two internal ones dropped by name, the frozen-encoder facts, the bridge results, the data descriptor’s citation and licence, the ethics code, and the differences from the neighbouring rows a to h (item i names an internal arm and is dropped)"
+    },
+    "seal": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/seal.json",
+      "sha256": "f382dd6afb51f26d33be687b17eb3fd71a5c9bc96244f1db25f28c646ad7dab3",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/seal.json",
+      "read_for": "the order of work: the sealed run binds this protocol and these records, after the pre-execution check and before the audit"
+    },
+    "evidence": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/evidence/aseeg-rights-ethics-consent.json",
+      "sha256": "9c536d07e504cd34e38a7d826d603a413c129ea7edb40e77eb7dfbc687ca72c7",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/rights-ethics-consent.json",
+      "read_for": "the licence fields, the short quotes (each under 25 words) and the two capture hashes"
+    },
+    "inputs": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/inputs.json",
+      "sha256": "ffa045972486680c1545768d0a68f9b7fd65b4fd3570a959f59d82c11dfa6f24",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/inputs.json",
+      "read_for": "the SHA-256 of the two EEG archives, and the full checkpoint hash of the frozen encoder"
+    },
+    "descriptorCapture": {
+      "path": "experiments/site_round_20261105/e7-aseeg/evidence/scidata-s41597-026-07968-9.html",
+      "sha256": "b0c6984515894d7b3a4fe400d1d1c041bba4198abb60898df5da30bc8d76841e",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/descriptor-capture.html",
+      "read_for": "every quote is found verbatim in it; the sentence naming the body that approved the study (under 25 words); the descriptor’s per-group demographic figures, read only so that the export can refuse them"
+    },
+    "zenodoCapture": {
+      "path": "experiments/site_round_20261105/e7-aseeg/evidence/zenodo-api-record-18029536.json",
+      "sha256": "e04508bf4fd38251f4357d2114a15147413125f0fbf427b9656d3c197e57c741",
+      "copy": "research/publication_review_20261106/inputs/clinical-aseeg/zenodo-record.json",
+      "read_for": "the record’s DOI, version, date, revision, licence id and creators (the attribution), and the two archives’ names, sizes and MD5"
+    }
+  },
+  "pinned_only": {
+    "aggregate": {
+      "path": "research/site_round_20261105/experiments/e7-aseeg/aggregate.json",
+      "sha256": "8bebe0d94e4b3d73dea6d51611b355d441d5e538a4c2bb81b598fed0ab715005",
+      "read_for": "pinned only: never copied and never parsed, because it carries the two internal arms. The audit and the interpretation check bind this hash; its status field is not read, and the published values are the audit’s recomputed ones (equal to it within 3.4e-16)."
+    }
+  },
+  "published": {
+    "clinicalUpdate": {
+      "path": "site/src/data/clinical-update.json",
+      "sha256": "082a25d15436eb52ebf1e25f981088f2fa56f21377f7ed0e7907d849a33678df",
+      "read_for": "the medical disclaimer, reused by reference, and its rule that per-group age means and sex counts stay unpublished",
+      "unchanged": true
+    },
+    "openRegister20261028": {
+      "path": "site/src/data/open-register-20261028.json",
+      "sha256": "0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff",
+      "read_for": "the CBraMod row as released: its arXiv record and its terms by part (code MIT, weights Apache-2.0 per the official model card)",
+      "unchanged": true
+    }
+  },
+  "owner_decisions": {
+    "path": "research/publication_review_20261106/owner-decisions.json",
+    "quoted": {
+      "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+      "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+      "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+      "D52": "ASEEG gets a section #aseeg on the clinical-groups topic page after #iesseeg and a register row, as IESSEEG did: outside every leaderboard, with no dataset page, and with the page’s pinned question unchanged."
+    },
+    "local_file": {
+      "file": "research/site_round_20261105/owner-decisions.json",
+      "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+      "kept_local": true,
+      "informational": true
+    }
+  },
+  "internal_arms": {
+    "dropped_by_name": [
+      "C_SEX",
+      "D1"
+    ],
+    "rule": "No key, string or value of the two internal arms reaches the export. The exporter drops them by name from the protocol’s arm and contrast lists, reads no values of theirs (the audit holds none and the aggregate is never opened), and refuses their names and any wording for a one-input sex arm."
+  },
+  "ethics_body": {
+    "rule": "The approving body is named only when a sentence of the descriptor capture under 25 words names it, found locally in the read-only copy; otherwise body_named is false.",
+    "named": true
+  },
+  "rounding": {
+    "helper": "pipeline/publication/site_rounding.py",
+    "rule": "exact value rounded half away from zero at the printed precision",
+    "how": "Every printed leaf passes through the helper’s store() at each format it prints in: balanced accuracy, its interval, macro F1 and chance in pct2; AUROC and its interval in auc3; contrast differences in pp2 and sgn2; their bounds in sgn2 and pp2; counts of people in count. A leaf within 1e-9 of a half that is exact in binary is stored as that half; every other leaf keeps its double; a leaf store() rejects would stop the export. No leaf of this payload is a half, so rounding.ties is empty.",
+    "known_ties": [
+      {
+        "leaf": "contrasts[P1].difference",
+        "value": -0.00047058823529422256,
+        "fmt": "pp2",
+        "prints": "−0.05 pp",
+        "half": false,
+        "note": "Not a half: the plan pins its second decimal so that the primary difference never prints as zero."
+      }
+    ]
+  }
+}

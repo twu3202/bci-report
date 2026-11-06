@@ -1,0 +1,16 @@
+---
+/**
+ * The figure-free pointer to one block of the NSP component panel on the pilot-studies page (areas/nsp.md 2.2): from
+ * does-pretraining-help to block 2 (the trained model against the same model never trained), from /methods/eeg-fm-masking/
+ * and fewer-electrodes to block 3 (channels zeroed). Renders only while the study is served (nspReleased); no digit and no
+ * figure, so no pointer page cites the NSP release.
+ */
+import { hrefFor, type Locale } from '../data/i18n';
+import { PILOT_PATH } from '../data/entities';
+import { NSP_POINTER_BLOCK, nspPointers, nspReleased } from '../data/nsp-components';
+
+interface Props { which: 'masking' | 'supplement' | 'electrodes'; locale: Locale }
+const { which, locale } = Astro.props as Props;
+const p = nspPointers[which][locale];
+---
+{nspReleased && <p class="citation-note" data-nsp-pointer={which}>{p.lead}<a href={`${hrefFor(PILOT_PATH, locale)}#${NSP_POINTER_BLOCK[which]}`}>{p.link}</a></p>}

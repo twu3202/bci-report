@@ -21,6 +21,34 @@ const JEV_INDEPENDENCE={en:'BCI Report is an independent project; it does not us
   zh:'BCI Report 是独立项目；无论是 TypeSafe 的 Jev，还是 Visual Jev 模型，本站都没有使用或评估。'};
 const data=JSON.parse(readFileSync(new URL('../src/data/mvp.json',import.meta.url),'utf8'));
 const topics=JSON.parse(readFileSync(new URL('../src/data/deployment-topics.json',import.meta.url),'utf8'));
+// The 2026-11-06 core-matrix file (core-matrix-update-20261106): the rows it adds under the matrix's own protocols, their
+// paired differences and the state of every cell. `merged(t)` is a track's released rows (mvp.json, unchanged) and then
+// this file's, in the shape the released rows have (an idle row's two axes are command detection and idle false
+// activation); released-only checks keep `data.tracks`. Read here independently of src/data/core-matrix.ts.
+const cm=JSON.parse(readFileSync(new URL('../src/data/core-matrix-20261106.json',import.meta.url),'utf8'));
+const CORE_RELEASE='core-matrix-update-20261106',CORE_JSON='core-matrix-20261106.json',coreCsv=id=>`core-matrix-20261106-${id}.csv`;
+const addedOf=t=>(cm.tracks.find(x=>x.id===t.id)?.rows??[]).map(r=>({id:r.method,name:r.name,family:r.family,mode:r.mode,channels:r.channels,subjects:r.subjects,
+  y:r.idle?r.idle.correct_command_pct:r.balanced_accuracy_pct,x:r.idle?r.idle.idle_false_activation_pct:r.macro_f1,interval:r.interval_95_pct??undefined,abstain:null,seconds:null,
+  release:cm.release_id,added:true,experiment:r.experiment,backend:r.backend,idle:r.idle}));
+const merged=t=>[...t.rows,...addedOf(t)];
+// Every cell of the matrix, as the payload states it: released, in this file, not applicable (with its reason) or not run.
+const cellsOf=id=>cm.matrix.cells.filter(c=>c.track===id);
+for(const e of ['e1','e2','e5']) assert.ok(cm.experiments.some(x=>x.id===e),'core-matrix: experiment '+e+' is in the file (no E2 switch)');
+assert.equal(cm.matrix.counts.filled,cm.matrix.counts.released+cm.matrix.counts.in_this_file,'core-matrix: filled cells are the released cells plus this file\'s');
+assert.deepEqual([cm.matrix.counts.filled,cm.matrix.counts.not_applicable,cm.matrix.counts.not_run],[69,26,17],'core-matrix: 69 filled, 26 not applicable, 17 not run');
+// A provisional register (the placeholder before a freeze, M37) is refused, always: no check can pass against it.
+for(const f of readdirSync(new URL('../src/data/',import.meta.url)).filter(f=>/^open-register-\d{8}\.json$/.test(f)))
+  assert.notEqual(JSON.parse(readFileSync(new URL('../src/data/'+f,import.meta.url),'utf8')).status,'provisional',f+': the register is provisional; freeze it');
+// The switches of the 2026-11-06 round, read from the served payloads (and, for NSP, held equal to src/data).
+const servedJson=f=>existsSync(new URL('data/'+f,DIST))?JSON.parse(readFileSync(new URL('data/'+f,DIST),'utf8')):null;
+const NSP_SERVED=servedJson('nsp-components-update.json'),NSP_ON=NSP_SERVED?.publication==='released';
+assert.equal(JSON.parse(readFileSync(new URL('../src/data/nsp-components-update.json',import.meta.url),'utf8')).publication==='released',NSP_ON,'NSP: the served payload and src/data say the same');
+assert.equal(NSP_ON,!!NSP_SERVED&&'c' in NSP_SERVED&&'supplement' in NSP_SERVED&&'a' in NSP_SERVED,'NSP: released with its three blocks, or a stub');
+const SJ_ON=existsSync(new URL('data/signal-jepa-eegsimpleconv-update.json',DIST));
+const FC_SERVED=servedJson('foundation-checkpoints-update.json'),RI_SERVED=servedJson('random-init-controls-update.json');
+assert.ok(FC_SERVED&&RI_SERVED,'E3 and the checkpoints payload are served (no RI_ON switch)');
+const FC_REVE_SMALL=FC_SERVED.models.some(m=>m.id==='reve-small');
+assert.ok(FC_SERVED.quark_giant&&FC_SERVED.quark_giant.cells.length===8&&FC_SERVED.quark_giant.per_protocol.length===7&&FC_SERVED.quark_giant.step,'Quark-G is present: eight cells, seven C4 rows and a step (no FCG_CELLS branch)');
 class Element {
   constructor(){this.value='';this.innerHTML='';this.textContent='';this.dataset={};this.events={};this.attributes={};this.open=false;this.scrollWidth=0;this.clientWidth=0;}
   addEventListener(name,fn){this.events[name]=fn;}
@@ -55,8 +83,9 @@ assert.equal(tool.annotations.readOnlyHint,false);
 for(const t of data.tracks){
   const output=tool.execute({trackId:t.id,family:'all'});
   // The released rows, then the v9 matrix rows (2026-10-04), then EEGPT's row (2026-10-13), each named with its release.
-  assert.equal(output.models.length,t.rows.length+fmMatrixOf(t.id).length+1);
-  assert.ok(output.models.slice(t.rows.length,-1).every(m=>m.release==='foundation-models-update-20261004'),t.id+': the tool names the v9 rows\' release');
+  assert.equal(output.models.length,merged(t).length+fmMatrixOf(t.id).length+1);
+  assert.ok(output.models.slice(t.rows.length,merged(t).length).every(m=>m.release===CORE_RELEASE),t.id+': the tool names the added rows\' release');
+  assert.ok(output.models.slice(merged(t).length,-1).every(m=>m.release==='foundation-models-update-20261004'),t.id+': the tool names the v9 rows\' release');
   assert.ok(output.models.at(-1).name==='EEGPT'&&output.models.at(-1).release==='eegpt-core-update-20261013'&&output.models.at(-1).status==='complete',t.id+': the tool names EEGPT\'s row and its release');
   assert.equal(get('#download-results').href,'/data/'+t.id+'-results.csv');
   assert.equal(get('#track-tabs').attributes['data-active'],t.id);
@@ -100,6 +129,11 @@ for(const t of data.tracks){
   assert.equal(new Set(t.rows.map(r=>r.id)).size,t.rows.length);
   assert.ok(t.rows.every(r=>r.y>=0&&r.y<=100&&r.seconds>=0));
 }
+for(const t of cm.tracks){
+  const csv=readFileSync(new URL('../public/data/'+coreCsv(t.id),import.meta.url),'utf8');
+  assert.equal(csv.trim().split(/\r?\n/).length,t.rows.length+1,t.id+': the core-matrix CSV holds one record per row of the payload');
+  assert.ok(t.rows.every(r=>r.seconds===null),t.id+': no scoring time on any row of the file (D61)');
+}
 assert.ok(data.news.every(n=>/^https:\/\//.test(n.sourceUrl)));
 
 // Caveats must travel with the number, not only live in a dialog.
@@ -112,7 +146,7 @@ for(const t of data.tracks){
     const word=v[0]>=hi?'highest':v[0]<=lo?'lowest':'middle';
     assert.match(html,new RegExp('the '+word+' of '+v.length+' run'),t.id+': seed rank must be stated in the table');
   }
-  for(const r of t.rows){
+  for(const r of merged(t)){
     if(t.type==='tradeoff'&&r.abstain)
       assert.match(html,new RegExp(r.abstain+' of '+r.subjects+' participants always abstained'),t.id+'/'+r.id+': abstain count must be in the table');
     if(t.chanceLevel!=null&&t.type!=='tradeoff'){
@@ -176,11 +210,13 @@ for(const t of data.tracks){
 // the English payload in a Chinese voice after the first paint.
 {
   const els=new Map(),zget=s=>{if(!els.has(s))els.set(s,new Element());return els.get(s);};
-  zget('#family-filter').value='all';zget('#sort-results').value='name';
+  zget('#family-filter').value='all';zget('#sort-results').value='name';zget('#fm-rows').textContent=fmEmbedded('zh');
   const zdoc={querySelector:zget,querySelectorAll:()=>[],documentElement:{lang:'zh-Hans'}};
   vm.runInNewContext(stripTypeScriptTypes(source),{data,document:zdoc,window:{addEventListener(){}},AbortController,Promise,console});
   const t0=data.tracks[0];
-  assert.equal((zget('#result-rows').innerHTML.match(/<small lang="en">/g)||[]).length,t0.rows.length*3,'zh: mode, primary and secondary details keep lang="en" after the client re-render');
+  // The core rows (released and added) come before the first further-encoder group row; the groups mark their own.
+  const zcore=zget('#result-rows').innerHTML.split('<tr class="fm-group')[0];
+  assert.equal((zcore.match(/<small lang="en">/g)||[]).length,t0.rows.length*3+addedOf(t0).length*1,'zh: mode, primary and secondary details keep lang="en" after the client re-render (an added row marks only its mode English)');
   assert.match(zget('#track-meta').innerHTML,/<span lang="en">[^<]+<\/span>$/,'zh: observations and exposure keep lang="en"');
   assert.match(zget('#track-rights').innerHTML,/^<span lang="en">[^<]+<\/span> · 聚合研究结果$/,'zh: the licence keeps lang="en"');
   zget('#open-protocol').events.click();
@@ -213,7 +249,7 @@ const attr=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,
 const count=re=>(built.match(re)||[]).length;
 let cells=0,below=0;
 const named=new Set();
-for(const t of data.tracks) for(const r of t.rows){
+for(const t of data.tracks) for(const r of merged(t)){
   cells++;named.add(r.name);
   assert.ok(built.includes(attr(r.name+' · '+t.title+': '+r.y.toFixed(1)+'% '+t.yLabel.toLowerCase())),
     'matrix is missing '+r.name+' on '+t.id);
@@ -228,18 +264,21 @@ for(const t of data.tracks) for(const r of t.rows){
     t.id+'/'+r.id+': bar length must be chance-relative and tied to its own number');
   if(t.chanceLevel!=null&&r.y<=t.chanceLevel)below++;
 }
-assert.equal(cells,data.coverage.displayedComparisons,'matrix must show every displayed comparison');
-assert.equal(count(/class="cell none"/g),named.size*data.tracks.length-cells,'blank cells must be methods x protocols minus comparisons');
+assert.equal(cells,cm.matrix.counts.released+cm.matrix.counts.in_this_file,'matrix must show every filled cell: the released comparisons and this file\'s ('+cm.matrix.counts.filled+')');
+assert.equal(cells,69,'the matrix shows 69 comparisons');
+assert.equal(named.size,cm.matrix.counts.methods,'the matrix names every method of the payload');
+// A blank cell is one of two things, told apart (D64): not applicable (a dash, with its reason in the title) or not run (a dot).
+assert.equal(count(/class="cell none"/g),cm.matrix.counts.not_run,'"cell none" is the payload\'s not-run cells (temporal ridge, xDAWN+LDA and XDAWNCov+TS+LR on both BETA protocols among them)');
+assert.equal(count(/class="cell na"/g),cm.matrix.counts.not_applicable,'"cell na" is the payload\'s not-applicable cells');
+for(const [,tag] of built.matchAll(/<td class="cell na"[^>]*>([\s\S]*?)<\/td>/g))
+  assert.ok(Object.values(cm.matrix.reasons).some(r=>tag.includes(attr(r.en))||tag.includes(attr(r.en).replace(/^T/,'t'))||tag.includes(attr(r.en[0].toLowerCase()+r.en.slice(1)))),'a not-applicable cell names its reason in its title: '+tag.slice(0,140));
 assert.equal(count(/data-rank="sub"/g),below,'every at-or-below-chance cell must be marked');
-assert.equal(count(/data-rank="lead"/g),data.tracks.filter(t=>t.type!=='tradeoff').length,'exactly one leader per accuracy protocol');
-for(const tag of built.match(/<td class="cell"[^>]*>/g)||[])
-  if(tag.includes('data-rank="lead"'))
-    assert.ok(!tag.includes('Idle &amp; command'),'detection alone must not crown a leader on the tradeoff protocol');
+assert.equal(count(/data-rank="lead"/g),0,'no cell is marked highest: the lead mark is gone');
 assert.match(built,/comparable <strong>down<\/strong> a column and not <strong>across<\/strong>/,'the matrix must say bars do not compare sideways');
 // These pinned the count "82". The topics now draw on two exports measuring
 // different things (proportions, correlation, R²), so a summed total would be
 // the inflation these checks exist to prevent. The intent is kept, not the number.
-assert.match(built,/Questions beyond the matrix/,'homepage must distinguish the topic extension from the 39-comparison matrix');
+assert.match(built,/Questions beyond the matrix/,'homepage must distinguish the topic extension from the 69-comparison matrix');
 assert.match(built,/repeated conditions within its protocols/,'homepage must not inflate repeated conditions into independent experiments');
 assert.doesNotMatch(built,/\d+ additional aggregate measurements/,'no summed measurement count across exports that measure different things');
 // Every protocol is reachable without JavaScript and without a dropdown. Since
@@ -306,9 +345,11 @@ const dataFileOf=slug=>slug==='fewer-electrodes'?'evidence-update.json'
 // to a question keeps that button and adds its own export, which the page links too: the IESSEEG section and the
 // NeuroLM panel (2026-10-20); the SSVEP follow-ups' cards 8 to 14, the NeuroRVQ and ten-second panels and the four
 // dataset checks (2026-10-28). On these pages every data-fig cites the first download or one of these, nothing else.
-const laterFilesOf=slug=>({'clinical-groups':['clinical-iesseeg-update.json'],
-  'pilot-studies':['neurolm-eegmat-update.json','neurorvq-update.json','eegmat-ten-second-update.json'],
-  'new-ssvep-frequencies':['ssvep-followups-update.json'],'data-quality':['dataset-checks-update.json']})[slug]??[];
+// The 2026-11-06 round adds ASEEG to the clinical question, the NSP panel (only while its payload is released, NSP_ON) to the pilot
+// studies, and the eldBETA cohort to the data-quality question.
+const laterFilesOf=slug=>({'clinical-groups':['clinical-iesseeg-update.json','clinical-aseeg-update.json'],
+  'pilot-studies':['neurolm-eegmat-update.json','neurorvq-update.json','eegmat-ten-second-update.json',...(NSP_ON?['nsp-components-update.json']:[])],
+  'new-ssvep-frequencies':['ssvep-followups-update.json'],'data-quality':['dataset-checks-update.json','eldbeta-cohort-update.json']})[slug]??[];
 for(const [slug,title] of topicPages){
   const page=DIST+'topics/'+slug+'/index.html';
   const html=readFileSync(new URL(page,import.meta.url),'utf8');
@@ -324,6 +365,16 @@ for(const [slug,title] of topicPages){
   assert.ok(html.includes('rel="canonical"'),slug+': canonical link is required');
 }
 const sitemap=readFileSync(new URL(DIST+'sitemap.xml',import.meta.url),'utf8');
+// The pages the 2026-11-06 round changes (Release Layout Plan §7 / sitewide §2.2), without the leading slash, as the 10-28 `round`
+// below lists its own. Every one carries 2026-11-06 in the sitemap; the earlier date blocks read this set before their own ternaries.
+// E2 is in (no switch); the eeg-fm-masking page only while the NSP payload is released. Wearable-102's FBCCA rows print
+// their recipe note (M40), so its dataset page changes too.
+const ROUND_1106=['','topics/','protocols/',...['mi-rest','idle','beta-8ch','beta-4ch','arithmetic-rest','p300-target','semantic-target','sleep-scalp'].map(id=>'protocols/'+id+'/'),
+  ...['ds003810','ds005342','beta','eegmat','ds006593','tmnred','eesm19','wearable-ssvep-102'].map(d=>'datasets/'+d+'/'),
+  'methods/','methods/fbcca/','methods/csp-lda/','methods/riemannian/','methods/xdawn/','methods/shallowfbcspnet/','methods/deep4net/',
+  'topics/does-pretraining-help/','methods/labram/','methods/reve/','topics/pilot-studies/',...(NSP_ON?['methods/eeg-fm-masking/']:[]),'topics/fewer-electrodes/',
+  'topics/data-quality/','topics/clinical-groups/','topics/new-ssvep-frequencies/','datasets/','datasets/register/','methods/register/','releases/','releases/archive/','api/','data-use/'];
+const R1106=new Set(ROUND_1106);
 // The later-sessions export, as served (its own block near the end reads it in full).
 const LTX=JSON.parse(readFileSync(new URL('data/later-sessions-update.json',DIST),'utf8'));
 // The beyond-scalp export, as served (its own block at the end reads it in full).
@@ -547,9 +598,11 @@ assert.ok(!JSON.stringify(ev).match(/L-FAME|lfame/i),'the evidence export carrie
 // JSON or experiments.json (re-read by the topic data-fig loop; its figure-like tokens are pinned to those
 // files in the v9 topics block below). 33.3% is a v9 interval bound there (REVE Base, BETA, eight
 // electrodes), so the per-person check reads the page without that section, which must be one section.
-const withoutV9Montage=html=>{const a=html.indexOf('<section class="topic-section fm-topic" id="v9-montage"');
-  if(a<0)return html;const b=html.indexOf('</section>',a);assert.equal(html.slice(a+8,b).indexOf('<section'),-1,'#v9-montage nests no section');
-  return html.slice(0,a)+html.slice(b);};
+// The sections whose own figures other checks hold: #v9-montage (a v9 interval bound is 33.3% there) and, since 2026-11-06,
+// #cap-shift (its figures are held by checks/electrode-shift.mjs). Each must be one section, nesting none.
+const withoutSections=(html,ids)=>{let out=html;for(const id of ids){const m=out.match(new RegExp('<section\\b[^>]*\\bid="'+id+'"'));
+  if(!m)continue;const a=m.index,b=out.indexOf('</section>',a);assert.equal(out.slice(a+8,b).indexOf('<section'),-1,'#'+id+' nests no section');out=out.slice(0,a)+out.slice(b);}return out;};
+const withoutV9Montage=html=>withoutSections(html,['v9-montage','cap-shift']);
 for(const p of ['topics/fewer-electrodes/','zh/topics/fewer-electrodes/']){
   assert.doesNotMatch(withoutV9Montage(pageOf(p)),/34\.8%|70\.9%|54\.4%|81\.6%|52\.2%|73\.3%/,p+': an individual person\'s score leaked');
   assert.doesNotMatch(withoutV9Montage(pageOf(p)),/80\.0%|90\.0%|100\.0%|65\.0%|33\.3%|79\.2%|67\.0%|89\.9%|−40\.0 pp|\+30\.0 pp|\+10\.0 pp/,p+': an individual Alpha Waves score leaked');
@@ -694,9 +747,11 @@ const lfameMedians=['0.3540','0.3849','0.2303','0.2655','0.2319'];
 // 11 of the SSVEP page holds two such raw values in its grid (0.23008705…, a top-three ridge lower bound, and
 // 0.26527232…, an eigenvalue-head upper bound), so the SSVEP follow-ups export joins the list; and the register pages
 // print from the newest dated register file, so every open-register-<date>.json is set aside, not the first one only.
+// On 2026-11-06 the NSP panel on the pilot-studies page holds three such raw values (0.3545…, 0.3845…, 10.2311…, its own
+// figures, held to its payload by checks/nsp-components.mjs), so its export joins the list.
 for(const p of [...everyPage,'topics/clinical-groups/','zh/topics/clinical-groups/'])
   for(const v of lfameMedians)
-    assert.ok(!pageOf(p).replace(/ data-fig="(?:(?:shared-representation|later-sessions|questions-in-language|new-ssvep-frequencies|ssvep-followups|data-quality|clinical-iesseeg|neurolm-eegmat)-update|open-register-\d{8})\.json\|[^"]*"/g,'').includes(v.slice(0,5)),p+': a withheld L-FAME descriptor appeared');
+    assert.ok(!pageOf(p).replace(/ data-fig="(?:(?:shared-representation|later-sessions|questions-in-language|new-ssvep-frequencies|ssvep-followups|data-quality|clinical-iesseeg|neurolm-eegmat|nsp-components)-update|open-register-\d{8})\.json\|[^"]*"/g,'').includes(v.slice(0,5)),p+': a withheld L-FAME descriptor appeared');
 
 // --- 2026-09-27 site update: when not to act, and the release log ----------
 // The abstention topic: every figure from the reviewed idle protocol, and a
@@ -943,6 +998,11 @@ const fmt={pct1:r=>(r*100).toFixed(1)+'%',pct1raw:r=>r.toFixed(1)+'%',pct2raw:r=
   m2:r=>(r/1e6).toFixed(2)+'M',
   // The route 3 follow-ups (2026-10-20): the thread's bet as a whole percent ("39%"); the adapter's margin at one decimal.
   pct0:r=>(r*100).toFixed(0)+'%',num1:r=>r.toFixed(1).replace(/^-/,'−'),
+  // The 2026-11-06 round (pipeline/publication/site_rounding.py FORMATS): a difference already in percentage points at one
+  // decimal, with its unit (core matrix paired differences) or without (electrode shift's lower bound); an interval bound in
+  // percentage points whose sign is dropped when it prints as 0.0 (a bound of -0.04 prints 0.0); a displacement in cm.
+  ppr1:r=>(r===0?'':r>0?'+':'−')+Math.abs(r).toFixed(1)+' pp',bnd1:r=>(r<0&&Math.abs(r).toFixed(1)!=='0.0'?'−':'')+Math.abs(r).toFixed(1),
+  sgr1:r=>(r===0?'':r>0?'+':'−')+Math.abs(r).toFixed(1),cm2:r=>r.toFixed(2)+' cm',
   // Route 2 (2026-10-07): values already in percentage points, two decimals; a step time in seconds as milliseconds.
   ppr2:r=>(r===0?'':r>0?'+':'−')+Math.abs(r).toFixed(2)+' pp',sgr2:r=>(r===0?'':r>0?'+':'−')+Math.abs(r).toFixed(2),ms2:r=>(r*1000).toFixed(2)+' ms',
   // The later-sessions page: values spanning many decades — a whole number with thousands separators, or three
@@ -958,7 +1018,7 @@ const fmt={pct1:r=>(r*100).toFixed(1)+'%',pct1raw:r=>r.toFixed(1)+'%',pct2raw:r=
   sgn5:r=>(r===0?'':r>0?'+':'−')+Math.abs(r*100).toFixed(5),pm1:r=>'±'+Math.abs(r*100).toFixed(1)+' pp'};
 // The token checks of the earlier batches read every format but these: their pages print none, and a later
 // format applied to their values would only widen what those checks accept.
-const fmtEarlier=Object.entries(fmt).filter(([k])=>!['ppr2','sgr2','ms2','int0','sig3','gap2','pp2eq','sgn5','pm1'].includes(k)).map(([,g])=>g);
+const fmtEarlier=Object.entries(fmt).filter(([k])=>!['ppr2','sgr2','ms2','int0','sig3','gap2','pp2eq','sgn5','pm1','ppr1','bnd1','sgr1','cm2'].includes(k)).map(([,g])=>g);
 // Protocol pages (/protocols/, since 2026-10-02) are held to every entity-page
 // check below: figures re-read, bilingual parity, hreflang, CSP, glossary,
 // sitemap and llms.txt. Their own checks follow in the protocol block.
@@ -1161,7 +1221,9 @@ for(const [label,path] of [['en','releases/'],['zh','zh/releases/']]){
   const html=pageOf(path);
   assert.ok(recorded(label==='zh'?'zh/':'',ad.release_id,ad.provenance.manifest_sha256),label+': the adaptation release and its manifest');
   const corr=html.slice(html.indexOf('id="corrections"'),html.indexOf('id="holds"'));
-  assert.equal((corr.match(/<tr>/g)||[]).length-1,2,label+': two corrections listed');
+  // M8: two before this round, one more for the round itself, and one for Signal-JEPA's correction while its payload is served.
+  assert.equal((corr.match(/<tr>/g)||[]).length-1,2+1+(SJ_ON?1:0),label+': corrections listed (2 + 1 + 1 when the Signal-JEPA payload is served)');
+  if(SJ_ON) assert.ok(/Signal-JEPA/.test(corr)&&corr.includes('/protocols/mi-rest/#signal-jepa-eegsimpleconv'),label+': the Signal-JEPA correction names it and links its section');
   assert.match(corr,/heliyon|Heliyon/,label+': the ds003810 citation correction');
 }
 // ds003810: the citation its OpenNeuro record asks for, on both dataset pages.
@@ -1761,7 +1823,7 @@ console.log('PASS: 2026-10-03 large-source — Dreem on its own question: DOD-H 
 {
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const figsOf=html=>[...html.matchAll(/data-fig="([^"]+)"[^>]*>([^<]*)</g)].map(m=>m[1]+' → '+m[2]);
-  const allNames=[...new Set(data.tracks.flatMap(t=>t.rows.map(r=>r.name)))];
+  const allNames=[...new Set(data.tracks.flatMap(t=>merged(t).map(r=>r.name)))];
   // The home page's protocol dialog in each language, run as above, for comparison with these pages.
   const dialogIn=lang=>{
     const els=new Map(),g=s=>{if(!els.has(s))els.set(s,new Element());return els.get(s);};
@@ -1787,7 +1849,7 @@ console.log('PASS: 2026-10-03 large-source — Dreem on its own question: DOD-H 
       assert.ok(index.includes(`data-fig="${t.id}-protocol.json|count|${t.subjects}"`),label+': the index prints the '+t.id+' cohort from its file');
       if(t.chanceLevel!=null) assert.ok(index.includes(`data-fig="${t.id}-protocol.json|pct1raw|${t.chanceLevel}"`),label+': the index prints the '+t.id+' chance level');
     }
-    assert.match(index,label==='en'?/A blank cell in the matrix is a protocol the method was not run on/:/矩阵中的空白单元格表示该方法没有在该协议上运行/,label+': the index keeps the blank-cell caveat');
+    assert.match(index,label==='en'?/In the matrix, a dash marks a method that does not apply to the protocol, and a dot a method not run on it/:/矩阵中，短横表示该方法不适用于该协议，圆点表示该方法没有在该协议上运行/,label+': the index tells a dash (does not apply) from a dot (not run)');
     for(const [,href] of index.matchAll(/href="(\/[^"#]*)/g)) assert.ok(resolves(href),label+': protocols index link '+href+' does not resolve');
     // The home matrix's column headings lead here, in the reader's language.
     const homePage=pageOf(prefix);
@@ -1796,38 +1858,53 @@ console.log('PASS: 2026-10-03 large-source — Dreem on its own question: DOD-H 
   }
   const unesc=s=>s.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
   const dirZhText=JSON.parse(readFileSync(new URL('../src/data/directory-zh.json',import.meta.url),'utf8')).text;
+  // The files of the 2026-11-06 release that print on a protocol page (cite-files-1106.ts citeFilesFor, computed independently).
+  const releaseFilesOn=id=>[CORE_JSON,coreCsv(id),...(['p300-target','semantic-target'].includes(id)?['experiments.json']:[]),...(id!=='idle'?['logpower-ridge-update.json']:[]),
+    'foundation-checkpoints-update.json',...(SJ_ON&&['mi-rest','arithmetic-rest'].includes(id)?['signal-jepa-eegsimpleconv-update.json']:[])];
   for(const t of data.tracks){
     const path='protocols/'+t.id+'/', csv=t.id+'-results.csv', pj=t.id+'-protocol.json';
     for(const p of [path,'zh/'+path]) assert.ok(existsSync(new URL(p+'index.html',DIST)),p+': protocol page missing');
     // The released results file, row by row: header names, then one record per method.
     const [csvHead,...csvBody]=csvRows(readFileSync(new URL('data/'+csv,DIST),'utf8')).filter(r=>r.length>1);
     const csvRecords=csvBody.map(r=>Object.fromEntries(csvHead.map((k,i)=>[k,r[i]])));
+    // The rows this release adds under the protocol, from its own CSV.
+    const [coreHead,...coreBody]=csvRows(readFileSync(new URL('data/'+coreCsv(t.id),DIST),'utf8')).filter(r=>r.length>1);
+    const coreRecords=coreBody.map(r=>Object.fromEntries(coreHead.map((k,i)=>[k,r[i]])));
     const en=pageOf(path),zh=pageOf('zh/'+path);
     assert.ok(en.includes('<h1>'+esc(t.title+' on '+t.dataset)+'</h1>'),path+': the h1 names the protocol and its dataset');
     assert.ok(zh.includes('（'+esc(t.dataset)+'）</h1>'),'zh/'+path+': the h1 names the dataset');
     assert.ok(en.includes('<title>'+esc(t.title+' on '+t.dataset)+' — EEG decoding results with their protocol'),path+': a self-describing title');
     assert.ok(en.includes(esc(t.short)),path+': what the split generalises to');
     // Every figure, in order, identical in both languages — all of them, not only the classed ones.
-    assert.ok(figsOf(en).length>t.rows.length*5,path+': the figures must carry data-fig');
+    assert.ok(figsOf(en).length>merged(t).length*5,path+': the figures must carry data-fig');
     assert.deepEqual(figsOf(zh),figsOf(en),'zh/'+path+': every figure must equal the English page, in the same order');
     for(const [label,html] of [['en',en],['zh',zh]]){
       const where=(label==='zh'?'zh/':'')+path;
       // Only this protocol's own downloads back its figures.
       // Since 2026-10-04 also its v9 CSV (the new rows), and on arithmetic-rest the v9 JSON (the EEGMAT adaptation); since
       // 2026-10-13 EEGPT's export (its row, in its own section).
+      // Since 2026-11-06 also this release's files, as cite-files-1106.ts computes them: the core-matrix JSON and this protocol's CSV
+      // (every protocol has rows in the file), experiments.json on p300-target and semantic-target (the C3 ridge values), the log
+      // band-power ridge on the seven protocols with a Spectral ridge row, the checkpoints payload on all eight, Signal-JEPA's
+      // while it is served. foundation-models-update.json stays on arithmetic-rest only (E8 prints no comparator figure, M41).
       assert.deepEqual([...new Set([...html.matchAll(/data-fig="([^|"]+)\|/g)].map(m=>m[1]))].sort(),
-        [csv,pj,'foundation-models-'+t.id+'.csv','eegpt-core-update.json',...(t.id==='arithmetic-rest'?['foundation-models-update.json']:[])].sort(),where+': figures must cite this protocol\'s CSV and JSON, its v9 files and EEGPT\'s export');
+        [csv,pj,'foundation-models-'+t.id+'.csv','eegpt-core-update.json',...(t.id==='arithmetic-rest'?['foundation-models-update.json']:[]),...releaseFilesOn(t.id)].sort(),where+': figures must cite this protocol\'s CSV and JSON, its v9 files, EEGPT\'s export and this release\'s files');
       // Every method with a score, with every figure of its row.
       const t0=html.indexOf('class="protocol-results"'),body=html.slice(t0,html.indexOf('</tbody>',t0));
       assert.ok(t0>0,where+': the results table must render');
-      assert.equal((body.match(/<tr data-row=/g)||[]).length,t.rows.length,where+': one table row per method with a score');
-      for(const r of t.rows){
+      assert.equal((body.match(/<tr data-row=/g)||[]).length,merged(t).length,where+': one table row per method with a score (the released rows and this file\'s)');
+      for(const r of merged(t)){
+        const F=r.added?coreCsv(t.id):csv;
         const a=body.indexOf(`<tr data-row="${r.id}"`),row=body.slice(a,body.indexOf('</tr>',a));
         assert.ok(a>0&&row.includes('>'+esc(r.name)+'<'),where+': '+r.name+' must appear');
-        assert.ok(row.includes('>'+esc(r.mode)+'<'),where+'/'+r.id+': training mode');
-        for(const [f,v] of [['pct1raw',r.y],[t.type==='tradeoff'?'pct1raw':'num3',r.x],['s1',r.seconds],['count',r.channels],['count',r.subjects],
+        if(!r.added) assert.ok(row.includes('>'+esc(r.mode)+'<'),where+'/'+r.id+': training mode');
+        else {
+          assert.ok(row.includes(`data-release="${CORE_RELEASE}"`),where+'/'+r.id+': an added row names its release');
+          assert.match(row,/<td>—<\/td>\s*$/,where+'/'+r.id+': an added row\'s scoring time is a dash (D61)');
+        }
+        for(const [f,v] of [['pct1raw',r.y],[t.type==='tradeoff'?'pct1raw':'num3',r.x],...(r.added?[]:[['s1',r.seconds]]),['count',r.channels],['count',r.subjects],
                             ...(r.interval?[['pct1raw',r.interval[0]],['pct1raw',r.interval[1]]]:[]),...(t.type==='tradeoff'&&r.abstain!=null?[['count',r.abstain]]:[])])
-          assert.ok(row.includes(`data-fig="${csv}|${f}|${v}"`),where+'/'+r.id+': '+f+' '+v+' missing from its row');
+          assert.ok(row.includes(`data-fig="${F}|${f}|${v}"`),where+'/'+r.id+': '+f+' '+v+' missing from its row');
         // The chance flags travel with the number, as on the home page.
         if(t.chanceLevel!=null&&t.type!=='tradeoff'){
           const below=label==='en'?/At or below chance level/:/不高于随机水平/, reaches=label==='en'?/Interval reaches chance level/:/区间触及随机水平/;
@@ -1842,14 +1919,20 @@ console.log('PASS: 2026-10-03 large-source — Dreem on its own question: DOD-H 
         // so two figures swapped between columns cannot pass.
         const name=unesc(row.match(/<th scope="row">([\s\S]*?)<small>/)[1].replace(/<[^>]+>/g,''));
         const mode=unesc(row.match(/<\/th><td[^>]*>([^<]*)<\/td>/)[1]);
-        const rec=csvRecords.filter(x=>x.model===name&&x.evaluation_mode===mode);
-        assert.equal(rec.length,1,where+'/'+r.id+': exactly one row of '+csv+' is '+name+' · '+mode);
+        const rec=r.added?coreRecords.filter(x=>x.model===name&&x.method_id===r.id):csvRecords.filter(x=>x.model===name&&x.evaluation_mode===mode);
+        assert.equal(rec.length,1,where+'/'+r.id+': exactly one row of '+F+' is '+name+(r.added?' ('+r.id+')':' · '+mode));
         const c=rec[0],num=k=>Number(c[k]);
+        // The idle rows of this file print the cohort size of four as a protocol fact and leave the abstain count empty (D58, M25).
+        if(r.added&&t.type==='tradeoff'){assert.equal(num('participants'),4,where+'/'+r.id+': the idle row\'s cohort size is four');assert.equal(c.always_abstain_participants,'',where+'/'+r.id+': no abstain count on an added idle row (D45)');}
         const expected=[num('primary_percent'),...(c.descriptive_interval_low_percent!==''?[num('descriptive_interval_low_percent'),num('descriptive_interval_high_percent')]:[]),
           num('secondary_value'),...(c.always_abstain_participants!==''?[num('always_abstain_participants'),num('participants')]:[]),
-          num('channels'),num('participants'),num('scoring_seconds')];
-        const printed=[...row.matchAll(/data-fig="([^|"]+)\|\w+\|([^"]+)"/g)].map(m=>{assert.equal(m[1],csv,where+'/'+r.id+': a row figure from another file');return Number(m[2]);});
-        assert.deepEqual(printed,expected,where+'/'+r.id+': the page row must equal the '+name+' row of '+csv+', column by column');
+          num('channels'),num('participants'),...(r.added?[]:[num('scoring_seconds')])];
+        const printed=[...row.matchAll(/data-fig="([^|"]+)\|\w+\|([^"]+)"/g)].map(m=>{assert.equal(m[1],F,where+'/'+r.id+': a row figure from another file');return Number(m[2]);});
+        // An added idle row may also print its trial counts beside the rates (they are columns of the same CSV record): the
+        // columns must still be there, in order.
+        if(r.added&&r.idle){let at=0;for(const v of printed) if(at<expected.length&&v===expected[at]) at++;assert.equal(at,expected.length,where+'/'+r.id+': the idle row\'s columns in order among its counts');
+          for(const k of ['commands_detected','command_trials','idle_false_activations','idle_trials']) assert.equal(Number(c[k]),r.idle[k],where+'/'+r.id+': '+k+' equals the payload');}
+        else assert.deepEqual(printed,expected,where+'/'+r.id+': the page row must equal the '+name+' row of '+F+', column by column');
         if(t.type==='tradeoff'&&r.abstain>0) assert.match(row,/class="flag"><span data-fig/,where+'/'+r.id+': people who always abstained are flagged');
       }
       // Chance level from the protocol file, or the reason there is none.
@@ -1862,12 +1945,19 @@ console.log('PASS: 2026-10-03 large-source — Dreem on its own question: DOD-H 
       for(const [,v] of html.matchAll(/class="ip-value"><span class="fig">([^<]+)</g))
         for(const n of v.match(/\d+(?:\.\d+)?%/g)) assert.ok(printed.has(n),where+': plot value '+n+' is not a printed figure');
       // A blank matrix cell is a method not run here: every matrix method without a result is named under "Not run".
-      const n0=html.indexOf('class="protocol-note not-run"'),nr=n0<0?'':html.slice(n0,html.indexOf('</p>',n0));
-      const notRun=allNames.filter(n=>!t.rows.some(r=>r.name===n));
-      if(notRun.length){
-        assert.ok(nr.length>0,where+': the methods not run must be listed');
-        for(const n of notRun) assert.ok(nr.includes(esc(n)),where+': '+n+' must be listed as not run');
+      // The two blanks of the matrix, told apart (D64): methods that do not apply are listed with their reason under
+      // `.not-applicable`, methods not run under `.not-run`, each exactly as the payload's cells say.
+      const para=cls=>{const a=html.indexOf('class="protocol-note '+cls+'"');return a<0?'':html.slice(a,html.indexOf('</p>',a));};
+      const nr=para('not-run'),na=para('not-applicable');
+      const cellNames=st=>cellsOf(t.id).filter(c=>c.status===st).map(c=>c.method);
+      const notRun=cellNames('not_run'),notApplicable=cellNames('not_applicable');
+      for(const [cls,text,names,other] of [['not-run',nr,notRun,notApplicable],['not-applicable',na,notApplicable,notRun]]){
+        if(names.length) assert.ok(text.length>0,where+': the methods marked '+cls+' must be listed');
+        else assert.equal(text,'',where+': no '+cls+' line without methods');
+        for(const n of names) assert.ok(text.includes(esc(n)),where+': '+n+' must be listed as '+cls);
+        for(const n of other.filter(n=>!names.some(x=>x!==n&&x.includes(n)||n.includes(x)))) assert.ok(!text.includes(esc(n)),where+': '+n+' is not '+cls);
       }
+      if(label==='en') for(const c of cellsOf(t.id).filter(c=>c.status==='not_applicable')) assert.ok(na.toLowerCase().includes(esc(cm.matrix.reasons[c.reason].en).toLowerCase()),where+': '+c.method+' is not applicable for a reason the line states');
       // The protocol as released, verbatim: task, cohort, input, steps, limits, exposure, credit.
       for(const text of [t.subtitle,t.observations,t.exposure,t.limitation,t.selection,t.pretrainingOverlap,
                          t.attribution,t.rightsScope,t.protocolId,t.license,...t.protocol,...(t.seedSensitivity?[t.seedSensitivity.scope]:[])])
@@ -1933,7 +2023,7 @@ console.log('PASS: 2026-10-03 large-source — Dreem on its own question: DOD-H 
     const ld=JSON.parse(en.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(ld['@type'],'Dataset',path+': Dataset markup');
     // Since 2026-10-13 also EEGPT's export, whose frozen row the page prints beside the core table.
-    assert.deepEqual(ld.distribution.map(d=>d.contentUrl).sort(),[`https://bci.report/data/${csv}`,`https://bci.report/data/${pj}`,`https://bci.report/data/foundation-models-${t.id}.csv`,'https://bci.report/data/eegpt-core-update.json'].sort(),path+': distribution is the protocol\'s CSV and JSON, its v9 CSV and EEGPT\'s export');
+    assert.deepEqual(ld.distribution.map(d=>d.contentUrl).sort(),[`https://bci.report/data/${csv}`,`https://bci.report/data/${pj}`,`https://bci.report/data/foundation-models-${t.id}.csv`,'https://bci.report/data/eegpt-core-update.json',...releaseFilesOn(t.id).map(f=>'https://bci.report/data/'+f)].sort(),path+': distribution is the protocol\'s CSV and JSON, its v9 CSV, EEGPT\'s export and this release\'s files');
     assert.equal(ld.url,'https://bci.report/'+path,path+': markup url');
     assert.equal(ld.isPartOf.url,'https://bci.report/',path+': part of the core-matrix Dataset');
     assert.ok(ld.variableMeasured.includes(t.yLabel)&&ld.variableMeasured.includes(t.xLabel),path+': both metrics');
@@ -2041,14 +2131,14 @@ console.log('PASS: protocol pages — both languages, every method with a score,
   // named apart and never summed. Since 2026-10-08 the lede no longer dates the encoders.
   {
     const core={protocols:data.coverage.displayedProtocols,datasets:new Set(data.tracks.map(t=>t.dataset)).size,
-      comparisons:data.coverage.displayedComparisons,methods:new Set(data.tracks.flatMap(t=>t.rows.map(r=>r.name))).size};
+      comparisons:cm.matrix.counts.filled,methods:cm.matrix.counts.methods};
     const v9=JSON.parse(readFileSync(new URL('data/foundation-models-update.json',DIST),'utf8'));
     // The frozen encoders beside the matrix: the v9 matrix checkpoints and, since 2026-10-13, EEGPT (its own export,
     // a cell on every core protocol).
     const egx=JSON.parse(readFileSync(new URL('data/eegpt-core-update.json',DIST),'utf8'));
     assert.deepEqual(egx.cells.map(c=>c.protocol).sort(),data.tracks.map(t=>t.id).sort(),'EEGPT: a cell on every core protocol');
     const enc=v9.results['foundation-models-v9'].models.filter(m=>m.panel==='matrix').length+1;
-    assert.ok(core.protocols===8&&core.datasets===7&&core.methods===9&&enc===14,'the masthead counts: 8 protocols, 7 datasets, 9 core methods, 13 v9 matrix encoders and EEGPT');
+    assert.ok(core.protocols===8&&core.datasets===7&&core.methods===14&&core.comparisons===69&&enc===14,'the masthead counts: 8 protocols, 7 datasets, 69 comparisons, 14 core methods, 13 v9 matrix encoders and EEGPT');
     for(const [path,zh] of [['',false],['zh/',true]]){
       const html=read(path),mast=html.slice(html.indexOf('<section class="masthead">'),html.indexOf('</section>',html.indexOf('<section class="masthead">')));
       const lede=(mast.match(/<p class="lede">([\s\S]*?)<\/p>/)||[,''])[1].replace(/&#39;/g,"'").replace(/&amp;/g,'&');
@@ -2105,7 +2195,7 @@ const [newestRelease,oldestRelease]=[releaseEntries[0],releaseEntries.at(-1)];
   const png=readFileSync(new URL('og.png',DIST));
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[card.width,card.height],'og.png must be the size the pages declare');
   const core={protocols:data.coverage.displayedProtocols,datasets:new Set(data.tracks.map(t=>t.dataset)).size,
-    comparisons:data.coverage.displayedComparisons,methods:new Set(data.tracks.flatMap(t=>t.rows.map(r=>r.name))).size};
+    comparisons:cm.matrix.counts.filled,methods:cm.matrix.counts.methods};
   assert.deepEqual(card.counts,core,'the share card prints counts that are not the core matrix\'s: regenerate og.png');
   for(const f of [...htmlPages,'404.html'].filter(f=>readFileSync(new URL(f,DIST),'utf8').includes('property="og:image"'))){
     const html=readFileSync(new URL(f,DIST),'utf8');
@@ -2321,7 +2411,9 @@ const [newestRelease,oldestRelease]=[releaseEntries[0],releaseEntries.at(-1)];
     // (2026-10-02): when-not-to-act prints the whole idle table, model-adaptation the frozen
     // LaBraM readout on arithmetic-rest. Kept here independently of entities.ts, and each is
     // confirmed against the topic page itself below.
-    const protocolRead={'when-not-to-act':{track:'idle'},'model-adaptation':{track:'arithmetic-rest',method:'labram'}};
+    // when-not-to-act prints the released idle rows only: the pages of the methods that have one are its measured-on line, and the
+    // riemannian and xdawn pages (idle rows of this release's file) are not.
+    const protocolRead={'when-not-to-act':{track:'idle',methods:data.tracks.find(t=>t.id==='idle').rows.map(r=>r.id)},'model-adaptation':{track:'arithmetic-rest',method:'labram'}};
     for(const f of entityPages.filter(f=>(label==='zh')===f.startsWith('zh/')&&/(?:^|\/)(?:datasets|methods)\/[^/]+\/index\.html$/.test(f))){
       const self='/'+f.replace(/index\.html$/,''),text=readFileSync(new URL(f,DIST),'utf8');
       for(const [,slug] of text.matchAll(/<p class="entity-group-meta">[^<]*<a href="\/(?:zh\/)?topics\/([^/"#]+)\//g)){
@@ -2332,7 +2424,7 @@ const [newestRelease,oldestRelease]=[releaseEntries[0],releaseEntries.at(-1)];
       // which no topic prints through, so only bare links count here.
       for(const [,track] of text.matchAll(/<p class="entity-group-meta">[^<]*<a href="\/(?:zh\/)?protocols\/([^/"#]+)\/"/g))
         for(const [slug,r] of Object.entries(protocolRead))
-          if(r.track===track&&(!r.method||!/(?:^|\/)methods\//.test(f)||self.endsWith('/methods/'+r.method+'/'))) pointing.get(slug).add(self);
+          if(r.track===track&&(!r.method||!/(?:^|\/)methods\//.test(f)||self.endsWith('/methods/'+r.method+'/'))&&(!r.methods||!/(?:^|\/)methods\//.test(f)||r.methods.some(m=>self.endsWith('/methods/'+m+'/')))) pointing.get(slug).add(self);
     }
     // Since 2026-10-04 the v9 sections print released and new rows through their protocol pages (does-pretraining-help,
     // fewer-electrodes). Read from the topic page itself, not from entities.ts: every such row carries
@@ -2518,8 +2610,8 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
     'when-not-to-act':{files:['experiments.json','extension-update.json','reliable-decisions-update.json'],pins:[...new Set(data.tracks.find(t=>t.id==='idle').rows.map(r=>r.subjects)),ysuX.cohort.people,
       ...['arithmetic-rest','beta-8ch'].map(p=>JSON.parse(readFileSync(new URL('../src/data/reliable-decisions-update.json',import.meta.url),'utf8')).results['reliable-decisions'].protocols[p].people)]},
     // Since 2026-10-04: the v9 checkpoints, counted, and (zh, in digits) how many lie above every published sleep row.
-    'does-pretraining-help':{files:['deployment-topics.json','foundation-models-update.json'],pins:[fmCard.models.length],
-      allow:[fmCard.comparisons.vs_published_rows.filter(x=>x.protocol==='sleep-scalp'&&['labram','cbramod','best_non_foundation'].every(k=>x[k].relation==='above')).length]},
+    'does-pretraining-help':{files:['deployment-topics.json','foundation-models-update.json'],pins:[fmCard.models.length+FC_SERVED.models.length+(FC_SERVED.quark_giant?1:0)],
+      allow:[fmCard.comparisons.vs_published_rows.filter(x=>x.protocol==='sleep-scalp'&&['labram','cbramod','best_non_foundation'].every(k=>x[k].relation==='above')).length,RI_SERVED.protocols.length,3+RI_SERVED.encoders.length]},   // the card counts the further checkpoints (v9, the checkpoints payload, Quark-G); E3's tasks and encoders are words
     'clinical-groups':{files:['clinical-update.json'],pins:[cl.results.ds004584.cohort.people]},
     'sleep-staging':{files:['large-source-update.json'],pins:Object.values(lsx.results['dreem-sleep-baselines'].cohorts).map(c=>c.nights)},
     // Since 2026-10-07: OpenBMI's people only. No BOAS figure on a card: the home page and the hub do not carry
@@ -2539,7 +2631,8 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
     // The route 3 follow-ups (2026-10-20): BETA's and Wearable-102's people.
     'new-ssvep-frequencies':{files:['new-ssvep-frequencies-update.json'],pins:(j=>[j.cohort.people,j.wearable.people])(JSON.parse(readFileSync(new URL('data/new-ssvep-frequencies-update.json',DIST),'utf8')))},
     // The data-quality cases (2026-10-20): Shin2022's participants.
-    'data-quality':{files:['data-quality-update.json'],pins:[JSON.parse(readFileSync(new URL('data/data-quality-update.json',DIST),'utf8')).shin2022.scope.participants]},
+    // 2026-11-06: eldBETA's cohort, scored whole (the people counted are those the export scored).
+    'data-quality':{files:['data-quality-update.json','eldbeta-cohort-update.json'],pins:[JSON.parse(readFileSync(new URL('data/data-quality-update.json',DIST),'utf8')).shin2022.scope.participants,servedJson('eldbeta-cohort-update.json').cohort.participants_scored]},
   };
   assert.deepEqual(Object.keys(cardPins).sort(),topicPages.map(([s])=>s).sort(),'every topic card has its count pins');
   for(const page of ['','zh/']){
@@ -2578,9 +2671,12 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
         :ss.includes(`${cap(w(all.length))} follow-ups: ${w(beta.length)} on route 3’s BETA cohort, ${w(wear.length)} on Wearable-102, ${w(only.length)} of them only there`),(page||'/')+': the new-ssvep-frequencies card counts both files\' follow-ups in words ('+all.length+', '+beta.length+', '+wear.length+', '+only.length+')');
       const dq=cardOf('data-quality');
       for(const id of D2.placement.page_order) assert.ok(dq.includes((zh?dqNamesZh:dqNames)[id]),(page||'/')+': the data-quality card names '+(zh?dqNamesZh:dqNames)[id]);
-      assert.deepEqual(D2.one_person.cases,['eldbeta','damm','nebula'],'data-quality card: the one-person cases of the export');
-      assert.ok(zh?dq.includes(`${D2.one_person.cases.map(id=>dqNames[id]).join('、').replace(/、([^、]+)$/,' 与 $1')} ${w(D2.one_person.cases.length)}个单人案例`)
-        :dq.includes(`${w(D2.one_person.cases.length)} one-person cases, ${D2.one_person.cases.map(id=>dqNames[id]).join(', ').replace(/, ([^,]+)$/,' and $1')}`),(page||'/')+': the data-quality card counts the one-person cases in a word and names them');
+      // 2026-11-06: eldBETA's case is scored whole, so the export's one-person cases are two (Damm and NeBULA).
+      const EC1=servedJson('eldbeta-cohort-update.json').placement.one_person_cases;
+      assert.deepEqual(EC1,['damm','nebula'],'data-quality card: the one-person cases of the eldBETA export');
+      assert.ok(zh?dq.includes(`${EC1.map(id=>dqNames[id]).join('、').replace(/、([^、]+)$/,' 与 $1')} ${w(EC1.length)}个单人案例`)
+        :dq.includes(`${w(EC1.length)} one-person cases, ${EC1.map(id=>dqNames[id]).join(', ').replace(/, ([^,]+)$/,' and $1')}`),(page||'/')+': the data-quality card counts the one-person cases in a word and names them');
+      assert.ok(dq.includes(zh?'eldBETA 全部被试':'every eldBETA participant'),(page||'/')+': the data-quality card says eldBETA is scored on every participant');
     }
   }
   // The transfer-coverage map, compact on the home page, full on the hub: cohort sizes and links only.
@@ -2608,7 +2704,12 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
     // (source-defined subject fields, not proven people), which the map loop holds as pins of nothing. The handwriting
     // analysis holds each of its five people out once while its switch releases it.
     'person:orthosis':[PSX.results['orthosis-64ch-classical'].cohort.people],
-    ...(HW_ON?{'person:handwriting':[PSX.results['handwriting-mask-aware'].cohort.people]}:{})};
+    ...(HW_ON?{'person:handwriting':[PSX.results['handwriting-mask-aware'].cohort.people]}:{}),
+    // 2026-11-06 (topics §8): the cohorts of the clinical, data-quality, pilot-panel, electrode-shift and SSVEP-held-out entries.
+    'person:iesseeg':[servedJson('clinical-iesseeg-update.json').cohort.people],'person:aseeg':[servedJson('clinical-aseeg-update.json').cohorts.eyes_closed.people],
+    'person:shin2022':[servedJson('data-quality-update.json').shin2022.scope.participants],'person:neurolm-eegmat':[servedJson('neurolm-eegmat-update.json').cohort.people],
+    'person:neurorvq':servedJson('neurorvq-update.json').blocks.map(b=>b.cohort.people).sort((a,b)=>b-a),'sensor:cap-shift':[servedJson('electrode-shift-update.json').cohort.people],
+    'context:held-out-frequencies':[servedJson('new-ssvep-frequencies-update.json').cohort.people],'dataset:beta-to-wearable':[servedJson('new-ssvep-frequencies-update.json').wearable.people]};
   for(const page of ['','zh/','topics/','zh/topics/']){
     const html=pageOf(page),table=html.slice(html.indexOf('<table class="tmap"'),html.indexOf('</table>',html.indexOf('<table class="tmap"')));
     assert.ok(table.length>500,(page||'/')+': the transfer-coverage map renders');
@@ -2635,7 +2736,7 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
     const keys=new Set([...table.matchAll(/<li data-map="([^"]+)">/g)].map(m=>m[1]));
     for(const key of Object.keys(mapPins)) assert.ok(keys.has(key),(page||'/')+': pinned map entry '+key+' must render');
     // An entry that changes two things at once says so in the compact map too.
-    for(const key of ['session:mobile-erp','context:mobile-erp','context:image-rate','person:dry-vs-wet','sensor:dry-vs-wet','person:mobile-ssvep',...(BINGO_ON?['context:bingo-language']:[])]){
+    for(const key of ['session:mobile-erp','context:mobile-erp','context:image-rate','person:dry-vs-wet','sensor:dry-vs-wet','person:mobile-ssvep','context:held-out-frequencies','dataset:beta-to-wearable',...(BINGO_ON?['context:bingo-language']:[])]){
       const li=table.slice(table.indexOf(`<li data-map="${key}">`),table.indexOf('</li>',table.indexOf(`<li data-map="${key}">`)));
       assert.match(li,/class="tmap-tag tmap-with">(?:also changes: |同时变化：)/,(page||'/')+' '+key+': names what else changes');
     }
@@ -3871,7 +3972,8 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // The note under the snapshot, and the lede: the count of what they point at.
     const added=home.slice(home.indexOf('<p class="matrix-added"'),home.indexOf('</p>',home.indexOf('<p class="matrix-added"')));
     assert.ok(added.includes(`data-release="${REL}"`)&&added.includes(label==='en'?`${matrix.length} further foundation encoders`:`另外 ${matrix.length} 个基础模型编码器`),label+': the snapshot note counts the v9 matrix rows');
-    assert.ok(added.includes(label==='en'?'They sit outside this snapshot.':'它们在这个快照之外。'),label+': the v9 rows sit outside the snapshot');
+    // Since 2026-11-06 the core matrix carries rows of its own beyond the released snapshot, so the note says matrix (core §6.1).
+    assert.ok(added.includes(label==='en'?'They sit outside the matrix.':'它们不在核心矩阵之内。'),label+': the v9 rows sit outside the matrix');
     // Follow-up review of 2026-10-05: the release log and data use count eleven models and sixteen checkpoints; the note
     // says what the 13 encoders are, from the export (the models evaluated in v9, the masking ablation's siblings).
     {const models=E.models.filter(m=>m.evaluated_in_v9).length,abl=F.models.filter(m=>m.panel==='masking ablation').length;
@@ -4082,7 +4184,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // On 2026-10-20 the methods hub gained its register line and every dataset page its register row link. On
     // 2026-10-28 the motor-imagery protocol page gained its figure-free pointer to the NeuroRVQ panel (D19), and the
     // methods hub's register line its new model count (the register's newest file).
-    const d=p==='methods/reve/'||p==='methods/labram/'?'2026-10-04':['protocols/mi-rest/','methods/'].includes(p)?'2026-10-28'
+    const d=R1106.has(p)?'2026-11-06':p==='methods/reve/'||p==='methods/labram/'?'2026-10-04':['protocols/mi-rest/','methods/'].includes(p)?'2026-10-28'
       :['datasets/eegmat/','datasets/eesm19/'].includes(p)?'2026-10-20':'2026-10-13';
     assert.ok(sitemap.includes(`<loc>https://bci.report/${p}</loc><lastmod>${d}</lastmod>`),'sitemap: '+p+' changed on '+d);}
 }
@@ -4239,7 +4341,8 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
       for(const [i,track] of [[0,'sleep-scalp'],[1,'beta-8ch']]){
         const T=MVPJ.tracks.find(t=>t.id===track),best=T.rows.find(r=>r.id===C.vs_published_rows.find(x=>x.protocol===track).best_non_foundation.row);
         const ov=T.rows.filter(r=>r.id!==best.id&&r.family!=='foundation'&&r.interval[0]<=best.interval[1]&&best.interval[0]<=r.interval[1]);
-        assert.ok(keys[i]&&keys[i].includes(zh?'点估计最高':'with the highest point estimate'),w+': '+track+' key names the reference row by its point estimate');
+        // PretrainingV9's vsLegend reads the row of experiments.json (the released file), since the core matrix now holds further rows (core §5.9).
+        assert.ok(keys[i]&&keys[i].includes(zh?'experiments.json 中点估计最高':'of experiments.json with the highest point estimate'),w+': '+track+' key names the reference row of experiments.json by its point estimate');
         if(ov.length) assert.ok(ov.every(r=>keys[i].includes(zh?`它的区间与 ${r.name} 的重叠`:`its interval overlaps ${r.name}’s`)),w+': '+track+' key says the reference row\'s interval overlaps '+ov.map(r=>r.name).join(', '));
         else assert.ok(!keys[i].includes(zh?'它的区间与':'its interval overlaps'),w+': '+track+' key claims an overlap the intervals do not have');
       }
@@ -4454,7 +4557,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // On 2026-10-20 the Questions hub gained two cards and model-adaptation its article line. On 2026-10-28
     // fewer-electrodes gained its figure-free pointer to the SSVEP page's card 11 (D24), and the Questions hub's
     // new-ssvep-frequencies card counts both follow-up releases and its data-quality card names the new cases.
-    const d=p==='topics/model-adaptation/'?'2026-10-20':['topics/fewer-electrodes/','topics/'].includes(p)?'2026-10-28':'2026-10-13';
+    const d=R1106.has(p)?'2026-11-06':p==='topics/model-adaptation/'?'2026-10-20':['topics/fewer-electrodes/','topics/'].includes(p)?'2026-10-28':'2026-10-13';
     assert.ok(sitemap.includes(`<loc>https://bci.report/${p}</loc><lastmod>${d}</lastmod>`),'sitemap: '+p+' changed on '+d);}
 }
 // --- 2026-10-05 review: the Markdown copies of the route-1 and v9 sections ---------------------------
@@ -4497,8 +4600,24 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
   for(const pfx of ['','zh/']){
     copyCarries(pfx+'topics/when-not-to-act/','reliable-decisions',pfx+'when-not-to-act');
     copyCarries(pfx+'topics/does-pretraining-help/','v9-encoders',pfx+'does-pretraining-help');
+    copyCarries(pfx+'topics/does-pretraining-help/','random-init-further',pfx+'does-pretraining-help random-initialization controls');
     copyCarries(pfx+'topics/fewer-electrodes/','v9-montage',pfx+'fewer-electrodes');
     for(const t of data.tracks) copyCarries(pfx+'protocols/'+t.id+'/','foundation-v9',pfx+'protocols/'+t.id);
+    // The core-matrix rows' recipes and paired differences (2026-11-06): a section is carried to the Markdown copy when it prints figures
+    // (#core-rows is mostly prose), and each table against an EEGNet cell carries the one-seed label once (D57).
+    const copyIfFigs=(path,id,where)=>{const h=readFileSync(new URL(path+'index.html',DIST),'utf8'),sec=sectionHtml(h,id);if(sec&&sec.includes('data-fig'))copyCarries(path,id,where);return sec;};
+    for(const t of data.tracks){
+      copyIfFigs(pfx+'protocols/'+t.id+'/','core-rows',pfx+'protocols/'+t.id+' core rows');
+      const sec=copyIfFigs(pfx+'protocols/'+t.id+'/','paired-differences',pfx+'protocols/'+t.id+' paired differences');
+      // One table per experiment and table value: on the BETA pages E1 and E2 each print their own table against EEGNet.
+      const tables=new Set(cm.contrasts.filter(c=>c.pages.includes('/protocols/'+t.id+'/')&&c.comparator_label).map(c=>c.experiment+'/'+c.table));
+      if(tables.size){
+        assert.ok(sec,pfx+'protocols/'+t.id+': #paired-differences renders');
+        const label=pfx?'对照为矩阵中单种子的 EEGNet 单元格；未包含训练方差':cm.comparator_labels.one_seed_eegnet;
+        assert.equal(decodeHtml(sec).split(label).length-1,tables.size,pfx+'protocols/'+t.id+': the one-seed EEGNet label once in each table against an EEGNet cell');
+      }
+    }
+    for(const slug of ['riemannian','xdawn']) for(const id of ['core-matrix-recipe','vs-eegnet']) copyIfFigs(pfx+'methods/'+slug+'/',id,pfx+'methods/'+slug+' '+id);
     // EEGPT's section on every protocol page (2026-10-13): its row's figures, its gaps, in order, as often as printed.
     for(const t of data.tracks) copyCarries(pfx+'protocols/'+t.id+'/','eegpt',pfx+'protocols/'+t.id+' EEGPT');
     // Route 2 (2026-10-07): every section of its question that prints a figure.
@@ -4564,7 +4683,8 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
   // controls and in-page jump links.
   const blockText=h=>h.replace(/<svg[\s\S]*?<\/svg>/g,' ').replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g,' ')
     .replace(/<span class="visually-hidden">[^<]*<\/span>/g,' ').replace(/<(button|select|label)\b[\s\S]*?<\/\1>/g,' ')
-    .replace(/<a href="#[^"]*"[^>]*>[\s\S]*?<\/a>/g,' ').replace(/<[^>]+>/g,' ');
+    .replace(/<a href="#[^"]*"[^>]*>([\s\S]*?)<\/a>/g,(m,inner)=>{const w=inner.replace(/<[^>]+>/g,'').trim();return !w||/[↓↑→←]$/.test(w)?' ':inner;}).replace(/<[^>]+>/g,' ');
+  // An in-page link inside running text keeps its words in the copy; a jump link ends in an arrow (build-agent-files.mjs).
   const FMX=JSON.parse(readFileSync(new URL('data/foundation-models-update.json',DIST),'utf8')).results['foundation-models-v9'];
   const RDX=JSON.parse(readFileSync(new URL('data/reliable-decisions-update.json',DIST),'utf8')).results['reliable-decisions'];
   const ZT=(()=>{const c={};vm.runInNewContext(stripTypeScriptTypes(readFileSync(new URL('../src/data/foundation-models-zh.ts',import.meta.url),'utf8'))
@@ -4656,8 +4776,9 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
   const frozenCells=FMX.frozen_probe.filter(c=>c.status==='complete').length;
   assert.ok(b4.people===b8.people&&fmMatrix+fmAbl===FMX.models.length&&frozenCells===126,'v9: BETA\'s people, the checkpoints and the frozen cells, from the export');
   const cardPinsMd={
-    'does-pretraining-help':{en:`${FMX.models.length} further checkpoints`,zh:`另外 ${FMX.models.length} 个检查点`},
-    'fewer-electrodes':{en:`BETA, ${b8.channels} and ${b4.channels} electrodes, ${b4.people} people`,zh:`BETA ${b8.channels} 与 ${b4.channels} 个电极，${b4.people} 名被试`},
+    'does-pretraining-help':{en:`${FMX.models.length+FC_SERVED.models.length+(FC_SERVED.quark_giant?1:0)} further checkpoints`,zh:`另外 ${FMX.models.length+FC_SERVED.models.length+(FC_SERVED.quark_giant?1:0)} 个检查点`},
+    // 2026-11-06: the simulated cap shift (#cap-shift, topics §8) closes the card.
+    'fewer-electrodes':{en:`BETA, ${b8.channels} and ${b4.channels} electrodes, ${b4.people} people · a simulated cap shift`,zh:`BETA ${b8.channels} 与 ${b4.channels} 个电极，${b4.people} 名被试 · 模拟电极帽偏移`},
     'when-not-to-act':{en:`reliable decisions, ${RDX.protocols['arithmetic-rest'].people} and ${RDX.protocols['beta-8ch'].people} people`,zh:`可靠的决策，${RDX.protocols['arithmetic-rest'].people} 与 ${RDX.protocols['beta-8ch'].people} 名被试`}};
   let mapEntries=0,cards=0;
   for(const pfx of ['','zh/']) for(const page of [pfx,pfx+'topics/']){const zh=pfx==='zh/';
@@ -4742,7 +4863,9 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     /^(?:zh\/)?topics\/fewer-electrodes\/index\.html#v9-montage$/,/^(?:zh\/)?(?:datasets|methods)\/[^/]+\/index\.html#g-[^#]*(?:reliable-decisions|foundation-v9|v9-adaptation)$/,
     /^(?:zh\/)?methods\/[^/]+\/index\.html#checkpoints$/,/^(?:zh\/)?(?:topics\/)?index\.html#tmap$/,/^(?:zh\/)?methods\/index\.html#model-card$/,
     // Route 2 (2026-10-07): its question's sections and its groups.
-    /^(?:zh\/)?topics\/shared-encoder\/index\.html#(?:motor-imagery|sleep|eesm19|secondary|methods-and-limits)$/,/^(?:zh\/)?(?:datasets|methods)\/[^/]+\/index\.html#g-[^#]*shared-encoder$/];
+    /^(?:zh\/)?topics\/shared-encoder\/index\.html#(?:motor-imagery|sleep|eesm19|secondary|methods-and-limits)$/,/^(?:zh\/)?(?:datasets|methods)\/[^/]+\/index\.html#g-[^#]*shared-encoder$/,
+    // 2026-11-06: the random-initialization controls print each fixed-readout pretrained value from its served v9 leaf (M41).
+    /^(?:zh\/)?topics\/does-pretraining-help\/index\.html#random-init-further$/];
   let located=0;
   for(const f of htmlPages){const html=readFileSync(new URL(f,DIST),'utf8');
     for(const m of html.matchAll(/data-fig="(?:foundation-models-|reliable-decisions-|shared-representation-)[^"]*"/g)){
@@ -5830,7 +5953,7 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
     // eegmat-ten-second.mjs). None holds a nested section. What is left is the pilot export's page, read below.
     const body=html.slice(html.indexOf('<main'),html.indexOf('<section class="cite-page"'));
     const panels=[...body.matchAll(/<section\b[^>]*\sdata-counted="false"[^>]*>[\s\S]*?<\/section>/g)].map(m=>m[0]);
-    assert.ok(panels.length>=3&&panels.some(s=>/\sid="neurolm-eegmat"/.test(s))&&panels.every(s=>!s.slice(1).includes('<section')),where+': the separate panels, NeuroLM\'s among them, each a section of its own');
+    assert.ok(panels.length>=(NSP_ON?4:3)&&panels.some(s=>/\sid="neurolm-eegmat"/.test(s))&&panels.some(s=>/\sid="nsp-components"/.test(s))===NSP_ON&&panels.every(s=>!s.slice(1).includes('<section')),where+': the separate panels, NeuroLM\'s among them (and the NSP panel exactly while its payload is released), each a section of its own');
     const panelReleases=panels.map(s=>{const r=s.match(/^<section\b[^>]*\sdata-release="([^"]+)"/);assert.ok(r,where+': a separate panel names its release');
       // Every figure in a panel is a leaf of one export, and that export is the panel's release.
       const files=[...new Set(figAttrs(s).map(a=>a.split('|')[0]))];
@@ -6139,7 +6262,8 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
     assert.deepEqual(nums,[C.people,...(BINGO_ON?[bg.cohort.source_fields]:[]),...(HW_ON?[hw.cohort.people]:[]),rf.cohort.nominal_folders,rf.cohort.clips],page+': the pilot card counts Orthosis\'s people, BINGO\'s fields and the handwriting analysis\'s people while each is released, and REFED\'s two folders with their clips');
     const map=el(h,/<table class="tmap"/,page);
     const keys=[...map.matchAll(/<li data-map="([^"]+)">[\s\S]*?<\/li>/g)].filter(m=>m[0].includes('pilot-studies')).map(m=>m[1]);
-    assert.deepEqual(keys,['person:orthosis',...(BINGO_ON?['person:bingo']:[]),...(HW_ON?['person:handwriting']:[]),...(BINGO_ON?['context:bingo-language']:[])],page+': the map\'s pilot entries');
+    assert.deepEqual(keys,['person:orthosis',...(BINGO_ON?['person:bingo']:[]),...(HW_ON?['person:handwriting']:[]),'person:neurolm-eegmat','person:neurorvq',...(BINGO_ON?['context:bingo-language']:[])],page+': the map\'s pilot entries');
+    for(const [k,anchor] of [['person:neurolm-eegmat','#neurolm-eegmat'],['person:neurorvq','#neurorvq']]) assert.ok(el(map,new RegExp(`<li data-map="${k}"`),page).includes('pilot-studies/'+anchor),page+': the '+k+' map entry links its panel');
     if(HW_ON) assert.ok(el(map,/<li data-map="person:handwriting"/,page).includes('pilot-studies/#handwriting'),page+': the handwriting map entry links its section');
     assert.ok(el(map,/<li data-map="person:orthosis"/,page).includes('pilot-studies/#orthosis'),page+': the Orthosis map entry links its section');
     for(const k of BINGO_ON?['person:bingo','context:bingo-language']:[]){const li=el(map,new RegExp(`<li data-map="${k}"`),page);
@@ -6148,7 +6272,7 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
   for(const pfx of ['','zh/']){
     const h=pageOf(pfx+'topics/does-pretraining-help/'),w=pfx+'topics/does-pretraining-help/';
     const body=h.slice(h.indexOf('<main'),h.indexOf('<nav class="topic-switcher"'));
-    assert.equal((body.match(/href="(?:\/zh)?\/topics\/pilot-studies\/[^"]*"/g)||[]).length,1,w+': one low-key pointer to the pilot studies (the switcher aside)');
+    assert.equal((body.match(/href="(?:\/zh)?\/topics\/pilot-studies\/[^"]*"/g)||[]).length,NSP_ON?2:1,w+': one low-key pointer to the pilot studies, and the NSP pointer while its panel is released (the switcher aside)');
     assert.ok(body.includes(`<p class="citation-note" data-pilot-pointer="true">`)&&body.includes(`href="/${pfx}topics/pilot-studies/#orthosis"`),w+': the pointer is a citation note to the Orthosis section');
     assert.ok(!h.includes('data-fig="'+PS)&&!h.slice(h.indexOf('<section class="cite-page"')).includes(PSX.release_id),w+': the pointer prints no figure and cites nothing of this release');
   }
@@ -6552,12 +6676,12 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
     for(const id of ['untrained-channel-embeddings','tsinghua-benchmark-context','shorter-than-pretraining','fixed-readout']) assert.ok(notes.includes(e(inLang(fnText(id),zh))),w+': '+id+' beside the row');
     for(const f of EGX.footnotes) assert.equal(count(body,e(inLang(f.text,zh))),['one-second-patch-grid','idle-run','source-rate'].includes(f.id)?0:1,w+': the footnote '+f.id+' at most once');
     assert.ok(html.includes(`href="/data/${EJ}" download`)&&html.includes(`href="/${prefix}releases/#${REL}"`),w+': EEGPT\'s JSON and release linked');
-    assert.doesNotMatch(visible(noOriginals(html.slice(html.indexOf('<main'),html.indexOf('<section class="cite-page"')))),apacheWeights,w+': the weights are never called Apache-2.0');
+    assert.doesNotMatch(visible(noOriginals(withoutSections(html.slice(html.indexOf('<main'),html.indexOf('<section class="cite-page"')),['cap-shift']))),apacheWeights,w+': the weights are never called Apache-2.0');
   }
   // The card on the home page and the Questions hub: three encoders, EEGPT named on sleep.
   for(const page of ['','zh/','topics/','zh/topics/']){
     const html=pageOf(page),zh=page.startsWith('zh/'),a=html.search(/<a class="topic-entry-card" href="(?:\/zh)?\/topics\/does-pretraining-help\/"/),card=html.slice(a,html.indexOf('</a>',a));
-    assert.ok(card.includes(zh?'三种编码器':'three encoders')&&card.includes('EEGPT'),(page||'/')+': the does-pretraining-help card counts three encoders and names EEGPT');
+    assert.ok(card.includes(zh?['','','','三','四','五','六','七','八','九'][3+RI_SERVED.encoders.length]+'种编码器':['','','','three','four','five','six','seven','eight','nine'][3+RI_SERVED.encoders.length]+' encoders')&&card.includes('EEGPT'),(page||'/')+': the does-pretraining-help card counts three encoders and names EEGPT');
   }
   // (5) The status, everywhere but the release log: no page says EEGPT's core-matrix scores are unpublished, and no page
   // shows the pilot-only status the directory carried before this release.
@@ -6719,8 +6843,213 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
     'topics/pilot-studies/','protocols/arithmetic-rest/','protocols/mi-rest/','protocols/p300-target/','topics/data-quality/','topics/beyond-scalp-eeg/','datasets/','datasets/kim2025-beta-range/',
     'datasets/register/','methods/','methods/register/','releases/','releases/archive/','api/'];
   const dated=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-10-28<\/lastmod>/g)].map(m=>m[1]);
-  assert.deepEqual([...dated].sort(),[...round.flatMap(p=>[p,'zh/'+p]),'data-use/'].sort(),'sitemap: exactly the pages the 2026-10-28 round changed carry its date');
+  assert.deepEqual([...dated].sort(),[...round.filter(p=>!R1106.has(p)).flatMap(p=>[p,'zh/'+p]),...(R1106.has('data-use/')?[]:['data-use/'])].sort(),'sitemap: exactly the pages the 2026-10-28 round changed, and the 2026-11-06 round did not change again, carry its date');
   console.log(`PASS: 2026-10-28 — five releases recorded with their manifests, the register release heading the day; the SSVEP multiplicity sentence computed from its export in both languages, once, the earlier sentence gone; /data-use/'s four sections in release order with their releases, rights sentences and not-published lists, ${Object.keys(SC.rights.datasets).length+Object.keys(NR.rights.datasets).length+1+DC.cases.length} rights rows as their exports state them, the model terms part by part with no weights distributed, MIND's ${DC.mind2026.rights.terms.statements.length} licence statements side by side, Damm's licence as stated, the ethics and consent quotes; NeBULA's figure-free related line on beyond-scalp-eeg in both languages; ${dated.length} sitemap entries dated 2026-10-28, exactly the round's pages.`);
+}
+// Spelled in parts, so this file carries none of the tokens it refuses.
+const MACHINE_WORD=new RegExp('work'+'station','i');
+// --- 2026-11-06: no machine word in anything new (M32) --------------------------------------------------------------------
+// The payloads of the round and the sections that print them say "Local Ubuntu" or "Apple M5" where they name a backend, never
+// the machine's role. Read here, so a page that adds a section is held too.
+{
+  const secOf=(h,id)=>{const a=h.search(new RegExp(`<section\\b[^>]*\\sid="${id}"`));return a<0?'':h.slice(a,h.indexOf('</section>',a));};
+  for(const f of ['core-matrix-20261106.json','logpower-ridge-update.json','signal-jepa-eegsimpleconv-update.json','foundation-checkpoints-update.json','random-init-controls-update.json',
+                  'nsp-components-update.json','electrode-shift-update.json','eldbeta-cohort-update.json','clinical-aseeg-update.json','open-register-20261106.json'].filter(f=>existsSync(new URL('data/'+f,DIST))))
+    assert.doesNotMatch(readFileSync(new URL('data/'+f,DIST),'utf8'),MACHINE_WORD,'data/'+f+': no machine word');
+  const newSections=[...data.tracks.map(t=>['protocols/'+t.id+'/',['core-rows','paired-differences','logpower-ridge','more-checkpoints','signal-jepa-eegsimpleconv']]),
+    ['methods/riemannian/',['core-matrix-recipe']],['methods/xdawn/',['core-matrix-recipe']],['methods/labram/',['labram-at-scale']],['methods/reve/',['reve-small']],
+    ['topics/does-pretraining-help/',['more-checkpoints','random-init-further']],['topics/pilot-studies/',['nsp-components']],['topics/fewer-electrodes/',['cap-shift']],
+    ['topics/clinical-groups/',['aseeg']],['topics/data-quality/',['eldbeta']],
+    ['data-use/',['sources-core-matrix','sources-foundation-checkpoints','sources-nsp-components','sources-log-band-power-ridge','sources-signal-jepa-eegsimpleconv']]];
+  let scanned=0;
+  for(const [path,ids] of newSections) for(const pfx of ['','zh/']){
+    const f=pfx+path+'index.html';if(!existsSync(new URL(f,DIST)))continue;const h=readFileSync(new URL(f,DIST),'utf8');
+    for(const id of ids){const sec=secOf(h,id);if(sec){scanned++;assert.doesNotMatch(sec,MACHINE_WORD,f+' #'+id+': no machine word');}}
+  }
+  assert.ok(scanned>0,'machine-word scan: at least one new section was read');
+}
+// --- 2026-11-06: ten releases on one day — what this file reads itself ---------------------------------------------------
+// Owner decisions D36–D64. Each section of the round carries its own module in scripts/checks/ (core-matrix, logpower-ridge,
+// signal-jepa-eegsimpleconv, beside-notes, foundation-checkpoints, random-init-controls, nsp-components, nsp-guard,
+// electrode-shift, clinical-aseeg, round-ties), run below. Read here, across pages: (1) /data-use/'s sections of the day in
+// release order, each with its release link, its rights sentence and every item of its not-published list (Signal-JEPA and
+// NSP only while served; the random-initialization paragraph always); (2) every release of the day on the archive with its
+// review manifest, in both languages, the register release heading the day; (3) the sitemap's exact 2026-11-06 set; (4)
+// eldBETA's hold resolved and linked from nowhere; (5) the day's corrections, landing on built anchors; (6) the two article
+// lines (S7); (7) the in-sections dataset rows (S6); (8) Quark-G present, its step stated with the probe's width in every
+// sentence that prints it, never beside a C1-avg or C2-avg figure, and no not-run sentence; (9) REVE Small's text only while
+// it is in the file; (10) the one-seed EEGNet label once in every table against an EEGNet cell; (11) the new idle rows with
+// the cohort of four and no count of people meeting a criterion (D58); (12) G2 and G4; (13) the released EEGPT link unchanged;
+// (14) the register release's NSP clause, and no checkpoint claim in any entry of the day (M24); (15) no provisional register.
+{
+  const J=f=>JSON.parse(readFileSync(new URL('data/'+f,DIST),'utf8'));
+  const vis=h=>decodeHtml(h.replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
+  const spanEnd=(h,at)=>{const tag=h.slice(at+1).match(/^\w+/)[0],re=new RegExp(`<${tag}\\b|</${tag}>`,'g');re.lastIndex=at;let d=0,m;
+    while((m=re.exec(h))){d+=m[0].startsWith('</')?-1:1;if(!d)return m.index+m[0].length;}return h.length;};
+  const el=(h,sel,where)=>{const a=h.search(sel);assert.ok(a>=0,where+': '+sel+' renders');return h.slice(a,spanEnd(h,a));};
+  const elAll=(h,sel)=>{const out=[];let at=0;for(;;){const i=h.slice(at).search(sel);if(i<0)return out;const a=at+i,b=spanEnd(h,a);out.push(h.slice(a,b));at=a+1;}};
+  const lowerFirst=s=>s[0].toLowerCase()+s.slice(1);
+  const CM=J('core-matrix-20261106.json'),LP=J('logpower-ridge-update.json'),FC=FC_SERVED,RI=RI_SERVED,ES=J('electrode-shift-update.json'),
+    EB=J('eldbeta-cohort-update.json'),AS=J('clinical-aseeg-update.json'),REG=J('open-register-20261106.json');
+  const SJ=SJ_ON?J('signal-jepa-eegsimpleconv-update.json'):null,NSP=NSP_ON?NSP_SERVED:null;
+  const DAY=[REG,CM,LP,...(SJ?[SJ]:[]),FC,RI,...(NSP?[NSP]:[]),ES,EB,AS];
+  // (15) The committed check refuses a provisional register, with no switch (M37).
+  for(const f of readdirSync(new URL('data/',DIST)).filter(f=>/^open-register-\d{8}\.json$/.test(f))) assert.notEqual(J(f).status,'provisional','data/'+f+': a provisional register');
+  assert.equal(REG.status,'frozen','open-register-20261106.json: frozen');
+  // (1) /data-use/ (English only).
+  {const du=pageOf('data-use/'),ids=[...du.matchAll(/<section\b[^>]*\sid="([^"]+)"/g)].map(m=>m[1]);
+    const want=[['sources-core-matrix',CM],['sources-logpower-ridge',LP],...(SJ?[['sources-signal-jepa-eegsimpleconv',SJ]]:[]),['sources-foundation-checkpoints',FC],
+      ...(NSP?[['sources-nsp-components',NSP]]:[]),['sources-electrode-shift',ES],['sources-eldbeta-cohort',EB],['sources-clinical-aseeg',AS]];
+    const from=ids.indexOf('sources-dataset-checks'),to=ids.indexOf('register');
+    assert.deepEqual(ids.slice(from+1,to),want.map(([id])=>id),'data-use: the 2026-11-06 sections in release order, after #sources-dataset-checks and before #register');
+    assert.equal(ids.includes('sources-signal-jepa-eegsimpleconv'),!!SJ,'data-use: the Signal-JEPA section exactly while its file is served');
+    assert.equal(ids.includes('sources-nsp-components'),!!NSP,'data-use: the NSP section exactly while its file is served');
+    const carries=(h,X,where)=>{const v=vis(h);
+      assert.ok(h.includes(`href="/releases/#${X.release_id}"`),where+': links its release /releases/#'+X.release_id);
+      if(typeof X.release_record?.rights==='string') assert.ok(v.includes(vis(X.release_record.rights)),where+': prints its rights sentence');
+      for(const item of X.not_published){const t=item.replace(/\.$/,'');assert.ok(v.includes(vis(t))||v.includes(vis(lowerFirst(t))),where+': prints the not-published item "'+item.slice(0,50)+'…"');}};
+    for(const [id,X] of want){const sec=el(du,new RegExp(`<section\\b[^>]*\\sid="${id}"`),'data-use #'+id);
+      carries(id==='sources-foundation-checkpoints'?sec.replace(el(sec,/<p\b[^>]*\sid="random-init-further"/,'data-use'),''):sec,X,'data-use #'+id);
+      assert.ok(!/<table\b/.test(sec)||(sec.match(/<table\b/g).length===(sec.match(/<thead\b/g)||[]).length),'data-use #'+id+': every table has a <thead>');
+      assert.doesNotMatch(sec,/\sstyle="|\son[a-z]+="|<script\b/,'data-use #'+id+': no inline style, handler or script');
+      for(const s of vis(sec).split(/(?<=[.;])\s+/)) assert.ok(!(/EEGPT/.test(s)&&/Apache/.test(s)),'data-use #'+id+': no Apache beside EEGPT');}
+    carries(el(du,/<p\b[^>]*\sid="random-init-further"/,'data-use'),RI,'data-use #random-init-further');
+    const rules=vis(el(du,/<[a-z]+\b[^>]*\sid="register-rules"/,'data-use'));
+    assert.ok(rules.includes('Repository ids and usernames appear in a row’s text; a row never links to a repository or to an uploader’s page, and a Hugging Face row links its name to a Hub search for that name; no id or username becomes an anchor;'),'data-use: the register rule as reworded (S8)');
+    assert.ok(!rules.includes('appear in a row’s text, never in a link or an anchor'),'data-use: the earlier register rule is gone');}
+  // (2) The archive and the index, both languages; the register release heads the day (the version CITATION.cff cites).
+  for(const prefix of ['','zh/']){
+    for(const X of DAY) assert.ok(recorded(prefix,X.release_id,X.provenance.manifest_sha256),prefix+RECORD+': '+X.release_id+' and its review manifest');
+    const day=[...pageOf(prefix+RECORD).matchAll(/<article class="release-entry" id="([^"]+)"/g)].map(m=>m[1]).filter(id=>id.endsWith('-20261106'));
+    assert.deepEqual([...day].sort(),DAY.map(X=>X.release_id).sort(),prefix+RECORD+': '+DAY.length+' releases on 2026-11-06 (Signal-JEPA and NSP while served)');
+    assert.equal(day[0],REG.release_id,prefix+RECORD+': the register release heads the day');}
+  assert.match(readFileSync(new URL('../../CITATION.cff',import.meta.url),'utf8'),new RegExp('^version: "'+REG.release_id+'"$','m'),'CITATION.cff cites the register release of the day');
+  // (3) The sitemap: exactly the round's pages carry 2026-11-06 (data use English only), every new method page among them.
+  {const dated=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-06<\/lastmod>/g)].map(m=>m[1]);
+    assert.deepEqual([...dated].sort(),ROUND_1106.flatMap(p=>p==='data-use/'?[p]:[p,'zh/'+p]).sort(),'sitemap: exactly the pages of the 2026-11-06 round carry its date');
+    for(const p of ['methods/riemannian/','methods/xdawn/']) assert.ok(dated.includes(p)&&dated.includes('zh/'+p),'sitemap: '+p+' dated 2026-11-06');}
+  // (4) eldBETA's hold: resolved on 2026-11-06, in the resolved list, and linked from no page, copy, llms file or feed.
+  for(const [prefix,date] of [['','6 November 2026'],['zh/','2026 年 11 月 6 日']]){
+    const rel=pageOf(prefix+'releases/'),done=el(rel,/<details class="holds-resolved"/,prefix+'releases/');
+    const row=el(done,/<tr id="hold-eldbeta-one-participant-score"/,prefix+'releases/ resolved holds');
+    assert.ok(vis(row).includes(date),prefix+'releases/: eldBETA\'s hold resolved on 2026-11-06');
+    assert.equal(rel.split('id="hold-eldbeta-one-participant-score"').length-1,1,prefix+'releases/: eldBETA\'s hold listed once, as resolved');}
+  for(const f of distFiles.filter(f=>/\.(?:html|md|txt|xml)$/.test(f))) assert.ok(!readFileSync(new URL(f,DIST),'utf8').includes('#hold-eldbeta-one-participant-score'),f+': links eldBETA\'s resolved hold');
+  // (5) The day's corrections (M8): the recording order always, Signal-JEPA's directory note while its file is served; each
+  // before the holds, each landing on a built anchor.
+  for(const prefix of ['','zh/']){
+    const rel=pageOf(prefix+'releases/'),corr=el(rel,/<section\b[^>]*\sid="corrections"/,prefix+'releases/');
+    assert.ok(rel.indexOf('id="corrections"')<rel.indexOf('id="holds"'),prefix+'releases/: the corrections before the holds');
+    const rows=elAll(corr,/<tr\b/).filter(r=>r.includes('datetime="2026-11-06"'));
+    const hrefs=rows.map(r=>(r.match(/href="([^"]+)"/)||[])[1]);
+    assert.deepEqual(hrefs,[`/${prefix}protocols/arithmetic-rest/#recording-order`,...(SJ?[`/${prefix}protocols/mi-rest/#signal-jepa-eegsimpleconv`]:[])],prefix+'releases/: the corrections of 2026-11-06');
+    for(const h of hrefs){const [path,id]=h.slice(1).split('#');assert.ok(pageOf(path).includes(`id="${id}"`),prefix+'releases/: the correction lands on '+h);}}
+  // (6) The article lines (S7): one each, last in its section, linking the address site.ts lists, printing no digit.
+  {const siteTs=readFileSync(new URL('../src/data/site.ts',import.meta.url),'utf8');
+    const urlOf=id=>siteTs.match(new RegExp(`id: '${id}'[\\s\\S]*?url: '([^']+)'`))[1];
+    for(const [path,id,article] of [['topics/new-ssvep-frequencies/','nsf-article','can-ai-improve-a-20-year-old-brain-decoder'],['datasets/register/','register-article','what-we-found-listing-the-eeg-datasets-on-hugging-face']])
+      for(const prefix of ['','zh/']){const h=pageOf(prefix+path),where=prefix+path+' #'+id;
+        assert.equal(h.split(`id="${id}"`).length-1,1,where+': one line');
+        const line=el(h,new RegExp(`<p\\b[^>]*\\sid="${id}"`),where),after=h.slice(h.indexOf(line)+line.length);
+        assert.match(after,/^\s*<\/section>/,where+': last in its section');
+        assert.ok(line.includes(`href="${urlOf(article)}"`),where+': links the article site.ts lists');
+        assert.doesNotMatch(vis(line),/\d/,where+': no digit');}}
+  // (7) The datasets whose results sit in a section of a question page (S6): four rows linking built anchors, no figure.
+  for(const prefix of ['','zh/']){const h=pageOf(prefix+'datasets/');
+    const rows=elAll(h,/<tr data-section-dataset="/);
+    assert.deepEqual(rows.map(r=>r.match(/data-section-dataset="([^"]+)"/)[1]),['iesseeg','mind2026','eldbeta','aseeg'],prefix+'datasets/: the in-sections rows');
+    for(const r of rows){assert.doesNotMatch(r,/data-fig=/,prefix+'datasets/: an in-sections row prints no figure');
+      const href=[...r.matchAll(/href="(\/[^"#]*)#([^"]+)"/g)];assert.equal(href.length,1,prefix+'datasets/: an in-sections row links one section');
+      assert.ok(pageOf(href[0][1].slice(1)).includes(`id="${href[0][2]}"`),prefix+'datasets/: '+href[0][1]+'#'+href[0][2]+' is built');}}
+  // (8) Quark-G: eight cells on the topic page and one row on each protocol page; seven C4 rows under a group row carrying
+  // the probe's width; the C4-avg paragraph once, the width clause right after its figures; no not-run sentence anywhere;
+  // every sentence that prints a C4 figure carries the width clause and no C1-avg or C2-avg figure.
+  {const q=FC.quark_giant,FCF='foundation-checkpoints-update.json';
+    const C4V=new Set([...q.per_protocol.flatMap(r=>[r.difference,...r.interval_95]),q.step.difference,...q.step.interval_95,
+      ...Object.values(q.device_note).filter(v=>typeof v==='number')].map(String));
+    const C12V=new Set(FC.ladder.primary.filter(s=>s.id==='C1-avg'||s.id==='C2-avg').flatMap(s=>[s.difference,...s.interval_95]).map(String));
+    const WIDTH=/800 to 1600|从 800 增至 1600/;
+    const topic=pfx=>pageOf(pfx+'topics/does-pretraining-help/');
+    for(const pfx of ['','zh/']){const t=topic(pfx),where=pfx+'topics/does-pretraining-help/';
+      assert.equal(t.split('data-fc-cell="quark-giant|').length-1,q.cells.length,where+': Quark-G\'s eight cells');
+      assert.equal(t.split('data-fc-step="C4|').length-1,q.per_protocol.length,where+': seven C4 rows');
+      const steps=el(t,/<table class="fc-results" data-fc-table="steps"/,where),groups=elAll(steps,/<tr class="fc-group"/);
+      assert.ok(groups.length&&WIDTH.test(vis(groups.at(-1)))&&steps.indexOf(groups.at(-1))<steps.indexOf('data-fc-step="C4|'),where+': the C4 rows sit under a group row with the probe\'s width');
+      assert.equal(t.split('id="fc-quark-g-step"').length-1,1,where+': the C4-avg paragraph once');
+      const step=el(t,/<p\b[^>]*\sid="fc-quark-g-step"/,where),stepFig=`data-fig="${FCF}|pp2|${q.step.difference}"`;
+      assert.ok(step.includes(stepFig)&&WIDTH.test(vis(step.slice(step.lastIndexOf(`${q.step.interval_95[1]}"`)))),where+': the C4-avg figures, then the width clause');
+      for(const p of q.cells.map(c=>c.protocol)) assert.equal(pageOf(pfx+'protocols/'+p+'/').split('data-fc-row="quark-giant"').length-1,1,pfx+'protocols/'+p+'/: one Quark-G row');}
+    const NOT_RUN=/Quark-G (?:was|is) not run|Quark-G 未运行|没有运行 Quark-G|C4 not computed/i;
+    for(const f of distFiles.filter(f=>/\.(?:html|md|txt|xml|json)$/.test(f))) assert.doesNotMatch(readFileSync(new URL(f,DIST),'utf8'),NOT_RUN,f+': a Quark-G not-run sentence');
+    const sentences=s=>s.split(/(?<=[.。!?])\s+(?=[A-Z“"(\[⟦])|(?<=[。！？])/);
+    let c4Sentences=0;
+    for(const f of htmlPages){const h=readFileSync(new URL(f,DIST),'utf8');if(!h.includes(FCF))continue;
+      for(const m of h.matchAll(/<(p|li|caption|figcaption)\b[^>]*>([\s\S]*?)<\/\1>/g)){
+        const marked=vis(m[2].replace(new RegExp(`<span data-fig="${FCF.replace(/\./g,'\\.')}\\|[^|"]+\\|([^"]+)"[^>]*>[\\s\\S]*?<\\/span>`,'g'),(_,raw)=>C4V.has(raw)?' ⟦C4⟧ ':C12V.has(raw)?' ⟦C12⟧ ':' ⟦fig⟧ '));
+        for(const s of sentences(marked)) if(s.includes('⟦C4⟧')){c4Sentences++;
+          assert.match(s,WIDTH,f+': a sentence with a C4 figure carries the probe\'s width ("'+s.slice(0,120)+'")');
+          assert.ok(!s.includes('⟦C12⟧'),f+': a C4 figure shares a sentence with a C1-avg or C2-avg figure');}}}
+    assert.ok(c4Sentences>=2,'Quark-G: the sentences that print a C4 figure were read ('+c4Sentences+')');
+    // The release entries, the feed and the llms files print the step as text: every sentence with it carries the width.
+    const printed=[...topic('').matchAll(new RegExp(`data-fig="${FCF.replace(/\./g,'\\.')}\\|pp2\\|${String(q.step.difference).replace(/[.-]/g,'\\$&')}"[^>]*>([^<]+)<`,'g'))].map(m=>decodeHtml(m[1]))[0];
+    assert.ok(printed,'Quark-G: the step as the topic page prints it');
+    const texts=[];
+    for(const prefix of ['','zh/']){const e=recordEntry(prefix,FC.release_id);texts.push([prefix+RECORD+' #'+FC.release_id,vis(e)]);
+      const li=el(pageOf(prefix+'releases/'),new RegExp(`<li id="${FC.release_id}"`),prefix+'releases/');texts.push([prefix+'releases/ #'+FC.release_id,vis(li)]);}
+    {const xml=readFileSync(new URL('releases.xml',DIST),'utf8');for(const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) if(m[1].includes('-20261106 '))texts.push(['releases.xml',vis(decodeHtml(m[1]))]);}
+    for(const f of distFiles.filter(f=>/^llms.*\.txt$/.test(f))) for(const p of readFileSync(new URL(f,DIST),'utf8').split(/\n\s*\n/)) if(p.includes('Quark-G'))texts.push([f,p.replace(/\s+/g,' ')]);
+    let stepTexts=0;
+    for(const [where,t] of texts) for(const s of t.split(/(?<=[.。])\s+(?=[A-Z“"(])|(?<=。)/)) if(s.includes(printed)){stepTexts++;assert.match(s,WIDTH,where+': the Quark-G step carries the probe\'s width ("'+s.slice(0,120)+'")');}
+    assert.ok(stepTexts>=2,'Quark-G: the step read in the release entries ('+stepTexts+')');}
+  // (9) REVE Small: its text, its method section and its R4 cite only while the file carries it (M26).
+  for(const pfx of ['','zh/']){const reve=pageOf(pfx+'methods/reve/'),t=pageOf(pfx+'topics/does-pretraining-help/');
+    assert.equal(reve.includes('id="reve-small"'),FC_REVE_SMALL,pfx+'methods/reve/: #reve-small exactly while REVE Small is in the file');
+    if(!FC_REVE_SMALL){assert.doesNotMatch(t,/REVE Small/,pfx+'topics/does-pretraining-help/: no REVE Small text');
+      for(const p of FC.placement.protocol_pages) assert.doesNotMatch(pageOf(pfx+p.slice(1)),/REVE Small/,pfx+p+': no REVE Small text');}}
+  // (10) The one-seed EEGNet label (D57), once in every table against an EEGNet cell: the protocol pages and the two method
+  // pages' core tables, the Signal-JEPA section while served, and the idle difference table.
+  {const LABEL={en:CM.comparator_labels.one_seed_eegnet,zh:'对照为矩阵中单种子的 EEGNet 单元格；未包含训练方差'};let tables=0;
+    for(const pfx of ['','zh/']){const label=LABEL[pfx?'zh':'en'];
+      const pages=[...CM.tracks.map(t=>'protocols/'+t.id+'/'),'methods/riemannian/','methods/xdawn/'];
+      for(const p of pages) for(const tb of elAll(pageOf(pfx+p),/<table class="core-contrasts"/)) if(/data-table="(?:[^"]*\/)?vs-eegnet"/.test(tb)){tables++;
+        assert.equal(decodeHtml(tb).split(label).length-1,1,pfx+p+': the one-seed EEGNet label once in '+tb.match(/<table[^>]*>/)[0]);}
+      if(SJ) for(const p of SJ.placement.pages){const sec=el(pageOf(pfx+p.slice(1)),/<section\b[^>]*\sid="signal-jepa-eegsimpleconv"/,pfx+p);
+        for(const tb of elAll(sec,/<table\b/)){tables++;assert.equal(decodeHtml(tb).split(label).length-1,1,pfx+p+' #signal-jepa-eegsimpleconv: the one-seed EEGNet label once in each table');}}
+      const idle=el(pageOf(pfx+'protocols/idle/'),/<table class="idle-differences"/,pfx+'protocols/idle/');tables++;
+      assert.equal(decodeHtml(idle).split(label).length-1,1,pfx+'protocols/idle/: the one-seed EEGNet label once in the idle difference table');}
+    assert.ok(tables>=10,'the tables against EEGNet cells were read ('+tables+')');}
+  // (11) The new idle rows: the cohort of four as a protocol fact (D58), no count of people meeting a criterion.
+  {const idle=CM.tracks.find(t=>t.id==='idle');
+    for(const r of idle.rows) assert.ok(r.subjects===4&&r.abstain===null,'core-matrix: idle row '+r.method+' has n = 4 and no abstain count');
+    for(const pfx of ['','zh/']){const h=pageOf(pfx+'protocols/idle/'),rows=elAll(h,/<tr data-row="[^"]+" data-release="core-matrix-update-20261106"/);
+      assert.equal(rows.length,idle.rows.length,pfx+'protocols/idle/: the added rows');
+      for(const r of rows){const td=[...r.matchAll(/<td>([\s\S]*?)<\/td>/g)].map(m=>vis(m[1]));assert.equal(td.at(-2),'4',pfx+'protocols/idle/: an added row prints n = 4');assert.equal(td.at(-1),'—',pfx+'protocols/idle/: an added row ends on a dash');}
+      assert.ok(el(h,/<section\b[^>]*\sid="core-rows"/,pfx+'protocols/idle/').includes('data-abstain="empty"'),pfx+'protocols/idle/: the abstain count left empty, as D58 words it');}}
+  // (12) G2: #cap-shift prints no interval of the original FBCCA arm (either recipe); the BETA pages name E1's recipe.
+  // G4: no E8 section prints a figure of foundation-models-update.json; E3's pretrained cells print from its served leaf.
+  {const fb=CM.tracks.find(t=>t.id==='beta-8ch').rows.find(r=>r.method==='fbcca'),orig=ES.arms.find(a=>a.method==='fbcca'&&a.condition==='ORIG'&&a.window_s===2&&a.variant==='deployed');
+    const bounds=new Set([...fb.interval_95_pct,...orig.interval95_pct].map(String));
+    for(const pfx of ['','zh/']){const sec=el(pageOf(pfx+'topics/fewer-electrodes/'),/<section\b[^>]*\sid="cap-shift"/,pfx+'topics/fewer-electrodes/');
+      for(const m of sec.matchAll(/data-fig="[^|"]+\|[^|"]+\|([^"]+)"/g)) assert.ok(!bounds.has(m[1]),pfx+'topics/fewer-electrodes/ #cap-shift: an interval bound of the original FBCCA arm');
+      for(const p of ['beta-8ch','beta-4ch']){const h=pageOf(pfx+'protocols/'+p+'/'),rec=[...h.matchAll(/<dd\b[^>]*data-interval-recipe[^>]*>([\s\S]*?)<\/dd>/g)].map(m=>vis(m[1]));
+        assert.ok(rec.length&&rec.every(r=>/10,000/.test(r))&&(pfx||rec.includes(fb.interval_method)),pfx+'protocols/'+p+'/: E1\'s interval recipe named');}
+      for(const p of LP.placement.pages){const sec=el(pageOf(pfx+p.slice(1)),/<section\b[^>]*\sid="logpower-ridge"/,pfx+p);
+        assert.ok(!sec.includes('data-fig="foundation-models-update.json'),pfx+p+' #logpower-ridge: no figure of foundation-models-update.json');}
+      assert.ok(!el(pageOf(pfx+'methods/'),/<section\b[^>]*\sid="log-band-power-ridge"/,pfx+'methods/').includes('data-fig="foundation-models-update.json'),pfx+'methods/ #log-band-power-ridge: no figure of foundation-models-update.json');
+      const ri=el(pageOf(pfx+'topics/does-pretraining-help/'),/<section\b[^>]*\sid="random-init-further"/,pfx+'topics/does-pretraining-help/');
+      for(const c of RI.contrasts.filter(c=>c.readout==='fixed')) assert.ok(new RegExp(`data-fig="foundation-models-update\\.json\\|[^|"]+\\|${String(c.pretrained).replace(/\./g,'\\.')}"`).test(ri),pfx+'#random-init-further: '+c.encoder+' on '+c.protocol+' prints its pretrained value from foundation-models-update.json');}}
+  // (13) The released EEGPT link, byte for byte, where it was (M34).
+  {const link='https://openreview.net/forum?id=XNiFuoqTuD';
+    for(const f of ['topics/pilot-studies/index.html','zh/topics/pilot-studies/index.html','topics/pilot-studies/index.md','zh/topics/pilot-studies/index.md','data-use/index.html','llms-full.txt'])
+      assert.ok(readFileSync(new URL(f,DIST),'utf8').includes(link),f+': the released EEGPT link');}
+  // (14) M24: the register release states NSP's step with the clause the plan gives; no entry of the day claims a checkpoint
+  // was never released.
+  {const CLAIM=/no released checkpoint|never released|没有发布的检查点|从未发布/i;
+    for(const [prefix,clause] of [['','NSP is at step 3, with no checkpoint found in the sources checked'],['zh/','NSP 位于第 3 步，在核查过的来源中没有找到检查点']]){
+      assert.ok(vis(recordEntry(prefix,REG.release_id)).includes(clause),prefix+RECORD+': the register release\'s NSP clause (M24)');
+      for(const X of DAY){assert.doesNotMatch(vis(recordEntry(prefix,X.release_id)),CLAIM,prefix+RECORD+' #'+X.release_id+': a checkpoint claim (M24)');
+        assert.doesNotMatch(vis(el(pageOf(prefix+'releases/'),new RegExp(`<li id="${X.release_id}"`),prefix+'releases/')),CLAIM,prefix+'releases/ #'+X.release_id+': a checkpoint claim (M24)');}}}
+  console.log(`PASS: 2026-11-06 — ${DAY.length} releases recorded with their manifests, the register release heading the day; /data-use/'s sections in release order with their releases, rights and not-published items; the sitemap's 2026-11-06 set; eldBETA's hold resolved and linked from nowhere; the day's corrections on built anchors; the article lines and the in-sections rows; Quark-G's cells, C4 rows and step with the probe's width, never beside C1-avg or C2-avg; REVE Small ${FC_REVE_SMALL?'present':'absent'}; the one-seed EEGNet label once per table; the idle rows' n = 4 and no criterion count; G2 and G4; the EEGPT link; the M24 clause; no provisional register.`);
 }
 // The 2026-10-20 release's pages each carry their own check module (scripts/checks/), run here against the same build.
 for(const f of readdirSync(new URL('./checks/',import.meta.url)).filter(f=>f.endsWith('.mjs')).sort()){

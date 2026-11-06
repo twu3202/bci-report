@@ -7,34 +7,28 @@ independent review, and the site never computes a score of its own.
 
 ## Page structure
 
-1. **Coverage matrix** (`#overview`) — every method against every protocol, all
-   39 comparisons on the opening screen, server-rendered with no JavaScript.
-   Bars are scaled against each protocol's own chance level, so they read down a
+1. **Coverage matrix** (`#overview`) — every method against every protocol,
+   14 methods on eight protocols and 69 comparisons on the opening screen,
+   server-rendered with no JavaScript; cells that do not apply to a protocol are
+   marked apart from cells not run. Bars are scaled against each protocol's own chance level, so they read down a
    column and not across one. No total column and no overall rank: the release
    deliberately has no cross-task score.
 2. **Per-protocol panel** (`#benchmarks`) — all eight protocols as tabs, each
    with its cohort, electrode layout, training budget, source terms, limitations,
    chart and per-protocol CSV.
 3. Model directory, dataset register, field notes and method notes.
-4. **Deployment questions** (`/topics/`) — four static, question-led views over
-   82 additional aggregate measurements: dry versus wet sensor transfer, motion,
-   calibration budget and matched pretraining controls. These conditions do not
-   enter the stable 39-comparison matrix and are never collapsed into an overall
-   rank. The byte-identical public download is
-   `public/data/deployment-topics.json`. Later topics read their own reviewed
-   export (`evidence-update.json`, `clinical-update.json`); each batch has its
-   own manifest in `research/publication_review_*`.
+4. **Questions** (`/topics/`) — seventeen question pages, each reading its own
+   reviewed export(s) in `src/data/`, with a byte-identical download in
+   `public/data/`; each batch has its own manifest and export audit in
+   `research/publication_review_*`.
 5. **When not to act** (`/topics/when-not-to-act/`) — the idle protocol read
-   with command detection and false activation together, followed by the
-   decision-model research roadmap. The roadmap lives in
-   `src/data/decision-research.ts` with its status fixed at `proposal` /
-   `not_run`; `check-workbench.mjs` fails if a figure or completed-work wording
-   appears in it. It has no result and no download of its own.
-6. **Releases** (`/releases/`) — every reviewed batch, the pages it added, its
-   notes, and each download with the SHA-256 of the served bytes, computed at
-   build time. The holds register (`src/data/releases.ts`) is the single source
-   for the home page's open holds. The same log is an Atom feed at
-   `/releases.xml` (`src/pages/releases.xml.ts`), linked from every page's head.
+   with command detection and false activation together, and the decision-model
+   roadmap, whose three routes have run (`src/data/decision-research.ts` keeps
+   each route's status; `/jev-style/` gathers them).
+6. **Releases** (`/releases/`, `/releases/archive/`) — the index shows the three
+   newest release days and one line per earlier release, the corrections and the
+   holds register; the archive keeps every release as released, with each
+   download's SHA-256 computed at build time. Atom feed at `/releases.xml`.
 
 `src/data/site.ts` is the single switch for the name, origin, public contact
 address and the project's other homes (GitHub, Hugging Face, CITATION.cff).
@@ -55,12 +49,13 @@ node scripts/check-workbench.mjs
 `check-workbench.mjs` covers both halves: the client script through DOM doubles,
 and the server-rendered matrix by re-deriving every cell from `mvp.json` and
 comparing it against `dist/index.html`. See `VALIDATION.md` for what the tests
-do and do not establish.
+do and do not establish. `check-workbench.mjs` also runs every module in
+`scripts/checks/`.
 
 ## Deploying
 
 Cloudflare Workers Static Assets, configured in `wrangler.jsonc`, which pins the
-upload scope to `./dist` — a dry run reports 28 files, exactly the set
+upload scope to `./dist` — the dry run's file list must equal the set
 `check_site_artifact.py` accepts.
 
 ```bash
@@ -72,8 +67,9 @@ npm run cf -- <other wrangler command>
 Use these scripts rather than bare `wrangler`: they set
 `WRANGLER_SEND_METRICS=false`, which the `send_metrics` key in `wrangler.jsonc`
 cannot fully do on its own (see the comment there). Never pass a directory
-argument by hand — `site/.git.superseded-20260920` still contains
-per-participant rows from an earlier export and must never be uploaded.
+argument by hand — the old git directory beside the site (`site/.git.*-20260920`)
+still contains per-participant rows from an earlier export and must never be
+uploaded.
 
 No backend, GPU, raw EEG, checkpoint distribution, telemetry SDK or automated
 updater is involved.

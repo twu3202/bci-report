@@ -1,0 +1,80 @@
+---
+/**
+ * `#logpower-ridge`: the log band-power ridge beside the Spectral ridge row on one protocol page (areas/beside.md 6.1;
+ * plan M5, M13, M41). Its own table repeats the Spectral ridge row from the results above and puts the comparator under
+ * it; rows carry data-logpower-row, never data-row, and the table is no protocol-results table, so the comparator stays
+ * out of the matrix's row checks and the register's. Two paired differences follow: from the Spectral ridge row (P1) and
+ * from one frozen-encoder row (S1), named and linked on the page with no figure of that row. Then the caveats the export
+ * places on this protocol, each once, and the reproduction line while the NSP component study is served.
+ */
+import Fig from './Fig.astro';
+import mvp from '../data/mvp.json';
+import { protocolCopy } from '../data/entity-copy';
+import { hrefFor, metricLabel, type Locale } from '../data/i18n';
+import { LOGPOWER_ANCHOR, LOGPOWER_JSON, LOGPOWER_METHODS_ANCHOR, LOGPOWER_LABEL, logpowerCaveats, logpowerCells, logpowerMethods,
+  logpowerRelease, logpowerReproduction, logpowerText } from '../data/logpower-ridge';
+
+interface Props { protocol: string; locale: Locale }
+const { protocol, locale } = Astro.props as Props;
+const cell = logpowerCells[protocol];
+if (!cell) throw new Error(`LogpowerSection: no log band-power ridge on ${protocol}`);
+const c = protocolCopy[locale];
+const zh = locale === 'zh';
+const payloadLang = zh ? 'en' : undefined;
+const LP_MODE_ZH: Record<string, string> = { 'Supervised fit': '有监督拟合' };
+const stop = zh ? '。' : '.';
+const gap = zh ? '' : ' ';
+const t = mvp.tracks.find(x => x.id === protocol)!;
+const flagText = (f: string | null) => f === 'at-or-below' ? c.atOrBelow : f === 'interval-reaches' ? c.intervalReaches : null;
+const { p1, s1, ref } = cell;
+// The page copy (entity-copy.ts) words the export's caveats with their figures and links; it must say what the export says.
+const say = (id: string) => logpowerText(logpowerCaveats[id], locale);
+const parts = c.lpCaveats as Record<string, string[]>;
+for (const id of cell.caveats.filter(id => id !== 'reproduction')) {
+  const p = parts[id];
+  const ok = id === 'beta-control' ? p.length === 2 && p[0].startsWith(say(id))
+    : id === 'recording-order' ? p.length === 2 && p.join('') === say(id)
+    : p.length === 1 && p[0] === say(id);
+  if (!ok) throw new Error(`LogpowerSection: the page copy of the caveat ${id} is not the export's (${locale})`);
+}
+if (protocolCopy.en.lpH2.toLowerCase() !== LOGPOWER_LABEL) throw new Error('LogpowerSection: the heading is the D41 label');
+---
+<section class="topic-section fm-section logpower-section" id={LOGPOWER_ANCHOR} aria-labelledby="logpower-heading" data-release={logpowerRelease.id}>
+  <div class="topic-heading"><div><p class="eyebrow">{c.lpEyebrow}</p><h2 id="logpower-heading">{c.lpH2}</h2></div><p>{logpowerText(logpowerMethods.definition, locale)}{c.lpLedeTail}</p></div>
+  <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.lpRegion}>
+    <table class="fm-results logpower-results">
+      <thead><tr><th scope="col">{c.colMethod}</th><th scope="col">{c.colTraining}</th><th scope="col">{metricLabel(t.yLabel, locale)}</th><th scope="col">{metricLabel(t.xLabel, locale)}</th><th scope="col">{c.colChannels}</th><th scope="col">{c.colPeople}</th></tr></thead>
+      <tbody>
+        <tr data-logpower-row="spectral-ridge">
+          <th scope="row"><span lang="en">{ref.name}</span><small>{c.lpReferenceNote}</small></th>
+          <td lang={zh && LP_MODE_ZH[ref.mode] ? undefined : payloadLang}>{zh ? LP_MODE_ZH[ref.mode] ?? ref.mode : ref.mode}</td>
+          <td><Fig f={ref.primary} cls="metric"/><span class="interval"><Fig f={ref.interval[0]}/>–<Fig f={ref.interval[1]}/></span>{flagText(ref.chanceFlag) && <span class="flag">{flagText(ref.chanceFlag)}</span>}</td>
+          <td><Fig f={ref.macroF1} cls="metric"/></td>
+          <td><Fig f={ref.channels}/></td>
+          <td><Fig f={ref.people}/></td>
+        </tr>
+        <tr data-logpower-row="logpower-ridge">
+          <th scope="row">{c.lpH2}<small>{c.lpRowNote}</small></th>
+          <td lang={zh && LP_MODE_ZH[ref.mode] ? undefined : payloadLang}>{zh ? LP_MODE_ZH[ref.mode] ?? ref.mode : ref.mode}</td>
+          <td><Fig f={cell.primary} cls="metric"/><span class="interval"><Fig f={cell.interval[0]}/>–<Fig f={cell.interval[1]}/></span>{flagText(cell.chanceFlag) && <span class="flag">{flagText(cell.chanceFlag)}</span>}</td>
+          <td><Fig f={cell.macroF1} cls="metric"/></td>
+          <td><Fig f={cell.channels}/></td>
+          <td><Fig f={cell.people}/></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 class="roadmap-h3">{c.lpVsH3}</h3>
+  <p class="protocol-note logpower-rule">{c.lpRule}</p>
+  <p class="protocol-note logpower-contrast" data-lp-contrast="P1">{c.lpP1.pre}<Fig f={p1.difference}/>{c.lpDiff.open}<Fig f={p1.lo}/>{c.lpDiff.to}<Fig f={p1.hi}/>{c.lpDiff.close}<span class="reading">{c.lpReadings[p1.reading]}</span>{stop}{gap}{c.lpP1.tail}</p>
+  {s1.candidates
+    ? <p class="protocol-note logpower-contrast" data-lp-contrast="S1">{c.lpS1.pre}<a href={s1.compHref}><span lang="en">{s1.compName}</span></a>{c.lpS1.mid1}<Fig f={s1.candidates}/>{c.lpS1.mid2}<Fig f={s1.difference}/>{c.lpDiff.open}<Fig f={s1.lo}/>{c.lpDiff.to}<Fig f={s1.hi}/>{c.lpDiff.close}<span class="reading">{c.lpReadings[s1.reading]}</span>{stop}{gap}{c.lpS1.tail}</p>
+    : <p class="protocol-note logpower-contrast" data-lp-contrast="S1">{c.lpS1Beta.pre}<a href={s1.compHref}><span lang="en">{s1.compName}</span></a>{c.lpS1Beta.mid}<Fig f={s1.difference}/>{c.lpDiff.open}<Fig f={s1.lo}/>{c.lpDiff.to}<Fig f={s1.hi}/>{c.lpDiff.close}<span class="reading">{c.lpReadings[s1.reading]}</span>{stop}</p>}
+  {cell.caveats.length > 0 && <h3 class="roadmap-h3">{c.lpNotesH3}</h3>}
+  {cell.caveats.map(id =>
+    id === 'beta-control' ? <p class="protocol-note logpower-note" data-lp-caveat={id}>{parts[id][0]}<Fig f={cell.chance}/>{parts[id][1]}</p>
+    : id === 'recording-order' ? <p class="protocol-note logpower-note" data-lp-caveat={id}>{parts[id][0]}<a href="#recording-order">{parts[id][1]}</a></p>
+    : id === 'reproduction' ? <p class="protocol-note logpower-note" data-lp-caveat={id}><a href={hrefFor(logpowerReproduction.path, locale)}>{logpowerText(logpowerReproduction.en, locale)}</a></p>
+    : <p class="protocol-note logpower-note" data-lp-caveat={id}>{parts[id][0]}</p>)}
+  <div class="topic-actions"><a class="button" href={`/data/${LOGPOWER_JSON}`} download>{c.lpDownload}</a><a class="button" href={hrefFor(`/methods/#${LOGPOWER_METHODS_ANCHOR}`, locale)}>{c.lpMethodsLink}</a><a class="button fm-release" href={hrefFor(`/releases/#${logpowerRelease.id}`, locale)}>{c.fmRelease}{' '}<code>{logpowerRelease.id}</code></a></div>
+</section>

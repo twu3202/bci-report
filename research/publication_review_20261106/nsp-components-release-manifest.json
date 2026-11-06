@@ -1,0 +1,229 @@
+{
+ "release_id": "nsp-components-update-20261106",
+ "freeze_date": "2026-11-06",
+ "checked_at": "2026-11-06",
+ "checked_by": "publishing session",
+ "scope": "Editorial decisions for the NSP component study, exported as aggregates only: block 1, a model of 1,378,105 parameters trained here on EEGMAT with each of the two target components of Neural State Prediction on or off (four cells, five participant-disjoint folds, three paired seeds, sixty jobs); block 2, the four trained cells against the same model never trained, with ridge heads fitted on 10, 25 or 100 percent of the outer-training windows, analysed after the main results were known; block 3, channels zeroed at the input of two published eeg-fm-masking encoders and of a log band-power ridge on EEGMAT and ds003810, read by a head kept fixed or refitted. Every figure is an equal-person mean, a paired difference with its descriptive paired-participant interval, a probe or cosine-drop mean over jobs, or a count; the paper is cited by its arXiv v1 record only.",
+ "publication": "released",
+ "approval": {
+  "date": "2026-11-05",
+  "decision": "aggregate_preview",
+  "basis": "NSP is published in this version as a panel behind a release switch, cited by its arXiv v1 record (2609.31167) only, with no other identifier or link, no author inferred from any source other than arXiv, and no per-seed or per-fold value.",
+  "ownerDecisions": {
+   "path": "research/publication_review_20261106/owner-decisions.json",
+   "note": "Quoted by key and text from the neutral copy; the export requires each quoted text to be the current value at its key, so a changed sentence stops the build. The neutral copy is not pinned by hash, so later entries do not break this release.",
+   "quoted": {
+    "D36": "NSP is published in this version as a panel behind a release switch, cited by its arXiv v1 record (2609.31167) only, with no other identifier or link, no author inferred from any source other than arXiv, and no per-seed or per-fold value.",
+    "D41": "NSP: a panel on the pilot-studies page with pointers from three pages; a register row at step 3; comparator label \"log band-power ridge (5 bands, visible channels)\"; foundation-models-update.json keeps its bytes.",
+    "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+    "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+    "D63": "The NSP panel credits the paper’s MIT-licensed reference code without a link, and the register records the code terms as \"MIT (reference code, not linked)\"; the identity rules of D36 apply."
+   },
+   "local": {
+    "file": "research/site_round_20261105/owner-decisions.json",
+    "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+    "kept_local": true,
+    "informational": true
+   }
+  },
+  "previewDefaults": [
+   "Placement: a panel of its own on the pilot studies page, after the counted pilots, anchored #nsp-components after #eegmat-ten-second, in three blocks in the order c, supplement, a; pointers from does-pretraining-help (block 2), the eeg-fm-masking method page (block 3) and fewer-electrodes (block 3) carry no figures.",
+   "Counts: no new dataset, model or pilot in any counter, no core-matrix row, and the panel is uncounted.",
+   "Caveats print once each, inside their block; the EEGMAT recording-order line points to the NeuroLM panel and binds all three blocks.",
+   "The block 3 comparator is labelled \"log band-power ridge (5 bands, visible channels)\".",
+   "The JEPA r = 9 cm, L = 2 revision and weights SHA-256 appear only under provenance.checkpoints_as_run; foundation-models-update.json keeps its bytes, with that revision still empty there."
+  ],
+  "decisionsOfThisRelease": [
+   "Levels and differences print at two decimals (probe means at one, cosine drops at three), every printed leaf stored through the one rounding helper, with its ties listed in the payload.",
+   "Content dependence is published as within-model drops of mean cosine only; the absolute cosines are withheld because Targets differ between cells.",
+   "No seed-by-fold direction count, no per-seed or per-fold value and no seed range is published; only seed-averaged, equal-person aggregates.",
+   "No engineering finding about the reference code is published.",
+   "The first audit of block 1 stays disclosed as incomplete, with its cause; the corrected auditor, checked independently, passed all sixty jobs with the producer and the aggregate unchanged.",
+   "The research decision codes are checked in memory and recorded here as decision_ok only; they are not exported.",
+   "While held, the export writes a stub with publication set to held, removes the served public copy and writes no hold record anywhere."
+  ]
+ },
+ "releaseRecord": {
+  "date": "2026-11-06",
+  "decision": "Publish the NSP component study as its audited aggregates: a panel of its own on the pilot studies page, after the counted pilots, in three blocks (the local component model, the trained model against the same model never trained, and channels zeroed on two published eeg-fm-masking encoders and a log band-power ridge), with the paper cited as arXiv:2609.31167v1 only.",
+  "rights": "EEGMAT keeps its released record: Open Data Commons Attribution License 1.0, aggregate results only. ds003810 keeps its released record: CC0-1.0, aggregate results only. eeg-fm-masking’s weights are CC BY 4.0 (cite arXiv:2609.33487) and its code is MIT. The NSP paper, arXiv:2609.31167v1, is CC BY-NC-ND 4.0 and is cited only; nothing from it is reproduced. The local model follows the paper’s MIT-licensed reference code. No weights are distributed, and no endorsement by the authors of either paper is implied.",
+  "researchRelease": "The study’s records mark it complete, independently audited and checked for interpretation; they do not themselves authorise publication. Publication on the site rests on the site owner’s decision of 2026-11-05.",
+  "binding": "This record approves the served file the export audit names."
+ },
+ "records": {
+  "folder": "research/publication_review_20261106/inputs/nsp-components/",
+  "note": "Read-only copies of the study records, under neutral labels and file names; each copy is checked against its pin before it is read. The map from label to original record stays in the local label map beside the copies.",
+  "pins": {
+   "nsp.protocol": {
+    "copy": "protocol.json",
+    "sha256": "207fa86497114fa2531cb02f799b9ab0c919b7e237825e35964981c158b211ee"
+   },
+   "nsp.aggregateA": {
+    "copy": "aggregate-a.json",
+    "sha256": "7edd2c521b49d70b01dd714f8f9afdd40db4415647850f02fdd1e853d4aeed8b"
+   },
+   "nsp.auditA": {
+    "copy": "audit-a.json",
+    "sha256": "2884cb2dbc755e61d11c1b35135536bc0a72c7b7066fd639fffb6d32032da014"
+   },
+   "nsp.interpretationA": {
+    "copy": "interpretation-a.json",
+    "sha256": "6b7b2ed1c0845c2592aae5cd41106548d7a4f242d6fce127bb9aee3a07bb8c0e"
+   },
+   "nsp.gateA": {
+    "copy": "gate-a.json",
+    "sha256": "3491c0fcb13e44cc40679859147bef6bc3ff80a07e96647255b63140d975856c"
+   },
+   "nsp.aggregateC": {
+    "copy": "aggregate-c.json",
+    "sha256": "e6f2bdc5e739686eaf172361dc71e295b25b596d46efc321c1510c66471886ea"
+   },
+   "nsp.auditC1": {
+    "copy": "audit-c-first.json",
+    "sha256": "711b35eed417c2f231f8f93d0bb294dcce18d631b6b0d6d1beb5a0648dd8aebc"
+   },
+   "nsp.auditorCorrection": {
+    "copy": "auditor-correction-c.json",
+    "sha256": "c83468ba35bfd588bd7da3ad0bab5b4110067c795c855f7132b29b7a9f61e63a"
+   },
+   "nsp.auditC": {
+    "copy": "audit-c.json",
+    "sha256": "b96afc39d2a5568f82eae275576a6ea59bc79b07473a1bbcc90393ccfa4e7f5e"
+   },
+   "nsp.interpretationC": {
+    "copy": "interpretation-c.json",
+    "sha256": "a1c8d3403ed55fce572fbdefe42c8c79705acd4deaa336b60b6656bd8aba61d9"
+   },
+   "nsp.finalCheck": {
+    "copy": "final-check.json",
+    "sha256": "6125af83c35488572db7831854d09a38ed93b3ad5a606709e72ced1cb0e739bf"
+   },
+   "nsp.supplementProtocol": {
+    "copy": "supplement-protocol.json",
+    "sha256": "6ddbbbee9194b2ab331a1bcc17717a0b65d780d19179404be602a3816e388b87"
+   },
+   "nsp.supplementAggregate": {
+    "copy": "supplement-aggregate.json",
+    "sha256": "34d19a2f8f5055e219745e023243db3aae2a58eaf1b45c4ef033a3876dc9fae9"
+   },
+   "nsp.supplementAudit": {
+    "copy": "supplement-audit.json",
+    "sha256": "2ff320846af058431dc0ff6bb63bc06f10493320e475263a978dec68e570afc0"
+   },
+   "nsp.supplementCrosscheck": {
+    "copy": "supplement-crosscheck.json",
+    "sha256": "24e797b586e31a684f059c0d57e9b4accab6aca73c4bde36bc4f8209d0ce5dda"
+   },
+   "nsp.supplementInterpretation": {
+    "copy": "supplement-interpretation.json",
+    "sha256": "f32b889b284c6f0b503545ee3a2454b628803f3f580ab439b52a0b354bf37340"
+   },
+   "nsp.supplementFinal": {
+    "copy": "supplement-final.json",
+    "sha256": "f22c0113d8a949c1d844d9b3742038ae354b19ed5e93bceee919c3583578d7eb"
+   },
+   "nsp.replay": {
+    "copy": "replay.json",
+    "sha256": "775f23913bbcd7c6b1bc1477d254a88ceabf17552b4244927a27d2393b40d62f"
+   },
+   "nsp.replayCheck": {
+    "copy": "replay-check.json",
+    "sha256": "5ba020f6a6aedcfc753814d53d2069f1ab85f554f0444eb1f872eb62a7ac5a63"
+   },
+   "nsp.replayCodeCheck": {
+    "copy": "replay-code-check.json",
+    "sha256": "efb39137985dc0133c0ae97481f4f3262d8669abda7f6d4a3e20c536cb07cec0"
+   },
+   "nsp.studyState": {
+    "copy": "study-state.json",
+    "sha256": "76c578c5b223882e1a9c90c19801303e5ee38bbc5026f298b940c8221d82268e"
+   },
+   "nsp.delivery": {
+    "copy": "delivery.json",
+    "sha256": "729dc388fabd60cb07cccb879454af4a072f548d95d29ee105526c5da40f15dc"
+   },
+   "nsp.supplementDelivery": {
+    "copy": "supplement-delivery.json",
+    "sha256": "67625e03daf40751e4f6fb6b74f3e7c6213f754933fdc61f45aab88788c68b9f"
+   },
+   "nsp.handoff": {
+    "copy": "handoff.md",
+    "sha256": "f665c32dd8216e7875b0d2c206bb3260dd4122872973608a8876130284dfe2b8"
+   },
+   "nsp.addendum": {
+    "copy": "addendum.md",
+    "sha256": "5bfd0fad6fc97c86e232259adcb751a4ee5d70d6116a9491d9933aa02b65e44b"
+   },
+   "nsp.codeInventory": {
+    "copy": "code-inventory.json",
+    "sha256": "2bcf7ce141499a394795f25e736682a6660e5211d477586b89c93ae915fb4b4c"
+   },
+   "nsp.codeReceipt": {
+    "copy": "code-receipt.json",
+    "sha256": "1f74d0c9fd79566b0995125e3445b1013b19a5943d09195c4306ccb04346cf1e"
+   },
+   "nsp.arxiv": {
+    "copy": "arxiv-v1.html",
+    "sha256": "fdc053ba4866b0f876d0d1d4ef6d66a31a6c42b26ca3b5fd95742635142d1462"
+   },
+   "nsp.prepMetadata": {
+    "copy": "prep-metadata.json",
+    "sha256": "0eb78e791b9ea269e2072de9937fecbac32366998c36a63dcc738af36df277f6"
+   },
+   "nsp.comparatorCode": {
+    "copy": "comparator-code.py",
+    "sha256": "7e07861bae1599c4bda014f1188e63efcb05bbb05af8ba7b3374541ac7a87e39"
+   }
+  }
+ },
+ "researchStatus": [
+  {
+   "label": "nsp.interpretationA",
+   "sha256": "6b7b2ed1c0845c2592aae5cd41106548d7a4f242d6fce127bb9aee3a07bb8c0e",
+   "decision_ok": true
+  },
+  {
+   "label": "nsp.interpretationC",
+   "sha256": "a1c8d3403ed55fce572fbdefe42c8c79705acd4deaa336b60b6656bd8aba61d9",
+   "decision_ok": true
+  },
+  {
+   "label": "nsp.supplementInterpretation",
+   "sha256": "f32b889b284c6f0b503545ee3a2454b628803f3f580ab439b52a0b354bf37340",
+   "decision_ok": true
+  }
+ ],
+ "published": {
+  "foundationModels": {
+   "path": "site/src/data/foundation-models-update.json",
+   "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a"
+  },
+  "neurolmEegmat": {
+   "path": "site/src/data/neurolm-eegmat-update.json",
+   "sha256": "4e7001b2b69ea2578d1db5c9617dc1b99e8f3985f13b2e2fb1b11f32024d6a55"
+  },
+  "neurorvq": {
+   "path": "site/src/data/neurorvq-update.json",
+   "sha256": "6ae57314d029016cc5934d7c24d8330f33b9afeaf82ff4380f9c4fae38e5f24d"
+  },
+  "coreMatrix": {
+   "path": "site/src/data/mvp.json",
+   "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0"
+  },
+  "pilotStudies": {
+   "path": "site/src/data/pilot-studies-update.json",
+   "sha256": "c93a344b7111b2335565b4a2819c0f4be6a93ba8d6970a8fd4fcb0cf9caf2bca"
+  },
+  "tenSecond": {
+   "path": "site/src/data/eegmat-ten-second-update.json",
+   "sha256": "b26e1934e8569ac8de8f51f815dad1dcc74a0734f9090b5e2a70572ea1cc5fe0"
+  }
+ },
+ "notPublished": [
+  "Per-person, per-fold, per-seed and per-window values of any kind: fold and seed-by-fold results, each job’s diagnostics and their spread, participant identifiers, the selected label rows of the fitting-label subsets, features, fitted heads, predictions, checkpoints and the sealed files. Only equal-person means, paired differences with their descriptive intervals, probe and cosine-drop means over jobs, and counts are published.",
+  "Any figure or text of the NSP paper, which is cited only.",
+  "Compute, hosts, storage, paths, run times and memory.",
+  "Checkpoints and weights: none is distributed; each SHA-256 identifies the file used and grants nothing."
+ ],
+ "holds": []
+}

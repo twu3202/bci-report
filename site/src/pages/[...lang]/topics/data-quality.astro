@@ -5,13 +5,15 @@
  * held-out diagnostic with three arms beside the coverage chain that counts its runs and windows from the files; Kim
  * beta-range the second, training-free CCA on all its participants beside chance, with its intake, checks and caveats;
  * MIND a conditional case on record IDs, CSP + LDA beside two controls that read no EEG, with record-ID resampling ranges
- * and its secondary panel apart; then the one-person sentence, once, before eldBETA, Damm and NeBULA, status cases with
- * counts and file facts and no score; ZuCo 2.0 a status case with no figure. In "Reliability & clinical", last.
+ * and its secondary panel apart; eldBETA the third worked case, training-free CCA and filter-bank CCA on all its
+ * participants with the file checks, both D53 counts and the caveats; then the one-person sentence, once, before Damm
+ * and NeBULA, status cases with counts and file facts and no score; ZuCo 2.0 a status case with no figure. In
+ * "Reliability & clinical", last.
  *
- * Every figure is a leaf of data-quality-update.json or dataset-checks-update.json, printed with data-fig (Fig.astro);
+ * Every figure is a leaf of data-quality-update.json, dataset-checks-update.json or eldbeta-cohort-update.json, printed with data-fig (Fig.astro);
  * the words for the exports' own English, and the facts each sentence rests on, are in src/data/data-quality.ts. Rules:
  * each coverage chain is printed once, in its table; the duration control is labelled retrospective and set apart; each
- * caveat sits once, beside its evidence; eldBETA, Damm and NeBULA print counts, file facts and their holds and no score;
+ * caveat sits once, beside its evidence; Damm and NeBULA print counts, file facts and their holds and no score;
  * the ZuCo 2.0 case prints no figure; hold reasons stay on /releases/#holds, and each section names its hold and links
  * it; each case links its row in the open register only while the register file is served and its page built, and the
  * catalog line says MOABB's counts are on Shin2022's row only while that row carries them. The sentences that summarise
@@ -23,9 +25,9 @@ import Parts from '../../../components/Parts.astro';
 import { chrome, hrefFor, localeOf, localeParams, registerCopy, topicCards, topicChrome } from '../../../data/i18n';
 import { datasetBySlug, formatFig, type Fig as FigValue } from '../../../data/entities';
 import {
-  DC, DQ, DQ_ANCHOR, DQ_PATH, assistanceZh, chainLabel, damm, dammHold, dammHolds, dammRole, dcFig, dcNotPublishedShown, dcSchema, dqCatalogFinding,
-  dqFig, dqNotPublishedShown, dqRegisterRows, dqSay, dqSchema, dqSections, dqText, duration, eld, eldHold, eldHolds, fingerZh, kim, kimHold, mind,
-  mindSourceName, mindStepLabel, nebula, nebulaHold, onePerson, prior, shin, shinArms, shinChain, singlemSource, spectral, step, word, Word,
+  DC, DQ, DQ_ANCHOR, DQ_PATH, ELD, assistanceZh, chainLabel, damm, dammHold, dammHolds, dammRole, dcFig, dcNotPublishedShown, dcSchema, dqCatalogFinding,
+  dqFig, dqNotPublishedShown, dqRegisterRows, dqSay, dqSchema, dqSections, dqText, duration, eld, eldCohort, eldFig, eldKeptHolds, fingerZh, kim, kimHold, mind,
+  mindSourceName, mindStepLabel, nebula, nebulaHold, onePerson, onePersonCases, prior, shin, shinArms, shinChain, singlemSource, spectral, step, word, Word,
   zuco, zucoCase, zucoHold, type ChainStep, type DqSection, type Part, type ShinArm,
 } from '../../../data/data-quality';
 
@@ -41,6 +43,11 @@ const pct = (raw: number): FigValue => dqFig(raw, 'pct2');
 const n = (raw: number): FigValue => dqFig(raw, 'count');
 const cp = (raw: number): FigValue => dcFig(raw, 'pct2');
 const cn = (raw: number): FigValue => dcFig(raw, 'count');
+// eldBETA's cohort file: percentages already in percent (pct2raw), counts, and paired differences already in points.
+const ep = (raw: number): FigValue => eldFig(raw, 'pct2raw');
+const en = (raw: number): FigValue => eldFig(raw, 'count');
+const ed = (raw: number): FigValue => eldFig(raw, 'ppr2');
+const eb = (raw: number): FigValue => eldFig(raw, 'sgr2');
 const F = (x: FigValue) => formatFig(x);
 const ans = (x: FigValue) => `[[${F(x)}]]`;
 const cap = (s: string) => s.replace(/^./, c => c.toUpperCase());
@@ -52,11 +59,14 @@ const need = (ok: unknown, what: string) => { if (!ok) throw new Error(`topics/d
 const pairs = step('byte_identical_pairs'), distinct = step('distinct_runs'), complete = step('complete_runs');
 const short = step('shorter_than_one_second'), invalid = step('signal_invalid'), valid = step('signal_valid');
 const C = eld.counts, SC = shin.consent_and_ethics, EC = eld.consent_and_ethics;
+const EL = eldCohort, ECo = EL.cohort, ER = EL.result, ES = EL.secondary, EI = EL.intake, EM = EL.method;
 // The short answer and the description: some runs repeat, some windows end early or carry a flat channel; the
 // spectral arm beside the duration control and the prior; eldBETA passes every check with its score held; ZuCo's hold.
 need(pairs.count > 0 && short.count > 0 && invalid.count > 0, 'some runs repeat byte for byte and some windows end early or carry a flat channel');
 need(spectral.mean > prior.mean && duration.mean > prior.mean, 'both arms sit above the training prior');
-need(C.trials_passing_checks === C.trials && C.trials_dropped === 0 && eld.flags.score_published === false, 'eldBETA passes every check, its score held');
+need(ECo.participants_scored === ECo.participants_published && EI.trials_dropped === 0, 'eldBETA: every published participant scored, no trial dropped');
+need(C.trials_passing_checks === C.trials && C.trials_dropped === 0, 'eldBETA: the released one-participant counts stay true');
+need(ES.people_at_or_above_threshold && ES.people_fbcca_vs_cca, 'eldBETA: both D53 counts are in the cohort file');
 need(zuco.flags.fixation_times_outside_recording && zuco.flags.score_computed === false, 'ZuCo 2.0: fixation times outside the recording, no score');
 // The lede: every participant held out once, the others fitting the ridge.
 need(shin.method.folds === shin.scope.participants && shin.method.training_participants_each_fold === shin.scope.participants - 1, 'each participant held out once');
@@ -64,10 +74,10 @@ need(shin.scope.hardware.startsWith('g.tec') && shin.scope.channels === 16 && sh
 need(shin.interval.resamples === 10000 && shin.interval.percentile_method === 'linear interpolation', 'the bootstrap');
 // The source blocks: the paper each statement was read from, and the code the data record links.
 need(SC.read_from.includes('10.3389/fnhum.2022.951591') && shin.rights.attribution.includes('10.3389/fnhum.2022.951591'), 'Shin2022’s paper');
-need(EC.read_from.includes('s41597-022-01372-9') && eld.rights.attribution.includes('10.1038/s41597-022-01372-9'), 'eldBETA’s data descriptor');
+need(EC.read_from.includes('s41597-022-01372-9') && EL.rights.attribution.includes('10.1038/s41597-022-01372-9'), 'eldBETA’s data descriptor');
 need(shin.rights.terms.linked_code.url === 'https://github.com/mcvain/bci-simulator', 'the simulator code the record links');
 need(shin.rights.terms.other_terms_stated.map(x => x.item).join() === 'de-identification,citation request', 'the two terms Shin2022’s record states');
-need(eld.rights.terms.other_terms_stated.length === 1 && eld.rights.terms.other_terms_stated[0].item === 'access', 'the access term eldBETA’s descriptor states');
+need(EL.rights.terms.other_terms_stated.length === 1 && EL.rights.terms.other_terms_stated[0].item === 'access', 'the access term eldBETA’s descriptor states');
 need(zuco.source.licence_as_stated === 'CC-BY-4.0' && zuco.source.licence_stated_by === 'the dataset_description.json of that version'
   && zuco.source.terms_unverified.length === 2, 'ZuCo 2.0’s stated licence, and the two terms unverified');
 need(eld.related.model === 'singlem' && eld.related.dataset === 'beta', 'the SingLEM exposure row on BETA');
@@ -110,10 +120,10 @@ const fingers = D.class_names as string[];
 
 const copy = {
   en: {
-    description: `${Word(dsN)} public EEG datasets, read from their files. Shin2022: for a held-out participant, alpha and beta band power reached ${F(pct(spectral.mean))} balanced accuracy, a trial-duration control ${F(pct(duration.mean))}, the training prior ${F(pct(prior.mean))}. Kim beta-range: training-free CCA ${F(cp(KR.mean_participant_accuracy))}, chance ${F(cp(KR.chance))}. eldBETA, Damm, NeBULA: one person each, scores held.`,
-    answer: `Shin2022’s files repeat some runs byte for byte, and some feedback windows end early or carry a flat channel; on the windows that remain, a participant-held-out check put alpha and beta band power at ${ans(pct(spectral.mean))} balanced accuracy, beside ${ans(pct(duration.mean))} for a control that reads only how long each trial lasted and ${ans(pct(prior.mean))} for the training prior. eldBETA’s raw recordings for one participant pass every check, and with one person the score is held. In one converted ZuCo 2.0 run some fixation times fall outside the recording, so no EEG–text score is computed.`,
+    description: `${Word(dsN)} public EEG datasets, read from their files. Shin2022, a held-out participant: alpha and beta band power ${F(pct(spectral.mean))} balanced accuracy, a duration control ${F(pct(duration.mean))}, the prior ${F(pct(prior.mean))}. Kim beta-range: training-free CCA ${F(cp(KR.mean_participant_accuracy))}, chance ${F(cp(KR.chance))}. eldBETA, ${F(en(ECo.participants_scored))} people: CCA ${F(ep(ER.cca_pct))}, filter-bank CCA ${F(ep(ER.fbcca_pct))}. Damm, NeBULA: scores held.`,
+    answer: `Shin2022’s files repeat some runs byte for byte, and some feedback windows end early or carry a flat channel; on the windows that remain, a participant-held-out check put alpha and beta band power at ${ans(pct(spectral.mean))} balanced accuracy, beside ${ans(pct(duration.mean))} for a control that reads only how long each trial lasted and ${ans(pct(prior.mean))} for the training prior. Training-free CCA reached ${ans(cp(KR.mean_participant_accuracy))} on Kim beta-range against chance of ${ans(cp(KR.chance))}. Across all ${ans(en(ECo.participants_scored))} eldBETA participants every file passes the checks, and training-free CCA reached ${ans(ep(ER.cca_pct))} mean participant accuracy and filter-bank CCA ${ans(ep(ER.fbcca_pct))}, against chance of ${ans(ep(ER.chance_pct))}. In one converted ZuCo 2.0 run some fixation times fall outside the recording, so no EEG–text score is computed.`,
     eyebrow: `Data quality and reproducibility · ${word(dsN, 'en')} public EEG datasets, read from their files`,
-    dek: 'Shin2022 and Kim beta-range are worked cases: their files counted and checked first, then a fixed baseline beside its reference. MIND is a conditional case on record IDs, with two controls that read no EEG. eldBETA, Damm and NeBULA have one participant each and publish counts and file facts; ZuCo 2.0 carries a timing hold.',
+    dek: 'Shin2022, Kim beta-range and eldBETA are worked cases: their files counted and checked first, then a fixed baseline beside its reference. MIND is a conditional case on record IDs, with two controls that read no EEG. Damm and NeBULA each have one participant run and publish counts and file facts; ZuCo 2.0 carries a timing hold.',
     // Shin2022
     shinEyebrow: 'Worked case · Shin2022 · closed-loop cursor control, dry electrodes',
     shinH2: shin.question,
@@ -177,12 +187,23 @@ const copy = {
     licenceCols: ['Source', 'Licence as stated', 'How it was read'],
     gapsH: 'Gaps:',
     // The one-person cases
-    onePersonEyebrow: 'Status cases · one participant each',
-    onePersonH2: `${Word(onePerson.cases.length)} cases with one participant each`,
+    onePersonEyebrow: 'Status cases · one participant run in each',
+    onePersonH2: `${Word(onePersonCases.length)} cases with one participant run`,
     // eldBETA
-    eldEyebrow: 'Status case · eldBETA · SSVEP selection by older adults',
-    eldH2: 'One participant’s raw recordings, end to end',
-    eldLede: (): Part[] => ['The raw-recording route runs end to end on one participant’s ', n(C.blocks), ' blocks of ', n(C.targets), ' targets: all ', n(C.trials), ' trials pass the reader and the quality checks, none dropped. The continuous recordings hold ', n(C.non_finite_values_outside_analysed_windows), ' non-finite values outside the analysed windows, left as recorded, and none inside them.'],
+    eldEyebrow: 'Worked case · eldBETA · SSVEP selection by older adults · training-free CCA and filter-bank CCA',
+    eldLede: (): Part[] => [said(EL.task).text, ' Standard CCA and filter-bank CCA ran on every trial of all ', en(ECo.participants_published), ' published participants (', en(ECo.blocks), ' blocks, ', en(ECo.trials), ' trials), with none excluded and none dropped. Mean participant accuracy was ', ep(ER.cca_pct), ' for CCA (', ep(ER.cca_interval_95_pct[0]), '–', ep(ER.cca_interval_95_pct[1]), ') and ', ep(ER.fbcca_pct), ' for filter-bank CCA (', ep(ER.fbcca_interval_95_pct[0]), '–', ep(ER.fbcca_interval_95_pct[1]), '), against chance of ', ep(ER.chance_pct), '; paired by participant, filter-bank CCA minus CCA was ', ed(ER.fbcca_minus_cca_pp), ' (', eb(ER.fbcca_minus_cca_interval_95_pp[0]), ' to ', ed(ER.fbcca_minus_cca_interval_95_pp[1]), ').'],
+    eldCounts: (): Part[] => ['At least ', en(ES.threshold.correct), ' of ', en(ES.threshold.of), ' correct is the one-sided ', en(ES.threshold.one_sided_alpha_pct), '% binomial threshold for one person: ', en(ES.people_at_or_above_threshold.cca), ' of ', en(ES.people_at_or_above_threshold.of), ' participants reach it with CCA and ', en(ES.people_at_or_above_threshold.fbcca), ' with filter-bank CCA. Filter-bank CCA is higher than CCA for ', en(ES.people_fbcca_vs_cca.higher), ' participants, equal for ', en(ES.people_fbcca_vs_cca.equal), ' and lower for ', en(ES.people_fbcca_vs_cca.lower), '.'],
+    eldFiles: (): Part[] => ['The file checks cover every participant: ', en(EI.archives.verified), ' of ', en(EI.archives.expected), ' archives verified and readable, ', en(EI.blocks_read), ' blocks, and ', en(EI.trials_64ch.passing), ' of ', en(EI.trials_64ch.checked), ' trials pass on all ', en(EI.channels_recorded), ' channels and on the ', en(EI.channels_analysed), ' analysed channels, none dropped. The continuous recordings hold ', en(EI.non_finite.values), ' non-finite values and none inside the analysed windows: one run in each of ', en(EI.non_finite.runs), ' of the ', en(EI.non_finite.blocks), ' blocks, across all ', en(EI.channels_recorded), ' channels, starting after the last analysed window and ending at the recording’s end inside its final one-second data record. This is consistent with padding of that last record, and the values are left as recorded.'],
+    eldMethodH3: 'eldBETA: how the two decoders were run',
+    eldMethod: (): [string, Part[]][] => [
+      ['Decoders', ['Standard CCA with ', en(EM.cca.harmonics), ' harmonics, unfiltered, columns standardised; filter-bank CCA with ', en(EM.fbcca.sub_bands), ' sub-bands whose lower edges run from ', en(EM.fbcca.band_low_hz[0]), ' to ', en(EM.fbcca.band_low_hz.at(-1)), ' Hz up to ', en(EM.fbcca.band_high_hz), ' Hz and ', en(EM.fbcca.harmonics), ' harmonics, weights ', EM.fbcca.weights, ', each filter Chebyshev type I and zero-phase inside its window only; nothing is trained or tuned, and no trial is dropped.']],
+      ['Channels', [en(EI.channels_analysed), ' (', EM.channels.join(', '), ').']],
+      ['Window', [en(EM.window_s), ' seconds, starting ', en(EM.window_offset_samples), ' samples after each event marker, at ', en(EM.sampling_hz), ' Hz.']],
+      ['Metric', [cap(said(ER.metric).text), '.']],
+    ],
+    eldInterval: (): Part[] => ['eldBETA: its interval resamples the ', en(ECo.participants_scored), ' participants ', en(EL.interval.resamples), ' times, paired across the two decoders.'],
+    notPubEld: 'eldBETA, all participants:',
+    cohortLinks: ['CCA method page →', 'Filter-bank CCA method page →'],
     paperListLink: 'SingLEM paper, Table I ↗',
     factLink: 'SingLEM’s pretraining-exposure rows →',
     holdLink: 'Its entry in the holds register →',
@@ -251,10 +272,10 @@ const copy = {
     ],
   },
   zh: {
-    description: `${word(dsN, 'zh')}个公开 EEG 数据集，从文件读起。Shin2022：整名被试留出时，alpha 与 beta 频带功率的平衡准确率为 ${F(pct(spectral.mean))}，只读试次时长的对照为 ${F(pct(duration.mean))}，训练集先验为 ${F(pct(prior.mean))}。Kim beta 频段：不需要训练的 CCA 为 ${F(cp(KR.mean_participant_accuracy))}，随机水平 ${F(cp(KR.chance))}。eldBETA、Damm、NeBULA：各一名被试，分数暂缓。`,
-    answer: `Shin2022 的文件里有些 run 逐字节重复，有些反馈时间窗不足一秒或有一个通道恒定不变；在剩下的时间窗上做整名被试留出的检验，alpha 与 beta 频带功率的平衡准确率为 ${ans(pct(spectral.mean))}，只读每个试次持续多久的对照为 ${ans(pct(duration.mean))}，训练集先验为 ${ans(pct(prior.mean))}。eldBETA 一名被试的原始记录通过了全部检查；只有一个人，所以分数暂缓。ZuCo 2.0 的一个转换后记录中，有些注视时间落在记录之外，所以不计算 EEG–文本分数。`,
+    description: `${word(dsN, 'zh')}个公开 EEG 数据集，从文件读起。Shin2022：整名被试留出时，alpha 与 beta 频带功率的平衡准确率为 ${F(pct(spectral.mean))}，只读试次时长的对照为 ${F(pct(duration.mean))}，训练集先验为 ${F(pct(prior.mean))}。Kim beta 频段：不需要训练的 CCA 为 ${F(cp(KR.mean_participant_accuracy))}，随机水平 ${F(cp(KR.chance))}。eldBETA，${F(en(ECo.participants_scored))} 名被试：CCA ${F(ep(ER.cca_pct))}，滤波器组 CCA ${F(ep(ER.fbcca_pct))}。Damm、NeBULA：分数暂缓。`,
+    answer: `Shin2022 的文件里有些 run 逐字节重复，有些反馈时间窗不足一秒或有一个通道恒定不变；在剩下的时间窗上做整名被试留出的检验，alpha 与 beta 频带功率的平衡准确率为 ${ans(pct(spectral.mean))}，只读每个试次持续多久的对照为 ${ans(pct(duration.mean))}，训练集先验为 ${ans(pct(prior.mean))}。在 Kim beta 频段上，不需要训练的 CCA 为 ${ans(cp(KR.mean_participant_accuracy))}，随机水平为 ${ans(cp(KR.chance))}。eldBETA 全部 ${ans(en(ECo.participants_scored))} 名被试的文件都通过了检查，不需要训练的 CCA 按被试平均的准确率为 ${ans(ep(ER.cca_pct))}，滤波器组 CCA 为 ${ans(ep(ER.fbcca_pct))}，随机水平为 ${ans(ep(ER.chance_pct))}。ZuCo 2.0 的一个转换后记录中，有些注视时间落在记录之外，所以不计算 EEG–文本分数。`,
     eyebrow: `数据质量与可复现性 · ${word(dsN, 'zh')}个公开 EEG 数据集，从文件读起`,
-    dek: 'Shin2022 与 Kim beta 频段是完整的案例：先清点并核查文件，再把一个固定的基线与它的参照并列。MIND 是以记录编号为单位的有条件案例，附两个不读 EEG 的对照。eldBETA、Damm 与 NeBULA 各只有一名被试，只发布计数与文件事实；ZuCo 2.0 有一项时间问题暂缓。',
+    dek: 'Shin2022、Kim beta 频段与 eldBETA 是完整的案例：先清点并核查文件，再把一个固定的基线与它的参照并列。MIND 是以记录编号为单位的有条件案例，附两个不读 EEG 的对照。Damm 与 NeBULA 各只运行了一名被试，只发布计数与文件事实；ZuCo 2.0 有一项时间问题暂缓。',
     shinEyebrow: '完整案例 · Shin2022 · 闭环光标控制，干电极',
     shinH2: '整名被试留出后，还剩下什么？',
     shinLede: (): Part[] => ['任务是在光标反馈的第一秒内判断指示目标是右还是左，被检验的被试完全不参与训练：', n(shin.scope.participants), ' 名被试轮流留出一次，用其余 ', n(shin.method.training_participants_each_fold), ' 人拟合的岭回归给其时间窗打分。在下文清点出的信号有效时间窗上，alpha 与 beta 频带功率按被试平均的平衡准确率为 ', pct(spectral.mean), '（', pct(spectral.interval[0]), '–', pct(spectral.interval[1]), '）。只读每个试次整段反馈时长的对照为 ', pct(duration.mean), '（', pct(duration.interval[0]), '–', pct(duration.interval[1]), '）。训练集先验为 ', pct(prior.mean), '。'],
@@ -314,11 +335,22 @@ const copy = {
     licenceRegion: 'MIND 的许可声明，可横向滚动',
     licenceCols: ['来源', '所述许可', '读取方式'],
     gapsH: '缺口：',
-    onePersonEyebrow: '状态案例 · 各只有一名被试',
-    onePersonH2: `${word(onePerson.cases.length, 'zh')}个各只有一名被试的案例`,
-    eldEyebrow: '状态案例 · eldBETA · 老年人的 SSVEP 选择',
-    eldH2: '一名被试的原始记录，从头到尾',
-    eldLede: (): Part[] => ['从原始记录读起的流程，在一名被试的 ', n(C.blocks), ' 个组块（', n(C.targets), ' 个目标）上从头到尾跑通：全部 ', n(C.trials), ' 个试次都通过了读取与质量检查，没有一个被剔除。连续记录中，分析时间窗之外有 ', n(C.non_finite_values_outside_analysed_windows), ' 个非有限值，按记录原样保留，分析时间窗之内一个也没有。'],
+    onePersonEyebrow: '状态案例 · 各只运行了一名被试',
+    onePersonH2: `${word(onePersonCases.length, 'zh')}个只运行了一名被试的案例`,
+    eldEyebrow: '完整案例 · eldBETA · 老年人的 SSVEP 选择 · 不需要训练的 CCA 与滤波器组 CCA',
+    eldLede: (): Part[] => [said(EL.task).text, '标准 CCA 与滤波器组 CCA 在全部 ', en(ECo.participants_published), ' 名已发布被试的每个试次上运行（', en(ECo.blocks), ' 个组块，', en(ECo.trials), ' 个试次），没有排除任何被试，也没有剔除任何试次。按被试平均的准确率：CCA 为 ', ep(ER.cca_pct), '（', ep(ER.cca_interval_95_pct[0]), '–', ep(ER.cca_interval_95_pct[1]), '），滤波器组 CCA 为 ', ep(ER.fbcca_pct), '（', ep(ER.fbcca_interval_95_pct[0]), '–', ep(ER.fbcca_interval_95_pct[1]), '），随机水平为 ', ep(ER.chance_pct), '；按被试配对，滤波器组 CCA 减 CCA 为 ', ed(ER.fbcca_minus_cca_pp), '（', eb(ER.fbcca_minus_cca_interval_95_pp[0]), ' 至 ', ed(ER.fbcca_minus_cca_interval_95_pp[1]), '）。'],
+    eldCounts: (): Part[] => ['答对至少 ', en(ES.threshold.correct), ' 个（共 ', en(ES.threshold.of), ' 个）是针对单个人的单侧 ', en(ES.threshold.one_sided_alpha_pct), '% 二项检验门槛：用 CCA 时有 ', en(ES.people_at_or_above_threshold.cca), ' 名被试（共 ', en(ES.people_at_or_above_threshold.of), ' 名）达到，用滤波器组 CCA 时有 ', en(ES.people_at_or_above_threshold.fbcca), ' 名达到。滤波器组 CCA 高于 CCA 的有 ', en(ES.people_fbcca_vs_cca.higher), ' 名，持平的 ', en(ES.people_fbcca_vs_cca.equal), ' 名，低于的 ', en(ES.people_fbcca_vs_cca.lower), ' 名。'],
+    eldFiles: (): Part[] => ['文件检查覆盖每一名被试：', en(EI.archives.verified), ' 个压缩包已核对且可读（应有 ', en(EI.archives.expected), ' 个），', en(EI.blocks_read), ' 个组块，', en(EI.trials_64ch.passing), ' 个试次（共 ', en(EI.trials_64ch.checked), ' 个）在全部 ', en(EI.channels_recorded), ' 个通道和 ', en(EI.channels_analysed), ' 个分析通道上都通过，没有一个被剔除。连续记录中有 ', en(EI.non_finite.values), ' 个非有限值，分析时间窗之内一个也没有：其中 ', en(EI.non_finite.runs), ' 个组块（共 ', en(EI.non_finite.blocks), ' 个）里各有一段，涉及全部 ', en(EI.channels_recorded), ' 个通道，起点在最后一个分析时间窗之后，终点是记录结束处，落在最后一个一秒的数据记录之内。这与最后一个数据记录被填充的情形相符，这些值按记录原样保留。'],
+    eldMethodH3: 'eldBETA：两种解码器是怎样运行的',
+    eldMethod: (): [string, Part[]][] => [
+      ['解码器', ['标准 CCA 用 ', en(EM.cca.harmonics), ' 个谐波，不滤波，各列标准化；滤波器组 CCA 用 ', en(EM.fbcca.sub_bands), ' 个子带，下边界从 ', en(EM.fbcca.band_low_hz[0]), ' 到 ', en(EM.fbcca.band_low_hz.at(-1)), ' Hz，上边界 ', en(EM.fbcca.band_high_hz), ' Hz，用 ', en(EM.fbcca.harmonics), ' 个谐波，权重 ', EM.fbcca.weights, '，每个滤波器为切比雪夫 I 型，只在各自的时间窗内做零相位滤波；不训练、不调参，也不剔除任何试次。']],
+      ['通道', [en(EI.channels_analysed), ' 个（', EM.channels.join('、'), '）。']],
+      ['时间窗', [en(EM.window_s), ' 秒，从每个事件标记之后第 ', en(EM.window_offset_samples), ' 个采样点起，采样率 ', en(EM.sampling_hz), ' Hz。']],
+      ['指标', [said(ER.metric).text, '。']],
+    ],
+    eldInterval: (): Part[] => ['eldBETA：区间对 ', en(ECo.participants_scored), ' 名被试成对地有放回重抽样 ', en(EL.interval.resamples), ' 次，两种解码器使用同样的抽样。'],
+    notPubEld: 'eldBETA 全部被试：',
+    cohortLinks: ['CCA 方法页 →', '滤波器组 CCA 方法页 →'],
     paperListLink: 'SingLEM 论文的表 I ↗',
     factLink: 'SingLEM 的“是否出现在预训练数据中”各行 →',
     holdLink: '它在暂缓登记表中的条目 →',
@@ -384,15 +416,16 @@ const copy = {
 }[locale];
 
 // The coverage chain once: none of its counts may appear in the short answer or the description.
-for (const c of shinChain) for (const s of [copy.answer, copy.description]) need(!s.includes(F(n(c.count))) || c.count < 20, `${c.id}: the chain only in its table`);
+for (const c of shinChain) for (const s of [copy.answer, copy.description]) need(!s.includes(F(n(c.count))) || c.count < 20 || c.count === ECo.participants_published, `${c.id}: the chain only in its table`);
 const card = topicCards[locale]['data-quality'];
 const shinEthics = dqText(SC.ethics_approval.statement, locale), shinConsent = dqText(SC.informed_consent.statement, locale);
+const eldCaveats = EL.caveats.filter((x: any) => x.id !== 'threshold' && x.id !== 'ceiling');
 const eldEthics = dqText(EC.ethics_approval.statement, locale), eldConsent = dqText(EC.informed_consent.statement, locale);
 const rows = dqRegisterRows;
 // MOABB's counts are named as findings on Shin2022's register row only while that row carries them and its page is built.
 const catalogOnRow = rows !== null && dqCatalogFinding;
 // A hold, named and linked: its item and state from the holds register, never its reason.
-const holdOf = (h: typeof eldHold) => h!;
+const holdOf = (h: typeof kimHold) => h!;
 ---
 <TopicLayout
   locale={locale}
@@ -403,7 +436,7 @@ const holdOf = (h: typeof eldHold) => h!;
   dek={copy.dek}
   activeSlug="data-quality"
   answer={copy.answer}
-  dataFiles={[`/data/${DQ}`, `/data/${DC}`]}
+  dataFiles={[`/data/${DQ}`, `/data/${DC}`, `/data/${ELD}`]}
 >
   <section class="topic-section" id={DQ_ANCHOR.shin} aria-labelledby="shin-heading" data-dq="shin2022">
     <div class="topic-heading"><div><p class="eyebrow">{copy.shinEyebrow}</p><h2 id="shin-heading">{copy.shinH2}</h2></div><p><Parts p={copy.shinLede()}/></p></div>
@@ -588,32 +621,46 @@ const holdOf = (h: typeof eldHold) => h!;
     </div>
   </section>
 
-  <section class="topic-section" id={DQ_ANCHOR.onePerson} aria-labelledby="one-person-heading" data-dq="one-person">
-    <div class="topic-heading"><div><p class="eyebrow">{copy.onePersonEyebrow}</p><h2 id="one-person-heading">{copy.onePersonH2}</h2></div><p data-dq-note="one-person">{said(onePerson.sentence).text}</p></div>
-  </section>
-
   <section class="topic-section" id={DQ_ANCHOR.eldbeta} aria-labelledby="eldbeta-heading" data-dq="eldbeta">
-    <div class="topic-heading"><div><p class="eyebrow">{copy.eldEyebrow}</p><h2 id="eldbeta-heading">{copy.eldH2}</h2></div><p><Parts p={copy.eldLede()}/></p></div>
+    <div class="topic-heading"><div><p class="eyebrow">{copy.eldEyebrow}</p><h2 id="eldbeta-heading">{said(EL.question).text}</h2></div><p data-dq-note="eldbeta-lede"><Parts p={copy.eldLede()}/></p></div>
+    <p class="roadmap-p" data-dq-note="eldbeta-counts"><Parts p={copy.eldCounts()}/></p>
+    <p class="protocol-note" data-dq-note="eldbeta-count-caveats"><span data-caveat="threshold">{said(EL.caveats.find((x: any) => x.id === 'threshold').text).text}</span>{sp}<span data-caveat="ceiling">{said(EL.caveats.find((x: any) => x.id === 'ceiling').text).text}</span></p>
+
+    <h3 class="roadmap-h3" id="eldbeta-intake">{copy.intakeH3}</h3>
+    <p class="roadmap-p" data-dq-note="eldbeta-intake">{said(EL.intake.text).text}</p>
+    <p class="roadmap-p" data-dq-note="eldbeta-files"><Parts p={copy.eldFiles()}/></p>
+
+    <h3 class="roadmap-h3" id="eldbeta-checks">{copy.checkedH3}</h3>
+    <ol class="rd-rules" data-dq-list="eldbeta-how-checked">{EL.how_checked.map((h: any) => <li data-state={h.state}><strong>{copy.state[h.state]}</strong>{colon}{said(h.text).text}</li>)}</ol>
+
+    <h3 class="roadmap-h3" id="eldbeta-caveats">{copy.caveatsH3}</h3>
+    <ul class="rd-rules" data-dq-list="eldbeta-caveats">{eldCaveats.map((x: any) => <li data-caveat={x.id}>{said(x.text).text}</li>)}</ul>
+
     <h3 class="roadmap-h3" id="eldbeta-holds">{copy.holdsH3}</h3>
-    <ul class="rd-rules" data-dq-list="eldbeta-holds">{eldHolds(locale).map(h => <li><Parts p={h}/></li>)}</ul>
+    <ul class="rd-rules" data-dq-list="eldbeta-holds">{eldKeptHolds(locale).map(h => <li><Parts p={h}/></li>)}</ul>
     <p class="roadmap-p" data-dq-note="singlem">{dqSay(eld.related.fact, locale)}{sp}<a href={singlemSource} target="_blank" rel="noreferrer">{copy.paperListLink}</a> · <a href={hrefFor('/methods/singlem/#pretraining-exposure', locale)}>{copy.factLink}</a></p>
-    <p class="protocol-note" data-dq-hold={eldHold!.id}><strong>{eldHold!.item[locale]} · {eldHold!.state[locale]}{tc.period}</strong>{sp}<a href={hrefFor(`/releases/#hold-${eldHold!.id}`, locale)}>{copy.holdLink}</a></p>
+    <p class="roadmap-p" data-dq-note="eldbeta-methods"><a href={hrefFor('/methods/cca/', locale)}>{copy.cohortLinks[0]}</a> · <a href={hrefFor('/methods/fbcca/', locale)}>{copy.cohortLinks[1]}</a></p>
+
     <h3 class="roadmap-h3" id="eldbeta-source">{copy.sourceH3}</h3>
     <div class="citation-list" data-dq-credit="eldbeta">
       <article>
-        <h3 lang="en">{eld.rights.name}</h3>
-        <p>{dqSay(eld.rights.task, locale)}{sp}{dqSay(eld.rights.version, locale)}{tc.period}</p>
-        <p lang="en" data-dq-attribution="eldbeta">{eld.rights.attribution}</p>
-        <p><a href={eld.rights.source} target="_blank" rel="noreferrer">{copy.recordLink}</a> · <a href={eld.rights.licenseUrl} target="_blank" rel="noreferrer">{eld.rights.license}</a></p>
+        <h3 lang="en">{EL.rights.name}</h3>
+        <p>{dqSay(EL.rights.task, locale)}{sp}{dqSay(EL.rights.version, locale)}{tc.period}</p>
+        <p lang="en" data-dq-attribution="eldbeta">{EL.rights.attribution}</p>
+        <p><a href={EL.rights.source} target="_blank" rel="noreferrer">{copy.recordLink}</a> · <a href={EL.rights.licenseUrl} target="_blank" rel="noreferrer">{EL.rights.license}</a></p>
       </article>
       <article data-dq-consent="eldbeta">
         <h3>{copy.consentArticleH}</h3>
         <p><strong>{copy.ethicsH}</strong>{sp}{eldEthics.text}{eldEthics.original && <span class="note-original" lang="en">{eldEthics.original}</span>}</p>
         <p><strong>{copy.consentH}</strong>{sp}{eldConsent.text}{eldConsent.original && <span class="note-original" lang="en">{eldConsent.original}</span>}</p>
-        <p>{copy.descriptorStates}{sp}{eld.rights.terms.other_terms_stated.map(x => <>“<span lang="en">{x.quote}</span>”</>)}</p>
+        <p>{copy.descriptorStates}{sp}{EL.rights.terms.other_terms_stated.map((x: any) => <>“<span lang="en">{x.quote}</span>”</>)}</p>
         <p><a href={EC.read_from} target="_blank" rel="noreferrer">{copy.descriptorLink}</a></p>
       </article>
     </div>
+  </section>
+
+  <section class="topic-section" id={DQ_ANCHOR.onePerson} aria-labelledby="one-person-heading" data-dq="one-person">
+    <div class="topic-heading"><div><p class="eyebrow">{copy.onePersonEyebrow}</p><h2 id="one-person-heading">{copy.onePersonH2}</h2></div><p data-dq-note="one-person">{said(onePerson.sentence).text}</p></div>
   </section>
 
   <section class="topic-section" id={DQ_ANCHOR.damm} aria-labelledby="damm-heading" data-dq="damm">
@@ -695,12 +742,17 @@ const holdOf = (h: typeof eldHold) => h!;
     <ul class="rd-rules" data-dq-list="kim-method">{copy.kimMethod().map(([label, p]) => <li><strong>{label}</strong>{colon}<Parts p={p}/></li>)}</ul>
     <h3 class="roadmap-h3">{copy.mindMethodH3}</h3>
     <ul class="rd-rules" data-dq-list="mind-method">{copy.mindMethod().map(([label, p]) => <li><strong>{label}</strong>{colon}<Parts p={p}/></li>)}</ul>
+    <h3 class="roadmap-h3">{copy.eldMethodH3}</h3>
+    <ul class="rd-rules" data-dq-list="eldbeta-method">{copy.eldMethod().map(([label, p]) => <li><strong>{label}</strong>{colon}<Parts p={p}/></li>)}</ul>
     <h3 class="roadmap-h3">{copy.intervalH3}</h3>
     <p class="roadmap-p" data-dq-note="interval"><Parts p={copy.interval()}/></p>
     <p class="roadmap-p" data-dq-note="kim-interval"><Parts p={copy.kimInterval()}/></p>
+    <p class="roadmap-p" data-dq-note="eldbeta-interval"><Parts p={copy.eldInterval()}/></p>
     <h3 class="roadmap-h3">{copy.notPubH3}</h3>
     <p class="roadmap-p"><strong>{copy.notPubDq}</strong></p>
     <ul class="rd-rules" data-dq-list="not-published">{dqNotPublishedShown(locale).map(x => <li>{x}</li>)}</ul>
+    <p class="roadmap-p"><strong>{copy.notPubEld}</strong></p>
+    <ul class="rd-rules" data-dq-list="eldbeta-not-published">{EL.not_published.map((x: string) => <li>{dqSay(x, locale)}</li>)}</ul>
     <p class="roadmap-p"><strong>{copy.notPubDc}</strong></p>
     <ul class="rd-rules" data-dq-list="dc-not-published">{dcNotPublishedShown(locale).map(x => <li>{x}</li>)}</ul>
     <h3 class="roadmap-h3" id={DQ_ANCHOR.zucoSource}>{copy.zucoSourceH3}</h3>
@@ -708,7 +760,7 @@ const holdOf = (h: typeof eldHold) => h!;
       <p class="roadmap-p">{copy.zucoRecord}{sp}{copy.zucoLicence}{sp}{zuco.source.terms_unverified.map((x, i) => <>{i > 0 && (zh ? '；' : '; ')}{dqSay(x, locale)}</>)}{tc.period}{sp}<a href={zuco.source.url} target="_blank" rel="noreferrer">{copy.recordLink}</a></p>
       <p class="citation-note" lang="en">{zuco.source.citation}</p>
     </div>
-    <p class="citation-note">{tc.dataSource} <a href={`/data/${DQ}`} download>{DQ}</a> · {tc.schema} {dqSchema} · <a href={`/data/${DC}`} download>{DC}</a> · {tc.schema} {dcSchema}{tc.period}</p>
+    <p class="citation-note">{tc.dataSource} <a href={`/data/${DQ}`} download>{DQ}</a> · {tc.schema} {dqSchema} · <a href={`/data/${DC}`} download>{DC}</a> · {tc.schema} {dcSchema} · <a href={`/data/${ELD}`} download>{ELD}</a> · {tc.schema} {EL.schema_version}{tc.period}</p>
   </section>
 
   <section class="topic-section" id="related" aria-labelledby="related-heading">

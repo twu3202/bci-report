@@ -316,3 +316,30 @@ tr[data-sr-contrast] td small,tr[data-sr-secondary] td small,tr[data-sr-logr] td
 .forenzo-arm{margin-top:26px}
 tr[data-forenzo-cell] .interval,tr[data-forenzo-secondary] .interval{display:block}
 tr[data-forenzo-secondary] td{min-width:120px}
+/* 2026-11-06. The tables and notes the day's sections add to protocol, method and data-use pages. Same look as the
+   tables beside them: a small second line under a name or a figure, links in the accent colour, scrolling inside the
+   region. No inline style anywhere. */
+.row-recipe small,.core-contrasts td small,.core-contrasts th small,.logpower-results td small,.logpower-results th small,
+.sjesc-results td small,.sjesc-results th small,.fc-results td small,.fc-results th small,.idle-differences td small{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.core-contrasts,.logpower-results,.sjesc-results,.fc-results,.idle-differences,.logpower-differences{width:100%}
+.core-contrasts th[scope=row] a,.logpower-results th[scope=row] a,.sjesc-results th[scope=row] a,.fc-results th[scope=row] a,
+.logpower-differences a,.idle-differences a{color:var(--accent)}
+.topic-table .core-contrasts td,.topic-table .core-contrasts th,.topic-table .logpower-results td,.topic-table .logpower-results th,
+.topic-table .sjesc-results td,.topic-table .sjesc-results th,.topic-table .fc-results td,.topic-table .fc-results th{min-width:84px}
+.topic-table .core-contrasts th:first-child,.topic-table .logpower-results th:first-child,.topic-table .sjesc-results th:first-child,.topic-table .fc-results th:first-child{min-width:170px}
+.logpower-differences th,.logpower-differences td{vertical-align:top;white-space:normal}
+.logpower-differences th:first-child{min-width:110px}
+.core-contrasts .reading,.logpower-results .reading,.sjesc-results .reading{white-space:nowrap}
+.core-caveat,.logpower-note,.sjesc-note,.fc-note{max-width:900px}
+[data-recording-order]{max-width:900px}
+/* The random-initialization tables of does-pretraining-help take the same second lines as the tables above. */
+.ri-results{width:100%}
+.ri-results td small{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;line-height:1.4}
+/* A long action label (a methods link, a release id) wraps inside the column instead of running past it at phone width. */
+.topic-actions .button{max-width:100%;white-space:normal;text-align:center}
+.topic-actions .button code{overflow-wrap:anywhere}
+/* /data-use/: the tables of the day's source sections, in the page's existing table style. */
+.data-use-source table th,.data-use-source table td{vertical-align:top;white-space:normal}
+.data-use-source table small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.data-use-source table a{color:var(--accent)}
+.data-use-source code{overflow-wrap:anywhere;word-break:break-all}

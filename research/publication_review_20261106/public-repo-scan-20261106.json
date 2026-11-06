@@ -1,0 +1,18 @@
+{
+  "status": "pass",
+  "base": "39ebb1e",
+  "files_scanned": 204,
+  "skipped_ignored": [],
+  "carried_strings_skipped": {
+    "research/publication_review_20261106/register/open-register-export-audit.json": 66,
+    "research/publication_review_20261106/register/open-register-external-20261106.json": 24539,
+    "research/publication_review_20261106/register/open-register-release-manifest.json": 267,
+    "research/publication_review_20261106/register/site-register-rows-20261106.json": 6266,
+    "research/publication_review_20261106/register/site-step-evidence-20261106.json": 278,
+    "site/public/data/open-register-20261106.csv": 3386,
+    "site/public/data/open-register-20261106.json": 28065,
+    "site/src/data/open-register-20261106.json": 28065
+  },
+  "message_checked": true,
+  "findings": []
+}

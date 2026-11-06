@@ -597,6 +597,32 @@ try {
   });
 } catch (e) { report('cards 3–4 · inputs (sections, tables, PhaseCards.astro)', 'FAIL', e.message); }
 
+// --- Carriers the page shell allows beyond data-fig: S2's margin spans and S7's article line ---------------------------
+check('margin spans (S2) are figure carriers in cards 8 and 9 only, the same in English and Chinese; the article line (S7), if present, is a bare link', () => {
+  const margins = h => [...h.matchAll(/<span data-margin="([^"]+)">([^<]*)<\/span>/g)].map(m => `${m[1]}=${decode(m[2])}`);
+  eq(margins(html.zh), margins(html.en), 'data-margin spans');
+  for (const l of ['en', 'zh']) {
+    const inCards = ['8', '9'].flatMap(c => margins(html[l].slice(html[l].indexOf(`data-ssvep-card="${c}"`), html[l].indexOf('</section>', html[l].indexOf(`data-ssvep-card="${c}"`)))));
+    eq(inCards, margins(html[l]), `${l}: every margin span sits in card 8 or card 9`);
+    ok(!/<span data-margin="[^"]*"[^>]*data-fig=/.test(html[l]), `${l}: a margin span is no data-fig figure`);
+  }
+  // The article line: written by the page only when site.ts lists an article for it; then exactly one external link to that URL,
+  // no title, no digit, last in #related.
+  const site = readFileSync(join(SITE, 'src/data/site.ts'), 'utf8');
+  const entry = site.match(/\{ id: '[^']+', page: '\/topics\/new-ssvep-frequencies\/'[^}]*?url: '([^']+)'/);
+  const lines = l => [...html[l].matchAll(/<p class="citation-note" id="nsf-article">([\s\S]*?)<\/p>/g)];
+  if (!entry) { for (const l of ['en', 'zh']) eq(lines(l).length, 0, `${l}: no article line while site.ts lists none for this page`); return 'no article listed for this page'; }
+  if (!lines('en').length && !lines('zh').length) return { pending: 'site.ts lists an article for this page; the line (p#nsf-article) is added by p-site-s6s7' };
+  for (const l of ['en', 'zh']) {
+    eq(lines(l).length, 1, `${l}: one article line`);
+    const rel = html[l].slice(html[l].indexOf('id="related"'), html[l].indexOf('</section>', html[l].indexOf('id="related"')));
+    ok(rel.trimEnd().endsWith(lines(l)[0][0] + '\n  ') || rel.includes(lines(l)[0][0]) && rel.indexOf(lines(l)[0][0]) > rel.indexOf('</ul>'), `${l}: the article line closes #related, after its list`);
+    const links = [...lines(l)[0][1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m => decode(m[1]));
+    eq(links, [entry[1]], `${l}: one external link, the article's URL from site.ts`);
+    ok(/target="_blank"/.test(lines(l)[0][1]) && !/\d/.test(visible(lines(l)[0][1])), `${l}: opens outside, and the line has no title and no digit`);
+  }
+});
+
 // --- Report --------------------------------------------------------------------------------------------------------
 const w = Math.max(...results.map(r => r.name.length));
 for (const r of results) console.log(`${r.status.padEnd(7)} ${r.name.padEnd(w)}${r.detail ? '  — ' + r.detail : ''}`);

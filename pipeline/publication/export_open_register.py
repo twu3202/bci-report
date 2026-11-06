@@ -4,7 +4,19 @@
     python3 pipeline/publication/export_open_register.py --provisional # B8a's provisional site file (placeholders)
     python3 pipeline/publication/export_open_register.py --check       # build and compare with the files on disk
 
-The 20261028 version (package R5 of that round, release open-register-update-20261028) is a new dated file:
+The 20261106 version (the register package of that round, release open-register-update-20261106) is a new dated file:
+open-register-20261106.json and .csv. The 20261028 and 20261020 files stay served byte-identical, because their bytes
+cite the hold ids of their releases. It is built as the 20261028 version below was, plus the 20261106 round's records:
+the census research/publication_review_20261106/register/site-step-evidence-20261106.json, which extends A5 and A3 with
+ASEEG (a clinical-groups section and a register row, D52) and eldBETA's cohort result (its entry supersedes A5's; the
+one-person hold closes, D53), carries the step evidence of LaBraM at Scale, Signal-JEPA, EEGSimpleConv and NSP, and
+names the five core datasets the further checkpoints' pretraining lists include; the round's consent record and the
+owner decisions' neutral copy (D36-D64); the core-matrix, checkpoints, Signal-JEPA, NSP, eldBETA and ASEEG payloads; and
+the model-row capture of ten models at step 2 (D47). FBCCA and the Riemannian and xDAWN baselines enter the core matrix
+(step 5); NSP stands at step 3 with no checkpoint found in the sources checked (D63). The opaque-id map continues the
+20261028 map (register-ids.json, now in the 20261106 register folder).
+
+The 20261028 version (package R5 of that round, release open-register-update-20261028) was a new dated file:
 open-register-20261028.json and .csv. The 20261020 files stay served byte-identical, because their bytes cite the hold
 ids of that release. This version is built from the same frozen inputs as the 20261020 one (the Hugging Face and model
 snapshots, the classifier audit, A4's captures, the A5 census and the MOABB catalog, all in their 20261020 folders),
@@ -170,22 +182,28 @@ from collections import Counter, OrderedDict, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nsp_guard  # noqa: E402
 from register_findings import (FindingError, SITE_HOLD_REASONS, SITE_HOLDS, comparison_allowed, finding,  # noqa: E402
                                schema as finding_schema, validate)
 from register_ids import IdMap  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[2]
-D = '20261028'
+D = '20261106'
 RELEASE_ID = f'open-register-update-{D}'
 SCHEMA = 'bci-report-open-register-v1'
-# The register's first version: its frozen inputs (snapshots, captures, the A5 census, the classifier audit) stay in its
-# review folder, and this version reads them there. Its served files stay as they are.
-PREV = '20261020'
+# The version before this one (20261028): its census, consent record, owner decisions and id map stay in its review
+# folder. The register's first version (20261020, BASE): its frozen inputs (snapshots, captures, the A5 census, the
+# classifier audit) stay in its review folder, and this version reads them there. Both versions' served files stay as
+# they are.
+PREV = '20261028'
+BASE = '20261020'
 OPEN = PROJECT / 'research/open_register_20261019'
 REVIEW = PROJECT / f'research/publication_review_{D}'
 REVIEW_PREV = PROJECT / f'research/publication_review_{PREV}'
+REVIEW_BASE = PROJECT / f'research/publication_review_{BASE}'
 REGISTER = REVIEW / 'register'
 REGISTER_PREV = REVIEW_PREV / 'register'
+REGISTER_BASE = REVIEW_BASE / 'register'
 MOABB_EV = PROJECT / 'research/moabb_expansion_20261019/evidence'
 ICLR = PROJECT / 'research/iclr_bci_expansion_20261016'
 REFRESH = PROJECT / 'research/research_refresh_20261025'
@@ -196,7 +214,7 @@ IDS_PATH = REGISTER / 'register-ids.json'
 IDS_PREV = REGISTER_PREV / 'register-ids.json'
 SITE_OUTS = (SITE_DATA / f'open-register-{D}.json', PROJECT / f'site/public/data/open-register-{D}.json')
 CSV_OUT = PROJECT / f'site/public/data/open-register-{D}.csv'
-AUDIT = REVIEW_PREV / 'reviews/register-classifier-audit.json'
+AUDIT = REVIEW_BASE / 'reviews/register-classifier-audit.json'
 # B8b: the site rows as re-read at the freeze, the script that writes them, and the release manifest.
 SITE_ROWS = REGISTER / f'site-register-rows-{D}.json'
 SITE_ROWS_SCRIPT = PROJECT / 'site/scripts/export-site-register-rows.mjs'
@@ -214,27 +232,44 @@ INPUTS = {
     'moabb_catalog': MOABB_EV / 'moabb-catalog.json',
     'moabb_shortlist': MOABB_EV / 'moabb-shortlist-verified.json',
     'moabb_coverage': MOABB_EV / 'existing-dataset-coverage.json',
-    'a4_index': REVIEW_PREV / 'evidence/access-terms/index.json',
-    'a5': REVIEW_PREV / 'notes/site-step-evidence.json',
-    'a3': REVIEW_PREV / 'evidence/consent-statements.json',
-    'owner': REVIEW_PREV / 'owner-decisions.json',
-    'hf_model_metadata': REGISTER_PREV / f'hf-model-metadata-{PREV}.json',
+    'a4_index': REVIEW_BASE / 'evidence/access-terms/index.json',
+    'a5': REVIEW_BASE / 'notes/site-step-evidence.json',
+    'a3': REVIEW_BASE / 'evidence/consent-statements.json',
+    'owner': REVIEW_BASE / 'owner-decisions.json',
+    'hf_model_metadata': REGISTER_BASE / f'hf-model-metadata-{BASE}.json',
     'model_evidence': ICLR / 'Additional ICLR BCI Opportunities.json',
     'fm_update': SITE_DATA / 'foundation-models-update.json',
     'neurolm_update': SITE_DATA / 'neurolm-eegmat-update.json',
     'iesseeg_update': SITE_DATA / 'clinical-iesseeg-update.json',
     'profiles': SITE_DATA / 'entity-profiles.json',
     'mvp': SITE_DATA / 'mvp.json',
-    # The 20261028 round: the A3 census that extends A5, this round's consent record (A2) and owner decisions, the three
+    # The 20261028 round: the A3 census that extends A5, that round's consent record (A2) and owner decisions, the three
     # payloads its rows rest on, and the 2026-10-25 model refresh (D26).
-    'a3_census': REGISTER / f'site-step-evidence-{D}.json',
-    'consent_round': REVIEW / 'evidence/consent-statements.json',
-    'owner_round': REVIEW / 'owner-decisions.json',
+    'a3_census_20261028': REGISTER_PREV / f'site-step-evidence-{PREV}.json',
+    'consent_round_20261028': REVIEW_PREV / 'evidence/consent-statements.json',
+    'owner_round_20261028': REVIEW_PREV / 'owner-decisions.json',
     'neurorvq_update': SITE_DATA / 'neurorvq-update.json',
     'ten_second_update': SITE_DATA / 'eegmat-ten-second-update.json',
     'dataset_checks_update': SITE_DATA / 'dataset-checks-update.json',
     'model_refresh': REFRESH / 'models/EEG model refresh evidence.json',
+    # The 20261106 round: its census (extends A5 and A3), consent record, the owner decisions' neutral copy (the local
+    # round file is never pinned, M17), and the payloads its rows rest on.
+    'census_20261106': REGISTER / f'site-step-evidence-{D}.json',
+    'consent_round_20261106': REVIEW / 'evidence/consent-statements.json',
+    'owner_round_20261106': REVIEW / 'owner-decisions.json',
+    'core_matrix': SITE_DATA / 'core-matrix-20261106.json',
+    'fc_update': SITE_DATA / 'foundation-checkpoints-update.json',
+    'eldbeta_update': SITE_DATA / 'eldbeta-cohort-update.json',
+    'aseeg_update': SITE_DATA / 'clinical-aseeg-update.json',
 }
+# Served only while their release is: Signal-JEPA and EEGSimpleConv (R3), the NSP study (D36's switch); the model-row
+# capture only if it was made (plan section 4.6).
+if (SITE_DATA / 'signal-jepa-eegsimpleconv-update.json').exists():
+    INPUTS['sjx_update'] = SITE_DATA / 'signal-jepa-eegsimpleconv-update.json'
+if json.loads((SITE_DATA / 'nsp-components-update.json').read_text()).get('publication') == 'released':
+    INPUTS['nsp_update'] = SITE_DATA / 'nsp-components-update.json'
+if (REGISTER / f'model-rows-capture-{D}.json').exists():
+    INPUTS['model_rows_capture'] = REGISTER / f'model-rows-capture-{D}.json'
 
 # Served files name research inputs by label and hash only (their paths and folder names never reach a page).
 INPUT_LABELS = {
@@ -246,14 +281,21 @@ INPUT_LABELS = {
     'fm_update': 'site/src/data/foundation-models-update.json', 'neurolm_update': 'site/src/data/neurolm-eegmat-update.json',
     'iesseeg_update': 'site/src/data/clinical-iesseeg-update.json', 'profiles': 'site/src/data/entity-profiles.json',
     'mvp': 'site/src/data/mvp.json',
-    'a3_census': f'site_step_census_{D}', 'consent_round': f'consent_record_{D}', 'owner_round': f'owner_decisions_{D}',
+    'a3_census_20261028': f'site_step_census_{PREV}', 'consent_round_20261028': f'consent_record_{PREV}',
+    'owner_round_20261028': f'owner_decisions_{PREV}',
+    'census_20261106': f'site_step_census_{D}', 'consent_round_20261106': f'consent_record_{D}',
+    'owner_round_20261106': f'owner_decisions_{D}', 'core_matrix': 'site/src/data/core-matrix-20261106.json',
+    'fc_update': 'site/src/data/foundation-checkpoints-update.json', 'eldbeta_update': 'site/src/data/eldbeta-cohort-update.json',
+    'aseeg_update': 'site/src/data/clinical-aseeg-update.json',
+    'sjx_update': 'site/src/data/signal-jepa-eegsimpleconv-update.json', 'nsp_update': 'site/src/data/nsp-components-update.json',
+    'model_rows_capture': f'model_rows_capture_{D}',
     'neurorvq_update': 'site/src/data/neurorvq-update.json', 'ten_second_update': 'site/src/data/eegmat-ten-second-update.json',
     'dataset_checks_update': 'site/src/data/dataset-checks-update.json', 'model_refresh': 'model_refresh_evidence',
 }
 DIR_LABELS = {'research/open_register_20261019/classified': 'classifier_rows',
               'research/open_register_20261019/verified': 'verification_results',
               'research/open_register_20261019/raw/details': 'hf_detail_records',
-              f'research/publication_review_{PREV}/evidence/access-terms': 'access_terms_families'}
+              f'research/publication_review_{BASE}/evidence/access-terms': 'access_terms_families'}
 
 CONTACT = 'contact@bci.report'
 HF_SEARCH = 'https://huggingface.co/datasets?search='
@@ -674,17 +716,31 @@ class Build:
         for fam in self.a4['families']:
             path = PROJECT / fam['json_file']
             self.a4_families[fam['slug']] = {**json.loads(path.read_text()), **fam}
-            self.dir_files[rel(REVIEW_PREV / 'evidence/access-terms')].append((path.name, sha(path.read_bytes())))
+            self.dir_files[rel(REVIEW_BASE / 'evidence/access-terms')].append((path.name, sha(path.read_bytes())))
         self.a4_by_repo = {v['id']: v for v in self.a4['verifier_results_read']}
         self.a5 = load('a5')
         # The 20261028 A3 census: it extends A5 with the four dataset checks and carries the three scored models' steps.
-        self.a3c = load('a3_census')
-        if (self.a3c.get('release_freeze') != D or self.a3c['extends']['file'] != rel(INPUTS['a5'])
+        self.a3c = load('a3_census_20261028')
+        if (self.a3c.get('release_freeze') != PREV or self.a3c['extends']['file'] != rel(INPUTS['a5'])
                 or self.a3c['extends']['sha256'] != sha(self.raw['a5'])):
-            raise ValueError(f'{rel(INPUTS["a3_census"])}: not the {D} census extending the A5 census as pinned here')
+            raise ValueError(f'{rel(INPUTS["a3_census_20261028"])}: not the {PREV} census extending the A5 census as pinned here')
         if {s['id'] for s in self.a3c['sources']} & {s['id'] for s in self.a5['sources']}:
             raise ValueError('the A3 census repeats a source of the A5 census')
-        self.census_sources = self.a5['sources'] + self.a3c['sources']
+        # The 20261106 census: it extends both, adds ASEEG, supersedes A5's eldBETA entry, and carries the step evidence of
+        # this round's model rows and the core datasets the further checkpoints' pretraining lists name.
+        self.c6 = load('census_20261106')
+        ext = self.c6.get('extends') or []
+        if (self.c6.get('release_freeze') != D or [x['file'] for x in ext] != [rel(INPUTS['a5']), rel(INPUTS['a3_census_20261028'])]
+                or [x['sha256'] for x in ext] != [sha(self.raw['a5']), sha(self.raw['a3_census_20261028'])]):
+            raise ValueError(f'{rel(INPUTS["census_20261106"])}: not the {D} census extending A5 and A3 as pinned here')
+        superseded = {s['id'] for s in self.c6['sources'] if s.get('supersedes')}
+        if superseded - {s['id'] for s in self.a5['sources']} or ({s['id'] for s in self.c6['sources']} - superseded) & (
+                {s['id'] for s in self.a5['sources']} | {s['id'] for s in self.a3c['sources']}):
+            raise ValueError('the 20261106 census repeats a source it does not supersede')
+        self.census_sources = [s for s in self.a5['sources'] if s['id'] not in superseded] + self.a3c['sources'] + self.c6['sources']
+        self.corpus_1106 = defaultdict(list)
+        for m in self.c6.get('corpus_mentions', []):
+            self.corpus_1106[m['source_id']].append(m)
         self.site_rows: dict[str, dict] = {}       # A5 census id -> placeholder row
         self.site_tokens: dict[str, set] = {}      # A5 census id -> identity tokens
         self.merges: list[dict] = []
@@ -1303,7 +1359,7 @@ class Build:
                                       recordings_evaluated=p['recordings_evaluated']))
                 elif f['code'] == 'policy_note':
                     fs.append(finding('policy_note', source=f['params']['source']))
-            for cm in src.get('corpus_mentions', []):
+            for cm in src.get('corpus_mentions', []) + self.corpus_1106.get(cid, []):
                 if re.search(r'held-out evaluation', cm['text'], re.I):
                     continue
                 models = sorted({re.sub(r'\s*\(.*\)$', '', x) for x in cm['models']})
@@ -1615,6 +1671,101 @@ class Build:
               links={'cases': [cm['axon']['case']]}, exposure=a['pretraining_exposure'],
               checked=ts['release_record']['date'])
 
+        # ---- The 20261106 round (owner decisions D36-D64). Each row's step evidence is the 20261106 census's, every value
+        # it records re-read in its file here (census_model_items); terms and addresses are read from the payload that
+        # publishes the scores or the study. No method page and no venue.
+        # LaBraM at Scale (D37, D47): every released checkpoint scored beside the core matrix, Quark-G's included (D60).
+        fc = load('fc_update')
+        r = fc['rights']['labram_at_scale']
+        las = [x for x in fc['models'] if x.get('family') == 'labram-at-scale'] + [fc['quark_giant']['model']]
+        if not (r['code'] == r['weights'] == 'MIT' and fc['rights']['weights_distributed'] is False
+                and all(x['checkpoint'].get('licence', 'MIT') == 'MIT' for x in las)):
+            raise ValueError('foundation-checkpoints-update.json: LaBraM at Scale is no longer MIT code and weights, undistributed')
+        repo = lambda s_: s_.split(' @ ')[0]
+        if {x['checkpoint']['repository'] for x in las} != {repo(r['weights_repository'])}:
+            raise ValueError('foundation-checkpoints-update.json: the LaBraM at Scale checkpoints come from another repository')
+        model('labram-at-scale', 'LaBraM at Scale', 'foundation_model', ['human_scalp_eeg'],
+              {'code': part('stated', r['code'], 'repository_licence_file'),
+               'weights': part('stated', r['weights'], 'repository_licence_file'),
+               # The three collections' pretraining lists, as the authors' manifest gives them; each source its own terms.
+               'data': part('per_source', None, 'paper')},
+              cm['labram-at-scale']['items'], [],
+              {'paper': r['paper'], 'code': f'https://github.com/{repo(r["code_repository"])}',
+               'weights': f'https://huggingface.co/{repo(r["weights_repository"])}'},
+              # Each checkpoint by the payload's name, and the authors' weights repository (its licence file is MIT).
+              [{'value': x['name'], 'kind': 'name'} for x in las]
+              + [{'value': repo(r['weights_repository']), 'kind': 'official_weights', 'licence_tag': canon_licence(r['weights']) or 'none'}],
+              links={'cases': cm['labram-at-scale']['cases']}, checked=fc['release_record']['date'])
+        # NSP (D36, D63): the paper cited by its arXiv v1 record only; the reference code's terms as the site states them,
+        # with no link; no checkpoint found in the sources checked. Only while the study is released.
+        if 'nsp_update' in INPUTS:
+            nsp = load('nsp_update')
+            pp, t = nsp['paper'], nsp['rights']['terms']
+            if not (nsp['publication'] == 'released' and pp['author_checkpoint_found'] is False
+                    and pp['reference_code'] == {'licence': 'MIT', 'linked': False}
+                    and t['code'] == 'MIT (reference code, not linked)' and t['record'] == pp['url']):
+                raise ValueError('nsp-components-update.json: the study is not released, or its terms and checkpoint search are not as this row states them')
+            e = model('nsp', 'NSP', 'foundation_model', ['human_scalp_eeg'],
+                      {'code': part('stated', t['code'], 'site_release'), 'weights': part('not_found'),
+                       'data': part('per_source', None, 'paper')},
+                      cm['nsp']['items'], [finding('hold', reason_code='no_checkpoint_found')],
+                      {'paper': pp['url']}, [{'value': 'Neural State Prediction', 'kind': 'name'}],
+                      links={'cases': cm['nsp']['cases']}, checked=nsp['release_record']['date'])
+            for _, x in nsp_guard._strings(e):
+                if nsp_guard.string_findings(x, 'nsp') or VENUE_REFS.search(x):
+                    raise ValueError('r-model-nsp: a string the NSP guard or the venue rule refuses')
+            if e['level'] != cm['nsp']['level'] or 'code' in e['urls']:
+                raise ValueError('r-model-nsp: its level differs from the census, or it carries a code address')
+        # Ten models at step 2 (D47; plan section 4.6): the capture's record, terms by part and official weights, each
+        # re-confirmed against the survey; no venue, no hold. Stricter terms win where sources disagree (D47): LEAF's weights
+        # are the repository licence file at the captured HEAD (its release commit has no licence file), NOMAD-EEG-Large's
+        # code is DecisionEEG-1's Apache-2.0 (the base NOMAD-EEG code has no licence file); LEAF's instruction-tuned
+        # checkpoint uses EEGMAT's labels (label-level exposure on arithmetic-rest).
+        if 'model_rows_capture' in INPUTS:
+            cap = load('model_rows_capture')
+            cf = rel(INPUTS['model_rows_capture'])
+            if cap['counts']['kept'] != len(cap['models']) or cap.get('excluded'):
+                raise ValueError(f'{cf}: a model the capture did not keep')
+            # A terms value is a licence code only (the page words the rest); these two notes are kept in the release
+            # manifest (terms_notes), and each is checked against the capture here.
+            NOTE_TERMS = {
+                ('leaf', 'weights'): lambda x: (x['weights']['licence_file_at_release_commit']['status'] == 404, x['weights']['licence']),
+                ('nomad-eeg-large', 'code'): lambda x: (bool(x['code'].get('depends_on')), x['code']['licence']),
+            }
+            EXPOSURE = {'leaf': 'eegmat_labels'}
+            for x in cap['models']:
+                key, sel = x['id'], f'#models[id={x["id"]}]'
+                if not all(c['ok'] for c in x['checks']) or x['weights'].get('gated') or VENUE_REFS.search(json.dumps(x)):
+                    raise ValueError(f'{cf}: {key} is not re-confirmed, is gated, or names a review venue')
+                terms = {}
+                for partname in ('code', 'weights'):
+                    value = x[partname]['licence']
+                    if (key, partname) in NOTE_TERMS:
+                        ok, value = NOTE_TERMS[(key, partname)](x)
+                        if not ok:
+                            raise ValueError(f'{cf}: {key}\'s {partname} terms no longer need their note')
+                    terms[partname] = part('stated', value, x[partname]['by'])
+                d_ = x['data']
+                terms['data'] = part(d_['state'], None, d_['by']) if d_['state'] != 'not_found' else part('not_found')
+                w = x['weights']
+                aliases = [{'value': a, 'kind': 'name'} for a in x.get('aliases', [])]
+                for ww in [w] + list(x.get('weights_more') or []):
+                    if ww.get('host') == 'huggingface':
+                        aliases.append({'value': ww['repo'], 'kind': 'official_weights', 'licence_tag': ww.get('licence_tag') or 'none'})
+                rec = x['record']
+                # One link per address: code kept on the weights' page (MANAS-2) is linked once, as the weights.
+                urls = {'paper': rec['url'] if rec['kind'] == 'paper' else None,
+                        'code': x['code']['url'] if x['code']['url'] != w['url'] else None, 'weights': w['url']}
+                model(key, x['name'], x['model_kind'], list(x['signal']), terms,
+                      {'official_record': ('pass', cf + sel + '.record.url'),
+                       'code_terms': ('pass', cf + sel + '.code.licence'),
+                       'weights_terms': ('pass', cf + sel + '.weights.licence'),
+                       'data_terms': ('pass', cf + sel + '.data.source') if d_['state'] != 'not_found' else ('gap', None),
+                       'file_listing': ('pass', cf + sel + '.weights.files'),
+                       'files_checked': ('gap', None)},
+                      [], urls, aliases, exposure=x.get('exposure') or EXPOSURE.get(key),
+                      checked=x['record']['retrieved_at'][:10])
+
         # Five models the 2026-10-25 refresh identified (owner decision D26): step 1, each with its hold, a paper link and
         # no venue. EEG-PRIME's claimed repository returned 404; FAME, STST-JEPA, BandVQ and USE-FM have no official
         # release of code or weights on record. None is tied to a review submission (checked against the refresh's
@@ -1655,7 +1806,7 @@ class Build:
         row's case, and the licence tag of its official weights where the census reads one (a model card's licence).
         Every value the census recorded is read again in its file; a value that changed stops the build."""
         out = {}
-        for m in self.a3c['models']:
+        for m in self.a3c['models'] + self.c6['models']:
             items = {}
             tag = None
             for step, its in m['steps'].items():
@@ -1669,7 +1820,8 @@ class Build:
                         if s['field'] == 'cardData.license':
                             tag = s['value']
                     items[it['item']] = (it['state'], srcs or None)
-            out[m['key']] = {'items': items, 'case': m['case'], 'licence_tag': tag, 'level': m['level']}
+            out[m['key']] = {'items': items, 'case': m.get('case'), 'cases': m.get('cases') or [m['case']],
+                             'licence_tag': tag, 'level': m['level']}
             if f'r-model-{m["key"]}' != m['row']:
                 raise ValueError(f'{m["row"]}: not the row of {m["key"]}')
         return out
@@ -1766,7 +1918,9 @@ class Build:
         fm = load('fm_update')['results']['foundation-models-v9']
         meta = load('hf_model_metadata')['repos']
         covered = {e.get('merge_into') for e in external_models if e.get('merge_into')}
-        core = {'eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net', 'csp-lda', 'cca', 'fbcca', 'etrca'}
+        # The core matrix's methods; the Riemannian and xDAWN baselines enter it with core-matrix-20261106.json.
+        core = {'eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net', 'csp-lda', 'cca', 'fbcca', 'etrca',
+                'riemannian', 'xdawn'}
         fm_panel = {}
         for m in fm['models']:
             slug = m['id'].split('/')[0].rsplit('-base', 1)[0].rsplit('-large', 1)[0]
@@ -1809,8 +1963,9 @@ class Build:
             raise ValueError(f'{rel(SITE_ROWS)}: the census did not re-read cleanly at the freeze')
         if fz['census']['sha256'] != sha(INPUTS['a5'].read_bytes()):
             raise ValueError(f'{rel(SITE_ROWS)}: built from another A5 census than the one pinned here')
-        if (fz.get('census_supplement') or {}).get('sha256') != sha(INPUTS['a3_census'].read_bytes()):
-            raise ValueError(f'{rel(SITE_ROWS)}: built from another A3 census than the one pinned here')
+        if [x.get('sha256') for x in fz.get('census_supplement') or []] != [sha(self.raw['a3_census_20261028']),
+                                                                             sha(self.raw['census_20261106'])]:
+            raise ValueError(f'{rel(SITE_ROWS)}: built from other A3 or 20261106 censuses than the ones pinned here')
         rows = {r['census_id']: r for r in fz['datasets']}
         if set(rows) != set(self.site_rows):
             raise ValueError(f'site rows {sorted(set(rows) ^ set(self.site_rows))} are in one of the census and the frozen rows only')
@@ -2179,7 +2334,8 @@ class Build:
                 # Only the captures a served row cites: the six corpus rows and the captures in served findings.
                 'access_terms': [x for x in self.access_terms_sources() if x['capture_id'] in self.cited_captures()],
                 'site_census': {'record': INPUT_LABELS['a5'], 'generated_at': self.a5['generated_at'],
-                                'extended_by': {'record': INPUT_LABELS['a3_census'], 'generated_at': self.a3c['generated_at']}},
+                                'extended_by': [{'record': INPUT_LABELS['a3_census_20261028'], 'generated_at': self.a3c['generated_at']},
+                                                {'record': INPUT_LABELS['census_20261106'], 'generated_at': self.c6['generated_at']}]},
                 'models': {'evidence_checked': '2026-10-16',
                            'hf_metadata_retrieved_at': load('hf_model_metadata')['retrieved_at'],
                            'refresh_checked': load('model_refresh')['checked_on']},
@@ -2257,7 +2413,7 @@ class Build:
         return sorted(out, key=lambda x: x['label'])
 
     def documents(self):
-        self.a5_hashes = {i['file']: i['sha256'] for i in self.a5['inputs'] + self.a3c['inputs']}
+        self.a5_hashes = {i['file']: i['sha256'] for i in self.a5['inputs'] + self.a3c['inputs'] + self.c6['inputs']}
         ext_entries = [self.publicize(_clean(e)) for e in self.entries]
         ext = self.header('external')
         ext['counts'] = self.counts(ext_entries)
@@ -2323,7 +2479,7 @@ class Build:
         site = self.header('frozen' if self.freeze else 'provisional')
         if not self.freeze:
             site['note'] = ('Provisional register for page builds. External rows are final for this release; site rows '
-                            'are placeholders from the A5 census and are replaced at the freeze.')
+                            'are placeholders from the A5, A3 and 20261106 censuses and are replaced at the freeze.')
         else:
             site['sources']['site_census']['site_rows'] = {'record': 'site_register_rows', 'freeze': D,
                                                            'sha256': sha(SITE_ROWS.read_bytes())}
@@ -2664,10 +2820,14 @@ def refresh_site_rows(check: bool) -> None:
         raise SystemExit(f'export-site-register-rows.mjs failed ({r.returncode})')
 
 
-# The register version this one follows: served unchanged, its bytes citing that release's hold ids.
+# The register version this one follows (20261028) and the first one (20261020): both served unchanged, their bytes citing
+# their releases' hold ids.
 PREV_SERVED = (SITE_DATA / f'open-register-{PREV}.json', PROJECT / f'site/public/data/open-register-{PREV}.json',
                PROJECT / f'site/public/data/open-register-{PREV}.csv')
-PREV_SERVED_SHA256 = 'c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558'
+PREV_SERVED_SHA256 = '0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff'
+BASE_SERVED = (SITE_DATA / f'open-register-{BASE}.json', PROJECT / f'site/public/data/open-register-{BASE}.json',
+               PROJECT / f'site/public/data/open-register-{BASE}.csv')
+BASE_SERVED_SHA256 = 'c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558'
 
 
 def carry_checked(entries: list[dict]) -> list[str]:
@@ -2688,7 +2848,7 @@ def carry_checked(entries: list[dict]) -> list[str]:
 
 
 def changes_from_previous(site: dict) -> OrderedDict:
-    """What this version changes against the 20261020 file: rows added and folded in, counts before and after, holds."""
+    """What this version changes against the 20261028 file: rows added and folded in, counts before and after, holds."""
     old = json.loads(PREV_SERVED[0].read_text())
     old_ids, new_ids = {e['id'] for e in old['entries']}, {e['id'] for e in site['entries']}
     by_new = {e['id']: e for e in site['entries']}
@@ -2720,7 +2880,9 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
     """The release manifest: the owner's decisions this file rests on, every input pinned by SHA-256, the freeze's
     re-read, what the file publishes and what it leaves out. Written before the served file, which carries its hash."""
     owner = load('owner')
-    owner_round = load('owner_round')
+    owner_round = load('owner_round_20261028')
+    # The 20261106 round's decisions: the neutral copy only, by key and text (M17); the local round file is never pinned.
+    owner_1106 = load('owner_round_20261106')['decisions']
     fz = b.frozen
     dec = owner['decisions']
     defaults = dec['defaults_stated_to_owner_and_not_objected']
@@ -2730,18 +2892,19 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
 
     def pin(label, path: Path, note, data: bytes | None = None):
         pins[label] = {'path': rel(path), 'sha256': sha(data if data is not None else path.read_bytes()), 'note': note}
-    pin('site_rows', SITE_ROWS, 'export-site-register-rows.mjs at the freeze: the site rows from entities.ts and the A5 and '
-        'A3 censuses, every census value re-read in the live files')
+    pin('site_rows', SITE_ROWS, 'export-site-register-rows.mjs at the freeze: the site rows from entities.ts and the A5, A3 '
+        'and 20261106 censuses, every census value re-read in the live files')
     pin('external_rows', EXTERNAL_OUT, 'the external rows (Hugging Face, EEGDash, MOABB, agreement corpora, models), '
         'rebuilt in this run from the inputs below', ext_bytes)
-    pin('register_ids', IDS_PATH, 'the persisted opaque-id map, continuing the 20261020 map; never served', ids_bytes)
-    pin('register_ids_20261020', IDS_PREV, 'the 20261020 id map this one continues')
+    pin('register_ids', IDS_PATH, 'the persisted opaque-id map, continuing the 20261028 map; never served', ids_bytes)
+    pin('register_ids_20261028', IDS_PREV, 'the 20261028 id map this one continues')
     for path, note in ((SITE_ROWS_SCRIPT, 'the site-row exporter'), (Path(__file__).resolve(), 'this exporter'),
                        (Path(__file__).resolve().parent / 'register_findings.py', 'finding codes, site holds and the D3 gate'),
                        (Path(__file__).resolve().parent / 'register_ids.py', 'opaque ids'),
                        (SITE_REGISTER_MODULE, 'the page module; its holdReason table decides which site holds are declared'),
-                       (REGISTER / 'build_site_step_evidence.py', 'the A3 census builder')):
-        pin(path.name, path, note)
+                       (REGISTER_PREV / 'build_site_step_evidence.py', 'the A3 census builder (20261028)'),
+                       (REGISTER / 'build_site_step_evidence.py', 'the 20261106 census builder')):
+        pin(path.name if 'A3 census' not in note else f'{path.stem}_{PREV}{path.suffix}', path, note)
     for k, path in INPUTS.items():
         pin(INPUT_LABELS[k] if '/' not in INPUT_LABELS[k] else k, path, 'served site file' if rel(path).startswith('site/')
             else 'research or review record (served by label and hash only)', b.raw[k])
@@ -2749,8 +2912,12 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
         'the research approval of the 2026-10-25 refresh handoff the five step-1 model rows rest on (D26)')
     for f in sorted({i['file'] for i in b.a3c['inputs']} - {rel(p) for p in INPUTS.values()}):
         pin(f'a3:{Path(f).name}', PROJECT / f, 'a record the A3 census cites (served by record hash only)')
+    for f in sorted({i['file'] for i in b.c6['inputs']} - {rel(p) for p in INPUTS.values()} - {i['file'] for i in b.a3c['inputs']}):
+        pin(f'c6:{Path(f).name}', PROJECT / f, 'a record the 20261106 census cites (served by record hash only)')
     for i, p in enumerate(PREV_SERVED):
-        pin(f'previous_served_{["json_src", "json_public", "csv"][i]}', p, 'the 20261020 register file, served unchanged')
+        pin(f'previous_served_{["json_src", "json_public", "csv"][i]}', p, 'the 20261028 register file, served unchanged')
+    for i, p in enumerate(BASE_SERVED):
+        pin(f'base_served_{["json_src", "json_public", "csv"][i]}', p, 'the 20261020 register file, served unchanged')
     if b.audit is not None:
         pin('classifier_audit', AUDIT, 'the classifier audit (R2) whose population re-check the Hugging Face group applies')
     dirs = [{'label': DIR_LABELS[d], 'path': d + '/', 'files': len(v), 'digest_sha256': sha(json.dumps(sorted(v)).encode())}
@@ -2760,13 +2927,16 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
     c = site['counts']
     return OrderedDict([
         ('release_id', RELEASE_ID), ('release_date', f'{D[:4]}-{D[4:6]}-{D[6:]}'), ('freeze_date', D),
-        ('reviewer', 'publishing session, package R5 of the 20261028 round'),
-        ('scope', f'The open register\'s {D} version (plan section 3): a new dated file, open-register-{D}.json, and the '
-                  f'dataset ladder flat in open-register-{D}.csv; open-register-{PREV}.json and .csv stay served '
-                  'byte-identical. Four MOABB record groups become this site\'s rows (Kim beta-range, MIND, Damm finger '
-                  'imagery, NeBULA), each checked end to end on the data-quality page; three models scored on the pilot '
-                  'studies page enter at step 4 (NeuroRVQ, EEG-Captioner, AXON); five models of the 2026-10-25 refresh '
-                  'enter at step 1 with holds. Every other row is rebuilt from the frozen 20261020 inputs.'),
+        ('reviewer', 'publishing session, register package of the 20261106 round'),
+        ('scope', f'The open register\'s {D} version (plan section 6): a new dated file, open-register-{D}.json, and the '
+                  f'dataset ladder flat in open-register-{D}.csv; open-register-{PREV}.json and .csv and '
+                  f'open-register-{BASE}.json and .csv stay served byte-identical. ASEEG becomes this site\'s row (step 4, '
+                  'its section on clinical-groups); eldBETA\'s row is published with its cohort result; FBCCA and the '
+                  'Riemannian and xDAWN baselines enter the core matrix (step 5); LaBraM at Scale, Signal-JEPA and '
+                  'EEGSimpleConv are scored beside it (step 4); NSP is recorded at step 3 with no checkpoint found in the '
+                  'sources checked; the model-row capture adds models at step 2 with their terms by part; five core '
+                  'dataset rows gain the further checkpoints\' pretraining lists as a finding. Every other row is rebuilt '
+                  'from the frozen 20261020 and 20261028 inputs.'),
         ('approval', OrderedDict([
             ('D1', dec['D1']['answer']), ('D2', dec['D2']['answer']), ('D3', dec['D3']['answer']),
             ('D3_default_kept', dec['D3']['default_kept']), ('D4', defaults['D4']), ('D5', defaults['D5']),
@@ -2775,22 +2945,28 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
             ('round_20261028', OrderedDict([
                 ('D14', rd['D14']['answer']), ('D15', rd['D15']['answer']), ('D16', rd['D16']['answer']),
                 ('D19', rd_defaults['D19 (Q5)']), ('D21', rd_defaults['D21 (Q7)']), ('D26', rd_defaults['D26 (Q12)']),
-                ('D27', rd_defaults['D27 (Q13)']), ('carried_over', rd['carried_over']), ('source', rel(INPUTS['owner_round']))])),
+                ('D27', rd_defaults['D27 (Q13)']), ('carried_over', rd['carried_over']),
+                ('source', rel(INPUTS['owner_round_20261028']))])),
+            ('round_20261106', OrderedDict([*[(k, owner_1106[k]) for k in ('D36', 'D38', 'D40', 'D45', 'D47', 'D52', 'D53',
+                                                                               'D59', 'D60', 'D63')],
+                                            ('source', rel(INPUTS['owner_round_20261106']))])),
         ])),
         ('sources', pins), ('source_directories', dirs), ('site_row_inputs', site_row_inputs),
         ('freeze', OrderedDict([
-            ('census', fz['census']), ('census_supplement', fz['census_supplement']),
+            ('census', fz['census']), ('census_supplements', fz['census_supplement']),
             ('values_rechecked', rr['values_checked']), ('fields_rechecked', rr['fields_present']),
             ('mismatches', rr['mismatches']), ('inputs_changed_since_census', [x['file'] for x in rr['drift']]),
-            ('consent_record', rr['a3']), ('consent_record_20261028', rr.get('a3_20261028')), ('notes', fz['notes'])])),
+            ('consent_record', rr['a3']), ('consent_record_20261028', rr.get('a3_20261028')),
+            ('consent_record_20261106', rr.get('a3_20261106')), ('notes', fz['notes'])])),
         ('rules', OrderedDict([
             ('level', 'A row\'s level is the furthest step whose anchor item is on file (plan section 2.6, as both '
                       'register pages state it); items missing at or below the level are its gaps. Three rows traced '
                       'from their host records whose files were never opened (BNCI2014-004, PhysioNet eegmmidb, BI2013a) '
                       'stand at step 3 with files opened as a gap at step 2. MIND stands at step 4 with its original '
                       'terms (four statements that disagree) and its pinned version as gaps at step 3.'),
-            ('share_above_chance', 'not computed (D12): a gap on every step-4 row where a chance level applies; not '
-                                   'applicable on a one-person row (eldBETA, Damm, NeBULA)'),
+            ('share_above_chance', 'not computed (D12): a gap on every step-4 row where a chance level applies, except '
+                                   'eldBETA\'s, whose two person counts print for its cohort of 100 (D53); not applicable '
+                                   'on a one-person row (Damm, NeBULA)'),
             ('merges', 'external rows with merge_into are not rendered; their repo ids, MOABB loaders, DOIs and EEGDash '
                        'mirror ids become aliases of the site row, and their source group is added to it'),
             ('terms', 'a site dataset row states its dataset page\'s terms (entities.ts), or the census\'s licence item (MIND: '
@@ -2799,7 +2975,7 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
             ('aliases', 'NeBULA\'s files name a Zenodo DOI (10.5281/zenodo.13627307) that is no registered record: it is '
                         'not an alias of the row, and its derivation evidence cites the record that says so. NeuroRVQ\'s '
                         'row lists the authors\' weights only, as its payload cites them.'),
-            ('checked', 'each row carries the day its evidence was checked: a row the 20261020 file holds unchanged in every '
+            ('checked', 'each row carries the day its evidence was checked: a row the 20261028 file holds unchanged in every '
                         'other field keeps that file\'s date, because this freeze\'s re-read of its census values checked '
                         'nothing new; new rows, and rows whose evidence changed, carry this freeze\'s day; external rows keep '
                         'their evidence dates'),
@@ -2812,8 +2988,9 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
                                 if f['code'] == 'hold' and f['params']['reason_code'] in SITE_HOLD_REASONS)),
             ('withheld_until_worded', sorted(b.site_holds_withheld)),
             ('note', 'Each site row\'s hold is a finding with a reason code, sourced to its hold in releases.ts and in the '
-                     'payload that opens it (data-quality-update.json for eldBETA and ZuCo 2.0, dataset-checks-update.json '
-                     'for Kim beta-range, Damm and NeBULA), row by row (register_findings.SITE_HOLDS). A code is declared '
+                     'payload that opens it (data-quality-update.json for ZuCo 2.0, dataset-checks-update.json '
+                     'for Kim beta-range, Damm and NeBULA), row by row (register_findings.SITE_HOLDS); eldBETA\'s closed '
+                     'with its cohort result. A code is declared '
                      f'and attached only once {rel(SITE_REGISTER_MODULE)} words it in its holdReason table; until then '
                      'the row\'s status and its case link state the hold. Kim beta-range\'s hold (amplitude units) replaces '
                      'the onset-timing hold its MOABB record group carried.'),
@@ -2841,12 +3018,22 @@ def release_manifest(b: 'Build', site: dict, ext_bytes: bytes, ids_bytes: bytes)
             'Verifier and census free text and notes; research paths (served by label and record hash only).',
             'Repo ids that look like participant ids (family rows only, counted, never listed); the uploads held back '
             'under D4 and the release copy rule.',
-            'eldBETA\'s one-person score (D2); Damm\'s and NeBULA\'s one-person scores (D16); any ZuCo 2.0 run code or row '
+            'eldBETA\'s earlier one-person score; Damm\'s and NeBULA\'s one-person scores (D16); any ZuCo 2.0 run code or row '
             'value.',
             'The register use statements of ten rows (D27): internal drafts.',
             'Third-party conversions of NeuroRVQ\'s checkpoint, and AXON\'s paper reference until it is checked.',
             'Model refresh rows tied to review submissions (D4): none of the five rows added is.',
+            'Rows that wait (plan section 4.6): new deposit dataset rows, BrainOmni Tiny, earlier unverified models, MOABB '
+            'fixes on develop, awaiting a release, and desk checks this round\'s records do not close.',
         ]),
+        ('terms_notes', OrderedDict([
+            ('r-model-leaf', 'Weights: CBCR License 1.0, the repository licence file at the captured HEAD; the v1.0 release '
+                             'commit carries no licence file (D47: the stricter reading of the terms).'),
+            ('r-model-nomad-eeg-large', 'Code: Apache-2.0, DecisionEEG-1\'s repository licence file; the base NOMAD-EEG code '
+                                        'it installs has no licence file.'),
+            ('r-model-leaf_exposure', 'Its instruction-tuned checkpoint uses EEGMAT\'s labels: label-level exposure on '
+                                      'arithmetic and rest (exposure token eegmat_labels).'),
+        ])),
     ])
 
 

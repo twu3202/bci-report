@@ -62,6 +62,7 @@ const S={
       eegptFootnotes:'Footnotes: ',eegptJson:'EEGPT’s cells · JSON ↓',
       eegptFrozen:'Frozen probe: the same runs as the published LaBraM and CBraMod rows, with only the encoder swapped.',
       eegptFrozenIdle:'Frozen probe: the same run as the published LaBraM row, with only the encoder swapped.',
+      coreRecipe:'Recipe: ',coreBackend:'Hardware: ',coreRelease:'Release: ',coreRows:'How these rows were run →',coreNoTime:'Scoring time is not recorded for these rows.',
       stop:'. ',coreExposureLead:'LaBraM and CBraMod: ',coreExposureTail:'Absence from a list is not proof that the recordings were never seen. The released sentence above predates this check.'},
   zh:{subjects:' 名被试',rights:'聚合研究结果',secondaryUp:'次指标 ↑',secondaryDown:'次指标 ↓',
       empty:'该协议下没有这一类别的已评测模型。请换一个类别。',noResults:'无可显示的结果',
@@ -99,6 +100,7 @@ const S={
       eegptFootnotes:'脚注：',eegptJson:'EEGPT 各单元格 · JSON ↓',
       eegptFrozen:'冻结探针：与已发布的 LaBraM、CBraMod 各行出自同一批运行，只替换编码器。',
       eegptFrozenIdle:'冻结探针：与已发布的 LaBraM 一行出自同一次运行，只替换编码器。',
+      coreRecipe:'方案：',coreBackend:'硬件：',coreRelease:'发布：',coreRows:'这些行的运行方式 →',coreNoTime:'这些行不记录评分耗时。',
       stop:'。',coreExposureLead:'LaBraM 与 CBraMod：',coreExposureTail:'不在清单中并不证明这些记录从未被模型见过。上面那句话来自已发布的协议文件，早于这次核查。'},
 }[LANG];
 const metric=(label:string)=>S.metric[label]??label;
@@ -114,14 +116,24 @@ type FmRow={id:string;name:string;panel:string;href:string;mode:string;channels:
   footnote:string;footnoteOriginal:string|null;notes:string;notesOriginal:string|null;version:string|null;licence:string;licenceOriginal:string|null;researchUse:boolean;
   idle:{detected:number;commandTrials:number;falseActivations:number;idleTrials:number;abstain:number}|null};
 /* EEGPT (2026-10-13): one row per protocol in the same fields, from its own release (`eegpt`), after the group. */
-type FmData={release:string;eegpt?:{release:string;file:string};tracks:Record<string,{file:string;protocolHref:string;rows:FmRow[];eegpt?:FmRow;coreExposure?:{text:string;urls:string[]}}>};
+/* The rows of core-matrix-update-20261106 (2026-11-06), shaped as released rows: the page embeds them per protocol
+   (`core`), their details already in the page's language, their mode, note and terms in English as the released rows
+   have them. They join the released rows in one table (the filter and the sort apply to all of them); scoring time is
+   not recorded for them (a dash), and their dialog names recipe, role, backend and release, never the track's
+   limitation, which describes the released rows. */
+type CoreRow={id:string;name:string;family:string;mode:string;channels:number;subjects:number;y:number;x:number;interval:number[]|null;
+  yDetail:string;xDetail:string;seconds:null;abstain:null;note:string;modelRights:string;release:string;recipe:string;role:string|null;backend:string;rowsHref:string};
+type AnyRow=Row|CoreRow;
+type FmData={release:string;eegpt?:{release:string;file:string};tracks:Record<string,{file:string;protocolHref:string;rows:FmRow[];eegpt?:FmRow;core?:CoreRow[];coreExposure?:{text:string;urls:string[]}}>};
 const fmData:FmData=(()=>{try{return JSON.parse(document.querySelector('#fm-rows')?.textContent||'');}catch{return {release:'',tracks:{}};}})();
 const fmOf=(id:string)=>fmData.tracks[id]??{file:'',protocolHref:'',rows:[]};
 /* Two tracks carry a JSON fragment in their release text ('… v3 · {"mirror": …,
    "upstream": …}'). Printed as its fields, "mirror … · upstream …", as the
    protocol pages print it (versionText in src/data/protocols.ts). */
 const versionText=(v:string)=>v.replace(/\{[^{}]*\}/g,f=>{try{return Object.entries(JSON.parse(f) as Record<string,unknown>).map(([k,x])=>k+' '+String(x)).join(' · ');}catch{return f;}});
-const xValue=(r:Row)=>track.type==='tradeoff'?pct(r.x):r.x.toFixed(3);
+const xValue=(r:AnyRow)=>track.type==='tradeoff'?pct(r.x):r.x.toFixed(3);
+const isCore=(r:AnyRow):r is CoreRow=>'release' in r&&typeof (r as CoreRow).release==='string';
+const mergedRows=():AnyRow[]=>[...track.rows,...(fmOf(track.id).core??[])];
 
 /** Seed-sensitivity record, present on the two tracks that were re-run. */
 type SeedSensitivity={model:string;seeds:number[];balancedAccuracyPercent:number[];meanPercent:number;sampleSdPercentagePoints:number};
@@ -137,7 +149,7 @@ function seedRank(ss:SeedSensitivity){
 /* The headline number on these rows is one seed. Saying so only inside the
    protocol dialog left the table looking like a settled measurement, so the
    condition travels with the number instead. */
-function seedFlag(r:Row){
+function seedFlag(r:AnyRow){
   const ss=seedInfo(track);
   if(!ss||ss.model!==r.name)return '';
   const {hi,lo,word}=seedRank(ss);
@@ -147,7 +159,7 @@ function seedFlag(r:Row){
 /* A zero false-activation rate produced by participants who always abstain is
    not reliability. The count was only in the model dialog; it belongs next to
    the 0.0% a reader is scanning. */
-function abstainFlag(r:Row){
+function abstainFlag(r:AnyRow){
   if(track.type!=='tradeoff'||!r.abstain)return '';
   return '<span class="flag">'+S.abstained(r.abstain,r.subjects)+'</span>';
 }
@@ -183,7 +195,7 @@ const chanceOf=(t:Track)=>(t as Partial<{chanceLevel:number|null}>).chanceLevel 
 /* Several rows sit at or below chance once their interval is taken into
    account. Chance was only ever stated inside the protocol, so a 49.4% on a
    50%-chance task read like an ordinary score. */
-function chanceFlag(r:Row){
+function chanceFlag(r:AnyRow){
   const c=chanceOf(track);
   if(c===null||track.type==='tradeoff')return '';
   const iv=(r as Partial<{interval:number[]|null}>).interval;
@@ -205,7 +217,7 @@ function syncTabs(){
 
 const dialog=$<HTMLDialogElement>('#detail-dialog');
 function show(title:string,body:string){$('#dialog-title').textContent=title;$('#dialog-body').innerHTML=body;dialog.showModal();}
-function visibleRows(){const f=$<HTMLSelectElement>('#family-filter').value,s=$<HTMLSelectElement>('#sort-results').value;return track.rows.filter(r=>f==='all'||r.family===f).slice().sort((a,b)=>s==='y-desc'?b.y-a.y:s==='x-asc'?(track.type==='tradeoff'?a.x-b.x:b.x-a.x):a.name.localeCompare(b.name));}
+function visibleRows(){const f=$<HTMLSelectElement>('#family-filter').value,s=$<HTMLSelectElement>('#sort-results').value;return mergedRows().filter(r=>f==='all'||r.family===f).slice().sort((a,b)=>s==='y-desc'?b.y-a.y:s==='x-asc'?(track.type==='tradeoff'?a.x-b.x:b.x-a.x):a.name.localeCompare(b.name));}
 /* The v9 rows of this protocol, in their own group: the family filter applies
    (they are foundation models), and a sort orders them within the group only,
    never in among the released rows. A cell not run has no number and sorts last. */
@@ -264,7 +276,7 @@ $('#secondary-sort').textContent=track.type==='tradeoff'?S.secondaryUp:S.seconda
 $('#metric-y-heading').textContent=metric(track.yLabel);$('#metric-x-heading').textContent=metric(track.xLabel);
 $<HTMLAnchorElement>('#download-results').href='/data/'+track.id+'-results.csv';
 const fm=visibleFm(),eg=visibleEegpt();
-$('#result-rows').innerHTML=rows.length||fm.length||eg.length?rows.map(r=>'<tr><td><button class="model-name" data-model="'+esc(r.id)+'">'+esc(r.name)+' ↗</button><small'+EN+'>'+esc(r.mode)+' · '+r.channels+' ch</small></td><td><strong>'+pct(r.y)+'</strong><small'+EN+'>'+esc(r.yDetail)+'</small>'+chanceFlag(r)+seedFlag(r)+'</td><td><strong>'+xValue(r)+'</strong><small'+EN+'>'+esc(r.xDetail)+'</small>'+abstainFlag(r)+'</td><td>'+r.seconds.toFixed(1)+'s</td></tr>').join('')+fmGroupHtml(fm)+eegptGroupHtml(eg):'<tr><td colspan="4" class="empty">'+S.empty+'</td></tr>';
+$('#result-rows').innerHTML=rows.length||fm.length||eg.length?rows.map(r=>{const own=isCore(r)?'':EN;return '<tr><td><button class="model-name" data-model="'+esc(r.id)+'">'+esc(r.name)+' ↗</button><small'+EN+'>'+esc(r.mode)+' · '+r.channels+' ch</small></td><td><strong>'+pct(r.y)+'</strong><small'+own+'>'+esc(r.yDetail)+'</small>'+chanceFlag(r)+seedFlag(r)+'</td><td><strong>'+xValue(r)+'</strong><small'+own+'>'+esc(r.xDetail)+'</small>'+abstainFlag(r)+'</td><td>'+(r.seconds==null?'—':r.seconds.toFixed(1)+'s')+'</td></tr>';}).join('')+fmGroupHtml(fm)+eegptGroupHtml(eg):'<tr><td colspan="4" class="empty">'+S.empty+'</td></tr>';
 $('#ablation-rows').innerHTML=ablationHtml();
 $<HTMLAnchorElement>('#download-fm').href='/data/'+fmOf(track.id).file;
 $<HTMLAnchorElement>('#fm-terms-link').href=fmOf(track.id).protocolHref+'#v9-licences';
@@ -384,7 +396,12 @@ $('#result-rows').addEventListener('click',e=>{const button=(e.target as HTMLEle
 const fmId=button.dataset.model?.startsWith('fm:')?button.dataset.model.slice(3):null;
 if(fmId!==null){const f=fmOf(track.id).rows.find(x=>x.id===fmId);if(f)fmDialog(f);return;}
 if(button.dataset.model?.startsWith('eegpt:')){const f=fmOf(track.id).eegpt;if(f)eegptDialog(f);return;}
-const r=track.rows.find(r=>r.id===button.dataset.model)!;show(r.name+' · '+titleOf(track),
+const r=mergedRows().find(r=>r.id===button.dataset.model)!;
+if(isCore(r)){show(r.name+' · '+titleOf(track),
+'<p><span'+EN+'>'+esc(r.mode)+'</span> · '+r.channels+' ch · '+r.subjects+S.participants+'</p><div class="detail-metrics"><div><small>'+esc(metric(track.yLabel))+'</small><strong>'+pct(r.y)+'</strong><small>'+esc(r.yDetail)+'</small></div><div><small>'+esc(metric(track.xLabel))+'</small><strong>'+xValue(r)+'</strong><small>'+esc(r.xDetail)+'</small></div></div>'+
+'<p>'+S.coreRecipe+esc(r.recipe)+(r.role?' · '+esc(r.role):'')+'</p><p>'+S.coreBackend+'<span lang="en">'+esc(r.backend)+'</span></p>'+(r.note?'<p lang="en">'+esc(r.note)+'</p>':'')+
+'<p class="detail-note" lang="en">'+esc(r.modelRights)+'</p><p class="detail-note">'+S.coreNoTime+'</p><p class="detail-note">'+S.coreRelease+'<code>'+esc(r.release)+'</code> · <a href="'+esc(r.rowsHref)+'">'+S.coreRows+'</a></p><p class="detail-note">'+S.cohortOnly+'</p>');return;}
+show(r.name+' · '+titleOf(track),
 '<p><span'+EN+'>'+esc(r.mode)+'</span> · '+r.channels+' ch · '+r.subjects+S.participants+'</p><div class="detail-metrics"><div><small>'+esc(metric(track.yLabel))+'</small><strong>'+pct(r.y)+'</strong><small'+EN+'>'+esc(r.yDetail)+'</small></div><div><small>'+esc(metric(track.xLabel))+'</small><strong>'+xValue(r)+'</strong><small'+EN+'>'+esc(r.xDetail)+'</small></div></div><p lang="en">'+esc(r.note)+'</p>'+
 (r.abstain!==null?'<p class="detail-note">'+S.abstainNote(r.subjects,r.abstain)+'</p>':'')+
 '<p class="detail-note" lang="en">'+esc(r.modelRights)+'</p><p class="detail-note" lang="en">'+esc(track.limitation)+'</p><p class="detail-note">'+S.cohortOnly+'</p>');});
@@ -393,6 +410,7 @@ const f=id===null?undefined:fmOf(track.id).rows.find(x=>x.id===id);if(f)fmDialog
 $('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 render();
 const context=(document as Document & {modelContext?:{registerTool:(tool:object,options:object)=>unknown}}).modelContext;
-if(context?.registerTool){const lifecycle=new AbortController();window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});try{void Promise.resolve(context.registerTool({name:'configure_eeg_comparison',title:'Configure EEG comparison',description:'Change the visible evaluation track and model family, and return the measured comparison. Does not train models or alter scores.',inputSchema:{type:'object',properties:{trackId:{type:'string',enum:data.tracks.map(t=>t.id)},family:{type:'string',enum:['all','foundation','small','classical']}},required:['trackId'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input:unknown){if(!input||typeof input!=='object')throw new Error('Expected an object');const value=input as Record<string,unknown>;if(Object.keys(value).some(k=>!['trackId','family'].includes(k))||typeof value.trackId!=='string'||!data.tracks.some(t=>t.id===value.trackId)||value.family!==undefined&&!['all','foundation','small','classical'].includes(String(value.family)))throw new Error('Invalid track or model family');$<HTMLSelectElement>('#family-filter').value=String(value.family??'all');selectTrack(value.trackId);return {trackId:track.id,status:track.status,models:[...visibleRows().map(r=>({name:r.name,primaryMetric:r.y,secondaryMetric:r.x})),
+if(context?.registerTool){const lifecycle=new AbortController();window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});try{void Promise.resolve(context.registerTool({name:'configure_eeg_comparison',title:'Configure EEG comparison',description:'Change the visible evaluation track and model family, and return the measured comparison. Does not train models or alter scores.',inputSchema:{type:'object',properties:{trackId:{type:'string',enum:data.tracks.map(t=>t.id)},family:{type:'string',enum:['all','foundation','small','classical']}},required:['trackId'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input:unknown){if(!input||typeof input!=='object')throw new Error('Expected an object');const value=input as Record<string,unknown>;if(Object.keys(value).some(k=>!['trackId','family'].includes(k))||typeof value.trackId!=='string'||!data.tracks.some(t=>t.id===value.trackId)||value.family!==undefined&&!['all','foundation','small','classical'].includes(String(value.family)))throw new Error('Invalid track or model family');$<HTMLSelectElement>('#family-filter').value=String(value.family??'all');selectTrack(value.trackId);return {trackId:track.id,status:track.status,models:[...visibleRows().filter(r=>!isCore(r)).map(r=>({name:r.name,primaryMetric:r.y,secondaryMetric:r.x})),
+...visibleRows().filter(isCore).map(r=>({name:r.name,primaryMetric:r.y,secondaryMetric:r.x,status:'complete',release:r.release})),
 ...visibleFm().map(r=>({name:r.name,primaryMetric:r.y,secondaryMetric:r.x,status:r.status==='complete'?'complete':'not run',release:fmData.release,pretrainingExposure:r.exposureText})),
 ...visibleEegpt().map(r=>({name:r.name,primaryMetric:r.y,secondaryMetric:r.x,status:'complete',release:fmData.eegpt?.release??'',pretrainingExposure:r.exposureText}))],limitation:track.limitation};}}, {signal:lifecycle.signal})).catch(()=>{});}catch{/* Unsupported experimental API leaves the regular controls usable. */}}

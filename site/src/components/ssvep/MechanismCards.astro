@@ -164,6 +164,7 @@ need(edgeRows.map(r => r.k).join() === 'J to B,B to S,J to S,J to JplusG,JplusG 
 const copy = {
   en: {
     q8: 'One set of learned weights, shared by every candidate frequency, scores each candidate’s channel-by-channel matrices at the fundamental and two harmonics. How far does that get?',
+    margins8: (): AnyBit[] => ['Margins set before the run: equivalence within ', { margin: 'xspec|strict_equivalence_2pp' }, '; non-inferiority to CCA, for the MLP only, a lower bound above ', { margin: 'xspec|prespecified_noninferiority_to_CCA' }, '.'],
     lead8a: (): Bit[] => ['The cross-spectral ridge, one ridge readout over those matrices, reached ', ...lvBits(xRidge, locale), ' on held-out frequencies against ',
       ...lvBits(xShared, locale), ' for the shared ridge scorer: ', ...ctBits(xP1, locale), ', the first primary contrast. The cross-spectral MLP reached ',
       ...lvBits(xMlp, locale), ' against CCA’s ', ...lvBits(xCca, locale), ': ', ...ctBits(xP2, locale),
@@ -181,9 +182,9 @@ const copy = {
       countAt('studies', X, 'checks', 'cca_identity', 'pairs'), ' pairs; the release audit recomputed ', countAt('studies', X, 'checks', 'release_audit', 'metric_entries_recomputed'),
       ' metric entries without repeating the supervised fits.'],
     q9: 'A head on the eigenvalues of each harmonic’s matrix, learned or simply summed: what does learning add?',
-    lead9a: (): Bit[] => ['A ridge head on the eigenvalues of the raw harmonic matrices, the eigenvalue head, reached ', ...lvBits(eRaw, locale),
+    lead9a: (): AnyBit[] => ['A ridge head on the eigenvalues of the raw harmonic matrices, the eigenvalue head, reached ', ...lvBits(eRaw, locale),
       ' on held-out frequencies against CCA’s ', ...lvBits(eCca, locale), ': ', ...ctBits(eP1, locale),
-      ', the first primary contrast, above zero and inside the equivalence and non-inferiority margins the protocol set in advance. The harmonic sum of the same statistics, with no training, reached ',
+      ', the first primary contrast, above zero and inside the equivalence and non-inferiority margins the protocol set in advance (', { margin: 'coherence_eigen|strict_5pp_equivalence' }, '). The harmonic sum of the same statistics, with no training, reached ',
       ...lvBits(eSum, locale), '; the head minus the sum is ', ...ctBits(eHS, locale), ', unresolved.'],
     lead9b: (): Bit[] => ['The other two primary contrasts are negative. The coherence head reached ', ...lvBits(eCoh, locale), ' against the cross-spectral ridge’s ',
       ...lvBits(eXs, locale), ': ', ...ctBits(eP2, locale), '. The spectral eigenvalue head reached ', ...lvBits(eSpec, locale), ' against the whitened cross-spectral ridge’s ',
@@ -229,6 +230,7 @@ const copy = {
   },
   zh: {
     q8: '一组由所有候选频率共享的学习权重，给每个候选频率在基频与两个谐波上的通道×通道矩阵打分，能走多远？',
+    margins8: (): AnyBit[] => ['运行前设定的界值：等效界值 ', { margin: 'xspec|strict_equivalence_2pp' }, '；仅对 MLP 相对 CCA 的非劣效检验，下限高于 ', { margin: 'xspec|prespecified_noninferiority_to_CCA' }, '。'],
     lead8a: (): Bit[] => ['互谱矩阵岭回归，即在这些矩阵上的一个岭回归读出，在留出频率上达到 ', ...lvBits(xRidge, locale), '，共享岭回归打分器为 ',
       ...lvBits(xShared, locale), '：', ...ctBits(xP1, locale), '，这是第一项主要对比。互谱 MLP 达到 ',
       ...lvBits(xMlp, locale), '，CCA 为 ', ...lvBits(xCca, locale), '：', ...ctBits(xP2, locale),
@@ -246,9 +248,9 @@ const copy = {
       countAt('studies', X, 'checks', 'cca_identity', 'pairs'), ' 个配对上得到复现；发布审计重新计算了 ', countAt('studies', X, 'checks', 'release_audit', 'metric_entries_recomputed'),
       ' 项指标，没有重做有监督的拟合。'],
     q9: '在每个谐波矩阵的特征值上，学习一个分类头或直接求和：学习多带来了什么？',
-    lead9a: (): Bit[] => ['在原始谐波矩阵的特征值上的岭回归分类头，即特征值分类头，在留出频率上达到 ', ...lvBits(eRaw, locale),
+    lead9a: (): AnyBit[] => ['在原始谐波矩阵的特征值上的岭回归分类头，即特征值分类头，在留出频率上达到 ', ...lvBits(eRaw, locale),
       '，CCA 为 ', ...lvBits(eCca, locale), '：', ...ctBits(eP1, locale),
-      '，这是第一项主要对比，高于零，且落在协议事先设定的等效界值与非劣效界值之内。对同样的统计量直接求和、无需训练的谐波求和达到 ',
+      '，这是第一项主要对比，高于零，且落在协议事先设定的等效界值与非劣效界值之内（', { margin: 'coherence_eigen|strict_5pp_equivalence' }, '）。对同样的统计量直接求和、无需训练的谐波求和达到 ',
       ...lvBits(eSum, locale), '；分类头减去求和为 ', ...ctBits(eHS, locale), '，方向未定。'],
     lead9b: (): Bit[] => ['另外两项主要对比为负。相干分类头达到 ', ...lvBits(eCoh, locale), '，互谱矩阵岭回归为 ',
       ...lvBits(eXs, locale), '：', ...ctBits(eP2, locale), '。频谱特征值分类头达到 ', ...lvBits(eSpec, locale), '，白化互谱矩阵岭回归为 ',
@@ -316,6 +318,7 @@ const R = zh ? { levels: '各设置的水平', contrasts: '配对对比', gap: '
         <tbody>{c8Rows.map(r => <tr data-contrast={r.k}><th scope="row">{r.name}</th><td>{r.task}</td><td>{r.role}</td><td set:html={r.cell}/></tr>)}</tbody>
       </table>
     </div>
+    <p class="ssvep-note protocol-note" data-ssvep-note="margins-8" set:html={H(copy.margins8())}/>
   </details>
   <p class="protocol-note" data-ssvep-caption="8" set:html={H(copy.cap8())}/>
   <p class="protocol-note" data-ssvep-checks="8" set:html={H(copy.checks8())}/>

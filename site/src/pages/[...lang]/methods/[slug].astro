@@ -13,6 +13,11 @@ import { trackTitle } from '../../../data/i18n';
 import { entityCopy } from '../../../data/entity-copy';
 import { familyLabel, hrefFor, locales, defaultLocale, localeOf, modelStatus } from '../../../data/i18n';
 import { site } from '../../../data/site';
+import { citeFilesFor } from '../../../data/cite-files-1106';
+import { nspReleased } from '../../../data/release-switches';
+import CoreMethodPanel from '../../../components/CoreMethodPanel.astro';
+import FcMethodNote from '../../../components/FcMethodNote.astro';
+import NspPointer from '../../../components/NspPointer.astro';
 
 export const getStaticPaths = () => locales.flatMap(code => methods.map(m => ({
   params: { lang: code === defaultLocale ? undefined : code, slug: m.slug }, props: { method: m },
@@ -29,8 +34,11 @@ const datasetNames = [...new Set(m.groups.filter(g => g.rows.length).map(g => g.
 const code = profile?.code_url ?? m.url;
 const used = m.url && m.url !== code ? m.url : undefined;
 // The served files this page's figures are leaves of; the cite block names their releases.
-const files = [...new Set(m.groups.flatMap(g => [...(g.chance ? [g.chance] : []),
-  ...g.rows.flatMap(r => [r.value, ...(r.interval ?? []), ...(r.of ? [r.of] : [])])].map(f => f.src)))];
+const files = [...new Set([...m.groups.flatMap(g => [...(g.chance ? [g.chance] : []),
+  ...g.rows.flatMap(r => [r.value, ...(r.interval ?? []), ...(r.of ? [r.of] : [])])].map(f => f.src)),
+  // 2026-11-06: the day's files whose figures print on this page, by each payload's placement (cite-files-1106.ts).
+  ...citeFilesFor(path)])];
+const addedHere = citeFilesFor(path);
 // "Measured on … · Protocols …": the dataset pages and the protocol pages this page's
 // groups are read on, in the order the groups meet them (since 2026-10-04).
 // A group with no row (a checkpoint not run there) measured nothing, so it is not counted.
@@ -96,6 +104,7 @@ const structured = {
     <ResultGroups locale={locale} groups={m.groups} showMethod={true} fmEndorsement={checkpoints.length === 0} skipNotes={eegptSkip}/>
     <p class="citation-note"><a href={hrefFor('/methods/', locale)}>{c.allMethods}</a> · <a href={hrefFor('/datasets/', locale)}>{c.allDatasets}</a></p>
   </section>
+  {['riemannian', 'xdawn', 'csp-lda'].includes(m.slug) && <CoreMethodPanel slug={m.slug as 'riemannian' | 'xdawn' | 'csp-lda'} locale={locale}/>}
   {checkpoints.length > 0 && <section class="topic-section" id="checkpoints" aria-labelledby="checkpoints-heading">
     <div class="topic-heading"><div><h2 id="checkpoints-heading">{c.checkpointsH2}</h2></div><p class="fm-no-endorsement">{c.checkpointsLede}</p></div>
     {checkpoints.map(x => {
@@ -117,6 +126,7 @@ const structured = {
         </dl>
       </article>;
     })}
+    {m.slug === 'eeg-fm-masking' && nspReleased && <NspPointer which="masking" locale={locale}/>}
   </section>}
   {eegpt && <section class="topic-section" id="checkpoints" aria-labelledby="checkpoints-heading">
     <div class="topic-heading"><div><h2 id="checkpoints-heading">{c.checkpointsH2}</h2></div><p class="fm-no-endorsement">{fmNoEndorsement[locale]}</p></div>
@@ -159,4 +169,5 @@ const structured = {
     {eegpt && [[c.exposureCorpus, eegptModel.corpus, undefined], [c.exposureCaveat, eegptFootnoteById['tsinghua-benchmark-context'].text, 'tsinghua-benchmark-context']].map(([label, en, id]) => {
       const t = sayE(en!); return <p class="citation-note" data-note={id}><strong>{label}</strong> {t.text}{t.original && <span class="note-original" lang="en">{t.original}</span>}</p>; })}
   </section>}
+  {['labram', 'reve'].includes(m.slug) && addedHere.includes('foundation-checkpoints-update.json') && <FcMethodNote slug={m.slug as 'labram' | 'reve'} locale={locale}/>}
 </EntityLayout>

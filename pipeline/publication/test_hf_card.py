@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 from build_hf_dataset import (PUBLISHED, build, card, citation_section, load_tables, release_20261028_section,
-                              topic_payload)
+                              release_20261106_section, topic_payload)
 
 PROJECT = Path(__file__).resolve().parents[2]
 
@@ -300,8 +300,13 @@ class CardEegptCore(unittest.TestCase):
         text = ' '.join(self.card.split())
         snapshot = json.loads((PUBLISHED/'experiments.json').read_text())
         core = len({r['name'] for t in snapshot['tracks'] for r in t['rows']})
-        self.assertIn(f"{core + 2} of {len(snapshot['models'])} catalogued methods have been scored ({core} in `results.csv`; "
-                      'EEGPT in `eegpt-core-update.json` and REVE Base in `foundation-models-update.json`)', text)
+        elsewhere = ('EEGPT in `eegpt-core-update.json` and REVE Base in `foundation-models-update.json`', 2)
+        if (PUBLISHED/'signal-jepa-eegsimpleconv-update.json').is_file():
+            # Signal-JEPA and EEGSimpleConv have rows in their own file while its release switch is on.
+            elsewhere = ('EEGPT in `eegpt-core-update.json`, REVE Base in `foundation-models-update.json`, and Signal-JEPA '
+                         'and EEGSimpleConv in `signal-jepa-eegsimpleconv-update.json`', 4)
+        self.assertIn(f"{core + elsewhere[1]} of {len(snapshot['models'])} catalogued methods have been scored ({core} in "
+                      f"`results.csv`; {elsewhere[0]})", text)
         self.assertIn('A catalogued method with no row in any file has not been run', text)
         self.assertIn('no original or converted weights are distributed', self.eegpt)
         self.assertIn('no author endorsement is implied', self.eegpt)
@@ -387,7 +392,7 @@ class CardRelease20261028(unittest.TestCase):
             self.assertEqual(header, (PUBLISHED/'foundation-models-sleep-scalp.csv').read_text().splitlines()[0])
             self.assertIn(self.section, (out/'README.md').read_text())
             configs = (out/'README.md').read_text().split('---')[1]
-            self.assertEqual(configs.count('config_name:'), 5)
+            self.assertEqual(configs.count('config_name:'), 9)
 
     def test_each_file_is_the_audited_one(self):
         review = PROJECT/'research/publication_review_20261028'
@@ -489,6 +494,168 @@ class CardRelease20261028(unittest.TestCase):
         for path in ('/Users', '/home', '/Volumes', '/mnt', '/root', '/private'):
             self.assertNotIn(path, self.card)
 
+
+
+class CardRelease20261106(unittest.TestCase):
+    """The 2026-11-06 release on the card (owner decisions D36-D64): one paragraph per file of the day in the release
+    log's order, each computed from its served file; the four new configurations (9 in all), the register config on the
+    newest CSV; results.csv unchanged; eegpt-core.csv equal to its payload leaves, EEGPT's weights never Apache-2.0 and
+    no weights file; the Quark-G sentence filled from the file's T-R4 template with the probe-width clause, and no C1-avg
+    or C2-avg figure beside it; the NSP paragraph clean under nsp_guard's NSP scope; the random-initialization paragraph
+    present exactly when its file is served, never printing its one 0.55 leaf; nothing of the thread rule, no host word,
+    no machine word, no ICLR."""
+
+    @classmethod
+    def setUpClass(cls):
+        from build_hf_dataset import RANDOM_INIT
+        cls.files = ['core-matrix-20261106.json', 'logpower-ridge-update.json']
+        cls.files += [n for n in ('signal-jepa-eegsimpleconv-update.json',) if (PUBLISHED/n).is_file()]
+        cls.files += ['foundation-checkpoints-update.json']
+        cls.files += [n for n in (RANDOM_INIT, 'nsp-components-update.json') if (PUBLISHED/n).is_file()]
+        cls.files += ['electrode-shift-update.json', 'eldbeta-cohort-update.json', 'clinical-aseeg-update.json',
+                      'open-register-20261106.csv']
+        snapshot = json.loads((PUBLISHED/'experiments.json').read_text())
+        _, rows = load_tables()
+        cls.card = card(snapshot, len(rows), topic_payload())
+        cls.section = release_20261106_section()
+        cls.paragraphs = dict(zip(cls.files, cls.section.split('\n\n')))
+        cls.flat = {k: ' '.join(v.split()) for k, v in cls.paragraphs.items()}
+        cls.data = {n: json.loads((PUBLISHED/n).read_text()) for n in cls.files if n.endswith('.json')}
+
+    def test_one_paragraph_per_file_in_the_card(self):
+        self.assertEqual(len(self.section.split('\n\n')), len(self.files))
+        for name, text in self.paragraphs.items():
+            self.assertTrue(text.startswith(f'`{name}`'), name)
+        self.assertEqual(self.card.count(self.section), 1)
+        flat = ' '.join(self.card.split())
+        self.assertLess(flat.index('`open-register-20261028.csv`:'), flat.index('`core-matrix-20261106.json`'))
+        self.assertLess(flat.index('`open-register-20261106.csv`:'), flat.index('catalogued methods have been scored'))
+        for name, d in self.data.items():
+            self.assertTrue(d['release_id'].endswith('-20261106'), name)
+
+    def test_configs_files_and_tables(self):
+        configs = self.card.split('---')[1]
+        self.assertEqual(configs.count('config_name:'), 9)
+        for name, file in (('register', 'open-register-20261106.csv'), ('eegpt_core', 'eegpt-core.csv'),
+                           ('core_matrix_rows', 'core-matrix-20261106.csv'),
+                           ('core_matrix_contrasts', 'core-matrix-20261106-contrasts.csv')):
+            self.assertIn(f'  - config_name: {name}\n    data_files: {file}\n', configs)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            result = build(out)
+            for name in self.files + ['open-register-20261028.csv', 'open-register-20261020.csv']:
+                self.assertEqual((out/name).read_bytes(), (PUBLISHED/name).read_bytes(), name)
+            _, rows = load_tables()
+            self.assertEqual(result['rows'], len(rows))
+            self.assertEqual(sum(1 for _ in csv.reader((out/'results.csv').open())) - 1, len(rows))
+            # The core rows stack the served per-protocol CSVs; results.csv keeps the 2026-09-20 rows.
+            core = self.data['core-matrix-20261106.json']
+            served = [r for t in core['tracks'] for r in list(csv.reader((PUBLISHED/t['csv']).open()))[1:]]
+            stacked = list(csv.reader((out/'core-matrix-20261106.csv').open()))
+            self.assertEqual(stacked[1:], served)
+            self.assertEqual(len(served), core['matrix']['counts']['in_this_file'])
+            # Every contrast, S1-S8 among them; the D57 label on every one against EEGNet and on no other.
+            label = core['comparator_labels']['one_seed_eegnet']
+            contrasts = list(csv.DictReader((out/'core-matrix-20261106-contrasts.csv').open()))
+            self.assertEqual([r['contrast_id'] for r in contrasts], [c['id'] for c in core['contrasts']])
+            self.assertTrue({f'E5/S{i}' for i in range(1, 9)} <= {r['contrast_id'] for r in contrasts})
+            for r in contrasts:
+                self.assertEqual(r['comparator_label'] == label, r['right_method'] == 'eegnet', r['contrast_id'])
+            # eegpt-core.csv: the foundation-model header; every non-blank value its payload leaf; weights never Apache.
+            header = (PUBLISHED/'foundation-models-mi-rest.csv').read_text().splitlines()[0]
+            self.assertEqual((out/'eegpt-core.csv').read_text().splitlines()[0], header)
+            eegpt = json.loads((PUBLISHED/'eegpt-core-update.json').read_text())
+            cells = {c['protocol']: c for c in eegpt['cells']}
+            tracks = {t['protocolId']: t['id'] for t in json.loads((PUBLISHED/'experiments.json').read_text())['tracks']}
+            table = list(csv.DictReader((out/'eegpt-core.csv').open()))
+            self.assertEqual(len(table), len(eegpt['cells']))
+            for r in table:
+                c = cells[tracks[r['protocol_id']]]
+                self.assertEqual(r['model_id'], 'eegpt')
+                self.assertEqual(r['release_id'], eegpt['release_id'])
+                self.assertEqual(int(r['participants']), c['people'])
+                self.assertEqual(r['pretraining_exposure'], c['exposure']['status'])
+                self.assertEqual(r['checkpoint_sha256'], eegpt['model']['checkpoint']['sha256'])
+                self.assertEqual(r['always_abstain_participants'], '')        # D45: a cohort of four
+                if c['protocol'] == 'idle':
+                    for k in ('idle_false_activations', 'idle_trials', 'commands_detected', 'command_trials'):
+                        self.assertEqual(int(r[k]), c[k], k)
+                    self.assertEqual(float(r['primary_percent']), c['percent']['command_detection'])
+                else:
+                    self.assertEqual(float(r['primary_percent']), c['percent']['balanced_accuracy'])
+                    self.assertEqual(float(r['descriptive_interval_low_percent']), c['percent']['interval_95'][0])
+                    self.assertEqual(float(r['descriptive_interval_high_percent']), c['percent']['interval_95'][1])
+                    self.assertEqual(float(r['secondary_value']), c['macro_f1'])
+                    self.assertEqual(float(r['chance_level_percent']), c['percent']['chance_level'])
+                self.assertNotIn('Apache', r['licence_note'] + r['model_rights'])
+            self.assertFalse([p for p in out.rglob('*') if p.suffix in {'.ckpt', '.pt', '.pth', '.safetensors', '.bin'}])
+
+    def test_quark_g_sentence_from_the_template(self):
+        from build_hf_dataset import fig
+        f = self.flat['foundation-checkpoints-update.json']
+        q = self.data['foundation-checkpoints-update.json']['quark_giant']
+        c4 = fig(q['step']['difference'], 'pp2')
+        sentences = [x for x in re.split(r'(?<=[.;])\s+', f) if c4 in x]
+        self.assertTrue(sentences)
+        for x in re.split(r'(?<=\.)\s+', f):
+            if c4 in x:
+                self.assertIn('800 to 1600', x)
+        filled = (q['templates']['T-R4'].replace('{c4}', c4).replace('{lo}', fig(q['step']['interval_95'][0], 'sgn2'))
+                  .replace('{hi}', fig(q['step']['interval_95'][1], 'sgn2')))
+        self.assertIn(filled, f)
+        ladder = self.data['foundation-checkpoints-update.json']['ladder']['primary']
+        for step in ladder:
+            if step['id'] in ('C1-avg', 'C2-avg'):
+                for v in (step['difference'], *step['interval_95']):
+                    for fmt in ('pp2', 'sgn2'):
+                        self.assertNotIn(fig(v, fmt).removesuffix(' pp'), f, step['id'])
+
+    def test_nsp_paragraph_in_nsp_scope(self):
+        if 'nsp-components-update.json' not in self.paragraphs:
+            self.skipTest('NSP is not served')
+        import nsp_guard
+        n = self.paragraphs['nsp-components-update.json']
+        self.assertEqual(nsp_guard.string_findings(n, 'nsp'), [])
+        self.assertIn('arXiv:2609.31167v1', n)
+        self.assertIn("The local model follows the paper’s MIT-licensed reference code.", n)
+        self.assertIn('a panel of its own after the counted pilots', ' '.join(n.split()))
+        self.assertNotRegex(n, r'(?i)iclr|openreview|submission|anonymous|review|github\.com|\bDDP\b')
+
+    def test_random_init_present_iff_served_and_its_leaf_never_printed(self):
+        from build_hf_dataset import RANDOM_INIT
+        self.assertEqual(RANDOM_INIT in self.paragraphs, (PUBLISHED/RANDOM_INIT).is_file())
+        self.assertNotRegex(self.section, r'\b0\.55\b|\b55(?:\.0)?\s*%')
+        if RANDOM_INIT in self.paragraphs:
+            t = self.data[RANDOM_INIT]['readings']['tally']['fixed']
+            self.assertIn(f"{t['above']} of the {t['above'] + t['below'] + t['overlap']} paired intervals lie wholly above "
+                          f"zero, {t['below']} wholly below and {t['overlap']} include zero", self.flat[RANDOM_INIT])
+
+    def test_figures_are_the_files(self):
+        from build_hf_dataset import fig
+        r = self.data['eldbeta-cohort-update.json']['result']
+        self.assertIn(f"mean participant accuracy of {fig(r['cca_pct'], 'pct2raw')}", self.flat['eldbeta-cohort-update.json'])
+        n = self.data['core-matrix-20261106.json']['matrix']['counts']
+        core = self.flat['core-matrix-20261106.json']
+        self.assertIn(f"{n['filled']} filled cells of {n['methods']} methods", core)
+        self.assertIn(f"{n['not_applicable']} do not apply to their protocol and {n['not_run']} were not run", core)
+        self.assertNotRegex(core, r'\bpp\b')          # no paired-difference figure (S1-S8 among them) in the prose
+        a = self.data['clinical-aseeg-update.json']
+        self.assertIn(f"{a['cohorts']['eyes_closed']['people']} people", self.flat['clinical-aseeg-update.json'])
+        with (PUBLISHED/'open-register-20261106.csv').open() as fh:
+            self.assertIn(f"**the open register's dataset ladder**, {sum(1 for _ in csv.DictReader(fh))} rows",
+                          self.flat['open-register-20261106.csv'])
+
+    def test_refusals(self):
+        from ssvep_followups import blocks_cca
+        import nsp_guard
+        text = re.sub(r'https?://\S+', ' ', self.section)
+        self.assertEqual({m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(text)}, set())
+        self.assertEqual(nsp_guard.refused(self.card), set())
+        self.assertNotRegex(self.section, '(?i)' + 'work' + 'station' + r'|ICLR|openreview|\btrx|\bgal4|bci_arena')
+        self.assertNotRegex(self.section, r'(?i)\b(?:best|winner|state of the art|outperform\w*|beats?|superior|leads?)\b')
+        for sentence in re.split(r'(?<=[.;])\s+', ' '.join(self.section.split())):
+            if 'EEGPT' in sentence and 'Apache' in sentence:
+                self.fail(sentence)
 
 class CardJevStyle(unittest.TestCase):
     """The "Jev-style evaluation" section (owner plan of 2026-10-07, tone of 2026-10-08): the site's one definition of

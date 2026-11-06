@@ -1,0 +1,166 @@
+{
+  "release_id": "signal-jepa-eegsimpleconv-update-20261106",
+  "schema_version": "bci-report-signal-jepa-eegsimpleconv-update-v1",
+  "freeze_date": "2026-11-06",
+  "checked_at": "2026-11-06",
+  "checked_by": "the export package of this payload in the 2026-11-06 release build; it wrote neither the audit nor either interpretation check",
+  "scope": "Editorial record for two models scored beside the core matrix on motor imagery & rest (ds003810) and arithmetic & rest (EEGMAT): Signal-JEPA as a frozen encoder with a ridge head fitted on the training people, compared with the page’s EEGNet cell on the same people with a paired participant interval; EEGSimpleConv trained from scratch for 20 epochs, printed as the mean of three seeds and compared with EEGNet’s mean over the same three seeds, with no interval. Every figure is read from a record this manifest pins by SHA-256: the cohort-level aggregate of this round (the sealed 2026-09-20 values, verified on 2026-11-05 by an audit from outside the original study), the released matrix for the EEGNet anchors, and the export audit’s recomputation of the Signal-JEPA descriptive interval from the sealed predictions. Its own manifest and its own payload, signal-jepa-eegsimpleconv-update.json: it amends no earlier record, and mvp.json, experiments.json, foundation-models-update.json and eegpt-core-update.json keep their bytes. Nothing was re-run for the export.",
+  "approval": {
+    "date": "2026-11-06",
+    "decision": "aggregate_preview",
+    "basis": "The owner’s decisions D38 (both models beside the matrix, with a correction entry), D51 (they stay beside the matrix, outside it) and D57 (the label beside a difference from a one-seed EEGNet cell), with D45 (counts of people) and D46 (seed-averaged values only), quoted below from the neutral copy. The study’s records grant no website authority; these decisions supply it. An independent interpretation check passed with no holds before the export ran. Local build only: no deployment, GitHub, Hugging Face or Zenodo action.",
+    "ownerDecisions": {
+      "path": "research/publication_review_20261106/owner-decisions.json",
+      "note": "Quoted verbatim by key and text from the neutral copy; the export requires each quoted text to be the current value at its key, so a changed decision stops the build. The copy is not pinned by hash because other packages of this release may add to it.",
+      "quoted": {
+        "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+        "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+        "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+        "D51": "Rows run under the exact core protocol and recipe (E1 FBCCA on beta-8ch and beta-4ch; E2 ShallowFBCSPNet, Deep4Net and CSP+LDA; E5 TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR) join the core matrix through a new dated core-matrix file, with mvp.json and experiments.json unchanged byte for byte and \"not applicable\" marked apart from \"not run\"; every other new result (the log band-power ridge, Signal-JEPA and EEGSimpleConv, the foundation-model and random-initialization rows) stays beside the matrix.",
+        "D57": "Paired contrasts against the matrix’s single-seed EEGNet cells print (E1 C2 and C4, the E2 primary family, the Signal-JEPA difference, E5 S1–S8 and the idle EEGNet difference), each labelled beside its numbers \"against the matrix's one-seed EEGNet cell; training variance not included\"."
+      },
+      "local_round_file": {
+        "file": "research/site_round_20261105/owner-decisions.json",
+        "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+        "kept_local": true,
+        "informational": true
+      }
+    },
+    "previewDefaults": [
+      "Placement: one section, #signal-jepa-eegsimpleconv, on /protocols/mi-rest/ and /protocols/arithmetic-rest/, the last section before #methods-and-limits; no row in the core matrix, experiments.json, the matrix plot, the further-encoder panel or a leaderboard.",
+      "Two rows grouped by family (Signal-JEPA a foundation model, EEGSimpleConv a compact model), never ordered against each other or against other rows.",
+      "Signal-JEPA: balanced accuracy with its descriptive participant interval, macro F1, and its paired difference from the page’s EEGNet cell with its paired participant interval and the comparator label beside it; on arithmetic & rest the matrix’s chance flag beside the level.",
+      "EEGSimpleConv: the mean of three seeds for balanced accuracy and macro F1, and the difference from EEGNet’s mean over the same three seeds, printed without an interval and without the comparator label.",
+      "Methods directory: the released notes stay as they are, with a display-only status and note beside them; a correction entry on /releases/ reports what the released notes say and that both models were run.",
+      "Counts: the cohort sizes 10 and 36 only, both equal to the released matrix."
+    ]
+  },
+  "decisionsOfThisRelease": [
+    "Values come from the round’s aggregate and are checked against its audit flags and the released matrix. The Signal-JEPA descriptive interval was first computed this round; it prints only because the export audit recomputes it from the sealed predictions, hash-checked against seal.json, and finds it equal.",
+    "EEGNet anchors: the Signal-JEPA comparator equals mvp.json’s EEGNet cell exactly; the EEGSimpleConv comparator is mvp.json’s three-seed mean, which the payload carries (the aggregate’s arithmetic & rest value differs from it in the last stored digit, within 1e-12).",
+    "The comparator label of D57 sits on each Signal-JEPA difference; the EEGSimpleConv difference, against a three-seed mean, carries none. No payload string carries a seed number, and the payload carries no bootstrap-seed field: the export conditions forbid a seed number in any string, and a numeric field would serve no reader.",
+    "Rounding: every printed leaf passes site_rounding.store at its printed format (percentages and differences at two decimals, macro F1 at three, counts as counts). Each two-decimal leaf is also stored at its one-decimal sibling format; three leaves sit at a half of one decimal that is exact in binary, so the payload stores that half and lists the ties, and any print rounds half away from zero.",
+    "Note texts are the English of the independent interpretation check’s caveats (input contract, Signal-JEPA comparator without a seed number, EEGSimpleConv seeds, pretraining data); the EEGNet three-seed mean in the comparator note is a slot read from the protocol file at build time.",
+    "Correction: the quoted fragments of the released notes are verbatim substrings of mvp.json models[].note, and both released statuses are Research candidate; the correction reports what the notes say and that both models were run the same day in a separate study.",
+    "Input contract: the aggregate’s text without its version-labelled clause; the payload says the further-encoder panel follows its own input contract.",
+    "Records stay local (D59): each pinned record is copied read-only into the inputs folder named beside it, its SHA-256 checked against the original and this pin, and only the copy is read. The study record and the round’s inputs record are copied too, because the export audit reads them; the copies are git-ignored and never served."
+  ],
+  "inputs": {
+    "records": [
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/aggregate.json",
+        "sha256": "d5969d506fb05dd435cbf64a26217ea005a757c3daca7277f95280185bc2cbf4",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/aggregate.json",
+        "use": "every printed value of both models, read by the export and checked by the export audit"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/audit.json",
+        "sha256": "8c6af288b30bef32fa7803132de8d3fdd088354328567ae7c2ec9ea3cfb07789",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/audit.json",
+        "use": "its verdict and check flags (record integrity, arithmetic, inputs, the original-device re-derivation, the EEGSimpleConv retraining, the released directory state); its other-device values are refused in the payload"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/protocol.json",
+        "sha256": "32fc3275302d1287407f9c5cff11452c2585b17ed643d4a32aed4971dafd1f8a",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/protocol.json",
+        "use": "pinned; its SHA-256 is the one seal.json, amendments.json and audit.json name"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/amendments.json",
+        "sha256": "6d9d3439cb43afed3a5be3e0116ac184fd1792233fce24d93199aaf367b83dde",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/amendments.json",
+        "use": "the one recorded amendment, which changes nothing that prints"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/seal.json",
+        "sha256": "8c99a45ee6a7ecc1aaa281b27c631bc779b6d3e3cf99ab41d5915b8f76137e52",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/seal.json",
+        "use": "the SHA-256 of the sealed Signal-JEPA predictions the export audit recomputes the descriptive interval from"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/inputs.json",
+        "sha256": "2858fb645382aeda18203f0cf76a969835356d532520db7dc5b6ddbd8b2bfb71",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/inputs.json",
+        "use": "the SHA-256 of the comparator predictions that carry the labels and participant grouping the export audit uses; identities and licences; its storage locations are never quoted"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/review/interpretation-review.json",
+        "sha256": "b18feff52977d68b6f63967358937cd26a416559cc40641d63608f049261df36",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/review/interpretation-review.json",
+        "use": "pinned: the first interpretation check, written by the auditing agent"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/review/independent-interpretation-review.json",
+        "sha256": "d1cf26fd606cd8e9eb9b3bf60867980121cc36ed6f0d9eb76fc8a3832dae8a01",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/review/independent-interpretation-review.json",
+        "use": "the gate (pass, no holds), the comparator label, the note texts, the claims allowed and refused, the not-published list and the export conditions"
+      },
+      {
+        "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/Signal-JEPA and EEGSimpleConv Results Handoff.md",
+        "sha256": "96401683955eff6336b92906a43df34347248c25e195f8e72cbe2e486638875b",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/Signal-JEPA and EEGSimpleConv Results Handoff.md",
+        "use": "pinned: the results handoff of this round"
+      },
+      {
+        "path": "research/model_expansion_v3_20260920/aggregate-handoff.json",
+        "sha256": "639a3b6decbd60e0dc343f1a0dc989566447c8f1e7100abd05bfae329b967b5f",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/study/aggregate-handoff.json",
+        "use": "the original study record: nothing is exported from it; its per-seed values are read only to refuse them"
+      },
+      {
+        "path": "research/model_expansion_v3_20260920/orchestrator-independent-replay.json",
+        "sha256": "b044d990cbf00208a6094f17900babd2ebfcbac603b4b7a0170e341e0f21b697",
+        "copy": "research/publication_review_20261106/inputs/signal-jepa-eegsimpleconv/study/orchestrator-independent-replay.json",
+        "use": "pinned: the original study’s replay"
+      }
+    ],
+    "served_files": [
+      {
+        "path": "site/src/data/mvp.json",
+        "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+        "use": "the EEGNet cells (tracks[].rows[eegnet].y), the EEGNet three-seed means (tracks[].seedSensitivity.meanPercent), cohort sizes and window counts, the released model notes and statuses, and the two datasets’ released rights records"
+      },
+      {
+        "path": "site/public/data/experiments.json",
+        "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+        "use": "the served copy of mvp.json; unchanged"
+      },
+      {
+        "path": "site/src/data/foundation-models-update.json",
+        "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+        "use": "unchanged; this payload adds no row to the further-encoder panel"
+      },
+      {
+        "path": "site/src/data/eegpt-core-update.json",
+        "sha256": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+        "use": "unchanged"
+      }
+    ],
+    "gate": {
+      "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/review/independent-interpretation-review.json",
+      "requires": {
+        "pass": true,
+        "holds": []
+      }
+    }
+  },
+  "exportConditions": [
+    "The export audit recomputes the Signal-JEPA descriptive interval from the sealed predictions and finds it equal; otherwise the interval does not print and the export stops.",
+    "The payload’s EEGNet anchors equal mvp.json exactly (cell) and to 1e-12 (three-seed mean), and carry the mvp.json values.",
+    "comparator_label on each Signal-JEPA comparison is the D57 text; the EEGSimpleConv comparison has none.",
+    "No payload string carries a seed number or a range of seed ids.",
+    "Printed leaves at two decimals (macro F1 at three) through the shared rounding helper, with the ties listed.",
+    "EEGSimpleConv: seed means only; no per-seed value, spread, range or interval.",
+    "No above or below reading of any difference or level; no explanation of the arithmetic & rest level.",
+    "The correction reports what the released notes say; the released bytes stay unchanged."
+  ],
+  "notPublished": [
+    "Per-person, per-fold and per-window values, predictions, features, fitted heads, trained weights and participant identifiers.",
+    "EEGSimpleConv’s per-seed balanced accuracies, their spread and range, and its per-seed intervals: only the mean of three seeds is published.",
+    "An interval for EEGSimpleConv’s difference: the earlier study computed intervals per seed only.",
+    "Measured run times, and the machines and storage paths of the runs.",
+    "A partial fine-tuning arm, which was not run.",
+    "The research aggregates, audits, interpretation checks and handoffs themselves, pinned by SHA-256 in this manifest because some carry private storage paths."
+  ],
+  "holds": []
+}

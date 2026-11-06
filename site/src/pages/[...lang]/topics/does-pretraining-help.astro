@@ -9,6 +9,14 @@ import { coreExposure } from '../../../data/foundation-models';
 import { formatFig } from '../../../data/entities';
 import { betaBest, eegptSleepGap, sleepAboveAll, sleepBest, SLEEP } from '../../../data/foundation-topics';
 import PretrainingV9 from '../../../components/PretrainingV9.astro';
+import LogpowerPointer from '../../../components/LogpowerPointer.astro';
+import NspPointer from '../../../components/NspPointer.astro';
+import { nspReleased } from '../../../data/release-switches';
+import FcTopicPanel from '../../../components/FcTopicPanel.astro';
+import RandomInitFurther from '../../../components/RandomInitFurther.astro';
+import { furtherCheckpoints, furtherModels } from '../../../data/fm-counts';
+import { riCopy } from '../../../data/random-init';
+import { fcReveSmall } from '../../../data/foundation-checkpoints';
 import mvp from '../../../data/mvp.json';
 import { EEGPT_JSON, eegptAttributionContrasts, eegptAttributionRows, eegptExposureTable, eegptFootnoteById, eegptText } from '../../../data/eegpt-core';
 import eegptCore from '../../../data/eegpt-core-update.json';
@@ -74,15 +82,31 @@ const span = 0.12;
 // Axis in percentage points; the unit is in the legend, so the ticks fit a phone-width strip.
 const ticks = [-span, -span / 2, 0, span / 2, span].map(v => v === 0 ? '0' : pp(v, 0).replace(' pp', '')) as [string, string, string, string, string];
 
+// The further encoders, counted from the payloads (fm-counts.ts), in words in English and in digits in Chinese, as the
+// site's Chinese does; the random-initialization controls' sentences from random-init.ts (variant B, M18).
+const numberWord = (n: number): string => {
+  const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen',
+    'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  if (n < 20) return ones[n];
+  if (n < 30) return n === 20 ? 'twenty' : `twenty-${ones[n - 20]}`;
+  if (n === 30) return 'thirty';
+  throw new Error(`does-pretraining-help: no word for ${n}`);
+};
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const ri = riCopy[locale];
+const further = {
+  en: `${cap(numberWord(furtherModels))} further foundation models — ${numberWord(furtherCheckpoints)} encoder checkpoints, LaBraM at Scale’s Quark ladder${fcReveSmall ? ' and REVE Small’s early checkpoint' : ''} among them — were run in the same frozen recipe; ${ri.scope} ${ri.readings}`,
+  zh: `另外 ${furtherModels} 个基础模型（共 ${furtherCheckpoints} 个编码器检查点，其中包括 LaBraM at Scale 的 Quark 序列${fcReveSmall ? '和 REVE Small 的早期检查点' : ''}）按同样的冻结方案运行；${ri.scope}${ri.readings}`,
+}[locale];
 const copy = {
   en: {
-    description: `Sometimes. Frozen pretrained CBraMod and EEGPT beat random initialization on MI/rest (${d2(cbMi)}, ${d2(egMi)}) and mental workload (${d2(cbWl)}, ${d2(egWl)}); LaBraM on workload only. Of sixteen further encoder checkpoints, ${v9Above.length === 3 ? 'three' : v9Above.length} lie above every published sleep-staging row; none lies above training-free CCA on BETA.`,
-    answer: `Sometimes, depending on the encoder and the task: with frozen encoders and the fixed readout, pretrained CBraMod beat the mean of its three random initializations by [[${d2(cbMi)}]] of balanced accuracy on MI/rest ([[${nMi}]] people) and by [[${d2(cbWl)}]] on mental workload ([[${nWl}]] people), pretrained EEGPT beat its own by [[${d2(egMi)}]] and [[${d2(egWl)}]] on the same two tasks, and pretrained LaBraM beat its own by [[${d2(lbWl)}]] on mental workload, each with a paired 95% interval above zero. On MI/rest, LaBraM's difference was [[${d2(lbMi)}]] (interval crosses zero), and [[${d2(lbMiSel)}]] under the train-selected readout (interval wholly below zero). Neither benchmark is in LaBraM's, CBraMod's or EEGPT's published pretraining list (checked 2026-10-04, EEGPT's ${egExposure.checked_on}). The evidence is for these two tasks and frozen encoders. Eleven further foundation models were run in the same frozen recipe without a random-initialization control. On sleep staging ([[${v9Sleep}]] people) ${v9Names(false)} (${v9Figs}) lie above every published row, spectral ridge at [[${v9Best}]] included, as does EEGPT, whose interval clears spectral ridge's by only [[${egSleepGap}]]; on BETA none lies above training-free CCA ([[${v9Cca}]]); on EEGMAT the frozen readouts and LoRA order the encoders differently.`,
+    description: `Sometimes. Frozen pretrained CBraMod and EEGPT beat random initialization on MI/rest (${d2(cbMi)}, ${d2(egMi)}) and mental workload (${d2(cbWl)}, ${d2(egWl)}); LaBraM on workload only. Of ${numberWord(furtherCheckpoints)} further encoder checkpoints, ${v9Above.length === 3 ? 'three' : v9Above.length} lie above every published sleep-staging row; none lies above training-free CCA on BETA.`,
+    answer: `Sometimes, depending on the encoder and the task: with frozen encoders and the fixed readout, pretrained CBraMod beat the mean of its three random initializations by [[${d2(cbMi)}]] of balanced accuracy on MI/rest ([[${nMi}]] people) and by [[${d2(cbWl)}]] on mental workload ([[${nWl}]] people), pretrained EEGPT beat its own by [[${d2(egMi)}]] and [[${d2(egWl)}]] on the same two tasks, and pretrained LaBraM beat its own by [[${d2(lbWl)}]] on mental workload, each with a paired 95% interval above zero. On MI/rest, LaBraM's difference was [[${d2(lbMi)}]] (interval crosses zero), and [[${d2(lbMiSel)}]] under the train-selected readout (interval wholly below zero). Neither benchmark is in LaBraM's, CBraMod's or EEGPT's published pretraining list (checked 2026-10-04, EEGPT's ${egExposure.checked_on}). The evidence is for these two tasks and frozen encoders. ${further} On sleep staging ([[${v9Sleep}]] people) ${v9Names(false)} (${v9Figs}) lie above every published row, spectral ridge at [[${v9Best}]] included, as does EEGPT, whose interval clears spectral ridge's by only [[${egSleepGap}]]; on BETA none lies above training-free CCA ([[${v9Cca}]]); on EEGMAT the frozen readouts and LoRA order the encoders differently.`,
     plotCaption: `Pretrained minus random: MI/rest, ${nMi} people; mental workload, ${nWl} people.`,
     plotLegend: 'Difference in participant-mean balanced accuracy, in percentage points (pp): pretrained encoder minus the mean of three random initializations, same frozen architecture and splits. Dot: the difference; line: paired participant bootstrap 95% interval, printed under each label; dashed line: zero, no difference. Dark rows use the fixed readout, rust rows the train-selected readout.',
     readout: { fixed: 'Fixed readout', selected: 'Train-selected readout' },
     eyebrow: 'Representation controls · matched frozen encoders',
-    dek: 'Sometimes. CBraMod and EEGPT gain under both readout settings on both tasks; LaBraM gains on mental workload and does not on MI/rest. Eleven further foundation models are compared in the same frozen recipe.',
+    dek: `Sometimes. CBraMod and EEGPT gain under both readout settings on both tasks; LaBraM gains on mental workload and does not on MI/rest. ${cap(numberWord(furtherModels))} further foundation models, LaBraM at Scale’s Quark ladder among them, are compared in the same frozen recipe. ${ri.dekTail}`,
     settings: { fixed: 'Fixed head · alpha 100', selected: 'Train-selected head · alpha 100 / 10,000 / 1' },
     contrastEyebrow: 'Paired attribution contrasts',
     contrastH2: 'Pretrained minus random, same readout',
@@ -113,8 +137,9 @@ const copy = {
     limits: [
       ['Fixed versus selected heads', 'The primary head fixes ridge alpha at 100. The sensitivity setting selects among 100, 10,000 and 1 using inner training participants only.'],
       ['Three seeds, one cohort', 'The random baseline averages three encoder initializations. The participant bootstrap does not include unrestricted retraining uncertainty.'],
-      ['Task-specific evidence', 'MI/rest contains 10 participants and 1,200 trials; mental workload contains 36 participants and 2,160 trials.'],
-      ['Exposure of the two benchmarks', 'Neither ds003810 nor EEGMAT is in LaBraM’s or CBraMod’s published pretraining list, checked on 4 October 2026, or in EEGPT’s, checked on 12 October 2026 (sources below).'],
+      ['Task-specific evidence', `MI/rest contains 10 participants and 1,200 trials; mental workload contains 36 participants and 2,160 trials.${riCopy.en.limitTask}`],
+      ['Exposure of the two benchmarks', `Neither ds003810 nor EEGMAT is in LaBraM’s or CBraMod’s published pretraining list, checked on 4 October 2026, or in EEGPT’s, checked on 12 October 2026 (sources below).${riCopy.en.limitExposure}`],
+      ['Mental workload’s recording order', 'EEGMAT records rest before the arithmetic task for every person, so the two classes also differ in time on task.'],
     ],
     exposureSources: (date: string) => `Pretraining lists, checked ${date}:`,
     egExposureSources: (date: string) => `EEGPT’s, checked ${date}:`,
@@ -127,13 +152,13 @@ const copy = {
     physionetRecord: 'PhysioNet record ↗',
   },
   zh: {
-    description: `有时有用。冻结编码器下，预训练 CBraMod 与 EEGPT 在运动想象/静息（${d2(cbMi)}、${d2(egMi)}）和脑力负荷（${d2(cbWl)}、${d2(egWl)}）上都优于随机初始化；LaBraM 只在脑力负荷上如此。另外 16 个编码器检查点中，有 ${v9Above.length} 个高于睡眠分期上所有已发布的行；在 BETA 上没有一个高于免训练的 CCA。`,
-    answer: `有时有用，取决于编码器和任务：在编码器冻结、固定分类头的设置下，预训练 CBraMod 的平衡准确率比三次随机初始化的均值高 [[${d2(cbMi)}]]（百分点；运动想象/静息，[[${nMi}]] 名被试）和 [[${d2(cbWl)}]]（脑力负荷，[[${nWl}]] 名被试），预训练 EEGPT 在这两项任务上比它自己的随机初始化分别高 [[${d2(egMi)}]] 和 [[${d2(egWl)}]]，预训练 LaBraM 在脑力负荷上高 [[${d2(lbWl)}]]，这五项的配对 95% 区间都在零以上。在运动想象/静息上，LaBraM 的差值为 [[${d2(lbMi)}]]，区间跨过零；换成训练集内选定分类头时为 [[${d2(lbMiSel)}]]，区间整体低于零。这两个基准数据集都不在 LaBraM、CBraMod 或 EEGPT 作者公开的预训练数据清单中（2026-10-04 核查；EEGPT 的清单于 ${egExposure.checked_on} 核查）。这项比较限于这两个任务和冻结编码器。另外 11 个基础模型按同样的冻结方案运行，没有随机初始化对照。在睡眠分期上（[[${v9Sleep}]] 名被试），${v9Names(true)}（${v9Figs}）高于所有已发布的行，包括 spectral ridge 的 [[${v9Best}]]；EEGPT 也是如此，但它区间的下限只比 spectral ridge 区间的上限高 [[${egSleepGap}]]；在 BETA 上，没有一个高于免训练的 CCA（[[${v9Cca}]]）；在 EEGMAT 上，冻结读出与 LoRA 给出的编码器顺序不一致。`,
+    description: `有时有用。冻结编码器下，预训练 CBraMod 与 EEGPT 在运动想象/静息（${d2(cbMi)}、${d2(egMi)}）和脑力负荷（${d2(cbWl)}、${d2(egWl)}）上都优于随机初始化；LaBraM 只在脑力负荷上如此。另外 ${furtherCheckpoints} 个编码器检查点中，有 ${v9Above.length} 个高于睡眠分期上所有已发布的行；在 BETA 上没有一个高于免训练的 CCA。`,
+    answer: `有时有用，取决于编码器和任务：在编码器冻结、固定分类头的设置下，预训练 CBraMod 的平衡准确率比三次随机初始化的均值高 [[${d2(cbMi)}]]（百分点；运动想象/静息，[[${nMi}]] 名被试）和 [[${d2(cbWl)}]]（脑力负荷，[[${nWl}]] 名被试），预训练 EEGPT 在这两项任务上比它自己的随机初始化分别高 [[${d2(egMi)}]] 和 [[${d2(egWl)}]]，预训练 LaBraM 在脑力负荷上高 [[${d2(lbWl)}]]，这五项的配对 95% 区间都在零以上。在运动想象/静息上，LaBraM 的差值为 [[${d2(lbMi)}]]，区间跨过零；换成训练集内选定分类头时为 [[${d2(lbMiSel)}]]，区间整体低于零。这两个基准数据集都不在 LaBraM、CBraMod 或 EEGPT 作者公开的预训练数据清单中（2026-10-04 核查；EEGPT 的清单于 ${egExposure.checked_on} 核查）。这项比较限于这两个任务和冻结编码器。${further}在睡眠分期上（[[${v9Sleep}]] 名被试），${v9Names(true)}（${v9Figs}）高于所有已发布的行，包括 spectral ridge 的 [[${v9Best}]]；EEGPT 也是如此，但它区间的下限只比 spectral ridge 区间的上限高 [[${egSleepGap}]]；在 BETA 上，没有一个高于免训练的 CCA（[[${v9Cca}]]）；在 EEGMAT 上，冻结读出与 LoRA 给出的编码器顺序不一致。`,
     plotCaption: `预训练减随机初始化：运动想象/静息 ${nMi} 名被试，脑力负荷 ${nWl} 名被试。`,
     plotLegend: '被试平均平衡准确率之差，单位为百分点（pp）：预训练编码器减三次随机初始化的均值，架构冻结、数据划分相同。点为差值，横线为被试配对 bootstrap 95% 区间（数值见各行标签下方），虚线为零（没有差别）。深色行为固定分类头，锈色行为训练集内选定分类头。',
     readout: { fixed: '固定分类头', selected: '训练集内选定分类头' },
     eyebrow: '表征对照 · 匹配的冻结编码器',
-    dek: '有时有用。CBraMod 与 EEGPT 在两个任务、两种分类头设置下都有提升；LaBraM 在脑力负荷上有提升，在运动想象/静息上没有。另外 11 个基础模型按同样的冻结方案做了比较。',
+    dek: `有时有用。CBraMod 与 EEGPT 在两个任务、两种分类头设置下都有提升；LaBraM 在脑力负荷上有提升，在运动想象/静息上没有。另外 ${furtherModels} 个基础模型（其中有 LaBraM at Scale 的 Quark 序列）按同样的冻结方案做了比较。${ri.dekTail}`,
     settings: { fixed: '固定分类头 · alpha 100', selected: '训练集内选定分类头 · alpha 100 / 10,000 / 1' },
     contrastEyebrow: '预训练贡献的配对对比',
     contrastH2: '预训练减随机初始化，分类头条件保持一致',
@@ -164,8 +189,9 @@ const copy = {
     limits: [
       ['固定分类头与选定分类头', '主分析把岭回归 alpha 固定为 100。敏感性分析只用内层训练被试，在 100、10,000 和 1 之间选择。'],
       ['三个种子，一个队列', '随机基线是三次编码器随机初始化的平均。被试 bootstrap 不包含完全重新训练带来的不确定性。'],
-      ['证据只对具体任务成立', '运动想象/静息有 10 名被试、1,200 个试次；脑力负荷有 36 名被试、2,160 个试次。'],
-      ['这两个基准是否出现在预训练数据中', 'ds003810 与 EEGMAT 都不在 LaBraM 或 CBraMod 作者公开的预训练数据清单中（2026 年 10 月 4 日核查），也不在 EEGPT 作者的清单中（2026 年 10 月 12 日核查；来源见下）。'],
+      ['证据只对具体任务成立', `运动想象/静息有 10 名被试、1,200 个试次；脑力负荷有 36 名被试、2,160 个试次。${riCopy.zh.limitTask}`],
+      ['这两个基准是否出现在预训练数据中', `ds003810 与 EEGMAT 都不在 LaBraM 或 CBraMod 作者公开的预训练数据清单中（2026 年 10 月 4 日核查），也不在 EEGPT 作者的清单中（2026 年 10 月 12 日核查；来源见下）。${riCopy.zh.limitExposure}`],
+      ['脑力负荷数据的记录顺序', 'EEGMAT 中每个人都是先记录静息、再记录心算任务，所以两类之间也有时间先后的差别。'],
     ],
     exposureSources: (date: string) => `预训练数据清单（${date} 核查）：`,
     egExposureSources: (date: string) => `EEGPT 的清单（${date} 核查）：`,
@@ -239,6 +265,8 @@ const exposure = [...lb.urls.map(url => ({ label: 'LaBraM', url })), ...cb.urls.
     })}</div>
   </section>
 
+  <RandomInitFurther locale={locale}/>
+
   <section class="topic-section" aria-labelledby="seed-heading">
     <div class="topic-heading"><div><p class="eyebrow">{copy.seedEyebrow}</p><h2 id="seed-heading">{copy.seedH2}</h2></div><p>{copy.seedLede}</p></div>
     <div class="topic-table scroll" tabindex="0" role="region" aria-label={copy.seedRegion}>
@@ -249,6 +277,8 @@ const exposure = [...lb.urls.map(url => ({ label: 'LaBraM', url })), ...cb.urls.
 
   <PretrainingV9 locale={locale}/>
 
+  <FcTopicPanel locale={locale}/>
+
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>
     <div class="method-grid-wide">{copy.limits.map(([h, p]) => <article><h3>{h}</h3><p>{p}</p></article>)}</div>
@@ -258,6 +288,8 @@ const exposure = [...lb.urls.map(url => ({ label: 'LaBraM', url })), ...cb.urls.
     <p class="citation-note" data-later-pointer="true">{copy.laterPointer[0]}<a href={hrefFor('/topics/later-sessions/#wbcic-shu', locale)}>{topicCards[locale]['later-sessions'].question}</a>{copy.laterPointer[1]}</p>
     {/* One low-key pointer (owner decision 1, 2026-10-12): frozen EEGPT in the pilot studies, with no figure of it here. */}
     <p class="citation-note" data-pilot-pointer="true">{copy.pilotPointer[0]}<a href={hrefFor('/topics/pilot-studies/#orthosis', locale)}>{topicCards[locale]['pilot-studies'].question}</a>{copy.pilotPointer[1]}</p>
+    <LogpowerPointer locale={locale}/>
+    {nspReleased && <NspPointer which="supplement" locale={locale}/>}
     <div class="citation-list">
       <article><h3>{copy.miTitle}</h3><p lang="en">Peterson et al. · CC0-1.0.</p><p><a href="https://doi.org/10.18112/openneuro.ds003810.v2.0.2" target="_blank" rel="noreferrer">{tc.datasetRecord}</a></p></article>
       <article><h3>{copy.wlTitle}</h3><p lang="en">Zyma et al. · Open Data Commons Attribution License 1.0.</p><p><a href="https://physionet.org/content/eegmat/1.0.0/" target="_blank" rel="noreferrer">{copy.physionetRecord}</a></p></article>

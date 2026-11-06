@@ -1,0 +1,1884 @@
+{
+ "schema_version": "bci-report-model-rows-capture-v1",
+ "release": "20261106",
+ "purpose": "Public metadata re-read for the survey model rows the 20261106 open register may add at step 2 (terms recorded): official record, code revision and licence file, weights revision, licence and file listing, data terms, and a check of every name against the D4 ledger. Metadata only: no weight file was downloaded; no login, form or account was used.",
+ "captured_at": "2026-11-06T04:47:53Z",
+ "rule": "A model is kept only when every captured revision, licence and named file matches the survey, the weights are ungated, and no name, alias, repository name or paper title matches the D4 ledger, the pinned model-evidence review or the ledger's title search; otherwise it is listed under excluded with its reasons.",
+ "inputs": [
+  {
+   "label": "survey",
+   "path": "research/site_round_20261105/New EEG Models and Checkpoints.md",
+   "sha256": "1046b7b38af5dd9568a6467c5f3d0cc7244ac0b11e782865b5a6a0549454292c",
+   "rows": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "label": "d4_ledger",
+   "sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b"
+  },
+  {
+   "label": "model_evidence_review",
+   "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1"
+  },
+  {
+   "label": "d4_title_search",
+   "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0"
+  }
+ ],
+ "evidence": {
+  "index": "research/publication_review_20261106/evidence/model-rows/index.json",
+  "index_entries": 57,
+  "note": "every fetched body, content-addressed by SHA-256 (gitignored)"
+ },
+ "counts": {
+  "surveyed": 10,
+  "kept": 10,
+  "excluded": 0
+ },
+ "models": [
+  {
+   "id": "manas-2",
+   "name": "MANAS-2",
+   "survey_row": 3,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2609.13717",
+    "version": "v2",
+    "title": "MANAS-2: Constrained Reconstruction for EEG Foundation Models",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2609.13717",
+    "retrieved_at": "2026-11-06T04:47:14Z",
+    "sha256": "9541f34f63a18a78f2276ab7f6f1c4bfced4f01d2002dedb5922e27a50e8b622"
+   },
+   "code": {
+    "url": "https://huggingface.co/MannasAI/MANAS-2",
+    "host": "huggingface",
+    "revision": "c61906f43cf7ba4204cf1e0a7627f82509a5b07d",
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "code_files": [
+     "model.py"
+    ],
+    "revision_source_sha256": "b0c0cef3a0f63e89207ceef3bd77fec088621f0f32da6b25bab2915e8a1364d8",
+    "retrieved_at": "2026-11-06T04:47:14Z"
+   },
+   "weights": {
+    "repo": "MannasAI/MANAS-2",
+    "host": "huggingface",
+    "url": "https://huggingface.co/MannasAI/MANAS-2",
+    "revision": "c61906f43cf7ba4204cf1e0a7627f82509a5b07d",
+    "licence_tag": "apache-2.0",
+    "licence": "Apache-2.0",
+    "by": "hf_licence_tag",
+    "licence_file": "LICENSE",
+    "licence_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "model.safetensors",
+      "size": 371283896,
+      "sha256": "5c7fb0a1de75bf01c179fdc416a4e4af3ad4ead7895ac03b7e357adb587cfa64"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-09-29T12:58:45.000Z",
+    "metadata_url": "https://huggingface.co/api/models/MannasAI/MANAS-2?blobs=true",
+    "metadata_sha256": "b0c0cef3a0f63e89207ceef3bd77fec088621f0f32da6b25bab2915e8a1364d8",
+    "retrieved_at": "2026-11-06T04:47:13Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "paper",
+    "source": "https://arxiv.org/abs/2609.13717",
+    "confirmed_in": {
+     "url": "https://huggingface.co/MannasAI/MANAS-2/raw/c61906f43cf7ba4204cf1e0a7627f82509a5b07d/README.md",
+     "sha256": "d07122b8eb32ce26fb6e72fc85b8cb88ee9506f6f59fd1e865b6acdfcae406e1",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "exposure": "unknown",
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "MANAS-2",
+     "MANAS-2: Constrained Reconstruction for EEG Foundation Models"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": [
+     "weights_card"
+    ]
+   },
+   "checks": [
+    {
+     "check": "weights_revision:MannasAI/MANAS-2",
+     "survey": "c61906f43cf7ba4204cf1e0a7627f82509a5b07d",
+     "captured": "c61906f43cf7ba4204cf1e0a7627f82509a5b07d",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:MannasAI/MANAS-2",
+     "survey": "Apache-2.0",
+     "captured": "Apache-2.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:MannasAI/MANAS-2",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:MannasAI/MANAS-2/model.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_files:MannasAI/MANAS-2",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:MannasAI/MANAS-2",
+     "survey": "c61906f43cf7ba4204cf1e0a7627f82509a5b07d",
+     "captured": "c61906f43cf7ba4204cf1e0a7627f82509a5b07d",
+     "ok": true
+    },
+    {
+     "check": "code_licence:MannasAI/MANAS-2",
+     "survey": "Apache-2.0",
+     "captured": "Apache-2.0",
+     "ok": true
+    },
+    {
+     "check": "paper_record:2609.13717",
+     "survey": "2609.13717",
+     "captured": "2609.13717v2",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "weights_card"
+     ],
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "nomad-eeg-large",
+   "name": "NOMAD-EEG-Large",
+   "survey_row": 4,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [
+    "NOMAD-EEG",
+    "DecisionEEG-1"
+   ],
+   "record": {
+    "kind": "release_page",
+    "url": "https://github.com/AbdulkaderHelwan/DecisionEEG-1/releases/tag/v1.0",
+    "fetched": "https://api.github.com/repos/AbdulkaderHelwan/DecisionEEG-1/releases/tags/v1.0",
+    "retrieved_at": "2026-11-06T04:47:20Z",
+    "sha256": "56355aa06f147fe8958c7a7111fd7971936aa7b7ae2161d910379c315cde3588"
+   },
+   "code": {
+    "url": "https://github.com/AbdulkaderHelwan/DecisionEEG-1",
+    "host": "github",
+    "revision": "6d4a002d55cf21756484169dd8ab89ea1e5ac657",
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "revision_source_sha256": "3bb5bae560d7770ed7834ef41536ade011502265b9ced5c2f18d4a1d849e7d8f",
+    "retrieved_at": "2026-11-06T04:47:15Z",
+    "depends_on": {
+     "url": "https://github.com/AbdulkaderHelwan/NOMAD-EEG",
+     "revision": "9c71c1c96fa54b7c5b2ac6064dd00737b5fe1cff",
+     "named_in_readme": true,
+     "licence_file_found": false,
+     "licence_file_status": 404,
+     "licence": null,
+     "evidence_sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed"
+    }
+   },
+   "weights": {
+    "repo": "AbdulkaderHelwan/DecisionEEG-1",
+    "host": "github_release",
+    "url": "https://github.com/AbdulkaderHelwan/DecisionEEG-1/releases/tag/v1.0",
+    "release": "v1.0",
+    "revision": "515479c324d9c91e1f93b84134d322e4b42d2456",
+    "licence_tag": null,
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "licence_file_at_release_commit": {
+     "commit": "515479c324d9c91e1f93b84134d322e4b42d2456",
+     "status": 200,
+     "same_as_code_revision": true,
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "gated": false,
+    "files": [
+     {
+      "name": "backbone_large_ema.pt",
+      "size": 270730423,
+      "sha256": "4eb57dac8b0b536afa91cd24860ee56679d04cab6e1df15bdc97519d18c4f6c0"
+     }
+    ],
+    "other_weight_files": 0,
+    "published_at": "2026-11-04T10:45:12Z",
+    "metadata_url": "https://api.github.com/repos/AbdulkaderHelwan/DecisionEEG-1/releases/tags/v1.0",
+    "metadata_sha256": "56355aa06f147fe8958c7a7111fd7971936aa7b7ae2161d910379c315cde3588",
+    "retrieved_at": "2026-11-06T04:47:20Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "project_page",
+    "source": "https://github.com/AbdulkaderHelwan/DecisionEEG-1",
+    "confirmed_in": {
+     "url": "https://raw.githubusercontent.com/AbdulkaderHelwan/DecisionEEG-1/6d4a002d55cf21756484169dd8ab89ea1e5ac657/README.md",
+     "sha256": "968374a6538f659433060f786736fcae40fecba11691f98bf6a60b55e8f7cde0",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "NOMAD-EEG-Large",
+     "NOMAD-EEG",
+     "DecisionEEG-1"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": []
+   },
+   "checks": [
+    {
+     "check": "code_revision:AbdulkaderHelwan/DecisionEEG-1",
+     "survey": "6d4a002d",
+     "captured": "6d4a002d55cf21756484169dd8ab89ea1e5ac657",
+     "ok": true
+    },
+    {
+     "check": "code_licence:AbdulkaderHelwan/DecisionEEG-1",
+     "survey": "Apache-2.0",
+     "captured": "Apache-2.0",
+     "ok": true
+    },
+    {
+     "check": "weights_revision:AbdulkaderHelwan/DecisionEEG-1@v1.0",
+     "survey": "v1.0",
+     "captured": "v1.0",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:AbdulkaderHelwan/DecisionEEG-1@v1.0",
+     "survey": "Apache-2.0",
+     "captured": "Apache-2.0",
+     "ok": true
+    },
+    {
+     "check": "weights_file:AbdulkaderHelwan/DecisionEEG-1@v1.0/backbone_large_ema.pt",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "brain-of",
+   "name": "Brain-OF",
+   "survey_row": 5,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg",
+    "human_fmri",
+    "human_meg"
+   ],
+   "aliases": [
+    "Brain-OF Base",
+    "Brain-OF Large",
+    "BrainOF"
+   ],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2602.23410",
+    "version": "v4",
+    "title": "Brain-OF: An Omnifunctional Foundation Model for fMRI, EEG and MEG",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2602.23410",
+    "retrieved_at": "2026-11-06T04:47:26Z",
+    "sha256": "cd8fff733bbd8a306227c1fb14480c86bc8bb4e1c5b61c2a71a9a30a114079d4"
+   },
+   "code": {
+    "url": "https://github.com/HanningGuo/BrainOF",
+    "host": "github",
+    "revision": "4b6f4e11f928ea9659c66d0b77871d8c2f0e624c",
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "80d1d7356563d673894d5d04fd32321c6875d03f92b5174263b8014ab0f63350",
+    "revision_source_sha256": "0597a67d43fb8ad08d8db8124075674b5249cb56a2764716858657e63cf470f7",
+    "retrieved_at": "2026-11-06T04:47:24Z"
+   },
+   "weights": {
+    "repo": "han-ning/Brain-OF-Base",
+    "host": "huggingface",
+    "url": "https://huggingface.co/han-ning/Brain-OF-Base",
+    "revision": "4ad20e7259e80e01bb921a1d4bc3ed035fa17e5e",
+    "licence_tag": "cc-by-nc-4.0",
+    "licence": "CC BY-NC 4.0",
+    "by": "hf_licence_tag",
+    "licence_file": "LICENSE",
+    "licence_sha256": "17e2096fae7eeb5bcb4a54976fe1cfca462217874e29dd2c0dcf832721076030",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "brainof_base_50M_A22M.pth",
+      "size": 204450919,
+      "sha256": "2d04b79581b8285f22813ea85389af72cee4085dbd42734f684152245a5f067a"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-11-01T17:02:16.000Z",
+    "metadata_url": "https://huggingface.co/api/models/han-ning/Brain-OF-Base?blobs=true",
+    "metadata_sha256": "578147183a638368ee8f5854a8996f386d915c2203828b52c86cae6fb250dfbb",
+    "retrieved_at": "2026-11-06T04:47:21Z",
+    "alias": "Brain-OF Base"
+   },
+   "weights_more": [
+    {
+     "repo": "han-ning/Brain-OF-Large",
+     "host": "huggingface",
+     "url": "https://huggingface.co/han-ning/Brain-OF-Large",
+     "revision": "09001ef3bdcd64b138419db62bacb2ded914155b",
+     "licence_tag": "cc-by-nc-4.0",
+     "licence": "CC BY-NC 4.0",
+     "by": "hf_licence_tag",
+     "licence_file": "LICENSE",
+     "licence_sha256": "cfd756454c9961f1a6120fde828e1598f74a30cbde0b865b9c9c814461c95aad",
+     "gated": false,
+     "private": false,
+     "files": [
+      {
+       "name": "brainof_large_331M_A150M.pth",
+       "size": 1376837101,
+       "sha256": "87f6c9ef28f713bc1c5dbdd6a093e1c00d61ab915b7e1febc4f2698547378eec"
+      }
+     ],
+     "other_weight_files": 0,
+     "last_modified": "2026-11-01T17:03:11.000Z",
+     "metadata_url": "https://huggingface.co/api/models/han-ning/Brain-OF-Large?blobs=true",
+     "metadata_sha256": "8f5028aa923f5c75d3cb686e461d3bf97192ada9dec3e9ea9d8d1c45d7439ab9",
+     "retrieved_at": "2026-11-06T04:47:22Z",
+     "alias": "Brain-OF Large"
+    }
+   ],
+   "data": {
+    "state": "per_source",
+    "by": "paper",
+    "source": "https://arxiv.org/abs/2602.23410",
+    "confirmed_in": {
+     "url": "https://huggingface.co/han-ning/Brain-OF-Base/raw/4ad20e7259e80e01bb921a1d4bc3ed035fa17e5e/README.md",
+     "sha256": "4387a50869a849f4d63ac04ee9d9cd8100570f1876ba00657ee1543b3be600b7",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "Brain-OF",
+     "Brain-OF Base",
+     "Brain-OF Large",
+     "BrainOF",
+     "Brain-OF-Base",
+     "Brain-OF-Large",
+     "Brain-OF: An Omnifunctional Foundation Model for fMRI, EEG and MEG"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": [
+     "weights_card",
+     "code_readme"
+    ]
+   },
+   "checks": [
+    {
+     "check": "weights_revision:han-ning/Brain-OF-Base",
+     "survey": "4ad20e7259e80e01bb921a1d4bc3ed035fa17e5e",
+     "captured": "4ad20e7259e80e01bb921a1d4bc3ed035fa17e5e",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:han-ning/Brain-OF-Base",
+     "survey": "CC BY-NC 4.0",
+     "captured": "CC BY-NC 4.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:han-ning/Brain-OF-Base",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:han-ning/Brain-OF-Base/brainof_base_50M_A22M.pth",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_revision:han-ning/Brain-OF-Large",
+     "survey": "09001ef3bdcd64b138419db62bacb2ded914155b",
+     "captured": "09001ef3bdcd64b138419db62bacb2ded914155b",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:han-ning/Brain-OF-Large",
+     "survey": "CC BY-NC 4.0",
+     "captured": "CC BY-NC 4.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:han-ning/Brain-OF-Large",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:han-ning/Brain-OF-Large/brainof_large_331M_A150M.pth",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:HanningGuo/BrainOF",
+     "survey": "4b6f4e11",
+     "captured": "4b6f4e11f928ea9659c66d0b77871d8c2f0e624c",
+     "ok": true
+    },
+    {
+     "check": "code_licence:HanningGuo/BrainOF",
+     "survey": "Apache-2.0",
+     "captured": "Apache-2.0",
+     "ok": true
+    },
+    {
+     "check": "paper_record:2602.23410",
+     "survey": "2602.23410",
+     "captured": "2602.23410v4",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "weights_card",
+      "code_readme"
+     ],
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "mendr",
+   "name": "MENDR",
+   "survey_row": 6,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [
+    "Manifold-Embedded Neural Data Representations"
+   ],
+   "record": {
+    "kind": "weights_page",
+    "url": "https://huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+    "fetched": "https://huggingface.co/api/models/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations?blobs=true",
+    "retrieved_at": "2026-11-06T04:47:27Z",
+    "sha256": "1623624d811e8304426ba650d52304b726b6abc1d99a2e5d22164313db8821ff",
+    "title": "MENDR: Manifold-Embedded Neural Data Representations for Channel-Agnostic EEG Foundation Modeling"
+   },
+   "code": {
+    "url": "https://github.com/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+    "host": "github",
+    "revision": "6470d48b30d7f1a5c6c901c3f51b7f7b01d0e429",
+    "licence": "MIT",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "00216987bf81a669e5878daa810461d1c75ca8d802eec3b8d49c5c520649df56",
+    "revision_source_sha256": "d3729f65df478f7bd6988044f5d6efc25ba24bd4d53a2a83e010954f22e200b7",
+    "retrieved_at": "2026-11-06T04:47:28Z"
+   },
+   "weights": {
+    "repo": "MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+    "host": "huggingface",
+    "url": "https://huggingface.co/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+    "revision": "a2b0599b442b647f991ec43f0ff5458261b81345",
+    "licence_tag": "mit",
+    "licence": "MIT",
+    "by": "hf_licence_tag",
+    "licence_file": null,
+    "licence_sha256": "1623624d811e8304426ba650d52304b726b6abc1d99a2e5d22164313db8821ff",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "encoder_ep29.pth",
+      "size": 5078924,
+      "sha256": "17be5e4492a67185a6675e8539a0f7001ba18960c541b6f648315c355de3eb9f"
+     }
+    ],
+    "other_weight_files": 50,
+    "last_modified": "2026-11-04T06:47:54.000Z",
+    "metadata_url": "https://huggingface.co/api/models/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations?blobs=true",
+    "metadata_sha256": "1623624d811e8304426ba650d52304b726b6abc1d99a2e5d22164313db8821ff",
+    "retrieved_at": "2026-11-06T04:47:27Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "project_page",
+    "source": "https://github.com/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+    "confirmed_in": {
+     "url": "https://raw.githubusercontent.com/MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations/6470d48b30d7f1a5c6c901c3f51b7f7b01d0e429/README.md",
+     "sha256": "89bb1d918de47a6b639281175f4839a783afa07dddefe429f17e51ce13c22811",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "MENDR",
+     "Manifold-Embedded Neural Data Representations",
+     "MENDR-Manifold-Embedded-Neural-Data-Representations",
+     "MENDR: Manifold-Embedded Neural Data Representations for Channel-Agnostic EEG Foundation Modeling"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": []
+   },
+   "checks": [
+    {
+     "check": "weights_revision:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+     "survey": "a2b0599b442b647f991ec43f0ff5458261b81345",
+     "captured": "a2b0599b442b647f991ec43f0ff5458261b81345",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+     "survey": "MIT",
+     "captured": "MIT",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations/encoder_ep29.pth",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_sha256:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations/encoder_ep29.pth",
+     "survey": "17be5e44",
+     "captured": "17be5e4492a67185a6675e8539a0f7001ba18960c541b6f648315c355de3eb9f",
+     "ok": true
+    },
+    {
+     "check": "code_revision:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+     "survey": "6470d48b",
+     "captured": "6470d48b30d7f1a5c6c901c3f51b7f7b01d0e429",
+     "ok": true
+    },
+    {
+     "check": "code_licence:MatthewChen37/MENDR-Manifold-Embedded-Neural-Data-Representations",
+     "survey": "MIT",
+     "captured": "MIT",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "work_title_read",
+     "survey": "read",
+     "captured": "read",
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "legend",
+   "name": "LEGEND",
+   "survey_row": 7,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [],
+   "record": {
+    "kind": "weights_page",
+    "url": "https://huggingface.co/5gyyyyy/LEGEND",
+    "fetched": "https://huggingface.co/api/models/5gyyyyy/LEGEND?blobs=true",
+    "retrieved_at": "2026-11-06T04:47:29Z",
+    "sha256": "eba52318c91c3a82588d3495e53b142b65e4fe1c289c1e8e853092b6adab1ff5",
+    "title": "LEGEND: A Language-Aligned EEG Foundation Model with Flow Matching Latent Denoising"
+   },
+   "code": {
+    "url": "https://github.com/5GYYYYY/LEGEND",
+    "host": "github",
+    "revision": "2c9c9ef9317acf4af8c7305790a2126b94201bcf",
+    "licence": "MIT",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "0d0705632d822801187588b1c921ad3dcfd3ccc3efbc936648f36a2a6ca13d16",
+    "revision_source_sha256": "b679bf015ed9ddd7383bfd3f83cc22da60e051a490c09985ee99f7c8409d7d0d",
+    "retrieved_at": "2026-11-06T04:47:32Z"
+   },
+   "weights": {
+    "repo": "5gyyyyy/LEGEND",
+    "host": "huggingface",
+    "url": "https://huggingface.co/5gyyyyy/LEGEND",
+    "revision": "879d8d4d5a12332ee1e78b3cefe42f7d46e81c67",
+    "licence_tag": "mit",
+    "licence": "MIT",
+    "by": "hf_licence_tag",
+    "licence_file": null,
+    "licence_sha256": "eba52318c91c3a82588d3495e53b142b65e4fe1c289c1e8e853092b6adab1ff5",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "LEGEND.pt",
+      "size": 173019165,
+      "sha256": "9a09b5378139b605c4625ac63fe3c02aef8380795b1ebd2f3f26e7b6d87918b0"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-09-29T09:20:26.000Z",
+    "metadata_url": "https://huggingface.co/api/models/5gyyyyy/LEGEND?blobs=true",
+    "metadata_sha256": "eba52318c91c3a82588d3495e53b142b65e4fe1c289c1e8e853092b6adab1ff5",
+    "retrieved_at": "2026-11-06T04:47:29Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "not_found",
+    "by": "none",
+    "source": null,
+    "confirmed_in": null
+   },
+   "exposure": "unknown",
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "LEGEND",
+     "LEGEND: A Language-Aligned EEG Foundation Model with Flow Matching Latent Denoising"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": false,
+    "code_readme_names_weights": true,
+    "paper_named_by": []
+   },
+   "checks": [
+    {
+     "check": "weights_revision:5gyyyyy/LEGEND",
+     "survey": "879d8d4d5a12332ee1e78b3cefe42f7d46e81c67",
+     "captured": "879d8d4d5a12332ee1e78b3cefe42f7d46e81c67",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:5gyyyyy/LEGEND",
+     "survey": "MIT",
+     "captured": "MIT",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:5gyyyyy/LEGEND",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:5gyyyyy/LEGEND/LEGEND.pt",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:5GYYYYY/LEGEND",
+     "survey": "2c9c9ef9",
+     "captured": "2c9c9ef9317acf4af8c7305790a2126b94201bcf",
+     "ok": true
+    },
+    {
+     "check": "code_licence:5GYYYYY/LEGEND",
+     "survey": "MIT",
+     "captured": "MIT",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "work_title_read",
+     "survey": "read",
+     "captured": "read",
+     "ok": true
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "brainpro",
+   "name": "BrainPro",
+   "survey_row": 8,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [
+    "BrainPro-base",
+    "BrainPro-V1"
+   ],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2509.22050",
+    "version": "v3",
+    "title": "BrainPro: Process-conditioned Pretraining with Topographic Retrieval for Large EEG Models",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2509.22050",
+    "retrieved_at": "2026-11-06T04:47:37Z",
+    "sha256": "5a602e6121e37742d2b9b4dd3d30e87808df053e02aff1538bf0a14f229b87c8"
+   },
+   "code": {
+    "url": "https://github.com/yi-ding-cs/BrainPro",
+    "host": "github",
+    "revision": "16288ada90a359879d011e25caf867d7db6b95c1",
+    "licence": "CBCR License 1.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE-CBCR",
+    "licence_sha256": "1a7bb6700f60d8aedb5e60318a07f0aea092e2cf49bdf70fb22103cac0171de0",
+    "revision_source_sha256": "a3ac1b47a8e6d41c97a2b6022179eff679c730426009278370021ac7e71cb790",
+    "retrieved_at": "2026-11-06T04:47:35Z"
+   },
+   "weights": {
+    "repo": "dycs/BrainPro-V1",
+    "host": "huggingface",
+    "url": "https://huggingface.co/dycs/BrainPro-V1",
+    "revision": "660a9c690f986526691d092cd7b8dae690952d05",
+    "licence_tag": "other",
+    "licence": "CBCR License 1.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "f638468522e3ce2fb60ccc588062e484a5040ba8d7c43da6d525da198e1973ff",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "brainpro-base.pth",
+      "size": 224068414,
+      "sha256": "441c0325b6d47268add48fcb3e787035ebe4566ad68b25ca21a514373c09a730"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-10-22T12:57:21.000Z",
+    "metadata_url": "https://huggingface.co/api/models/dycs/BrainPro-V1?blobs=true",
+    "metadata_sha256": "1544c47f9e3c5431cc7d887878020e2debb0c89d7e1bb5eda26d228c86d23e4f",
+    "retrieved_at": "2026-11-06T04:47:33Z",
+    "alias": "BrainPro-base",
+    "licence_tag_note": "tag 'other'; the licence file names the terms"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "paper",
+    "source": "https://arxiv.org/abs/2509.22050",
+    "confirmed_in": {
+     "url": "https://raw.githubusercontent.com/yi-ding-cs/BrainPro/16288ada90a359879d011e25caf867d7db6b95c1/configs/pretraining_data.json",
+     "sha256": "3a29868e56d4549455e5a80923c1100eab27ce40bc8bbd0996be3ab14b651135",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "BrainPro",
+     "BrainPro-base",
+     "BrainPro-V1",
+     "BrainPro: Process-conditioned Pretraining with Topographic Retrieval for Large EEG Models"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": [
+     "weights_card",
+     "code_readme"
+    ]
+   },
+   "checks": [
+    {
+     "check": "weights_revision:dycs/BrainPro-V1",
+     "survey": "660a9c690f986526691d092cd7b8dae690952d05",
+     "captured": "660a9c690f986526691d092cd7b8dae690952d05",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:dycs/BrainPro-V1",
+     "survey": "CBCR License 1.0",
+     "captured": "CBCR License 1.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:dycs/BrainPro-V1",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:dycs/BrainPro-V1/brainpro-base.pth",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:yi-ding-cs/BrainPro",
+     "survey": "16288ada",
+     "captured": "16288ada90a359879d011e25caf867d7db6b95c1",
+     "ok": true
+    },
+    {
+     "check": "code_licence:yi-ding-cs/BrainPro",
+     "survey": "CBCR License 1.0",
+     "captured": "CBCR License 1.0",
+     "ok": true
+    },
+    {
+     "check": "paper_record:2509.22050",
+     "survey": "2509.22050",
+     "captured": "2509.22050v3",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "weights_card",
+      "code_readme"
+     ],
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "leaf",
+   "name": "LEAF",
+   "survey_row": 9,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [
+    "Language-EEG Aligned Foundation Model"
+   ],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2509.24302",
+    "version": "v3",
+    "title": "LEAF: Language-EEG Aligned Foundation Model for Brain-computer interfaces",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2509.24302",
+    "retrieved_at": "2026-11-06T04:47:41Z",
+    "sha256": "3e7ba6d27cd816c5b82b949755c6112842032bcc4752662efc898dbf7d5acd7b"
+   },
+   "code": {
+    "url": "https://github.com/Jiang-Muyun/LEAF",
+    "host": "github",
+    "revision": "1e03d69a4a43fd1b17a4fdaf3bddc34d4d4c3f4a",
+    "licence": "CBCR License 1.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "d818714ac5a2903b1fa1b4242c108099e64784a29bee398406b9da1821a8f671",
+    "revision_source_sha256": "10a871ae45c7044cd04acced98d4e54b654b841fe79b31d301ab9399f086cef5",
+    "retrieved_at": "2026-11-06T04:47:38Z"
+   },
+   "weights": {
+    "repo": "Jiang-Muyun/LEAF",
+    "host": "github_release",
+    "url": "https://github.com/Jiang-Muyun/LEAF/releases/tag/v1.0",
+    "release": "v1.0",
+    "revision": "e3f68e051de265f7090567df37535c4e49b9ee5d",
+    "licence_tag": null,
+    "licence": "CBCR License 1.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "d818714ac5a2903b1fa1b4242c108099e64784a29bee398406b9da1821a8f671",
+    "licence_file_at_release_commit": {
+     "commit": "e3f68e051de265f7090567df37535c4e49b9ee5d",
+     "status": 404,
+     "same_as_code_revision": false,
+     "sha256": null
+    },
+    "gated": false,
+    "files": [
+     {
+      "name": "leaf-v1.0-pretrain.ckpt",
+      "size": 81048037,
+      "sha256": "bd5c29ddc047d0765fe72cbd4ee5e95b2bba37dd8632c2bfd31185fc010163ee"
+     },
+     {
+      "name": "leaf-v1.0-instruct-mpnet-base.ckpt",
+      "size": 105825027,
+      "sha256": "f9ca9cabbd734d2691fa6748adf3e78056f895d4031f7edc481e7d7b6822f3fa"
+     }
+    ],
+    "other_weight_files": 0,
+    "published_at": "2026-08-25T03:46:47Z",
+    "metadata_url": "https://api.github.com/repos/Jiang-Muyun/LEAF/releases/tags/v1.0",
+    "metadata_sha256": "11b26789da0a0aab96c46410be7ab21e51fc8e77d789c96cd6745ecbab946cdd",
+    "retrieved_at": "2026-11-06T04:47:40Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "not_found",
+    "by": "none",
+    "source": null,
+    "confirmed_in": null
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "LEAF",
+     "Language-EEG Aligned Foundation Model",
+     "LEAF: Language-EEG Aligned Foundation Model for Brain-computer interfaces"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": [
+     "code_readme"
+    ]
+   },
+   "checks": [
+    {
+     "check": "code_revision:Jiang-Muyun/LEAF",
+     "survey": "1e03d69a",
+     "captured": "1e03d69a4a43fd1b17a4fdaf3bddc34d4d4c3f4a",
+     "ok": true
+    },
+    {
+     "check": "code_licence:Jiang-Muyun/LEAF",
+     "survey": "CBCR License 1.0",
+     "captured": "CBCR License 1.0",
+     "ok": true
+    },
+    {
+     "check": "weights_revision:Jiang-Muyun/LEAF@v1.0",
+     "survey": "v1.0",
+     "captured": "v1.0",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:Jiang-Muyun/LEAF@v1.0",
+     "survey": "CBCR License 1.0",
+     "captured": "CBCR License 1.0",
+     "ok": true
+    },
+    {
+     "check": "weights_file:Jiang-Muyun/LEAF@v1.0/leaf-v1.0-pretrain.ckpt",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_file:Jiang-Muyun/LEAF@v1.0/leaf-v1.0-instruct-mpnet-base.ckpt",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "paper_record:2509.24302",
+     "survey": "2509.24302",
+     "captured": "2509.24302v3",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "code_readme"
+     ],
+     "ok": true
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "s-cerebro",
+   "name": "S-CEReBrO",
+   "survey_row": 10,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [
+    "CEReBrO"
+   ],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2607.27913",
+    "version": "v3",
+    "title": "S-CEReBrO: Breaking the Memory Barrier in Continuous EEG Monitoring",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2607.27913",
+    "retrieved_at": "2026-11-06T04:47:45Z",
+    "sha256": "b4b40affbc17e39dfe05ca460dcefcbcfa3859a381d2915dbf834aaaf6877a49"
+   },
+   "code": {
+    "url": "https://github.com/pulp-bio/BioFoundation",
+    "host": "github",
+    "revision": "d4484feccf62eeec666380cb55b5d5b1d517cd71",
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "74f12a486d18d6cecb6e732d03832c7235e6e2d70e0a9d8ec0ee303d33622555",
+    "revision_source_sha256": "9e2b8b74b7bc144f8d61cc41dbde06f2a7a30e76619c33665759151c0f8732f6",
+    "retrieved_at": "2026-11-06T04:47:43Z"
+   },
+   "weights": {
+    "repo": "PulpBio/S-CEReBrO",
+    "host": "huggingface",
+    "url": "https://huggingface.co/PulpBio/S-CEReBrO",
+    "revision": "3126060b18f64cbdcdbac7c6dd86a49ac4824f9e",
+    "licence_tag": "cc-by-nd-4.0",
+    "licence": "CC BY-ND 4.0",
+    "by": "hf_licence_tag",
+    "licence_file": null,
+    "licence_sha256": "ae8141e278353379f436bf5a4a00c0a360ed0b315e5ed28bd3bacb463523e04e",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "S_CEReBrO.ckpt",
+      "size": 29380368,
+      "sha256": "7477a16cc083e8f7e8227d8ba13138ed8eb21a45165b0b95164f2a59f428e1ca"
+     },
+     {
+      "name": "S_CEReBrO.safetensors",
+      "size": 9738224,
+      "sha256": "e3aa772a1bca82a407fba5cbec484c6c413953837d82edcb2ab5c83e040bfebc"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-07-31T15:26:38.000Z",
+    "metadata_url": "https://huggingface.co/api/models/PulpBio/S-CEReBrO?blobs=true",
+    "metadata_sha256": "ae8141e278353379f436bf5a4a00c0a360ed0b315e5ed28bd3bacb463523e04e",
+    "retrieved_at": "2026-11-06T04:47:41Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "paper",
+    "source": "https://arxiv.org/abs/2607.27913",
+    "confirmed_in": {
+     "url": "https://huggingface.co/PulpBio/S-CEReBrO/raw/3126060b18f64cbdcdbac7c6dd86a49ac4824f9e/README.md",
+     "sha256": "42ce3da437b9ac09c6083152c77c65113a26c5b1c38fad0e598bd4471585b919",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "S-CEReBrO",
+     "CEReBrO",
+     "BioFoundation",
+     "S-CEReBrO: Breaking the Memory Barrier in Continuous EEG Monitoring"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": false,
+    "paper_named_by": [
+     "weights_card"
+    ]
+   },
+   "checks": [
+    {
+     "check": "weights_revision:PulpBio/S-CEReBrO",
+     "survey": "3126060b",
+     "captured": "3126060b18f64cbdcdbac7c6dd86a49ac4824f9e",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:PulpBio/S-CEReBrO",
+     "survey": "CC BY-ND 4.0",
+     "captured": "CC BY-ND 4.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:PulpBio/S-CEReBrO",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/S-CEReBrO/S_CEReBrO.ckpt",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/S-CEReBrO/S_CEReBrO.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:pulp-bio/BioFoundation",
+     "survey": null,
+     "captured": "d4484feccf62eeec666380cb55b5d5b1d517cd71",
+     "ok": true,
+     "note": "the survey gives no code revision; recorded as captured"
+    },
+    {
+     "check": "code_licence:pulp-bio/BioFoundation",
+     "survey": null,
+     "captured": "Apache-2.0",
+     "ok": true,
+     "note": "code terms as the repository states them"
+    },
+    {
+     "check": "paper_record:2607.27913",
+     "survey": "2607.27913",
+     "captured": "2607.27913v3",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "weights_card"
+     ],
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "lumamba",
+   "name": "LuMamba",
+   "survey_row": 10,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg"
+   ],
+   "aliases": [
+    "Latent Unified Mamba"
+   ],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2603.19100",
+    "version": "v2",
+    "title": "LuMamba: Latent Unified Mamba for Electrode Topology-Invariant and Efficient EEG Modeling",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2603.19100",
+    "retrieved_at": "2026-11-06T04:47:48Z",
+    "sha256": "b9c2cc4c9068e383a601f41dff89cbd966cb6bb96d0fc1dc81661ad0e2469079"
+   },
+   "code": {
+    "url": "https://github.com/pulp-bio/BioFoundation",
+    "host": "github",
+    "revision": "d4484feccf62eeec666380cb55b5d5b1d517cd71",
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "74f12a486d18d6cecb6e732d03832c7235e6e2d70e0a9d8ec0ee303d33622555",
+    "revision_source_sha256": "9e2b8b74b7bc144f8d61cc41dbde06f2a7a30e76619c33665759151c0f8732f6",
+    "retrieved_at": "2026-11-06T04:47:43Z"
+   },
+   "weights": {
+    "repo": "PulpBio/LuMamba",
+    "host": "huggingface",
+    "url": "https://huggingface.co/PulpBio/LuMamba",
+    "revision": "fd3da57e346d4930b8cec5629ebeb14512b0d809",
+    "licence_tag": "cc-by-nd-4.0",
+    "licence": "CC BY-ND 4.0",
+    "by": "hf_licence_tag",
+    "licence_file": null,
+    "licence_sha256": "5454ba0737471da1350376b746008288ff83eb284b77dbd9d38cb3a8ac793343",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "LuMamba_LeJEPAOnly_128slices.safetensors",
+      "size": 16793276,
+      "sha256": "6256aaa8bbaa61f352304e0ae6bfc9e696956006aec9270e5a5e1286f48f3027"
+     },
+     {
+      "name": "LuMamba_LeJEPA_reconstruction_128slices.safetensors",
+      "size": 16793276,
+      "sha256": "72b97c9b9cb1ff67b8fafbdd183d5f4016285fd4cd97bdb467defd8d404b89fa"
+     },
+     {
+      "name": "LuMamba_LeJEPA_reconstruction_300slices.safetensors",
+      "size": 16793276,
+      "sha256": "352451401ca7dd31dbdef853be2aff993fdb68d4e365fe116a9512ad0fd04c44"
+     },
+     {
+      "name": "LuMamba_ReconstructionOnly.safetensors",
+      "size": 16793276,
+      "sha256": "f4db415bb7bfecb9625f25ad156372d3f1ceaf6a1fbbb97d0fe5bdab14cfd4d6"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-04-22T20:40:05.000Z",
+    "metadata_url": "https://huggingface.co/api/models/PulpBio/LuMamba?blobs=true",
+    "metadata_sha256": "5454ba0737471da1350376b746008288ff83eb284b77dbd9d38cb3a8ac793343",
+    "retrieved_at": "2026-11-06T04:47:46Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "paper",
+    "source": "https://arxiv.org/abs/2603.19100",
+    "confirmed_in": {
+     "url": "https://huggingface.co/PulpBio/LuMamba/raw/fd3da57e346d4930b8cec5629ebeb14512b0d809/README.md",
+     "sha256": "68ac414ca47fd12796183002bd5f8c8a76909e4f5073a3771d2939553265f976",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "LuMamba",
+     "Latent Unified Mamba",
+     "BioFoundation",
+     "LuMamba: Latent Unified Mamba for Electrode Topology-Invariant and Efficient EEG Modeling"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": [
+     "weights_card",
+     "code_readme"
+    ]
+   },
+   "checks": [
+    {
+     "check": "weights_revision:PulpBio/LuMamba",
+     "survey": "fd3da57e",
+     "captured": "fd3da57e346d4930b8cec5629ebeb14512b0d809",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:PulpBio/LuMamba",
+     "survey": "CC BY-ND 4.0",
+     "captured": "CC BY-ND 4.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:PulpBio/LuMamba",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/LuMamba/LuMamba_LeJEPAOnly_128slices.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/LuMamba/LuMamba_LeJEPA_reconstruction_128slices.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/LuMamba/LuMamba_LeJEPA_reconstruction_300slices.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/LuMamba/LuMamba_ReconstructionOnly.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:pulp-bio/BioFoundation",
+     "survey": null,
+     "captured": "d4484feccf62eeec666380cb55b5d5b1d517cd71",
+     "ok": true,
+     "note": "the survey gives no code revision; recorded as captured"
+    },
+    {
+     "check": "code_licence:pulp-bio/BioFoundation",
+     "survey": null,
+     "captured": "Apache-2.0",
+     "ok": true,
+     "note": "code terms as the repository states them"
+    },
+    {
+     "check": "paper_record:2603.19100",
+     "survey": "2603.19100",
+     "captured": "2603.19100v2",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "weights_card",
+      "code_readme"
+     ],
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "id": "panluna",
+   "name": "PanLUNA",
+   "survey_row": 10,
+   "model_kind": "foundation_model",
+   "signal": [
+    "human_scalp_eeg",
+    "ecg",
+    "ppg"
+   ],
+   "aliases": [],
+   "record": {
+    "kind": "paper",
+    "url": "https://arxiv.org/abs/2604.04297",
+    "version": "v1",
+    "title": "PanLUNA: An Efficient and Robust Query-Unified Multimodal Model for Edge Biosignal Intelligence",
+    "fetched": "https://export.arxiv.org/api/query?id_list=2604.04297",
+    "retrieved_at": "2026-11-06T04:47:53Z",
+    "sha256": "ac953df916b3847a9ec78cbf2eda148ff64cdb73fa5beb78f20e8c7d20e3b91d"
+   },
+   "code": {
+    "url": "https://github.com/pulp-bio/BioFoundation",
+    "host": "github",
+    "revision": "d4484feccf62eeec666380cb55b5d5b1d517cd71",
+    "licence": "Apache-2.0",
+    "by": "repository_licence_file",
+    "licence_file": "LICENSE",
+    "licence_sha256": "74f12a486d18d6cecb6e732d03832c7235e6e2d70e0a9d8ec0ee303d33622555",
+    "revision_source_sha256": "9e2b8b74b7bc144f8d61cc41dbde06f2a7a30e76619c33665759151c0f8732f6",
+    "retrieved_at": "2026-11-06T04:47:43Z"
+   },
+   "weights": {
+    "repo": "PulpBio/PanLUNA",
+    "host": "huggingface",
+    "url": "https://huggingface.co/PulpBio/PanLUNA",
+    "revision": "25d4c3cf549786b5e117162f2a182ea1ecf93f9c",
+    "licence_tag": "cc-by-nd-4.0",
+    "licence": "CC BY-ND 4.0",
+    "by": "hf_licence_tag",
+    "licence_file": null,
+    "licence_sha256": "286ab3908bb994a959a338a5037073320644d2891a824bdfd756a5a7fbb69428",
+    "gated": false,
+    "private": false,
+    "files": [
+     {
+      "name": "PanLUNA.safetensors",
+      "size": 20343580,
+      "sha256": "344e055f290b0a0e6396adb3b09f2c44e97c584941a72858f9ef5d4c26f1dfcc"
+     }
+    ],
+    "other_weight_files": 0,
+    "last_modified": "2026-07-08T06:50:14.000Z",
+    "metadata_url": "https://huggingface.co/api/models/PulpBio/PanLUNA?blobs=true",
+    "metadata_sha256": "286ab3908bb994a959a338a5037073320644d2891a824bdfd756a5a7fbb69428",
+    "retrieved_at": "2026-11-06T04:47:49Z"
+   },
+   "weights_more": [],
+   "data": {
+    "state": "per_source",
+    "by": "paper",
+    "source": "https://arxiv.org/abs/2604.04297",
+    "confirmed_in": {
+     "url": "https://huggingface.co/PulpBio/PanLUNA/raw/25d4c3cf549786b5e117162f2a182ea1ecf93f9c/README.md",
+     "sha256": "c6b1270d5764a483955c6a0f7c4fdfb47435652f48cd8edf9e6586aeb4a61ef8",
+     "statement": "names the pretraining sources"
+    }
+   },
+   "d4": {
+    "ledger_sha256": "077b0efc661f92e40b6ae5f7bb85262f3da10d38ffcd881df5f290488d239f8b",
+    "matched": false,
+    "names_checked": [
+     "PanLUNA",
+     "BioFoundation",
+     "PanLUNA: An Efficient and Robust Query-Unified Multimodal Model for Edge Biosignal Intelligence"
+    ],
+    "also_checked": [
+     {
+      "label": "model_evidence_review",
+      "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+      "matched": false
+     },
+     {
+      "label": "d4_title_search",
+      "sha256": "27f688bf43541097e7dc3c6ed6bd8bc16c59abe0f69e94a8467f0394a20973e0",
+      "matched": false
+     }
+    ],
+    "venue_phrases_in_captured_bodies": 0
+   },
+   "links": {
+    "weights_card_names_code": true,
+    "code_readme_names_weights": true,
+    "paper_named_by": [
+     "weights_card",
+     "code_readme"
+    ]
+   },
+   "checks": [
+    {
+     "check": "weights_revision:PulpBio/PanLUNA",
+     "survey": "25d4c3cf",
+     "captured": "25d4c3cf549786b5e117162f2a182ea1ecf93f9c",
+     "ok": true
+    },
+    {
+     "check": "weights_licence:PulpBio/PanLUNA",
+     "survey": "CC BY-ND 4.0",
+     "captured": "CC BY-ND 4.0",
+     "ok": true
+    },
+    {
+     "check": "weights_ungated:PulpBio/PanLUNA",
+     "survey": false,
+     "captured": false,
+     "ok": true
+    },
+    {
+     "check": "weights_file:PulpBio/PanLUNA/PanLUNA.safetensors",
+     "survey": "present",
+     "captured": "present",
+     "ok": true
+    },
+    {
+     "check": "code_revision:pulp-bio/BioFoundation",
+     "survey": null,
+     "captured": "d4484feccf62eeec666380cb55b5d5b1d517cd71",
+     "ok": true,
+     "note": "the survey gives no code revision; recorded as captured"
+    },
+    {
+     "check": "code_licence:pulp-bio/BioFoundation",
+     "survey": null,
+     "captured": "Apache-2.0",
+     "ok": true,
+     "note": "code terms as the repository states them"
+    },
+    {
+     "check": "paper_record:2604.04297",
+     "survey": "2604.04297",
+     "captured": "2604.04297v1",
+     "ok": true
+    },
+    {
+     "check": "identity_link:weights_and_code",
+     "survey": "linked",
+     "captured": "linked",
+     "ok": true
+    },
+    {
+     "check": "identity_link:paper",
+     "survey": "named by the weights card or the code README",
+     "captured": [
+      "weights_card",
+      "code_readme"
+     ],
+     "ok": true
+    },
+    {
+     "check": "data_sources_named",
+     "survey": "named",
+     "captured": "named",
+     "ok": true,
+     "note": "recorded, not a gate"
+    },
+    {
+     "check": "d4_no_match",
+     "survey": "no match",
+     "captured": "no match",
+     "ok": true
+    },
+    {
+     "check": "no_venue_phrase_in_cards_readmes_or_paper_record",
+     "survey": 0,
+     "captured": 0,
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "excluded": []
+}

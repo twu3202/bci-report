@@ -1,0 +1,49 @@
+---
+/**
+ * `<section id="sources-core-matrix">` on /data-use/ (English only), after #sources-dataset-checks and before #register
+ * (areas/core.md 5.9, areas/sitewide.md 6): the rows of core-matrix-update-20261106 reuse the seven core datasets'
+ * released records and terms, nothing was downloaded, and no weights or code are distributed. It names the release,
+ * prints the payload's rights sentence and software list, the pyRiemann wheel, the FBCCA code credit with its MIT
+ * notice, the idle rows' cohort size as a protocol fact with the abstain count left empty (D58), the D57 label once,
+ * and every not-published item. The dataset table is built from the merged protocols, so EESM19 is listed because
+ * E2 adds rows on the sleep protocol. All text is the payload's (core-matrix-20261106.json); the one figure is a Fig.
+ */
+import Fig from '../Fig.astro';
+import cm from '../../data/core-matrix-20261106.json';
+import { protocols } from '../../data/protocols';
+import { CORE_MATRIX_JSON, coreCaveats, coreComparatorLabels, coreMatrixRelease, coreMethods, coreNotPublished, coreReleaseRecord, coreRights } from '../../data/core-matrix';
+
+// Lower-case a leading capital only when it opens an ordinary word (MNE, MOABB and FBCCA keep theirs).
+const lowerFirst = (s: string) => /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+const plain = (s: string) => lowerFirst(s.replace(/\.$/, ''));
+// The pyRiemann wheel, as the payload's implementation line names it.
+const wheel = coreMethods.map(m => m.implementation.en.match(/pyRiemann 0\.12 \(wheel SHA-256 ([0-9a-f]{64})\)/)?.[1]).find(Boolean);
+if (!wheel || !wheel.startsWith('74a90b2e')) throw new Error('data-use/Core: the pyRiemann wheel is not 74a90b2e…');
+const fbcca = coreMethods.find(m => m.id === 'fbcca');
+if (!fbcca?.codeCredit || !/filterbank\.m \(MIT/.test(fbcca.codeCredit.en)) throw new Error('data-use/Core: the FBCCA code credit names the MIT filterbank.m');
+const software = coreRights.software.map(x => x.en);
+if (coreRights.weights.en !== 'No weights are distributed; trained network states stay private.') throw new Error('data-use/Core: the weights sentence changed; reword the intro');
+for (const need of [/^pyRiemann 0\.12, BSD-3-Clause$/, /^braindecode 1\.5\.1 and 1\.2\.0/, /^MOABB reference pipelines, BSD-3-Clause, read for citation and not executed$/])
+  if (!software.some(s => need.test(s))) throw new Error(`data-use/Core: the software list lacks ${need}`);
+// Datasets and the rows this file adds on each, in protocol order (BETA's two protocols share one record).
+const datasets = [...protocols.reduce((m, p) => {
+  const added = p.rows.filter(r => r.added).map(r => r.name);
+  if (!added.length) return m;
+  const d = m.get(p.dataset) ?? { name: p.dataset, license: p.license, licenseUrl: p.licenseUrl, rows: [] as { protocol: string; title: string; names: string[] }[] };
+  d.rows.push({ protocol: p.id, title: p.title, names: added });
+  return m.set(p.dataset, d);
+}, new Map<string, { name: string; license: string; licenseUrl: string; rows: { protocol: string; title: string; names: string[] }[] }>()).values()];
+if (!datasets.some(d => d.name.startsWith('EESM19'))) throw new Error('data-use/Core: E2 adds rows on EESM19; its row is missing');
+const idle = (cm as any).tracks.find((t: any) => t.id === 'idle');
+if (idle.subjects !== 4 || idle.rows.some((r: any) => r.abstain !== null)) throw new Error('data-use/Core: the idle rows print four people and no abstain count (D58)');
+const c10 = coreCaveats('/protocols/idle/').find(x => x.where === 'abstain:idle');
+if (!c10) throw new Error('data-use/Core: C10 is missing');
+const idleFig = { raw: idle.subjects as number, fmt: 'count' as const, src: CORE_MATRIX_JSON };
+---
+<section id="sources-core-matrix" class="data-use-source"><h2>Core matrix: classical, training-free and scratch rows</h2><p>Rows run under the core matrix’s exact protocols, published as aggregate scores in a dated file of their own, <a href={`/data/${CORE_MATRIX_JSON}`} download>{CORE_MATRIX_JSON}</a>, with one CSV per protocol: FBCCA on both BETA protocols; TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR on their core protocols and on idle; ShallowFBCSPNet, Deep4Net and CSP+LDA in cells the matrix had left blank. Release <a href={`/releases/#${coreMatrixRelease.id}`}><code>{coreMatrixRelease.id}</code></a>. {coreReleaseRecord.rights.en} Trained network states stay private, and no code is distributed.</p>
+<div class="topic-table scroll" tabindex="0" role="region" aria-label="Core-matrix datasets, scrolls horizontally"><table><caption>{coreRights.datasets.en}</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Protocol and the rows this file adds</th><th scope="col">Licence, as released</th></tr></thead>
+<tbody>{datasets.map(d => <tr data-dataset={d.name}><th scope="row">{d.name}</th><td>{d.rows.map((r, i) => <>{i > 0 && <br/>}<a href={`/protocols/${r.protocol}/#core-rows`}>{r.title}</a>: {r.names.join(', ')}</>)}</td><td><a href={d.licenseUrl} target="_blank" rel="noreferrer">{d.license} ↗</a></td></tr>)}</tbody></table></div>
+<p><strong>Software.</strong> {software.map(plain).join('; ')}. pyRiemann 0.12 ran from the wheel with SHA-256 <code>{wheel}</code>. <strong>FBCCA code credit.</strong> {(coreReleaseRecord.credits.find(x => x.en.startsWith('FBCCA:')) ?? fbcca.codeCredit!).en}</p>
+<p><strong>Idle rows.</strong> In these rows the idle protocol’s cohort size, <Fig f={idleFig}/> people, prints as a protocol fact, and their count of people who always abstained stays empty. {c10.text.en} <strong>Contrasts against an EEGNet cell</strong> carry the label “{coreComparatorLabels.oneSeedEegnet.en}” once beside their numbers.</p>
+<p><strong>Not published.</strong> {coreNotPublished.map(x => plain(x.en)).join('; ')}.</p>
+</section>

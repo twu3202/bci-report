@@ -1,0 +1,60 @@
+{
+  "status": "pass",
+  "release_id": "eldbeta-cohort-update-20261106",
+  "export_sha256": "2d5669fe56e8005b0d7a200cfdda8a7acfd4982db33d44ff712ee146ef41ae45",
+  "manifest_sha256": "61283e87459dccfb72b5d2118e693044664e3096786cccd4a50c4ab1fb15f5bc",
+  "auditor": "pipeline/publication/audit_eldbeta_cohort_export.py",
+  "independence": "A separate program from the export, importing nothing from it or from the rounding helper. It reads the served bytes, the release manifest, the read-only copies of the pinned records and the two released files, recomputes the binomial threshold and its tail probabilities exactly, chance, the paired difference and the derived counts, fills the printed sentences with its own figures, and recomputes every printed string with its own Fraction arithmetic.",
+  "figures_compared": 99,
+  "copied_from_records": 72,
+  "recomputed": 27,
+  "printed_strings_recomputed": 75,
+  "ties": 0,
+  "people_counts": {
+    "at_or_above_threshold": [
+      98,
+      100
+    ],
+    "fbcca_vs_cca": [
+      84,
+      11,
+      5
+    ],
+    "of": 100,
+    "equal_group_at_63_of_63_both": 11
+  },
+  "refused_keys_checked_absent": [
+    "per_participant",
+    "per_person",
+    "per_trial",
+    "participant_id",
+    "participant_ids",
+    "ids",
+    "age",
+    "gender",
+    "bciq",
+    "snr",
+    "predictions",
+    "scores",
+    "confusions",
+    "per_target_accuracy",
+    "ceiling_counts",
+    "bridge_participant_score",
+    "seconds",
+    "host"
+  ],
+  "checks": [
+    "the two served copies are byte-identical, and the served file names the manifest and the record hashes it was built from",
+    "every record copy is read-only and is the pinned record; the two released files are the pinned bytes and keep them",
+    "the quoted owner decisions D38, D45 and D53 are the neutral copy’s texts",
+    "the numeric audit, the ceiling recount, the pre-run check and the interpretation check passed; the order of work is freeze, pre-run check, bridge, label-blind predict, score, seal, audit, ceiling recount",
+    "every number, flag and null in the served file has an expected value derived here, type included, and every expected value is in the file",
+    "the two means, their intervals and the paired difference equal the audit’s recomputed values and are whole numbers of trials over 63; chance is one in nine",
+    "the binomial threshold and its tail probabilities are recomputed exactly; both counts of people equal the audit’s recount and the split equals the ceiling recount, with every equal participant at 63 of 63 under both decoders",
+    "the file checks equal the score-free checks and the audit’s re-read of the raw archives; the method equals the frozen protocol and names the filter-bank CCA recipe with its rate",
+    "the question, task, metric, intake text, checks and caveats equal this audit’s own sentences filled with its own figures; the ceiling caveat stands beside the split",
+    "the kept holds, the consent record and the rights record equal the released bytes; the attribution and the privacy sentence equal the plan’s texts",
+    "every printed string is recomputed by toFixed emulation and by the half-away rule on the exact value, and they agree; rounding.ties is empty, as found here",
+    "no per-participant, per-trial or per-target key, identifier, earlier one-participant figure, archive number, private path, host name, conference word, version label, ranking word or forbidden claim, and no figure beside BETA or another filter-bank CCA recipe"
+  ]
+}

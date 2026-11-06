@@ -1,0 +1,241 @@
+{
+ "release_id": "foundation-checkpoints-update-20261106",
+ "freeze_date": "2026-11-06",
+ "schema_version": "bci-report-foundation-checkpoints-update-v1",
+ "served_file": "foundation-checkpoints-update.json",
+ "scope": "Frozen-probe cells of five LaBraM at Scale encoders (Quark-B, Quark-L and Quark-H, and the Large encoders of the Atom and Molecule collections) and of REVE Small, an early checkpoint (epoch 15 of 200), on the eight core protocols, with the Quark ladder's two prespecified dataset-weighted steps and their per-protocol detail (study E4); and the Quark-G step of the follow-up (study e4g): eight Quark-G cells, seven per-protocol Quark-G minus Quark-H rows and their dataset-weighted average, read against a re-run of Quark-H on the same GPU. One served file, beside the core matrix; the released foundation-model, EEGPT, deployment-topic and core-matrix files keep their bytes.",
+ "approval": {
+  "decision": "aggregate_preview",
+  "basis": "Owner decisions D37, D45, D46, D47, D54, D58 and D60, quoted below from the neutral copy. Local build only: no deployment and no repository, dataset-hub or archive action."
+ },
+ "records": {
+  "e4": {
+   "protocol": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/protocol.json",
+    "sha256": "1c410fb31a2bcf6601704b90879099130069de45efa11453b1b9bfcd79ab3a2c",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/protocol.json"
+   },
+   "amendments": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/amendments.json",
+    "sha256": "f3bc8b896b88413de874dc6c04f26c7cd8a620873a427a86fe4bfb4e84f19165",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/amendments.json"
+   },
+   "freeze": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/freeze.json",
+    "sha256": "cecaf0ab32cc5e64f4d99fb37a56b95e975519e3566183de9e0c3c04adf47a26",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/freeze.json"
+   },
+   "inputs": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/inputs.json",
+    "sha256": "75bc70774a42d493877e6883bf787e7ad859b4f852563ae1a8139947a203653f",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/inputs.json"
+   },
+   "adapter_receipts": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/adapter-receipts.json",
+    "sha256": "071db8bd73c9b231917efb1812353272715435128128d0fdf7be64e3efed2d62",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/adapter-receipts.json"
+   },
+   "smoke_test": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/smoke-test.json",
+    "sha256": "f7c76df867e25dc99c987e31a4672a24d0493a3cf225e7edd10d19f6dc292ae0",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/smoke-test.json"
+   },
+   "smoke_test_a1": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/smoke-test-A1.json",
+    "sha256": "54ca0f505dfb3a1a4ccea5a9366b9b058cfe5b370420dcfac9675fe6ce0f7351",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/smoke-test-A1.json"
+   },
+   "aggregate": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/aggregate.json",
+    "sha256": "589bb87d5a0b9220c08fe354732667456b00f4b67d77b3d0fcc253e5e046f8a5",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/aggregate.json"
+   },
+   "seal": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/seal.json",
+    "sha256": "36354ac419960d89461d12cbbb8a74df0da8c9fee2178c47f3bbc48d938c1c27",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/seal.json"
+   },
+   "run_log": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/run-log.json",
+    "sha256": "719a7e0e4c9ded4fdf02ae11dbf6cde2b755538846d596e029754cd682fc1e1e",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/run-log.json"
+   },
+   "run_receipt": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/run-receipt.json",
+    "sha256": "04ffe2b29194655a4a56741dc6f6150d4e001cfcff20efadb31fc9d0c99ad0b4",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/run-receipt.json"
+   },
+   "audit": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/audit.json",
+    "sha256": "a9808eab0445ab970d3dcc70d563b0fc13f714f8cd14e973604fda5fee101210",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/audit.json"
+   },
+   "pre_execution_review": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/review/pre-execution-review.json",
+    "sha256": "a5b7efe658d726443608412f5396cd981be4b5e6faaf3cca6beffd078c711b2b",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/review/pre-execution-review.json"
+   },
+   "interpretation_review": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/review/interpretation-review.json",
+    "sha256": "8c5862d4aebc9768654079534ce9c00c2ae8c9bc7992067e9b00df774dfb2288",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/review/interpretation-review.json"
+   },
+   "handoff": {
+    "path": "research/site_round_20261105/experiments/e4-new-checkpoints/LaBraM at Scale Ladder and REVE Small Results Handoff.md",
+    "sha256": "20398ed67c4ea84c4a38903dff33f239a0dc26ff95e48b08dcfd6faef6050142",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4/LaBraM at Scale Ladder and REVE Small Results Handoff.md"
+   }
+  },
+  "e4g": {
+   "protocol": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/protocol.json",
+    "sha256": "012b6040b82338636a6be152ea6593329e4824dee6a1fb92fbb0f2708f47d2e1",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/protocol.json"
+   },
+   "amendments": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/amendments.json",
+    "sha256": "39b1127c3e73b517a9a5650bc4b48fac08e4cab8e14e8bbda29702650ba261f2",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/amendments.json"
+   },
+   "freeze": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/freeze.json",
+    "sha256": "63c1561a835d1a079fad56249ca5c2fc092983de01feea080230c71cbd55de35",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/freeze.json"
+   },
+   "inputs": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/inputs.json",
+    "sha256": "d3bf687d2ef0a86aecb4918b2768386a1837155c127ca775d9e814b9a2a660f0",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/inputs.json"
+   },
+   "smoke_test": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/smoke-test.json",
+    "sha256": "3a6c31e5309e728d5a813d6a77f795862f0618ae5df9a0fe5975d2fa262299ac",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/smoke-test.json"
+   },
+   "smoke_test_a1": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/smoke-test-A1.json",
+    "sha256": "27ab318f477ee22b814c5cfe82422b19e8667bb4bfc4a0e4af1a5e2c24cc741a",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/smoke-test-A1.json"
+   },
+   "audit_brief_n1": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/audit-brief-n1.json",
+    "sha256": "c2fecd3e48fd54bcf0d62b55a01c9879cba32b3911f64efd5a049cfa5446063a",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/audit-brief-n1.json"
+   },
+   "aggregate": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/aggregate.json",
+    "sha256": "c6b2e91bd5433e9851ed17f11e52dc29e92b7e84e307a20dba73323f832f7ae1",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/aggregate.json"
+   },
+   "seal": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/seal.json",
+    "sha256": "7f8d1212186b67ce69ce3d83945e1493d93142c1be7563eaa1b52d54348b2f89",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/seal.json"
+   },
+   "run_log": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/run-log.json",
+    "sha256": "47e3e23e7163a82a39bbbb54e1aeb5b3bec4f2ca9ddb0bc01e194d6f2dfbadc5",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/run-log.json"
+   },
+   "run_receipt": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/run-receipt.json",
+    "sha256": "cfdef6ea6e94c2f63f6ce1e35c1c94a8e1ee2dcb61a0dcd931e477c942b3a1e4",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/run-receipt.json"
+   },
+   "pre_execution_review": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/review/pre-execution-review.json",
+    "sha256": "291c8fdfc33d52ebf5ced414f1a9571eb6b91d0e57afd3cf6249bd172f755776",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/review/pre-execution-review.json"
+   },
+   "audit": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/audit.json",
+    "sha256": "76138a4c2e398e3320e8234638ec569bd36179cd7c9a02bab68c68c5810c3ac9",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/audit.json"
+   },
+   "interpretation_review": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/review/interpretation-review.json",
+    "sha256": "4e668d52ce0d08fbd173de86554e206003a8da11139ec2344029352f6b8744c0",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/review/interpretation-review.json"
+   },
+   "handoff": {
+    "path": "research/site_round_20261105/experiments/e4g-quark-giant/Quark-G Follow-up Results Handoff.md",
+    "sha256": "5da49036344d18003b51e2de881a11699698cc2de1e9d0c74c760d791c58929d",
+    "copy": "research/publication_review_20261106/inputs/foundation-checkpoints/e4g/Quark-G Follow-up Results Handoff.md"
+   }
+  }
+ },
+ "records_rule": "Experiment records stay local. The exporter copies each record it pins into git-ignored inputs beside this manifest once, makes the copy read-only, refuses it unless the original and the copy both hash to the pin, and reads only the copy. No record is edited or deleted.",
+ "reve_small_receipt": {
+  "path": "research/publication_review_20261106/evidence/reve-small-reextract-receipt.json",
+  "sha256": "1f1c6bdd6d21b6d94bfb6bee6fd2f441810e422b223c546d890358449bd59cc6",
+  "script": {
+   "path": "research/publication_review_20261106/evidence/reve_small_reextract.py",
+   "sha256": "3b59fa7064ea4c25b8dfd3a6e3e8f37e32124aa4dd796db09c90da0f6db02a78"
+  },
+  "condition": "E4 export condition E2: REVE Small is published only with this receipt pinned and its result matched; otherwise every REVE Small item is left out and reve_small_excluded records the reason here."
+ },
+ "owner_decisions": {
+  "neutral_copy": "research/publication_review_20261106/owner-decisions.json",
+  "quoted": {
+   "D37": "E1, E2, E3 and E4 run as planned; code and weights are downloaded through a proxy.",
+   "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+   "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+   "D47": "Model and dataset licences follow the plan’s lists: register rows carry their terms, a checkpoint without a licence is never run, no agreement is signed, and the stricter terms apply where sources disagree.",
+   "D54": "GPU work starts now and the site version is prepared in parallel, to deploy as soon as the remaining results land.",
+   "D58": "New idle rows print the cohort size n = 4 as a protocol fact; no count of people meeting a criterion prints for that cohort.",
+   "D60": "The release waits for the Quark-G follow-up and publishes it with the foundation-checkpoint rows."
+  },
+  "local_round_file": {
+   "file": "research/site_round_20261105/owner-decisions.json",
+   "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+   "kept_local": true,
+   "informational": true
+  },
+  "rule": "Only the neutral copy is quoted and compared, key by key; the local file entry is informational and no check compares its hash."
+ },
+ "released_files_unchanged": {
+  "site/src/data/foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+  "site/public/data/foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+  "site/src/data/mvp.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+  "site/src/data/eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+  "site/public/data/eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+  "site/src/data/deployment-topics.json": "708e6daad94bad3e32a4602af276e40d559e262741e92196a3590a74c6d9232f",
+  "site/public/data/deployment-topics.json": "708e6daad94bad3e32a4602af276e40d559e262741e92196a3590a74c6d9232f",
+  "site/public/data/foundation-models-mi-rest.csv": "29f29270ca80637936b3a54fe7f1d8b000516329b9584b90265f4c0d5a481775",
+  "site/public/data/foundation-models-idle.csv": "9c32e21661d602c8c7cb90ee08617c1ce34dc69afe60e03731c3566236d37464",
+  "site/public/data/foundation-models-beta-8ch.csv": "8ed510e75ec78e6db8f81c5b3d3c9c53bc92188ac59d27936f69b6fca01d88f9",
+  "site/public/data/foundation-models-beta-4ch.csv": "56e716518fe5383bcabe50977a588082d8ef780486569740cb80f62392bbf9be",
+  "site/public/data/foundation-models-arithmetic-rest.csv": "61cd05ee7bf418e759663632942e57da8a0b4ded6b2156aa3885fe0c2005db7c",
+  "site/public/data/foundation-models-p300-target.csv": "45e9bb5e87ed07e94d783078416171a1da05b6686a5653517f004f570f6d96c4",
+  "site/public/data/foundation-models-semantic-target.csv": "011e724ab480305b98cc8d910e0d83df7f65d94123bb8620ab0a88529c76b115",
+  "site/public/data/foundation-models-sleep-scalp.csv": "9128234574c9c49152db7b8a1c052b65ad42f5cb56afab57dc97f4e9ab2b5e7d"
+ },
+ "gates": {
+  "e4": {
+   "aggregate_schema": "e4-new-checkpoints/aggregate/v2",
+   "numeric_audit": "38 of 38",
+   "interpretation": "pass, holds []"
+  },
+  "e4g": {
+   "aggregate_schema": "e4g-quark-giant/aggregate/v1",
+   "numeric_audit": "41 of 41",
+   "interpretation": "pass, holds []",
+   "quark_g_cells": 8,
+   "c4_rows": 7,
+   "step": "C4-avg",
+   "not_run": [],
+   "contrasts_not_computed": [],
+   "attention_kernel_check": "PASS on all 8 protocols, every minimum cosine at or above 0.999"
+  }
+ },
+ "editorial_decisions": [
+  "Idle (D58): the idle cells print the cohort size, four people, as a protocol fact beside the trial counts; no count of people meeting a criterion prints.",
+  "Backends (released style): the E4 cells read Local Ubuntu / CPU and the Quark-G cells Local Ubuntu / CUDA; no machine is named.",
+  "Quark-G joins the ladder as its last step, read against the Quark-H re-run on the same GPU; the re-run Quark-H cells are its baseline, never cells of the file. The Quark-H cells shown are the CPU cells of E4.",
+  "The seven Quark-G minus Quark-H rows and their dataset-weighted average are the recorded values, never recomputed from the cells shown; the beta-4ch step against the cell shown is given beside the recorded step in the device note.",
+  "The ladder reading is computed from the Quark-L and Quark-H steps only and names Quark-B, Quark-L and Quark-H; the Quark-G step has its own templates, each carrying the probe-width clause.",
+  "The device note names two window predictions on beta-4ch, as the follow-up records state them (a net change of one window's weight).",
+  "Every printed figure is stored so that the site prints its exact value rounded half away from zero; percent blocks hold 100 times the proportion, snapped at 12 decimals.",
+  "REVE Small enters with the matched re-extraction receipt and always with its label; it shares no sentence or contrast with REVE Base or Large."
+ ]
+}

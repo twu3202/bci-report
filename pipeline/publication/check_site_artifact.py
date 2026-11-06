@@ -32,6 +32,7 @@ import audit_pilot_studies_export as pilot_studies_audit
 import export_eegpt_core_update as eegpt_core
 import audit_eegpt_core_export as eegpt_core_audit
 from ssvep_followups import blocks_cca
+import nsp_guard
 
 PROJECT = Path(__file__).resolve().parents[2]
 AUDIT = PROJECT/'research/publication_review_20260920/build-release-audit.json'
@@ -86,7 +87,8 @@ def release_1028_pages(root):
     pointers.setdefault(ts['placement']['pointer_from'], []).append(f"{ts['placement']['page']}#{ts['placement']['anchor']}")
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | set(dc['placement']['dataset_pages'].values()) | {'/releases/archive/', *registers}
-    newest = RELEASE_1028[4][0]
+    # The register pages link the newest dated file; since 2026-11-06 that is release_1106_pages' check.
+    newest = RELEASE_1106[-1][0]
     checked = []
     for lang in ('', '/zh'):
         for page in sorted(pages):
@@ -105,6 +107,214 @@ def release_1028_pages(root):
     for path in strict:
         assert not thread_hits(path.read_text(), strict=True), (path, thread_hits(path.read_text(), strict=True))
     return checked
+
+# The 2026-11-06 release (owner decisions D36-D64): nine result exports and the open register's third dated version,
+# ten releases on one day. Each served file is held to its own audit and manifest in this review folder; the core
+# matrix's per-protocol CSVs to its audit's csv_sha256. Signal-JEPA/EEGSimpleConv and NSP sit behind release switches
+# and are checked when served; the random-initialization controls' audit has its own shape (payload sha256, pass).
+REVIEW_1106 = PROJECT/'research/publication_review_20261106'
+RELEASE_1106 = (
+    ('core-matrix-20261106.json', 'core-matrix-export-audit.json', 'core-matrix-release-manifest.json'),
+    ('logpower-ridge-update.json', 'logpower-ridge-export-audit.json', 'logpower-ridge-release-manifest.json'),
+    ('signal-jepa-eegsimpleconv-update.json', 'signal-jepa-eegsimpleconv-export-audit.json',
+     'signal-jepa-eegsimpleconv-release-manifest.json'),
+    ('foundation-checkpoints-update.json', 'foundation-checkpoints-export-audit.json',
+     'foundation-checkpoints-release-manifest.json'),
+    ('random-init-controls-update.json', 'random-init-controls-export-audit.json', 'random-init-controls-release-manifest.json'),
+    ('nsp-components-update.json', 'nsp-components-export-audit.json', 'nsp-components-release-manifest.json'),
+    ('electrode-shift-update.json', 'electrode-shift-export-audit.json', 'electrode-shift-release-manifest.json'),
+    ('eldbeta-cohort-update.json', 'eldbeta-cohort-export-audit.json', 'eldbeta-cohort-release-manifest.json'),
+    ('clinical-aseeg-update.json', 'clinical-aseeg-export-audit.json', 'clinical-aseeg-release-manifest.json'),
+    ('open-register-20261106.json', 'register/open-register-export-audit.json', 'register/open-register-release-manifest.json'))
+SWITCHED_1106 = {'signal-jepa-eegsimpleconv-update.json', 'nsp-components-update.json'}
+# The one measured value of the day that the thread rule's figure pattern also matches (orchestrator's decision): the
+# random-initialization mean of ST-EEGFormer Large on motor imagery and rest. Exactly that leaf, nothing else.
+RI_EXEMPT_LEAF = ('random-init-controls-update.json', ('contrasts', 2, 'random_mean'), 0.55,
+                  {'encoder': 'steegformer-large', 'protocol': 'mi-rest', 'readout': 'fixed'})
+
+
+def served_1106(root):
+    """The day's triples whose payload is served (the switched ones only when their release is on)."""
+    return [t for t in RELEASE_1106 if t[0] not in SWITCHED_1106 or (root/'data'/t[0]).is_file()]
+
+
+def leaf_values(obj, trail=()):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from leaf_values(v, trail + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from leaf_values(v, trail + (i,))
+    else:
+        yield trail, obj
+
+
+def strict_1106_hits(path):
+    """thread_hits(strict) on one of the day's files; in the random-initialization file the exempt leaf is checked to be
+    the only 0.55 and is then set aside."""
+    text = path.read_text()
+    if path.name == RI_EXEMPT_LEAF[0]:
+        doc = json.loads(text)
+        at = [t for t, v in leaf_values(doc) if isinstance(v, float) and v == RI_EXEMPT_LEAF[2]]
+        assert at == [RI_EXEMPT_LEAF[1]], f'{path.name}: the exempt value sits at {at}'
+        node = doc
+        for k in RI_EXEMPT_LEAF[1][:-1]:
+            node = node[k]
+        assert all(node[k] == v for k, v in RI_EXEMPT_LEAF[3].items()), f'{path.name}: the exempt leaf moved'
+        assert text.count(': 0.55,') + text.count(': 0.55\n') == 1, f'{path.name}: the exempt value is not one leaf'
+        text = text.replace(': 0.55,', ': 0,', 1)
+    return thread_hits(text, strict=True)
+
+
+def md_table_rows(paragraph):
+    """A Markdown table is one paragraph of rows; each row that names NSP is its own string in scope (M34: the
+    r-model-nsp row), never the whole register table."""
+    lines = paragraph.split('\n')
+    if lines and all(l.lstrip().startswith('|') for l in lines if l.strip()):
+        return [l for l in lines if nsp_guard.LLMS_NSP_NAMES.search(l)]
+    return [paragraph]
+
+
+def nsp_guard_scan(root, files):
+    """SITEWIDE digests on every built text file; NSP scope (digests, the checkpoint claim, the NSP plain-word list) on
+    the M34 surfaces, string by string; the released EEGPT link unchanged, once, on each pilot-studies copy."""
+    findings, surfaces = [], 0
+    for path in files:
+        if path.suffix in BINARY_SUFFIXES:
+            continue
+        text = path.read_text()
+        rel = str(path.relative_to(root))
+        if path.suffix == '.html':
+            findings += [f'{rel} {f}' for f in nsp_guard.scan_html(text)]
+            surfaces += len(nsp_guard.html_surfaces(text))
+        else:
+            findings += [f'{rel} token:{h}' for h in sorted(nsp_guard.refused(text))]
+    for html_rel, md_rel, sid in (('topics/pilot-studies/index.html', 'topics/pilot-studies/index.md', 'nsp-components'),
+                                  ('zh/topics/pilot-studies/index.html', 'zh/topics/pilot-studies/index.md', 'nsp-components'),
+                                  ('data-use/index.html', 'data-use/index.md', 'sources-nsp-components')):
+        heading = nsp_guard.section_heading((root/html_rel).read_text(), sid)
+        if heading is None:
+            continue
+        stretch = nsp_guard.md_stretch((root/md_rel).read_text(), heading)
+        assert stretch is not None, f'{md_rel}: no Markdown heading for section#{sid}'
+        findings += nsp_guard.scan_text(f'{md_rel} #{sid}', stretch)
+        surfaces += 1
+    for md_rel in ('methods/register/index.md', 'zh/methods/register/index.md'):
+        for line in (root/md_rel).read_text().split('\n'):
+            if re.search(rf'{nsp_guard.NSP_REGISTER_ROW}(?![\w-])', line):
+                findings += nsp_guard.scan_text(f'{md_rel} {nsp_guard.NSP_REGISTER_ROW}', line)
+                surfaces += 1
+    xml = (root/'releases.xml').read_text()
+    for rid in nsp_guard.NSP_RELEASE_IDS:
+        for i, t in enumerate(nsp_guard.feed_entry_texts(xml, rid)):
+            findings += nsp_guard.scan_text(f'releases.xml {rid} [{i}]', t)
+            surfaces += 1
+    if (root/'data'/nsp_guard.NSP_PAYLOAD).is_file():
+        findings += nsp_guard.scan_json(json.loads((root/'data'/nsp_guard.NSP_PAYLOAD).read_text()), nsp_file=True)
+        surfaces += 1
+    register = json.loads((root/'data/open-register-20261106.json').read_text())
+    for row in (e for e in register['entries'] if e['id'] == nsp_guard.NSP_REGISTER_ROW):
+        findings += nsp_guard.scan_json(row, nsp_file=True)
+        surfaces += 1
+    for llms in sorted(root.glob('llms*.txt')):
+        for i, para in enumerate(nsp_guard.llms_paragraphs(llms.read_text())):
+            for j, part in enumerate(md_table_rows(para)):
+                findings += nsp_guard.scan_text(f'{llms.name} NSP paragraph {i + 1}.{j}', part)
+                surfaces += 1
+    for rel in ('topics/pilot-studies/index.html', 'zh/topics/pilot-studies/index.html',
+                'topics/pilot-studies/index.md', 'zh/topics/pilot-studies/index.md'):
+        n = (root/rel).read_text().count(nsp_guard.EEGPT_LINK)
+        assert n == 1, f'{rel}: the released EEGPT link appears {n} times, not once'
+    assert not findings, 'NSP guard: ' + nsp_guard.first_findings(findings)
+    return surfaces
+
+
+def release_1106_pages(root):
+    """The pages the 2026-11-06 release adds or extends, in English and Chinese, each with its Markdown copy, read from
+    the served payloads' placements: every section, block, step and method anchor, the figure-free pointers, the S7
+    article lines, and the register pages linking the newest dated file. The day's files and pages carry nothing of the
+    thread rule, strictly (the one exempt measured leaf aside)."""
+    served = {t[0] for t in served_1106(root)}
+    data = lambda name: json.loads((root/'data'/name).read_text())
+    anchors, pointers = {}, {}
+    add = lambda page, *ids: anchors.setdefault(page, []).extend(ids)
+    cm = data('core-matrix-20261106.json')['placement']
+    for page in cm['pages']:
+        add(page)
+    lp = data('logpower-ridge-update.json')['placement']
+    for page in lp['pages']:
+        add(page, lp['anchor'])
+    entry, entry_anchor = lp['methods_entry'].split('#')
+    add(entry, entry_anchor)
+    for page in lp['pointer_from']:
+        pointers.setdefault(page, []).append(lp['methods_entry'])
+    if 'signal-jepa-eegsimpleconv-update.json' in served:
+        sj = data('signal-jepa-eegsimpleconv-update.json')['placement']
+        for page in sj['pages']:
+            add(page, sj['anchor'])
+        add('/methods/', *sj['methods_anchors'])
+    fc_doc = data('foundation-checkpoints-update.json')
+    fc = fc_doc['placement']
+    assert fc_doc['quark_giant'] and len(fc_doc['quark_giant']['cells']) == 8 and len(fc_doc['quark_giant']['per_protocol']) == 7, \
+        'foundation checkpoints: the Quark-G block'
+    add(fc['topic'], fc['topic_anchor'], fc['step_anchor'])
+    for page in fc['protocol_pages']:
+        add(page, fc['protocol_anchor'])
+    reve_small = any(m['id'] == 'reve-small' for m in fc_doc['models'])
+    for m in fc['methods']:
+        if m['anchor'] != 'reve-small' or reve_small:
+            add(m['page'], m['anchor'])
+    add(fc['data_use']['page'], fc['data_use']['anchor'])
+    ri = data('random-init-controls-update.json')['placement']
+    add(ri['page'], ri['anchor'])
+    if 'nsp-components-update.json' in served:
+        nsp = data('nsp-components-update.json')['placement']
+        add(nsp['page'], nsp['anchor'], *(b['anchor'] for b in nsp['blocks']))
+        block = {b['id']: b['anchor'] for b in nsp['blocks']}
+        for p in nsp['pointers_from']:
+            pointers.setdefault(p['page'], []).append(f"{nsp['page']}#{block[p['block']]}")
+    es = data('electrode-shift-update.json')['placement']
+    add(es['page'], es['section'])
+    eld = data('eldbeta-cohort-update.json')['placement']
+    add(eld['page'], eld['section'])
+    ae = data('clinical-aseeg-update.json')['placement']
+    add(ae['page'], ae['section'], *ae['subsections'])
+    articles = {'/topics/new-ssvep-frequencies/': 'nsf-article', '/datasets/register/': 'register-article'}
+    for page, aid in articles.items():
+        add(page, aid)
+    registers = ('/datasets/register/', '/methods/register/')
+    pages = set(anchors) | set(pointers) | {'/releases/archive/', '/data-use/', *registers}
+    newest = 'open-register-20261106.json'
+    checked = []
+    english_only = {'/data-use/'}   # src/pages/data-use.astro has no Chinese route
+    for lang in ('', '/zh'):
+        for page in sorted(pages - (english_only if lang else set())):
+            html = root/(lang + page).lstrip('/')/'index.html'
+            assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261106: no page {lang}{page}'
+            text = html.read_text()
+            for anchor in anchors.get(page, ()):
+                assert f'id="{anchor}"' in text, f'{lang}{page}: no #{anchor}'
+            for target in pointers.get(page, ()):
+                assert f'href="{lang}{target}"' in text, f'{lang}{page}: no pointer to {target}'
+            if page in registers:
+                assert f'href="/data/{newest}"' in text, f'{lang}{page}: does not link /data/{newest}'
+            checked.append(f'{lang}{page}')
+        archive = (root/(lang + '/releases/archive/').lstrip('/')/'index.html').read_text()
+        for name in served:
+            rid = data(name)['release_id']
+            assert f'id="{rid}"' in archive, f'{lang}/releases/archive/: no entry {rid}'
+    strict = [root/'data'/n for n in served] + [root/'data/open-register-20261106.csv']
+    strict += [root/'data'/n for n in json.loads((REVIEW_1106/'core-matrix-export-audit.json').read_text())['csv_sha256']]
+    for path in strict:
+        hits = strict_1106_hits(path)
+        assert not hits, (path.name, hits)
+    return checked
+
+
+def check_register_status(root):
+    """Refuse a register whose status is 'provisional': the committed checks always refuse the placeholder."""
+    for path in sorted((root/'data').glob('open-register-*.json')):
+        assert json.loads(path.read_text()).get('status') != 'provisional', f'{path.name}: a provisional register'
 
 # Text is scanned for leaks; binary is inventoried and hashed only.
 # .md: the Markdown copy of every page (site/scripts/build-agent-files.mjs), scanned like the page.
@@ -364,6 +574,43 @@ def check(root):
     for served, digest in json.loads((REVIEW_1028/'dataset-checks-export-audit.json').read_text())['released_file_unchanged'].items():
         assert sha(root/'data'/served) == digest, f'{served} changed under the dataset checks'
     pages_1028 = release_1028_pages(root)
+    # The 2026-11-06 release: nine result exports and the register's third dated version, each served exactly as its
+    # audit bound it; the core matrix's per-protocol CSVs to its audit's hashes; the released core and foundation-model
+    # files kept to the bytes the core and foundation-checkpoint audits name; the 20261028 register files unchanged.
+    check_register_status(root)
+    for served, audit_path, manifest_path in served_1106(root):
+        audit = json.loads((REVIEW_1106/audit_path).read_text())
+        payload = (root/'data'/served).read_bytes()
+        doc = json.loads(payload)
+        if 'export_sha256' in audit:
+            assert audit['status'] == 'pass', f'{served}: its audit did not pass'
+            assert sha(root/'data'/served) == audit['export_sha256'], f'Unreviewed download {served}'
+        else:   # the random-initialization controls' audit: {pass, payload {file, sha256, copies_identical}}
+            assert audit['pass'] is True and audit['payload']['file'] == served, f'{served}: its audit did not pass'
+            assert sha(root/'data'/served) == audit['payload']['sha256'], f'Unreviewed download {served}'
+        assert sha(REVIEW_1106/manifest_path) == audit['manifest_sha256'], f'{served}: manifest is not the audited one'
+        assert (PROJECT/'site/src/data'/served).read_bytes() == payload, f'{served}: source/download drift'
+        assert audit['release_id'] == doc['release_id'] and audit['release_id'].endswith('-20261106'), served
+        expected.add(served)
+    core_audit = json.loads((REVIEW_1106/'core-matrix-export-audit.json').read_text())
+    for name, digest in core_audit['csv_sha256'].items():
+        assert sha(root/'data'/name) == digest, f'Unreviewed core-matrix CSV {name}'
+        expected.add(name)
+    for served, digest in core_audit['released_file_unchanged'].items():
+        assert sha(root/'data'/served) == digest, f'{served} changed under the core matrix'
+    fc_audit = json.loads((REVIEW_1106/'foundation-checkpoints-export-audit.json').read_text())
+    for rel, digest in fc_audit['released_files_unchanged'].items():
+        path = root/'data'/rel.removeprefix('site/public/data/') if rel.startswith('site/public/data/') else PROJECT/rel
+        assert sha(path) == digest, f'{rel} changed under the foundation checkpoints'
+    reg_1106 = json.loads((REVIEW_1106/'register/open-register-export-audit.json').read_text())
+    assert sha(root/'data/open-register-20261106.csv') == reg_1106['csv_sha256'], 'Unreviewed register CSV (20261106)'
+    expected.add('open-register-20261106.csv')
+    prev = reg_1106['previous_version']
+    assert prev['release_id'] == reg_1028['release_id'] and prev['served_unchanged'] is True, 'Register: previous version (20261028)'
+    assert sha(root/'data/open-register-20261028.json') == prev['json_sha256'], 'Register JSON 20261028 changed'
+    assert sha(root/'data/open-register-20261028.csv') == prev['csv_sha256'], 'Register CSV 20261028 changed'
+    assert json.loads((root/'data/open-register-20261106.json').read_text())['status'] == 'frozen', 'Register 20261106: not frozen'
+    pages_1106 = release_1106_pages(root)
     assert {p.name for p in (root/'data').iterdir()} == expected, 'Unexpected download route'
     files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: str(p))
     # Path roots, not one machine's spellings. The list used to name this
@@ -385,6 +632,7 @@ def check(root):
         assert not re.search(r'ICLR\s*2027', content, re.IGNORECASE), path      # D4: nothing tied to those submissions
         assert not re.search(r'\bsub-\d{2,}\b',content), path
         if path.suffix=='.json': validate_public(json.loads(content))
+    nsp_surfaces = nsp_guard_scan(root, files)
     for path in root.rglob('*.html'):
         for href in re.findall(r'href="(/[^"#]*)', path.read_text()):
             target = root/href.lstrip('/')
@@ -436,6 +684,16 @@ def check(root):
                   'register files and data-quality-update.json kept to the bytes those audits name',
                   f'the 2026-10-28 pages present in English and Chinese with their Markdown copies ({len(pages_1028)}), '
                   'with every anchor and pointer their payloads place and the register pages linking the newest file',
+                  'the 2026-11-06 release: the served result payloads, the core-matrix CSVs and the 20261106 register '
+                  'JSON and CSV matched to their audits and manifests, source and download copies identical; the released '
+                  'core and foundation-model files and the 20261028 register files kept to the bytes those audits name; '
+                  'the register frozen, never provisional',
+                  f'the 2026-11-06 pages present in English and Chinese with their Markdown copies ({len(pages_1106)}), '
+                  'with every anchor and pointer their payloads place, the S7 article lines and the register pages '
+                  'linking the newest file; nothing of the thread rule in the day\'s files (one exempt measured leaf)',
+                  f'the NSP guard: sitewide digests absent from every built file; the NSP-scope digests, the checkpoint '
+                  f'claim and the NSP plain-word list absent from the {nsp_surfaces} NSP surfaces, string by string; '
+                  'the released EEGPT link unchanged on the pilot-studies copies',
                   'no private path root, host or volume word, thread commenter or ICLR 2027 reference in any built '
                   'file; no unqualified 55 in the 2026-10-28 files or on the SSVEP page',
                   'no symlinks in payload','hashes compared against the previous audit record'],

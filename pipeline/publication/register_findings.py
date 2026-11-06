@@ -91,17 +91,18 @@ HOLD_REASONS = {
     'acceptance_not_verified',
     'data_not_public',
     'no_release_found',                 # 20261028 refresh rows (D26): no official code or weights release found
+    'no_checkpoint_found',              # 20261106 NSP row (D36, D63): no checkpoint found in the sources checked
 }
 # Holds on this site's own dataset rows (plan sections 2.6 and 3): a hold the releases log keeps open, row by row: the
 # row, its reason code, and the hold's id in site/src/data/releases.ts and in the payload that opens it
-# (data-quality-update.json for eldBETA and ZuCo 2.0, dataset-checks-update.json for the 20261028 dataset checks). One
-# reason may hold several rows, each under its own hold id (one_person_score: eldBETA, Damm, NeBULA). Kim beta-range's
+# (data-quality-update.json for ZuCo 2.0, dataset-checks-update.json for the 20261028 dataset checks). One reason may
+# hold several rows, each under its own hold id (one_person_score: Damm, NeBULA). eldBETA's one-person hold closed on
+# 2026-11-06 with its cohort result (owner decisions D38, D53), so its row carries no hold. Kim beta-range's
 # hold replaces the MOABB catalog row's onset_timing_unresolved, which leaves the vocabulary with that row. Their words
 # live with the page (open-register.ts holdReason), so ``schema(site_holds=...)`` declares a code only once the page has
 # words for it, and the exporter attaches a site hold only where its code is declared.
 SITE_HOLDS: dict[str, tuple[str, str]] = {
     'r-site-zuco2': ('converted_run_timing', 'zuco2-converted-run-timing'),        # one converted run's timing
-    'r-site-eldbeta': ('one_person_score', 'eldbeta-one-participant-score'),       # owner decision D2
     'r-site-kim2025-beta-range': ('amplitude_units_unresolved', 'kim-amplitude-dependent-models'),   # D14
     'r-site-damm-finger-imagery': ('one_person_score', 'damm-one-participant-score'),                # D16
     'r-site-nebula': ('one_person_score', 'nebula-one-participant-scores'),                          # D16

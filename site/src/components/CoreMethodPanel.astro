@@ -1,0 +1,132 @@
+---
+/**
+ * `#core-matrix-recipe` on /methods/riemannian/ and /methods/xdawn/ (areas/core.md 5.8, M22, M23, D57), and on
+ * /methods/csp-lda/ one figure-free line to the CSP+LDA group of /methods/riemannian/.
+ *
+ * The panel: each method's recipe, its MOABB reference pipeline with the deviation the payload states, its
+ * implementation and code licence; E5's `core-rows` caveats for the page (C1, and C6 on riemannian); the sensitivity
+ * lines, labelled as such and never as rows; the paired differences of E5's approved groups, each a nested section
+ * whose id is its anchor (#primary, #vs-eegnet, #vs-spectral-ridge, #vs-csp, #vs-temporal-ridge, #vs-frozen, #arms,
+ * #within-family), with the interval rule (C2) and, on riemannian, C4 above them, C7 beside #vs-frozen and C8 beside
+ * #vs-csp. On xdawn S19 and S21 sit in P3's and P4's table (C3: the pairs the payload names). #vs-eegnet carries the
+ * D57 label once, as its caption (CoreContrasts.astro). Long groups fold into <details>. Credits: the payload's
+ * release-record credit and each method's references. Never class entity-group (the Measured-on check reads only the
+ * result groups). Every figure is a Fig on core-matrix-20261106.json.
+ */
+import Fig from './Fig.astro';
+import CoreContrasts from './CoreContrasts.astro';
+import { hrefFor, trackTitle, type Locale } from '../data/i18n';
+import { protocolCopy } from '../data/entity-copy';
+import { protocolById } from '../data/protocols';
+import { coreCaveats, coreContrasts, coreMatrixRelease, coreMethods, coreReleaseRecord, coreSensitivity } from '../data/core-matrix';
+import type { L } from '../data/entities';
+
+interface Props { slug: 'riemannian' | 'xdawn' | 'csp-lda'; locale: Locale }
+const { slug, locale } = Astro.props as Props;
+const zh = locale === 'zh';
+const t = (x: L) => (zh ? x.zh ?? x.en : x.en);
+const c = protocolCopy[locale];
+const path = `/methods/${slug}/`;
+const colon = zh ? '：' : ': ';
+const panel = slug !== 'csp-lda';
+// Words protocolCopy does not carry yet (i-copy-final may move them there).
+const W = zh ? {
+  eyebrow: '核心矩阵', h2: '核心矩阵中的各行：方案与配对差值', recipeH3: '这些行的运行方式',
+  cols: ['方法', '方案', 'MOABB 参考流水线', '实现', '代码许可'],
+  sensH3: '敏感性分析行', sensLede: '同一方法换用其他输入滤波的结果，单独标注；它们不是矩阵中的行。', people: ' 名被试', macroF1: '宏 F1',
+  pairedH3: '配对差值', show: '展开表格', credits: '引用与署名', release: '发布',
+  pointer: (title: string) => `TS+LR 与 MDM 在「${title}」上对照这一行 →`,
+} : {
+  eyebrow: 'Core matrix', h2: 'Core-matrix rows: recipe and paired differences', recipeH3: 'How these rows were run',
+  cols: ['Method', 'Recipe', 'MOABB reference pipeline', 'Implementation', 'Code licence'],
+  sensH3: 'Sensitivity lines', sensLede: 'The same methods with other input filtering, labelled; they are not matrix rows.', people: ' people', macroF1: 'macro F1',
+  pairedH3: 'Paired differences', show: 'Show the table', credits: 'Credits', release: 'Release',
+  pointer: (title: string) => `TS+LR and MDM against this row on ${title.charAt(0).toLowerCase() + title.slice(1)} →`,
+};
+const GROUP: Record<string, { en: string; zh: string }> = {
+  primary: { en: 'Primary contrasts: against the Spectral ridge cell', zh: '主要对比：对照 Spectral ridge 单元格' },
+  'primary+temporal': { en: 'Primary contrasts against the Spectral ridge cell, with the Temporal ridge beside them', zh: '主要对比（对照 Spectral ridge 单元格），旁附对照 Temporal ridge 的差值' },
+  'vs-eegnet': { en: 'Against EEGNet', zh: '对照 EEGNet' },
+  'vs-spectral-ridge': { en: 'Secondary rows against the Spectral ridge cell', zh: '次要行对照 Spectral ridge 单元格' },
+  'vs-csp': { en: 'Against the CSP+LDA row', zh: '对照 CSP+LDA 行' },
+  'vs-temporal-ridge': { en: 'Against the Temporal ridge cell', zh: '对照 Temporal ridge 单元格' },
+  'vs-frozen': { en: 'Against the frozen encoders LaBraM and CBraMod', zh: '对照冻结编码器 LaBraM 与 CBraMod' },
+  arms: { en: 'Recipe arms: the same method with other input filtering', zh: '方案分支：同一方法、不同的输入滤波' },
+  'within-family': { en: 'Within the family: primary row against secondary row', zh: '方法族内：主要行对照次要行' },
+};
+const ORDER = ['primary', 'vs-eegnet', 'vs-spectral-ridge', 'vs-csp', 'vs-temporal-ridge', 'vs-frozen', 'arms', 'within-family'];
+
+const methods = coreMethods.filter(m => m.page === path);
+const contrasts = coreContrasts(path);
+// A contrast the payload pairs with a primary one prints in that primary's table (P3 with S19, P4 with S21).
+const tableOf = (id: string) => {
+  const x = contrasts.find(y => y.id === id)!;
+  const partner = x.role !== 'primary' && x.pairWith.length ? contrasts.find(y => y.id === x.pairWith[0] && y.role === 'primary') : undefined;
+  return partner ? partner.group : x.group;
+};
+const groups = ORDER.map(key => ({ key, ids: contrasts.filter(x => tableOf(x.id) === key).map(x => x.id) })).filter(g => g.ids.length);
+if (panel) {
+  if (!methods.length) throw new Error(`CoreMethodPanel: no method of the payload has the page ${path}`);
+  const unknown = [...new Set(contrasts.map(x => x.group))].filter(k => !ORDER.includes(k));
+  if (unknown.length) throw new Error(`CoreMethodPanel: ${path} has groups without a heading: ${unknown.join(', ')}`);
+  for (const x of contrasts) if (x.anchor && x.anchor !== `#${x.group}`) throw new Error(`CoreMethodPanel: ${x.id} anchors ${x.anchor}, not its group`);
+}
+const headingOf = (key: string) => {
+  const pulled = key === 'primary' && contrasts.some(x => tableOf(x.id) === 'primary' && x.group !== 'primary');
+  return t(GROUP[pulled ? 'primary+temporal' : key]);
+};
+const sens = coreSensitivity(slug);
+const rowsCaveats = coreCaveats(path, 'core-rows');
+const pairedCaveats = coreCaveats(path, 'paired-differences').filter(x => !x.table);
+const besideGroup = (key: string) => coreCaveats(path).filter(x => x.where === key);
+// The release record's credit for these methods, and each method's references, once.
+const credit = coreReleaseRecord.credits.find(x => methods.some(m => x.en.startsWith(`${m.name} and`) || x.en.startsWith(`${m.name}:`)));
+const references = [...new Map(methods.flatMap(m => m.references).map(r => [r.text, r])).values()];
+const miRest = protocolById['mi-rest'];
+if (!panel && !coreContrasts('/methods/riemannian/').some(x => x.group === 'vs-csp'))
+  throw new Error('CoreMethodPanel: /methods/riemannian/ has no #vs-csp group to point to');
+---
+{!panel && <p class="citation-note core-pointer" data-core-pointer="vs-csp"><a href={hrefFor('/methods/riemannian/#vs-csp', locale)}>{W.pointer(trackTitle(miRest.title, locale))}</a></p>}
+{panel && <section class="topic-section" id="core-matrix-recipe" aria-labelledby="core-matrix-recipe-heading" data-release={coreMatrixRelease.id}>
+  <div class="topic-heading"><div><p class="eyebrow">{W.eyebrow}</p><h2 id="core-matrix-recipe-heading">{W.h2}</h2></div><p>{W.release}{colon}<a href={hrefFor(`/releases/#${coreMatrixRelease.id}`, locale)}><code>{coreMatrixRelease.id}</code></a></p></div>
+
+  <h3 class="roadmap-h3">{W.recipeH3}</h3>
+  <div class="topic-table scroll" tabindex="0" role="region" aria-label={W.recipeH3}>
+    <table class="core-contrasts core-recipes">
+      <thead><tr>{W.cols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+      <tbody>{methods.map(m => <tr data-method={m.id}>
+        <th scope="row"><span lang="en">{m.name}</span><small>{t(m.mode)}</small></th>
+        <td>{m.recipeCodes.map((r, i) => <>{i > 0 && (zh ? '；' : '; ')}{t(r)}</>)}</td>
+        <td>{m.referencePipeline ? t(m.referencePipeline) : '—'}</td>
+        <td>{t(m.implementation)}</td>
+        <td lang="en">{m.codeLicence ?? '—'}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>
+  {rowsCaveats.map(x => <p class="protocol-note core-caveat" data-caveat={`${x.experiment}/${x.id}`}>{t(x.text)}</p>)}
+
+  {sens.length > 0 && <>
+    <h3 class="roadmap-h3" id="sensitivity-lines">{W.sensH3}</h3>
+    <p class="roadmap-p">{W.sensLede}</p>
+    <ul class="entity-links protocol-prose core-sensitivity">{sens.map(s => <li data-sensitivity={`${s.protocol}/${s.method}/${s.arm}`}>
+      <strong>{t(s.label)}</strong>{' · '}<a href={hrefFor(`/protocols/${s.protocol}/`, locale)}>{trackTitle(protocolById[s.protocol].title, locale)}</a>{colon}<Fig f={s.balancedAccuracy} cls="fig"/>{zh ? '（' : ' ('}<Fig f={s.interval[0]}/>–<Fig f={s.interval[1]}/>{zh ? '）' : ')'}{zh ? '，' : ', '}{W.macroF1} <Fig f={s.macroF1}/>{zh ? '，' : ', '}<Fig f={s.participants}/>{W.people}
+    </li>)}</ul>
+  </>}
+
+  {groups.length > 0 && <>
+    <h3 class="roadmap-h3" id="core-paired-differences">{W.pairedH3}</h3>
+    <p class="roadmap-p">{c.pairedLede}</p>
+    {pairedCaveats.map(x => <p class="protocol-note core-caveat" data-caveat={`${x.experiment}/${x.id}`}>{t(x.text)}</p>)}
+    {groups.map(g => <section class="core-group" id={g.key} aria-labelledby={`${g.key}-heading`}>
+      <h3 class="roadmap-h3" id={`${g.key}-heading`}>{headingOf(g.key)}</h3>
+      {g.ids.length > 4
+        ? <details class="core-group-details"><summary>{W.show}</summary><CoreContrasts page={path} locale={locale} keys={[g.key]}/></details>
+        : <CoreContrasts page={path} locale={locale} keys={[g.key]}/>}
+      {besideGroup(g.key).map(x => <p class="protocol-note core-caveat" data-caveat={`${x.experiment}/${x.id}`}>{t(x.text)}</p>)}
+    </section>)}
+  </>}
+
+  <h3 class="roadmap-h3" id="core-credits">{W.credits}</h3>
+  {credit && <p class="roadmap-p">{t(credit)}</p>}
+  <ul class="entity-links protocol-prose core-references" lang="en">{references.map(r => <li>{r.text}{r.doi && <> <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer">doi ↗</a></>}</li>)}</ul>
+</section>}

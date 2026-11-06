@@ -31,6 +31,7 @@ import { adaptOpen, adaptResolved, adaptRows, betaAblationAboveCbramod, betaAbov
          type VsPublished } from '../data/foundation-topics';
 import { EEGPT_ANCHOR, EEGPT_JSON, EEGPT_SLUG, eegptExposure, eegptFootnoteById, eegptModel, eegptRelease, eegptText, eegptVs } from '../data/eegpt-core';
 import type { Fig as FigValue } from '../data/entities';
+import { RI_ANCHOR, riCopy } from '../data/random-init';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -112,7 +113,8 @@ const c = {
   en: {
     eyebrow: 'Frozen-probe comparison',
     h2: 'Further foundation encoders, frozen',
-    lede: `Eleven further EEG foundation models — sixteen encoder checkpoints — were swapped into the published LaBraM and CBraMod frozen recipe, with the same windows, people, folds, ridge head and scoring, and no random-initialization control.`,
+    // Scoped to the random-initialization controls of five of these checkpoints, with a pointer to their section (E3 review C3).
+    lede: `Eleven further EEG foundation models — sixteen encoder checkpoints — were swapped into the published LaBraM and CBraMod frozen recipe, with the same windows, people, folds, ridge head and scoring`,
     rule: 'A row is above or below another only where their 95% intervals do not overlap; with 126 frozen cells from the further encoders and EEGPT’s eight more, an occasional non-overlap is expected by chance.',
     eegptLede: 'EEGPT sits in the sleep and BETA tables too, from its own release: it ran in the same runs as the published LaBraM and CBraMod rows with only the encoder swapped, and its random-initialization control is in the sections above.',
     eegptName: 'Same runs as the published rows',
@@ -125,7 +127,7 @@ const c = {
     published: (p: string) => `Published rows on ${p} (core matrix):`,
     notAdapted: 'The others were not adapted:',
     colEncoder: 'Encoder', colBa: 'Balanced accuracy', colVs: (best: string) => `Against LaBraM, CBraMod and ${best}`,
-    vsLegend: (best: string, ov: string[]) => `Against the published rows: LaBraM, CBraMod and ${best}, the published non-foundation row with the highest point estimate${ov.length ? ` (its interval overlaps ${list(ov)}’s)` : ''}, by whether the 95% intervals overlap.`,
+    vsLegend: (best: string, ov: string[]) => `Against the published rows: LaBraM, CBraMod and ${best}, the non-foundation row of experiments.json with the highest point estimate${ov.length ? ` (its interval overlaps ${list(ov)}’s)` : ''}, by whether the 95% intervals overlap.`,
     sleepH3: (n: number) => `Sleep staging: ${words[n]} new encoders above every published row`,
     sleepP: (n: number) => ['On the core matrix’s sleep protocol (EESM19 scalp subset, ', ' people, six channels, chance ', '), ', ' lie entirely above every published row — spectral ridge, the published non-foundation row with the highest point estimate (', ', ', '–', '), the frozen LaBraM and CBraMod rows, and EEGNet.', ` Sleep is the only one of the ${words[n]} scored protocols where a new row clears the published non-foundation row with the highest point estimate. The other new rows overlap the published ones or lie below them.`],
     sleepRegion: 'Sleep staging, the new frozen encoders against the published rows, scrolls horizontally',
@@ -167,7 +169,7 @@ const c = {
   zh: {
     eyebrow: '冻结探针比较',
     h2: '更多基础模型编码器（冻结）',
-    lede: '另外 11 个 EEG 基础模型（共 16 个编码器检查点）被换进已发布的 LaBraM 与 CBraMod 冻结方案，时间窗、被试、折、岭回归分类头和评分方式都相同，没有随机初始化对照。',
+    lede: '另外 11 个 EEG 基础模型（共 16 个编码器检查点）被换进已发布的 LaBraM 与 CBraMod 冻结方案，时间窗、被试、折、岭回归分类头和评分方式都相同',
     rule: '只有两行的 95% 区间不重叠时，才说一行高于或低于另一行；更多编码器的冻结单元格共有 126 个，EEGPT 另有 8 个，偶尔出现不重叠，本身就在随机误差的预料之中。',
     eegptLede: '睡眠分期与 BETA 的表格中也列有 EEGPT，来自它自己的发布：它与已发布的 LaBraM、CBraMod 各行出自同一批运行，只替换了编码器；它的随机初始化对照见上面几节。',
     eegptName: '与已发布的行出自同一批运行',
@@ -180,7 +182,7 @@ const c = {
     published: (p: string) => `${p}上已发布的行（核心矩阵）：`,
     notAdapted: '其余的没有做适配：',
     colEncoder: '编码器', colBa: '平衡准确率', colVs: (best: string) => `与 LaBraM、CBraMod 和${/^[A-Za-z]/.test(best) ? ' ' : ''}${best}${/[A-Za-z]$/.test(best) ? ' ' : ''}相比`,
-    vsLegend: (best: string, ov: string[]) => `与已发布的行相比：LaBraM、CBraMod，以及已发布的非基础模型行中点估计最高的${/^[A-Za-z]/.test(best) ? ' ' : ''}${best}${ov.length ? `（它的区间与 ${list(ov)} 的重叠）` : ''}，按 95% 区间是否重叠判断。`,
+    vsLegend: (best: string, ov: string[]) => `与已发布的行相比：LaBraM、CBraMod，以及 experiments.json 中点估计最高的非基础模型行${/^[A-Za-z]/.test(best) ? ' ' : ''}${best}${ov.length ? `（它的区间与 ${list(ov)} 的重叠）` : ''}，按 95% 区间是否重叠判断。`,
     sleepH3: (n: number) => `睡眠分期：${n} 个新编码器高于所有已发布的行`,
     sleepP: (n: number) => ['在核心矩阵的睡眠协议上（EESM19 头皮子集，', ' 名被试，6 个通道，随机水平 ', '），', ' 完全高于所有已发布的行——已发布的非基础模型行中点估计最高的 spectral ridge（', '，', '–', '）、冻结的 LaBraM 与 CBraMod 两行，以及 EEGNet。', `在 ${n} 个有分数的协议中，只有睡眠分期上有新行高过已发布的非基础模型行中点估计最高的那一行。其余新行与已发布的行重叠，或低于它们。`],
     sleepRegion: '睡眠分期：新的冻结编码器与已发布的行对比，可横向滚动',
@@ -254,7 +256,7 @@ const nScored = SCORED_TRACKS.length;
 const notAdaptedGroups = [...new Map(fmNotAdapted.map(m => [m.adaptation, fmNotAdapted.filter(x => x.adaptation === m.adaptation)])).entries()];
 ---
 <section class="topic-section fm-topic" id="v9-encoders" aria-labelledby="v9-heading" data-release={fmRelease.id}>
-  <div class="topic-heading"><div><p class="eyebrow">{c.eyebrow}</p><h2 id="v9-heading">{c.h2}</h2></div><p>{c.lede}</p></div>
+  <div class="topic-heading"><div><p class="eyebrow">{c.eyebrow}</p><h2 id="v9-heading">{c.h2}</h2></div><p>{c.lede}{riCopy[locale].v9Lede[0]}<a href={`#${RI_ANCHOR}`}>{riCopy[locale].v9Lede[1]}</a>{riCopy[locale].v9Lede[2]}</p></div>
   <p class="protocol-note fm-eegpt-lede" data-eegpt-release={eegptRelease.id}>{c.eegptLede}</p>
   <p class="protocol-note fm-reading-rule">{c.rule}</p>
 

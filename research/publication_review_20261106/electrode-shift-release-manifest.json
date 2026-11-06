@@ -1,0 +1,111 @@
+{
+  "schema_version": "bci-report-electrode-shift-release-manifest-v1",
+  "release_id": "electrode-shift-update-20261106",
+  "release_date": "2026-11-06",
+  "payload": {
+    "schema_version": "bci-report-electrode-shift-update-v1",
+    "file": "electrode-shift-update.json",
+    "served": [
+      "site/src/data/electrode-shift-update.json",
+      "site/public/data/electrode-shift-update.json"
+    ],
+    "exporter": "pipeline/publication/export_electrode_shift_update.py",
+    "export_audit": "pipeline/publication/audit_electrode_shift_export.py",
+    "test": "pipeline/publication/test_electrode_shift_update.py"
+  },
+  "records": {
+    "aggregate": {
+      "path": "research/site_round_20261105/experiments/electrode-shift/inputs/aggregate.json",
+      "sha256": "cf8336ecdf4a376e4922d8df7878e5652c95877ae5c197f55b3894a828a9af70",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/aggregate.json",
+      "read_for": "the 39 arms, all 144 contrasts with their intervals, directions and practical-band flags, the bootstrap draws and seed, the cohort size, chance and the protocol identity; the analysis without the three flagged people is read only to confirm the person-count audit’s summary of it"
+    },
+    "auditReceipt": {
+      "path": "research/site_round_20261105/experiments/electrode-shift/inputs/audit-receipt.json",
+      "sha256": "b45886fbb6f5d62813c9746ebc85923a1ac019855a089af668976b072b6b9d95",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/audit-receipt.json",
+      "read_for": "pinned only: nothing is read from it or quoted"
+    },
+    "personCountAudit": {
+      "path": "research/site_round_20261105/experiments/electrode-shift/audit.json",
+      "sha256": "ae5c54ba1f5d94b48eaca774a210f3b9b2fbff9f1fe2aa01633c94a2292af63c",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/audit.json",
+      "read_for": "its verdict and check count; the exact counts of people losing or gaining 10 points or more for the 12 primary, 6 S1 and 18 S4 1-cm contrasts; the channel-check sensitivity summary; the largest difference between its recomputed primary intervals and the aggregate; its statements of independence, read-only access, the per-person accuracy unit and the channel check, which the one audit item in how_checked restates"
+    },
+    "interpretationCheck": {
+      "path": "research/site_round_20261105/experiments/electrode-shift/review/interpretation-review.json",
+      "sha256": "82c19db6fc717534757fcc3f6a27a8cbc05c3973f1de39275256a02b74333cd2",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/interpretation-check.json",
+      "read_for": "the verdict, the primary outcome and the wording it sets: prespecified, keeps its sign, at most 1.1 points, unresolved; that its reader took no part in the study and dated the check before the release, as the interpretation item in how_checked states"
+    },
+    "protocolProse": {
+      "path": "research/site_round_20261105/experiments/electrode-shift/inputs/Electrode Shift Experiment Protocol.md",
+      "sha256": "5ba205f4d099c58e24f32d98a7eadf565ba77a5f4a4762629741c152f555e1e0",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/Electrode Shift Experiment Protocol.md",
+      "read_for": "method facts: data and window, decoding sites, rotation sizes, the neighbour-map table and the sites each map keeps, the spline method and doses, the decoder table, the variants and the statistics; participant ids are withheld in this copy",
+      "source_sha256": "fb3c66ab865602baf77ed9214d22288d8edb94bb8f1643422bb048f8cabe60cd"
+    },
+    "executionFreeze": {
+      "path": "research/site_round_20261105/experiments/electrode-shift/inputs/execution-freeze.json",
+      "sha256": "be0ddbd6d365911c5ba68906d4c030afc9091b8a4b93600d52936ca90f2f2eb7",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/execution-freeze.json",
+      "read_for": "the protocol and analysis hashes frozen before any shifted score, and the bridges passed first"
+    },
+    "e1Aggregate": {
+      "path": "research/site_round_20261105/experiments/e1-fbcca-beta/aggregate.json",
+      "sha256": "bc4b9fc61e7dfa98b728de71b7ec5696351e0066ad21b54ace5c024e8aaf9f6d",
+      "copy": "research/publication_review_20261106/inputs/electrode-shift/e1-fbcca-beta-aggregate.json",
+      "read_for": "the 8-electrode filter-bank CCA mean on the core protocol, equal to the original-cap filter-bank CCA arm"
+    }
+  },
+  "protocol_identity": {
+    "sha256": "447c4f777c3ada5c830266b1eb050f06c27629ebcc0b008e3b3c7ce592be38b4",
+    "from": "aggregate.protocol_sha256, equal to the protocol hash in the execution freeze",
+    "note": "The frozen machine-readable protocol is identified by this hash only; no copy of it is read."
+  },
+  "published": {
+    "mvp": {
+      "path": "site/src/data/mvp.json",
+      "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+      "read_for": "the beta-8ch rows cca, spectral-ridge, cbramod and eegnet for the bridges; the beta-8ch licence, licence URL, attribution, source revision and the CBraMod terms, reused as released",
+      "unchanged": true
+    }
+  },
+  "owner_decisions": {
+    "path": "research/publication_review_20261106/owner-decisions.json",
+    "quoted": {
+      "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+      "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+      "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range."
+    },
+    "local_file": {
+      "file": "research/site_round_20261105/owner-decisions.json",
+      "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+      "kept_local": true,
+      "informational": true
+    }
+  },
+  "rounding": {
+    "helper": "pipeline/publication/site_rounding.py",
+    "rule": "exact value rounded half away from zero at the printed precision",
+    "how": "Every figure leaf passes through the helper’s store() at each precision it prints at (one and two decimals for accuracies, differences and interval bounds): a leaf within 1e-9 of a half that is exact in binary is stored as that half, every other leaf keeps its recorded double, and the payload lists each half in rounding.ties with the string it prints.",
+    "known_ties_outside_payload": [
+      {
+        "value": 61.75,
+        "fmt": "pct1raw",
+        "prints": "61.8%",
+        "leaf": "arm cca deployed SPL-RIGHT-STEP accuracy_pct",
+        "note": "A half in the aggregate (61.74999999999999 there). A spline step arm: it enters only through its contrast with the neighbour map at the same angle (S5-step-vs-nb), so this level is outside the payload’s 39 arms."
+      },
+      {
+        "value": 74.75,
+        "fmt": "pct1raw",
+        "prints": "74.8%",
+        "leaf": "arm fbcca deployed SPL-FORWARD-2 accuracy_pct",
+        "note": "A half in the aggregate (74.74999999999999 there). A spline dose arm: it enters only through its contrast with the original cap (S4-spline), so this level is outside the payload’s 39 arms."
+      }
+    ]
+  },
+  "interval_method": "participant bootstrap, 100,000 draws",
+  "fbcca_bridge": "The original-cap filter-bank CCA arm and the core protocol’s 8-electrode filter-bank CCA mean are one value; its interval prints from the core file with that file’s recipe, so the page prints no interval for this arm."
+}

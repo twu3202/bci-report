@@ -16,6 +16,7 @@ import data from './mvp.json';
 import pilot from './pilot-studies-update.json';
 import { releases } from './releases';
 import { EEGPT_SLUG, eegptDirectory, eegptPilot, eegptRelease } from './eegpt-core';
+import { SJESC_ANCHOR, sjescDirectory, sjescRelease, sjescReleased } from './signal-jepa-eegsimpleconv';
 import type { L } from './entities';
 
 type Model = typeof data.models[number];
@@ -103,7 +104,19 @@ export const modelStatusOverrides: Record<string, StatusOverride> = {
       zh: `${eegptDirectory.note.zh}它在核心矩阵上的单元格与预训练归因各行已发布在它自己的页面上；这些单元格也列在每个协议页的核心矩阵旁边。上面的备注译自发布时的原文。`,
     },
   },
+  // Signal-JEPA and EEGSimpleConv (2026-11-06, owner decisions D38 and D51). Released as "Research candidate", not run for
+  // that release; scored beside the core matrix on motor imagery & rest and arithmetic & rest in a separate study
+  // (signal-jepa-eegsimpleconv-update.json). Only while that export is served: held, both cards keep their released status.
+  // experiments.json keeps its bytes; the correction to its notes is listed on /releases/.
+  ...(sjescReleased && sjescDirectory && sjescRelease ? Object.fromEntries(Object.entries(sjescDirectory.notes).map(([name, note]): [string, StatusOverride] => [name, {
+    released: sjescDirectory.released,
+    status: sjescDirectory.status,
+    checked: sjescRelease.date,
+    page: { path: `/protocols/mi-rest/#${SJESC_ANCHOR}`, label: { en: 'Its rows on the two protocol pages →', zh: '它在两个协议页上的结果 →' } },
+    note,
+  }])) : {}),
 };
+if (sjescReleased && sjescDirectory?.page !== `/protocols/mi-rest/#${SJESC_ANCHOR}`) throw new Error('directory-status.ts: the Signal-JEPA and EEGSimpleConv cards link their section');
 
 /** The date the model directory was last checked: the release that ships experiments.json. */
 const directoryRelease = releases.find(r => r.files.includes('experiments.json'));

@@ -55,6 +55,16 @@ import { topicCards } from './i18n';
 import { datasets as datasetEntities } from './entities';
 import { FM_JSON, fmFileOf, fmMatrixModels, fmRelease } from './foundation-models';
 import { EEGPT_JSON, eegptModel, eegptRelease } from './eegpt-core';
+// The 2026-11-06 release's payloads (release-switches.ts says which of them are present).
+import coreMatrix from './core-matrix-20261106.json';
+import logpowerRidge from './logpower-ridge-update.json';
+import foundationCheckpoints from './foundation-checkpoints-update.json';
+import electrodeShift from './electrode-shift-update.json';
+import eldbetaCohort from './eldbeta-cohort-update.json';
+import clinicalAseeg from './clinical-aseeg-update.json';
+import { matrixCounts, matrixTracks } from './core-matrix';
+import { NSP_PAYLOAD, nspReleased, riPayload, sjescPayload } from './release-switches';
+import { citeFilesFor } from './cite-files-1106';
 
 /** The aggregate results carry the licence the Hugging Face mirror declares. */
 const LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
@@ -91,7 +101,8 @@ function download(path: string, format: string) {
 
 export function homeDataset() {
   const protocols = data.tracks.length;
-  const comparisons = data.tracks.reduce((n, t) => n + t.rows.length, 0);
+  // The matrix's filled cells: the released rows and core-matrix-update-20261106's (core-matrix.ts matrixCounts).
+  const comparisons = matrixCounts.comparisons;
   const questions = topicPages.map(t => topicCards.en[t.slug].title.replace(/\?$/, ''));
   return {
     '@context': 'https://schema.org',
@@ -193,6 +204,20 @@ const eegmatTenExport: LaterExport = { file: '/data/eegmat-ten-second-update.jso
   metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] };
 const datasetChecksExport: LaterExport = { file: '/data/dataset-checks-update.json', release: datasetChecks.release_id, generated: datasetChecks.generated_at,
   metrics: ['mean_participant_accuracy', 'record_id_mean_balanced_accuracy', 'difference_balanced_accuracy'] };
+// 2026-11-06: each page that prints a figure of the day's files names the file's release after the page's earlier one. The
+// NSP study is present only while released, the Signal-JEPA export only while served, and the controls and checkpoints always.
+const fcExport: LaterExport = { file: '/data/foundation-checkpoints-update.json', release: foundationCheckpoints.release_id,
+  generated: foundationCheckpoints.generated_at, metrics: ['balanced_accuracy', 'macro_f1', 'paired_difference_balanced_accuracy'] };
+const riExport: LaterExport = { file: '/data/random-init-controls-update.json', release: riPayload.release_id, generated: riPayload.generated_at,
+  metrics: ['participant_mean_balanced_accuracy', 'paired_difference_balanced_accuracy'] };
+const nspExport = (): LaterExport[] => nspReleased ? [{ file: '/data/nsp-components-update.json', release: NSP_PAYLOAD.release_id,
+  generated: NSP_PAYLOAD.generated_at, metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'probe_accuracy', 'cosine_drop'] }] : [];
+const electrodeShiftExport: LaterExport = { file: '/data/electrode-shift-update.json', release: electrodeShift.release_id, generated: electrodeShift.generated_at,
+  metrics: ['accuracy', 'paired_difference_accuracy', 'people_losing_10pp_or_more'] };
+const eldbetaCohortExport: LaterExport = { file: '/data/eldbeta-cohort-update.json', release: eldbetaCohort.release_id, generated: eldbetaCohort.generated_at,
+  metrics: ['mean_participant_accuracy', 'paired_difference_accuracy', 'people_at_or_above_binomial_threshold'] };
+const aseegExport: LaterExport = { file: '/data/clinical-aseeg-update.json', release: clinicalAseeg.release_id, generated: clinicalAseeg.generated_at,
+  metrics: ['balanced_accuracy', 'auroc', 'paired_difference_balanced_accuracy'] };
 const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   // Route 3's follow-ups on SSVEP frequencies the decoder never trained on: its own export, and since 2026-10-28 cards 8
   // to 14 from theirs (ssvep-followups-update.json supersedes card 8's status entry; the earlier file keeps its bytes).
@@ -206,7 +231,7 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   // 2026-10-28 the dataset checks (Kim beta-range's CCA baseline, MIND's conditional case; Damm and NeBULA held).
   'data-quality': [{ file: '/data/data-quality-update.json', release: dataQuality.release_id, generated: dataQuality.generated_at,
                      metrics: ['participant_mean_balanced_accuracy', 'pooled_balanced_accuracy', 'window_counts'] },
-                   datasetChecksExport],
+                   datasetChecksExport, eldbetaCohortExport],
   // Beyond scalp EEG (owner decision, 2026-10-12): its own export only — human fNIRS, one macaque's intracortical
   // spiking and an fNIRS coverage check, each its own species, signal and metric; two sources status only.
   'beyond-scalp-eeg': { file: '/data/beyond-scalp-update.json', release: beyond.release_id, generated: beyond.generated_at,
@@ -218,7 +243,7 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   'pilot-studies': [{ file: '/data/pilot-studies-update.json', release: pilot.release_id, generated: pilot.generated_at,
                       metrics: ['balanced_accuracy', 'auroc', 'average_precision', 'paired_difference_balanced_accuracy',
                                 'top3_accuracy', 'equal_axis_mae'] },
-                    neurolmExport, neurorvqExport, eegmatTenExport],
+                    neurolmExport, neurorvqExport, eegmatTenExport, ...nspExport()],
   // A decoder trained on an earlier session, tested on a later one: its own export only (WBCIC-SHU, the longitudinal
   // RSVP source and Forenzo). does-pretraining-help links the page and prints none of its figures.
   'later-sessions': { file: '/data/later-sessions-update.json', release: later.release_id, generated: later.generated_at,
@@ -243,11 +268,12 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   'fewer-electrodes': [{ file: '/data/evidence-update.json', release: evidence.release_id,
                          generated: evidence.generated_at,
                          metrics: ['person_mean_balanced_accuracy', 'macro_f1'] },
-                       ...fmExports(['beta-8ch', 'beta-4ch', 'sleep-scalp'], true), eegptExport],
+                       ...fmExports(['beta-8ch', 'beta-4ch', 'sleep-scalp'], true), eegptExport, electrodeShiftExport],
   // Since 2026-10-04: the v9 frozen encoders on sleep, BETA and EEGMAT, REVE Base against Large and the
   // masking ablation (every scored core protocol's CSV), with the released rows they are read against. Since
   // 2026-10-13 also EEGPT's attribution rows, beside the published LaBraM and CBraMod rows, and its sleep and BETA rows.
-  'does-pretraining-help': [...fmExports(['mi-rest', 'beta-8ch', 'beta-4ch', 'arithmetic-rest', 'p300-target', 'semantic-target', 'sleep-scalp'], true), eegptExport],
+  'does-pretraining-help': [...fmExports(['mi-rest', 'beta-8ch', 'beta-4ch', 'arithmetic-rest', 'p300-target', 'semantic-target', 'sleep-scalp'], true), eegptExport,
+                            fcExport, riExport],
   'on-the-move': [{ file: '/data/evidence-update.json', release: evidence.release_id,
                     generated: evidence.generated_at,
                     metrics: ['signed_correlation_r', 'predictive_r_squared'] },
@@ -276,7 +302,7 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   'clinical-groups': [{ file: '/data/clinical-update.json', release: clinical.release_id,
                         generated: clinical.generated_at,
                         metrics: ['balanced_accuracy', 'macro_f1', 'auroc'] },
-                      iesseegExport],
+                      iesseegExport, aseegExport],
 };
 
 /**
@@ -333,6 +359,19 @@ export function topicDataset(id: string, name: string, description: string, path
  */
 export function protocolDataset(t: typeof data.tracks[number], description: string, requestedCitation?: string) {
   const path = `/protocols/${t.id}/`;
+  // Every file of the 2026-11-06 release whose figures print on this page (cite-files-1106.ts), by payload placement.
+  const added = citeFilesFor(path);
+  const onPage = (f: string) => added.includes(f);
+  const dayOf = (f: string) => {
+    const id = f === 'experiments.json' ? undefined : /^core-matrix-/.test(f) ? coreMatrix.release_id
+      : f === 'logpower-ridge-update.json' ? logpowerRidge.release_id
+      : f === 'foundation-checkpoints-update.json' ? foundationCheckpoints.release_id
+      : f === 'signal-jepa-eegsimpleconv-update.json' && sjescPayload ? (sjescPayload.release_id as string) : undefined;
+    const m = id?.match(/(\d{4})(\d{2})(\d{2})$/);
+    return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
+  };
+  const modified = [eegptRelease.date, ...added.map(dayOf).filter((d): d is string => !!d)].sort().at(-1)!;
+  const rowNames = matrixTracks.find(x => x.id === t.id)!.rows.map(r => r.name);
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
@@ -343,11 +382,15 @@ export function protocolDataset(t: typeof data.tracks[number], description: stri
     creator,
     isAccessibleForFree: true,
     version: data.releaseId,
-    // The page changed when the v9 rows joined it (2026-10-04) and EEGPT's row (2026-10-13); the core release keeps its version.
-    dateModified: eegptRelease.date,
+    // The page changed when the v9 rows joined it (2026-10-04), EEGPT's row (2026-10-13) and the day's files (2026-11-06);
+    // the core release keeps its version.
+    dateModified: modified,
     measurementTechnique: 'Electroencephalography',
-    keywords: ['EEG', 'brain-computer interface', 'benchmark', t.title, t.dataset, ...t.rows.map(r => r.name),
-               ...fmMatrixModels.map(m => m.name), eegptModel.name],
+    keywords: [...new Set(['EEG', 'brain-computer interface', 'benchmark', t.title, t.dataset, ...rowNames,
+               ...fmMatrixModels.map(m => m.name), eegptModel.name,
+               ...(onPage('logpower-ridge-update.json') ? ['log band-power ridge (5 bands, visible channels)'] : []),
+               ...(onPage('signal-jepa-eegsimpleconv-update.json') ? ['Signal-JEPA', 'EEGSimpleConv'] : []),
+               ...(onPage('foundation-checkpoints-update.json') ? (foundationCheckpoints.models as { name: string }[]).map(m => m.name) : [])])],
     variableMeasured: [t.yLabel, t.xLabel],
     isBasedOn: t.source,
     // A citation the source asks for that the released credit line lacks (releases.ts).
@@ -359,6 +402,9 @@ export function protocolDataset(t: typeof data.tracks[number], description: stri
       // The v9 foundation-model rows the page prints beside the core table (2026-10-04), and EEGPT's (2026-10-13).
       download(`/data/${fmFileOf(t.id)}`, 'text/csv'),
       download(`/data/${EEGPT_JSON}`, 'application/json'),
+      // 2026-11-06: the day's files this page prints, the union of every area's, and experiments.json where the page prints
+      // its leaves beside the day's contrasts (the C3 ridge values on p300-target and semantic-target).
+      ...added.map(f => download(`/data/${f}`, formatOf(f))),
     ],
   };
 }

@@ -1,0 +1,22 @@
+---
+/**
+ * `<section id="sources-nsp-components">` on /data-use/ (English only), mounted only while nspReleased (areas/nsp.md 2.3;
+ * owner decisions D36 and D63; plan M7, M31): EEGMAT's and ds003810's released records reused unchanged, the rights
+ * sentence, the terms part by part (the paper's reference code credited as MIT, not linked), what is not published and
+ * the release. No figure prints here.
+ */
+import { NSP_ANCHOR, nspFacts, nspRelease, nspReleased } from '../../data/nsp-components';
+
+const F = nspFacts, R = F.rights, M = R?.models?.['eeg-fm-masking'];
+if (nspReleased && (R.terms.code !== 'MIT (reference code, not linked)' || M.weights_distributed !== false || F.paper.reference_code.linked !== false))
+  throw new Error('data-use/Nsp: the terms are not as released (reference code not linked, no weights distributed)');
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const listed = (xs: string[]) => xs.map(x => /^NSP\b/.test(x) ? x.replace(/\.$/, '') : lowerFirst(x.replace(/\.$/, ''))).join('; ');
+const datasets = nspReleased ? [['eegmat', R.datasets.eegmat], ['ds003810', R.datasets.ds003810]] as [string, any][] : [];
+---
+{nspReleased && <section id="sources-nsp-components" class="data-use-source"><h2>NSP components: a separate pilot panel</h2><p>A local test of the components of Neural State Prediction (arXiv:2609.31167v1, cited only), in a panel of its own on the pilot-studies page, after the counted pilots: <a href={`/topics/pilot-studies/#${NSP_ANCHOR}`}>the panel</a>. No new dataset: EEGMAT’s and ds003810’s released records are reused unchanged, with what this release publishes on each in the table below. {R.summary} Not published: {listed(F.notPublished)}. Release <a href={`/releases/#${nspRelease.id}`}><code>{nspRelease.id}</code></a>.</p><div class="scroll" tabindex="0" role="region" aria-label="NSP components, source terms, scrolls horizontally"><table data-nsp-source="true"><thead><tr><th>Dataset</th><th>Source terms</th><th>What is published</th></tr></thead><tbody>{datasets.map(([id, d]) => <tr data-nsp-row={id}><td><a href={d.source} target="_blank" rel="noreferrer">{d.name} ↗</a><small>{d.version}</small><small>{d.attribution}</small></td><td><a href={d.licenseUrl} target="_blank" rel="noreferrer">{d.license} ↗</a><small>{d.rightsScope}</small></td><td><strong>Aggregate scores</strong><small>{d.published_here}</small></td></tr>)}</tbody></table></div><p>The models’ and the paper’s terms:</p><div class="scroll" tabindex="0" role="region" aria-label="NSP components, terms of the models and the paper, scrolls horizontally"><table data-nsp-terms="true"><thead><tr><th>Part</th><th>Terms</th><th>Basis</th></tr></thead><tbody>
+<tr data-nsp-part="eeg-fm-masking-weights"><td>eeg-fm-masking weights (MAE and JEPA, r = 9 cm, L = 2)</td><td>{M.weights_licence}</td><td><a href={M.paper} target="_blank" rel="noreferrer">{M.weights_note} ↗</a></td></tr>
+<tr data-nsp-part="eeg-fm-masking-code"><td>eeg-fm-masking code</td><td>{M.code_licence}</td><td><a href={M.code_repository} target="_blank" rel="noreferrer">Repository ↗</a><small>at <code>{M.code_revision}</code></small></td></tr>
+<tr data-nsp-part="nsp-paper"><td>The NSP paper, arXiv:2609.31167v1</td><td><a href={F.paper.licence_url} target="_blank" rel="noreferrer">{F.paper.licence} ↗</a></td><td><a href={F.paper.url} target="_blank" rel="noreferrer">arXiv record ↗</a><small>Cited only; nothing from it is reproduced.</small></td></tr>
+<tr data-nsp-part="nsp-reference-code"><td>The paper’s reference code</td><td>{R.terms.code}</td><td>As the paper’s reference code states; not linked</td></tr>
+</tbody></table></div><p id="nsp-weights">No checkpoint or weights are distributed; each SHA-256 identifies the file used and grants nothing.</p></section>}

@@ -115,6 +115,11 @@ import directoryZh from './directory-zh.json';
 import { bingoReleased, handwritingReleased } from './pilot-switch';
 // The 'new-ssvep-frequencies' topic card's counts of route 3's follow-ups, across both releases that carry them.
 import { countWord, ssvepFollowUps } from './questions-in-language';
+import { furtherCheckpoints, riEncoders, riTasks } from './fm-counts';
+import eldbetaCohort from './eldbeta-cohort-update.json';
+
+/** eldBETA's published participants, read from its cohort export (the data-quality card prints it). */
+const eldbetaPeople: number = (eldbetaCohort as unknown as { cohort: { participants_published: number } }).cohort.participants_published;
 
 /**
  * The pilot-studies card's summary, from what each publication switch releases (pilot-switch.ts): the released pilots
@@ -396,6 +401,7 @@ export const modelStatus = zhLabel({
   'Evaluated (6 of 8 protocols)': '已评测（8 个协议中的 6 个）',
   'Evaluated (frozen probes, masking ablation)': '已评测（冻结探针，掩码消融）',
   'Evaluated (frozen probes)': '已评测（冻结探针）',
+  'Evaluated (two protocols, beside the matrix)': '已评测（两个协议，核心矩阵旁）',
   'Catalogue only (not evaluated)': '仅列入目录（未评测）',
   'Access unverified': '访问未核实',
   'Research candidate': '研究候选',
@@ -488,24 +494,23 @@ export const home = {
     correctionsLink: (n: number) => `Corrections (${n}) →`,
     matrixEyebrow: 'Core benchmark matrix',
     matrixH2: (c: HomeCounts) => `${c.methods} methods × ${c.protocols} protocols`,
-    matrixLede: 'The original snapshot: balanced accuracy in percent, and command detection on idle.',
+    matrixLede: 'Balanced accuracy in percent, and command detection on idle.',
     matrixRegion: 'Coverage matrix of methods against protocols, scrolls horizontally',
     matrixCaption: 'Each method’s score on each protocol; each column heading gives the cohort size and chance level.',
     corner: 'Method',
     colDetection: 'detection',
     colChance: (c: number) => `chance ${c}%`,
     covered: (k: number, n: number) => `${k} of ${n}`,
-    notEvaluated: (m: string, t: string) => `${m} has not been evaluated on ${t}`,
+    notRunCell: (m: string, t: string) => `${m} has not been run on ${t}`,
+    notApplicableCell: (m: string, t: string, why: string) => `${m} does not apply to ${t}: ${why}`,
     atChance: '≤ chance',
-    // The snapshot's own highest score per column. Since the further frozen encoders sit beside the
-    // snapshot, the key says whose highest it is; it never ranks those rows.
-    keyLead: 'Highest score in this snapshot',
     // The encoders are the matrix checkpoints of the further models; the masking ablation's siblings make the release's
     // sixteen (review of 2026-10-05: the release log and data use count models and checkpoints).
-    matrixAdded: (n: number, partly: string, models: number, ablation: number) => `${n} further foundation encoders, run as frozen probes on the same eight protocols${partly ? ` (${partly})` : ''}. They are checkpoints of ${models} models; ${ablation} more checkpoints of one of them form a masking ablation, ${n + ablation} in all. They sit outside this snapshot.`,
+    matrixAdded: (n: number, partly: string, models: number, ablation: number) => `${n} further foundation encoders, run as frozen probes on the same eight protocols${partly ? ` (${partly})` : ''}. They are checkpoints of ${models} models; ${ablation} more checkpoints of one of them form a masking ablation, ${n + ablation} in all. They sit outside the matrix.`,
     matrixAddedLink: 'The foundation-encoder rows on the first protocol →',
     keyBar: "Bar = position between that protocol's chance level and 100%",
-    keyGap: 'Not evaluated',
+    keyNotRun: 'Not run',
+    keyNotApplicable: 'Not applicable to this protocol',
     matrixDownload: 'Core matrix · JSON ↓',
     matrixCaveat:
       'Bars are comparable <strong>down</strong> a column and not <strong>across</strong> one: chance level is 50% for the two-class tasks, ' +
@@ -631,20 +636,21 @@ export const home = {
     correctionsLink: (n: number) => `更正（${n}）→`,
     matrixEyebrow: '核心基准矩阵',
     matrixH2: (c: HomeCounts) => `${c.methods} 种方法 × ${c.protocols} 个协议`,
-    matrixLede: '最初的快照：数值为平衡准确率（%），空闲一列为指令检出率。',
+    matrixLede: '数值为平衡准确率（%），空闲一列为指令检出率。',
     matrixRegion: '方法与协议的覆盖矩阵，可横向滚动',
     matrixCaption: '各方法在各协议上的分数；每列表头给出被试数与随机水平。',
     corner: '方法',
     colDetection: '检出率',
     colChance: (c: number) => `随机水平 ${c}%`,
     covered: (k: number, n: number) => `${k} / ${n}`,
-    notEvaluated: (m: string, t: string) => `${m} 尚未在「${t}」上评测`,
+    notRunCell: (m: string, t: string) => `${m} 尚未在「${t}」上运行`,
+    notApplicableCell: (m: string, t: string, why: string) => `${m} 不适用于「${t}」：${why}`,
     atChance: '≤ 随机',
-    keyLead: '本快照中该协议的最高分',
-    matrixAdded: (n: number, partly: string, models: number, ablation: number) => `另外 ${n} 个基础模型编码器，以冻结探针的方式在同样的 8 个协议上运行${partly ? `（${partly}）` : ''}。它们是 ${models} 个模型的检查点；其中一个模型另有 ${ablation} 个检查点组成掩码消融，共 ${n + ablation} 个。它们在这个快照之外。`,
+    matrixAdded: (n: number, partly: string, models: number, ablation: number) => `另外 ${n} 个基础模型编码器，以冻结探针的方式在同样的 8 个协议上运行${partly ? `（${partly}）` : ''}。它们是 ${models} 个模型的检查点；其中一个模型另有 ${ablation} 个检查点组成掩码消融，共 ${n + ablation} 个。它们不在核心矩阵之内。`,
     matrixAddedLink: '第一个协议上的基础模型编码器各行 →',
     keyBar: '条长 = 在该协议随机水平与 100% 之间的位置',
-    keyGap: '未评测',
+    keyNotRun: '未运行',
+    keyNotApplicable: '不适用于该协议',
     matrixDownload: '核心矩阵 · JSON ↓',
     matrixCaveat:
       '条形只能<strong>纵向</strong>比较，不能<strong>横向</strong>比较：二分类任务的随机水平是 50%，' +
@@ -920,8 +926,8 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       detail: 'P300 · 21 people in VR · 9 people across image rates' },
     'fewer-electrodes': { kicker: 'Montage', title: 'Fewer electrodes',
       question: 'Can fewer electrodes, or electrodes in the ear, match a full scalp montage?',
-      summary: 'In-ear against scalp for sleep, four posterior electrodes against sixteen for eyes open or closed, and foundation encoders on BETA with eight and four electrodes: channel sets from specific research recordings.',
-      detail: 'Two paired comparisons · 10 and 19 people · BETA, 8 and 4 electrodes, 70 people' },
+      summary: 'In-ear against scalp for sleep, four posterior electrodes against sixteen for eyes open or closed, foundation encoders on BETA with eight and four electrodes, and a simulated cap shift of one electrode spacing on BETA: channel sets from specific research recordings.',
+      detail: 'Two paired comparisons · 10 and 19 people · BETA, 8 and 4 electrodes, 70 people · a simulated cap shift' },
     'on-the-move': { kicker: 'Motion robustness', title: 'On the move',
       question: 'Does EEG decoding still work while walking or running?',
       summary: 'Standing, walking and running results, with scalp and ear recordings and incompatible time windows kept apart.',
@@ -962,15 +968,16 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       detail: '149 people · one site · balanced accuracy' },
     // Public datasets checked end to end (owner decision D1): Shin2022's people are the one cohort size on the card; eldBETA
     // and ZuCo 2.0 carry no score (D2 and the converted-run hold). Since 2026-10-28 also Kim beta-range, MIND, and Damm and
-    // NeBULA as one-person cases (D15, D16, D18), named with no figure.
+    // NeBULA as one-person cases (D15, D16, D18), named with no figure. From 2026-11-06 eldBETA is a worked case with all
+    // its participants (counts from its cohort export) and the one-person cases are Damm and NeBULA.
     'data-quality': { kicker: 'Data quality and reproducibility', title: 'Checked end to end',
       question: 'What do the files show once a public EEG dataset is checked end to end?',
-      summary: 'Public EEG datasets read from their own files: Shin2022’s runs, duplicates and valid windows counted before a participant-held-out check, where the EEG arm sits close to a control that reads only trial duration; training-free CCA on Kim beta-range SSVEP; MIND’s stored markers, read on record IDs; three one-person cases, eldBETA, Damm and NeBULA, with counts and no score; and a timing hold on one converted ZuCo run.',
-      detail: 'Shin2022, 10 people · Kim beta-range · MIND · one-person cases, counts only · ZuCo, status only' },
+      summary: 'Public EEG datasets read from their own files: Shin2022’s runs, duplicates and valid windows counted before a participant-held-out check, where the EEG arm sits close to a control that reads only trial duration; training-free CCA on Kim beta-range SSVEP and on every eldBETA participant, with filter-bank CCA beside it there; MIND’s stored markers, read on record IDs; two one-person cases, Damm and NeBULA, with counts and no score; and a timing hold on one converted ZuCo run.',
+      detail: `Shin2022, 10 people · Kim beta-range · MIND · eldBETA, ${eldbetaPeople} people · one-person cases, counts only · ZuCo, status only` },
     'does-pretraining-help': { kicker: 'Representation controls', title: 'Does pretraining help?',
       question: 'Does pretraining help EEG foundation models like LaBraM and CBraMod?',
-      summary: 'Matched pretrained and constructor-random encoders under fixed and train-selected readout settings. Plus further foundation models in the same frozen recipe: three checkpoints and, narrowly, EEGPT above every published row on sleep staging, none above training-free CCA on BETA.',
-      detail: 'Two tasks · three encoders · three random initializations · 16 further checkpoints' },
+      summary: `Matched pretrained and constructor-random encoders under fixed and train-selected readout settings, and the same control for ${countWord(riEncoders, 'en')} further checkpoints on ${countWord(riTasks, 'en')} tasks. Plus further foundation models in the same frozen recipe: three checkpoints and, narrowly, EEGPT above every published row on sleep staging, none above training-free CCA on BETA.`,
+      detail: `${countWord(riTasks, 'en', true)} tasks · ${countWord(3 + riEncoders, 'en')} encoders · three random initializations · ${furtherCheckpoints} further checkpoints` },
     // Since 2026-10-07 (owner approval): route 2. No BOAS figure on the card: the home page and the hub do not
     // carry BOAS's three stated gaps, so the card names the dataset and prints OpenBMI's cohort only.
     'shared-encoder': { kicker: 'Shared encoder · route 2', title: 'One model, several questions',
@@ -1019,8 +1026,8 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       detail: 'P300 · VR 中 21 名被试 · 跨图像速率 9 名被试' },
     'fewer-electrodes': { kicker: '电极布局', title: '更少的电极',
       question: '更少的电极、或耳道内电极，能比得上完整的头皮电极吗？',
-      summary: '睡眠分期里耳道内对头皮，睁闭眼任务里后部 4 个对全部 16 个电极，以及基础模型编码器在 BETA 上用 8 个与 4 个电极：都是具体研究记录中的通道组合。',
-      detail: '两项配对比较 · 10 名与 19 名被试 · BETA 8 与 4 个电极，70 名被试' },
+      summary: '睡眠分期里耳道内对头皮，睁闭眼任务里后部 4 个对全部 16 个电极，基础模型编码器在 BETA 上用 8 个与 4 个电极，以及在 BETA 上模拟电极帽整体偏移一个电极间距：都是具体研究记录中的通道组合。',
+      detail: '两项配对比较 · 10 名与 19 名被试 · BETA 8 与 4 个电极，70 名被试 · 模拟电极帽偏移' },
     'on-the-move': { kicker: '运动鲁棒性', title: '移动中的解码',
       question: '走路或跑步时，EEG 解码还管用吗？',
       summary: '站立、行走与跑动时的结果，头皮与耳部记录、互不兼容的时间窗分开呈现。',
@@ -1051,12 +1058,12 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       detail: '149 名被试 · 单中心 · 平衡准确率' },
     'data-quality': { kicker: '数据质量与可复现性', title: '从头核到尾',
       question: '把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？',
-      summary: '公开 EEG 数据集，都从文件本身读起：Shin2022 先清点 run、重复文件与有效时间窗，再做整名被试留出的检验，EEG 一组与只读试次时长的对照相差无几；Kim beta 频段 SSVEP 上不需要训练的 CCA；MIND 的存储标记，以记录编号为单位读取；eldBETA、Damm 与 NeBULA 三个单人案例，只给计数、没有分数；以及 ZuCo 一个转换后记录的时间问题，暂缓。',
-      detail: 'Shin2022，10 名被试 · Kim beta 频段 · MIND · 单人案例，只给计数 · ZuCo，只发状态' },
+      summary: '公开 EEG 数据集，都从文件本身读起：Shin2022 先清点 run、重复文件与有效时间窗，再做整名被试留出的检验，EEG 一组与只读试次时长的对照相差无几；Kim beta 频段 SSVEP 与 eldBETA 全部被试上不需要训练的 CCA，eldBETA 另附滤波器组 CCA；MIND 的存储标记，以记录编号为单位读取；Damm 与 NeBULA 两个单人案例，只给计数、没有分数；以及 ZuCo 一个转换后记录的时间问题，暂缓。',
+      detail: `Shin2022，10 名被试 · Kim beta 频段 · MIND · eldBETA，${eldbetaPeople} 名被试 · 单人案例，只给计数 · ZuCo，只发状态` },
     'does-pretraining-help': { kicker: '表征对照', title: '预训练有用吗？',
       question: '预训练对 LaBraM、CBraMod 这类 EEG 基础模型有帮助吗？',
-      summary: '在固定与训练集内选定两种分类头设置下，对比匹配的预训练编码器与随机初始化编码器。另有更多基础模型按同样的冻结方案评测：睡眠分期上有 3 个检查点和 EEGPT（差距很窄）高于所有已发布的行，BETA 上没有一个高于免训练的 CCA。',
-      detail: '两个任务 · 三种编码器 · 三次随机初始化 · 另外 16 个检查点' },
+      summary: `在固定与训练集内选定两种分类头设置下，对比匹配的预训练编码器与随机初始化编码器，另有${countWord(riEncoders, 'zh')}个检查点在${countWord(riTasks, 'zh')}个任务上做了同样的对照。另有更多基础模型按同样的冻结方案评测：睡眠分期上有 3 个检查点和 EEGPT（差距很窄）高于所有已发布的行，BETA 上没有一个高于免训练的 CCA。`,
+      detail: `${countWord(riTasks, 'zh')}个任务 · ${countWord(3 + riEncoders, 'zh')}种编码器 · 三次随机初始化 · 另外 ${furtherCheckpoints} 个检查点` },
     'shared-encoder': { kicker: '共享编码器 · 第二条路线', title: '一个模型，多个问题',
       question: '一个 EEG 模型回答同一份数据上的多个问题，能和分开的模型一样好吗，代价又是多少？',
       summary: '一个共享编码器、每个问题配一个固定输出，对比“知道自己在回答哪个问题”的分类头，以及每个问题单独一个模型，数据量与计算量保持一致——并给出每种设置的代价。',

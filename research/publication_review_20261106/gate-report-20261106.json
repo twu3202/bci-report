@@ -1,0 +1,229 @@
+{
+  "gate_at": "2026-11-06",
+  "base_commit": "39ebb1e",
+  "release_review": {
+    "file": "research/publication_review_20261106/release-review-20261106.json",
+    "sha256": "ed3194c191bd49ee20cf73973f16209c579d3dc0c33ae55ed56913da35a3cfa2",
+    "must_fix": 0,
+    "should_fix": 18,
+    "nit": 27
+  },
+  "fixes": [
+    {
+      "group": "home and protocols",
+      "items": [
+        {
+          "finding": "S1 line loses its comparison row in index.md",
+          "outcome": "fixed",
+          "note": "build-agent-files.mjs keeps the words of an in-page link in running text and drops only jump links (text ending in an arrow); check-workbench blockText mirrors the rule"
+        },
+        {
+          "finding": "E2 heading \"in the blank cells\"",
+          "outcome": "fixed",
+          "note": "core-matrix.ts experimentTitle: \"… under the matrix recipe\"; on beta-8ch and beta-4ch \"ShallowFBCSPNet and Deep4Net under the matrix recipe\"; EN and ZH, all three heading sites"
+        },
+        {
+          "finding": "E2 caveat 1 printed twice; ZH not the plan string",
+          "outcome": "fixed",
+          "note": "CoreRecipes leaves the E2 line out of #core-rows (the record prints it once); core-matrix-zh.ts prints plan §4 caveat 1 ZH"
+        },
+        {
+          "finding": "ZH caveats 2, 5 and 9 altered",
+          "outcome": "fixed",
+          "note": "plan §4 ZH strings verbatim in core-matrix-zh.ts"
+        },
+        {
+          "finding": "English training modes and backend on ZH pages",
+          "outcome": "fixed",
+          "note": "Signal-JEPA/EEGSimpleConv modes, log band-power \"有监督拟合\", and \"Local Ubuntu / CPU · 不需要训练\" in #core-rows and the record; core-matrix.mjs accepts the Chinese clause"
+        },
+        {
+          "finding": "idle: \"no contrast\" twice",
+          "outcome": "fixed",
+          "note": "the frozen-table caption drops the clause; the payload limitation beside the frozen table keeps the one sentence"
+        },
+        {
+          "finding": "nit: double parentheses in index.md",
+          "outcome": "fixed",
+          "note": "exporter adds parentheses only when span.interval has none"
+        },
+        {
+          "finding": "nit: home \"Fewer electrodes\" card chain",
+          "outcome": "fixed",
+          "note": "EN and ZH, i18n.ts (register pin: re-freeze run)"
+        },
+        {
+          "finding": "nits: reading vocabulary, BETA column order, plural na tooltip, arithmetic-rest tense",
+          "outcome": "left",
+          "note": "template-wide wording, payload reason strings or a plan string; for the owner"
+        }
+      ]
+    },
+    {
+      "group": "does-pretraining-help, pilot-studies, fewer-electrodes",
+      "items": [
+        {
+          "finding": "v9 lede clause lost in index.md",
+          "outcome": "fixed",
+          "note": "same exporter rule as the S1 line"
+        },
+        {
+          "finding": "multiplicity caveat twice",
+          "outcome": "fixed",
+          "note": "the answer ends at \"include zero\"; the limits list keeps it; random-init-controls.mjs requires it once"
+        },
+        {
+          "finding": "cap-shift note \"losing or gaining\"",
+          "outcome": "fixed",
+          "note": "EN \"People losing …\", ZH \"下降至少 …\""
+        },
+        {
+          "finding": "ZH pilot-studies link to the English-only data-use page",
+          "outcome": "fixed",
+          "note": "\"（英文）\" marker added"
+        },
+        {
+          "finding": "nit: ZH cap-shift headings",
+          "outcome": "fixed",
+          "note": "\"失配：原位置拟合的解码器直接使用减重新校准\", \"样条插值位移：…\""
+        },
+        {
+          "finding": "nits: caption repeat, experiments.json in prose, beta-4ch slug, spelling, C4 clause, spline sentence",
+          "outcome": "left",
+          "note": "payload template strings or machine-checked signed figures; for the owner"
+        }
+      ]
+    },
+    {
+      "group": "methods",
+      "items": [
+        {
+          "finding": "/methods/labram/: exposure reading of the Quark sources",
+          "outcome": "fixed",
+          "note": "the sentence now lists the nine Quark pretraining sources, and Atom and Molecule lists include the flagged core datasets; EN and ZH"
+        },
+        {
+          "finding": "/methods/: normalisation cell reads as a reason",
+          "outcome": "fixed",
+          "note": "operation only, EN and ZH; logpower-ridge exporter re-run, audit, --check and its test pass"
+        },
+        {
+          "finding": "nits: Quark-G spec lines, backend label, REVE Small bullets, Deep4Net 50.04 note, percent spacing, ZH condition column",
+          "outcome": "left",
+          "note": "payload strings, a plan §4 string or released text; for the owner"
+        }
+      ]
+    },
+    {
+      "group": "topics hub, data-quality, clinical-groups, datasets and registers",
+      "items": [
+        {
+          "finding": "/methods/register/ held line for the Neural State Prediction row",
+          "outcome": "kept",
+          "note": "it is the plan M24 form (\"no checkpoint found in the sources checked\"), which release-log.mjs enforces; the barred forms are absent; owner may reword"
+        },
+        {
+          "finding": "ZH TMNRED rights cell prints the English original",
+          "outcome": "kept",
+          "note": "by design: this site's rights sentences print in Chinese with the English original beside them, as on the dataset pages, for every such row"
+        },
+        {
+          "finding": "\"hosts\" in the eldBETA not-published list",
+          "outcome": "kept",
+          "note": "a generic noun in a list of what is withheld, naming no host, sealed in the eldbeta-cohort payload; owner may shorten"
+        },
+        {
+          "finding": "nits: sub-band wording, ASEEG heading, 50.04 % spacing, ds006593 alias",
+          "outcome": "left",
+          "note": "payload strings or the frozen register; for the owner"
+        }
+      ]
+    },
+    {
+      "group": "data-use, releases, api, llms",
+      "items": [
+        {
+          "finding": "data-use checkpoint sentence for the Neural State Prediction components",
+          "outcome": "kept",
+          "note": "plan M24 form; owner may reword"
+        },
+        {
+          "finding": "Signal-JEPA correction sentence (\"for that release\")",
+          "outcome": "left",
+          "note": "the payload correction text quotes the released notes; rewording needs a re-export of signal-jepa-eegsimpleconv and its ZH map; owner call"
+        },
+        {
+          "finding": "idle rows: always-abstained counts on older rows",
+          "outcome": "partly",
+          "note": "the data-use sentence now covers \"these rows\"; removing \"k of 4 people always abstained\" from the older idle rows is an owner decision (D45 against released rows)"
+        },
+        {
+          "finding": "nits: Local Ubuntu wording, D57 label twice in archive notes, ASEEG quotes, no ZH data-use page",
+          "outcome": "left",
+          "note": "owner questions or released design"
+        }
+      ]
+    }
+  ],
+  "checks_also_changed": [
+    "site/scripts/check-workbench.mjs blockText (in-page link words)",
+    "site/scripts/checks/core-matrix.mjs (ZH training-free clause)",
+    "site/scripts/checks/random-init-controls.mjs (multiplicity clause once, in the limits list)"
+  ],
+  "payloads_changed": [
+    {
+      "file": "site/src/data/logpower-ridge-update.json",
+      "sha256": "152ded611dadf5d16732bd2a888afa407cafa7918f6ba6bda21579fe3b6b0ec5",
+      "export_audit_sha256": "ca36f4af84aadaee1a000a255673b4405243f4b27c3391a2c4b65616230f4a70"
+    }
+  ],
+  "refreeze": {
+    "trigger": "site/src/data/i18n.ts pin changed (1 of 102 pins)",
+    "chain": "build_site_step_evidence → export_open_register → audit → --check → test_open_register (70 passed)",
+    "served_register_change": "provenance hashes and generated_at only",
+    "sha256": {
+      "site/src/data/open-register-20261106.json": "ae63e86e258afdbc96e22f502c1c239bfe4af0ac2df8f978ac90c5e3267e8638",
+      "open-register-release-manifest.json": "6b31ae4dc7dba62524e8f6f81eb5e8e6f25a89443f7eb93fc65aedaaf230625b",
+      "open-register-export-audit.json": "e8a86b0800fe39c01cd184c9246d7026d3be9ce1f77c5224d8dab82621cd47bb"
+    }
+  },
+  "results": {
+    "build": "182 pages",
+    "write-zenodo-metadata": "pass (.zenodo.json unchanged)",
+    "check-workbench": "exit 0, 154 PASS",
+    "check_modules": "22/22 pass",
+    "unit_tests": "14 files pass (core-matrix 31, logpower-ridge 20, signal-jepa-eegsimpleconv 32, foundation-checkpoints 32, random-init-controls 24, nsp-components 31, nsp_guard 22, site_rounding 17, electrode-shift 21, eldbeta-cohort 20, clinical-aseeg 18, public_repo 20, open_register 70, hf_card 46)",
+    "check_site_artifact": "check() called directly (the CLI rewrites a tracked file under research/publication_review_20260920/): pass, 458 files, 72 downloads, 29 checks",
+    "build_hf_dataset": "pass into a scratch folder, 55 files",
+    "deploy_dry_run": "exit 0; 181 pages and 1 feed, 182 new or changed; dist holds exactly the 458 files of check_site_artifact's set",
+    "provisional_register": "none; no ALLOW_PROVISIONAL_REGISTER branch; open-register.mjs refuses a provisional register",
+    "public_repo_scan": "check_public_repo on the staged list less its own report; release-review-20261106.json left out: read-only for the gate, and its groups[1].checked fails the NSP digest rule (owner)"
+  },
+  "release_ids": [
+    "clinical-aseeg-update-20261106",
+    "core-matrix-update-20261106",
+    "eldbeta-cohort-update-20261106",
+    "electrode-shift-update-20261106",
+    "foundation-checkpoints-update-20261106",
+    "logpower-ridge-update-20261106",
+    "nsp-components-update-20261106",
+    "open-register-update-20261106",
+    "random-init-controls-update-20261106",
+    "signal-jepa-eegsimpleconv-update-20261106"
+  ],
+  "switches": {
+    "R3 Signal-JEPA and EEGSimpleConv": "on",
+    "R6 Neural State Prediction components": "on",
+    "REVE Small": "on"
+  },
+  "quark_giant": {
+    "cells": 8,
+    "c4_rows": 7,
+    "c4_avg": "printed from the payload step (dataset-weighted)"
+  },
+  "sha256": {
+    "site/src/data/releases.ts": "1ca1a4736c5cb49a717702867b3ba8aeb7dc04272d233d34e0ee76ee8c9adc85"
+  },
+  "owner_after_release": "research/publication_review_20261106/evidence/cleanup-after-release.json (7 items, local only, left out of the staged list)",
+  "measured_leaf_exemption": "the one exempt leaf is random-init-controls-update.json pct1 for ST-EEGFormer Large on MI/rest under random initialization, printed as measured; the other figure of that value on the page is a released semantic-target figure already in the deployed build"
+}

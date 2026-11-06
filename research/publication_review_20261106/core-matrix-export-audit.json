@@ -1,0 +1,1429 @@
+{
+ "release_id": "core-matrix-update-20261106",
+ "schema": "bci-report-core-matrix-v1",
+ "audited_at": "2026-11-06",
+ "status": "pass",
+ "independence": "This audit imports nothing from export_core_matrix_update.py or site_rounding.py: it reads the served files, the manifest, the read-only record copies and the released files, and computes every value, cell and printed string with its own code.",
+ "manifest_sha256": "95d46dacd51131e437679bda84d034103bd1f5ff03630f1532bc9b490da34a00",
+ "export_sha256": "37b41bbe9637dc15e8e442e099cc11481efb17c65bd13803c2fe94de939c0542",
+ "csv_sha256": {
+  "core-matrix-20261106-mi-rest.csv": "49aea817f186819de7c2c0e245028484741157a352743eadd34dd09226d1787c",
+  "core-matrix-20261106-idle.csv": "26a084b1a720a848809d591a760845fcbcf06bd5e2ee92851f630710fee31ed2",
+  "core-matrix-20261106-beta-8ch.csv": "98914814219bed0d6fde404ed174d6078a7a857237d94c78034f1097f3d8298e",
+  "core-matrix-20261106-beta-4ch.csv": "2cbbd2c9fb34bc13050aac78e8083f2755200d4623acea5fdf91de01a97e1eac",
+  "core-matrix-20261106-arithmetic-rest.csv": "9a407a63979d162a6514b5b8c3702ae62bcab4d66ab76132a49d2d0806347d83",
+  "core-matrix-20261106-p300-target.csv": "7dd8dabd1eebaa12eb3f78b3f3e7e90c2cfc2811e78b5f94f914a0ff717b8eba",
+  "core-matrix-20261106-semantic-target.csv": "33cede4715172ad91d08b09a902d6c1a94475f95de3afdae775efb0f2387182d",
+  "core-matrix-20261106-sleep-scalp.csv": "6dd1cf11edcb7987df36680474415b8b86987f66d01826e1e9df30b76ffaffc6"
+ },
+ "e2_included": true,
+ "released_file_unchanged": {
+  "experiments.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+  "mi-rest-results.csv": "50f0eef66b1d36314c5ec4a01028a30c58e2ff88ebac08325ee0b6c4158a19cf",
+  "idle-results.csv": "d511d329755caf81109305a78e416a2650e84ee03f0fa965c34d3e8220796d81",
+  "beta-8ch-results.csv": "01a11e0ba22ea726158c936ff66a7e60f8704641a6e8f11d5c83f25d87fd3125",
+  "beta-4ch-results.csv": "9ffe23197b77eda5f08dca476f66197c2da77f198ce8dd35dfd0df972a24082d",
+  "arithmetic-rest-results.csv": "bed02323936f2980eac7bf3a8e8b2595630fa1609c1466600d33acc2f83928dc",
+  "p300-target-results.csv": "6cd242313b592d37be2c1e6af2fd8524f612010547a143c84948a6f03a7a852d",
+  "semantic-target-results.csv": "b4baad3795b5512a033609512c90055894caf915b62c9c303fd77310d98caaaa",
+  "sleep-scalp-results.csv": "55be9dc880b0c620f9dfba3f97c885e50645db0984de2b7d3c10a380fc9db32d",
+  "mi-rest-protocol.json": "1c8af89bad4fe60b5afa21635802651395311b5dbca02d1f33717d6cef4fbc65",
+  "idle-protocol.json": "f648b56dfb1d030170440884ac66106ef369c7df8d27040c3bd8d985fc1f0ee8",
+  "beta-8ch-protocol.json": "ac384c95a33d068d38c37cafae7788331f37f5be5a296bfa01d056daf5590426",
+  "beta-4ch-protocol.json": "749d13951729e00935724fce9b790e8f23978e3290a9dd9df6e5a276736e69a1",
+  "arithmetic-rest-protocol.json": "a2d8a9f182916b1ae611b163d65b3b7184bdbf79e4fa39ee47e778c02c301c6b",
+  "p300-target-protocol.json": "ba94ddcd7e8fb925d97ebfd7c0418b69e02d75a1b6135a9be0e058b0a7dfaee9",
+  "semantic-target-protocol.json": "b6c5a380596148ecfdd5bc98b2799c12dd5ceec0623c9ebdb8a711ee01fb7653",
+  "sleep-scalp-protocol.json": "6cf58be78f646b20f2ff9a7a9c0beadee4bfd24b9046ac68dc5f68afb2282036"
+ },
+ "counts": {
+  "cells": 112,
+  "methods": 14,
+  "protocols": 8,
+  "released": 39,
+  "in_this_file": 30,
+  "filled": 69,
+  "not_applicable": 26,
+  "not_run": 17
+ },
+ "contrasts": 77,
+ "printed_leaves": 446,
+ "ties": 21,
+ "checks": [
+  {
+   "id": "manifest",
+   "check": "the manifest releases core-matrix-update-20261106 with no hold",
+   "result": "pass"
+  },
+  {
+   "id": "owner",
+   "check": "the quoted decisions equal the neutral copy, key by key",
+   "result": "pass"
+  },
+  {
+   "id": "owner-local",
+   "check": "the local decision record is listed only as informational (its hash is compared with nothing)",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.protocol",
+   "check": "e1 protocol: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.protocol",
+   "check": "e1 protocol: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.freeze",
+   "check": "e1 freeze: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.freeze",
+   "check": "e1 freeze: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.inputs",
+   "check": "e1 inputs: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.inputs",
+   "check": "e1 inputs: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.aggregate",
+   "check": "e1 aggregate: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.aggregate",
+   "check": "e1 aggregate: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.seal",
+   "check": "e1 seal: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.seal",
+   "check": "e1 seal: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.run_receipt",
+   "check": "e1 run_receipt: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.run_receipt",
+   "check": "e1 run_receipt: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.audit",
+   "check": "e1 audit: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.audit",
+   "check": "e1 audit: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.pre_execution_review",
+   "check": "e1 pre_execution_review: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.pre_execution_review",
+   "check": "e1 pre_execution_review: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.interpretation_review",
+   "check": "e1 interpretation_review: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.interpretation_review",
+   "check": "e1 interpretation_review: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.results_handoff",
+   "check": "e1 results_handoff: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.results_handoff",
+   "check": "e1 results_handoff: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e1.run_handoff",
+   "check": "e1 run_handoff: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e1.run_handoff",
+   "check": "e1 run_handoff: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.protocol",
+   "check": "e5 protocol: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.protocol",
+   "check": "e5 protocol: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.freeze",
+   "check": "e5 freeze: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.freeze",
+   "check": "e5 freeze: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.inputs",
+   "check": "e5 inputs: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.inputs",
+   "check": "e5 inputs: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.aggregate",
+   "check": "e5 aggregate: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.aggregate",
+   "check": "e5 aggregate: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.aggregate_core",
+   "check": "e5 aggregate_core: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.aggregate_core",
+   "check": "e5 aggregate_core: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.aggregate_idle",
+   "check": "e5 aggregate_idle: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.aggregate_idle",
+   "check": "e5 aggregate_idle: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.seal",
+   "check": "e5 seal: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.seal",
+   "check": "e5 seal: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.audit",
+   "check": "e5 audit: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.audit",
+   "check": "e5 audit: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.pre_execution_review",
+   "check": "e5 pre_execution_review: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.pre_execution_review",
+   "check": "e5 pre_execution_review: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.interpretation_review",
+   "check": "e5 interpretation_review: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.interpretation_review",
+   "check": "e5 interpretation_review: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.results_handoff",
+   "check": "e5 results_handoff: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.results_handoff",
+   "check": "e5 results_handoff: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e5.run_handoff",
+   "check": "e5 run_handoff: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e5.run_handoff",
+   "check": "e5 run_handoff: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.protocol",
+   "check": "e2 protocol: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.protocol",
+   "check": "e2 protocol: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.freeze",
+   "check": "e2 freeze: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.freeze",
+   "check": "e2 freeze: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.inputs",
+   "check": "e2 inputs: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.inputs",
+   "check": "e2 inputs: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.aggregate",
+   "check": "e2 aggregate: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.aggregate",
+   "check": "e2 aggregate: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.seal",
+   "check": "e2 seal: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.seal",
+   "check": "e2 seal: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.audit",
+   "check": "e2 audit: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.audit",
+   "check": "e2 audit: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.pre_execution_review",
+   "check": "e2 pre_execution_review: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.pre_execution_review",
+   "check": "e2 pre_execution_review: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.interpretation_review",
+   "check": "e2 interpretation_review: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.interpretation_review",
+   "check": "e2 interpretation_review: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "copy:e2.results_handoff",
+   "check": "e2 results_handoff: the read-only copy has the pinned SHA-256",
+   "result": "pass"
+  },
+  {
+   "id": "record:e2.results_handoff",
+   "check": "e2 results_handoff: the record still has the pinned bytes",
+   "result": "pass"
+  },
+  {
+   "id": "released",
+   "check": "experiments.json, the 8 results CSVs and the 8 protocol files keep their bytes",
+   "result": "pass"
+  },
+  {
+   "id": "gate:e1",
+   "check": "E1: aggregate complete, audit PASS, review pass",
+   "result": "pass"
+  },
+  {
+   "id": "gate:e5",
+   "check": "E5: run complete, audit 51/51, review pass",
+   "result": "pass"
+  },
+  {
+   "id": "gate:e2",
+   "check": "E2: aggregate final, audit 128/128, review pass with holds []",
+   "result": "pass"
+  },
+  {
+   "id": "copies",
+   "check": "the two served copies of the payload are byte-identical",
+   "result": "pass"
+  },
+  {
+   "id": "contract",
+   "check": "schema, release id, status, generated date and manifest hash",
+   "result": "pass"
+  },
+  {
+   "id": "provenance",
+   "check": "every source hash in the payload equals its manifest pin",
+   "result": "pass"
+  },
+  {
+   "id": "unchanged",
+   "check": "the payload records the released files with their pinned hashes",
+   "result": "pass"
+  },
+  {
+   "id": "decisions",
+   "check": "the payload quotes the neutral decisions verbatim",
+   "result": "pass"
+  },
+  {
+   "id": "track:mi-rest",
+   "check": "mi-rest: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:mi-rest/ts-lr",
+   "check": "mi-rest TS+LR: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:mi-rest/ts-lr",
+   "check": "mi-rest TS+LR: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:mi-rest/mdm",
+   "check": "mi-rest MDM: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:mi-rest/mdm",
+   "check": "mi-rest MDM: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:mi-rest/shallowfbcspnet",
+   "check": "mi-rest ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:mi-rest/shallowfbcspnet",
+   "check": "mi-rest ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:mi-rest/deep4net",
+   "check": "mi-rest Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:mi-rest/deep4net",
+   "check": "mi-rest Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "track:idle",
+   "check": "idle: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:idle/ts-lr",
+   "check": "idle TS+LR: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "row:idle/mdm",
+   "check": "idle MDM: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "track:beta-8ch",
+   "check": "beta-8ch: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:beta-8ch/fbcca",
+   "check": "beta-8ch FBCCA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:beta-8ch/fbcca",
+   "check": "beta-8ch FBCCA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:beta-8ch/shallowfbcspnet",
+   "check": "beta-8ch ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:beta-8ch/shallowfbcspnet",
+   "check": "beta-8ch ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:beta-8ch/deep4net",
+   "check": "beta-8ch Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:beta-8ch/deep4net",
+   "check": "beta-8ch Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "track:beta-4ch",
+   "check": "beta-4ch: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:beta-4ch/fbcca",
+   "check": "beta-4ch FBCCA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:beta-4ch/fbcca",
+   "check": "beta-4ch FBCCA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:beta-4ch/shallowfbcspnet",
+   "check": "beta-4ch ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:beta-4ch/shallowfbcspnet",
+   "check": "beta-4ch ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:beta-4ch/deep4net",
+   "check": "beta-4ch Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:beta-4ch/deep4net",
+   "check": "beta-4ch Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "track:arithmetic-rest",
+   "check": "arithmetic-rest: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:arithmetic-rest/ts-lr",
+   "check": "arithmetic-rest TS+LR: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:arithmetic-rest/ts-lr",
+   "check": "arithmetic-rest TS+LR: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:arithmetic-rest/mdm",
+   "check": "arithmetic-rest MDM: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:arithmetic-rest/mdm",
+   "check": "arithmetic-rest MDM: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:arithmetic-rest/shallowfbcspnet",
+   "check": "arithmetic-rest ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:arithmetic-rest/shallowfbcspnet",
+   "check": "arithmetic-rest ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:arithmetic-rest/deep4net",
+   "check": "arithmetic-rest Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:arithmetic-rest/deep4net",
+   "check": "arithmetic-rest Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:arithmetic-rest/csp-lda",
+   "check": "arithmetic-rest CSP+LDA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:arithmetic-rest/csp-lda",
+   "check": "arithmetic-rest CSP+LDA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "track:p300-target",
+   "check": "p300-target: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:p300-target/xdawncov-ts-lr",
+   "check": "p300-target XDAWNCov+TS+LR: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:p300-target/xdawncov-ts-lr",
+   "check": "p300-target XDAWNCov+TS+LR: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:p300-target/xdawn-lda",
+   "check": "p300-target xDAWN+LDA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:p300-target/xdawn-lda",
+   "check": "p300-target xDAWN+LDA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:p300-target/shallowfbcspnet",
+   "check": "p300-target ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:p300-target/shallowfbcspnet",
+   "check": "p300-target ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:p300-target/deep4net",
+   "check": "p300-target Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:p300-target/deep4net",
+   "check": "p300-target Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:p300-target/csp-lda",
+   "check": "p300-target CSP+LDA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:p300-target/csp-lda",
+   "check": "p300-target CSP+LDA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "track:semantic-target",
+   "check": "semantic-target: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:semantic-target/xdawncov-ts-lr",
+   "check": "semantic-target XDAWNCov+TS+LR: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:semantic-target/xdawncov-ts-lr",
+   "check": "semantic-target XDAWNCov+TS+LR: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:semantic-target/xdawn-lda",
+   "check": "semantic-target xDAWN+LDA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:semantic-target/xdawn-lda",
+   "check": "semantic-target xDAWN+LDA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:semantic-target/shallowfbcspnet",
+   "check": "semantic-target ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:semantic-target/shallowfbcspnet",
+   "check": "semantic-target ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:semantic-target/deep4net",
+   "check": "semantic-target Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:semantic-target/deep4net",
+   "check": "semantic-target Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:semantic-target/csp-lda",
+   "check": "semantic-target CSP+LDA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:semantic-target/csp-lda",
+   "check": "semantic-target CSP+LDA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "track:sleep-scalp",
+   "check": "sleep-scalp: people, chance and CSV name",
+   "result": "pass"
+  },
+  {
+   "id": "row:sleep-scalp/shallowfbcspnet",
+   "check": "sleep-scalp ShallowFBCSPNet: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:sleep-scalp/shallowfbcspnet",
+   "check": "sleep-scalp ShallowFBCSPNet: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:sleep-scalp/deep4net",
+   "check": "sleep-scalp Deep4Net: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:sleep-scalp/deep4net",
+   "check": "sleep-scalp Deep4Net: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "row:sleep-scalp/csp-lda",
+   "check": "sleep-scalp CSP+LDA: experiment, backend, seconds, abstain, rights",
+   "result": "pass"
+  },
+  {
+   "id": "value:sleep-scalp/csp-lda",
+   "check": "sleep-scalp CSP+LDA: values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "rows",
+   "check": "the file holds exactly the 28 core rows and 2 idle rows of the three experiments",
+   "result": "pass"
+  },
+  {
+   "id": "backends",
+   "check": "every backend label is the released-style label of its experiment and device",
+   "result": "pass"
+  },
+  {
+   "id": "parameters",
+   "check": "each E2 network row carries its protocol signature’s parameter count; others none",
+   "result": "pass"
+  },
+  {
+   "id": "notes:e2",
+   "check": "E2 row notes are the aggregate’s cell notes, with item 9 after the p300-target Deep4Net note",
+   "result": "pass"
+  },
+  {
+   "id": "label:ovr",
+   "check": "the sleep CSP+LDA row is the CSP+LDA row labelled one-vs-rest",
+   "result": "pass"
+  },
+  {
+   "id": "idle:ts-lr",
+   "check": "idle TS+LR: n = 4, summed counts, the published four-person note, abstain empty",
+   "result": "pass"
+  },
+  {
+   "id": "idle-rate:ts-lr",
+   "check": "idle TS+LR: rates equal the counts over 60",
+   "result": "pass"
+  },
+  {
+   "id": "idle:mdm",
+   "check": "idle MDM: n = 4, summed counts, the published four-person note, abstain empty",
+   "result": "pass"
+  },
+  {
+   "id": "idle-rate:mdm",
+   "check": "idle MDM: rates equal the counts over 60",
+   "result": "pass"
+  },
+  {
+   "id": "contrasts",
+   "check": "exactly E1 C1–C4, E5’s 48 and E2’s 25 contrasts",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E1/C1",
+   "check": "E1/C1: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E1/C2",
+   "check": "E1/C2: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E1/C3",
+   "check": "E1/C3: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E1/C4",
+   "check": "E1/C4: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/P1",
+   "check": "E5/P1: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S1",
+   "check": "E5/S1: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S2",
+   "check": "E5/S2: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S9",
+   "check": "E5/S9: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S13",
+   "check": "E5/S13: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S14",
+   "check": "E5/S14: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S15",
+   "check": "E5/S15: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S16",
+   "check": "E5/S16: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S17",
+   "check": "E5/S17: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S18",
+   "check": "E5/S18: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S23",
+   "check": "E5/S23: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S24",
+   "check": "E5/S24: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S31",
+   "check": "E5/S31: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S32",
+   "check": "E5/S32: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S33",
+   "check": "E5/S33: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S34",
+   "check": "E5/S34: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S41",
+   "check": "E5/S41: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/P2",
+   "check": "E5/P2: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S3",
+   "check": "E5/S3: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S4",
+   "check": "E5/S4: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S10",
+   "check": "E5/S10: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S25",
+   "check": "E5/S25: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S26",
+   "check": "E5/S26: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S35",
+   "check": "E5/S35: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S36",
+   "check": "E5/S36: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S42",
+   "check": "E5/S42: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/P3",
+   "check": "E5/P3: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S5",
+   "check": "E5/S5: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S6",
+   "check": "E5/S6: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S11",
+   "check": "E5/S11: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S19",
+   "check": "E5/S19: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S20",
+   "check": "E5/S20: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S27",
+   "check": "E5/S27: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S28",
+   "check": "E5/S28: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S37",
+   "check": "E5/S37: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S38",
+   "check": "E5/S38: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S43",
+   "check": "E5/S43: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/P4",
+   "check": "E5/P4: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S7",
+   "check": "E5/S7: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S8",
+   "check": "E5/S8: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S12",
+   "check": "E5/S12: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S21",
+   "check": "E5/S21: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S22",
+   "check": "E5/S22: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S29",
+   "check": "E5/S29: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S30",
+   "check": "E5/S30: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S39",
+   "check": "E5/S39: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S40",
+   "check": "E5/S40: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E5/S44",
+   "check": "E5/S44: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/arithmetic-rest/csp-lda-minus-eegnet",
+   "check": "E2/P/arithmetic-rest/csp-lda-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/arithmetic-rest/deep4net-minus-eegnet",
+   "check": "E2/P/arithmetic-rest/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/arithmetic-rest/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/arithmetic-rest/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/arithmetic-rest/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/arithmetic-rest/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/beta-4ch/deep4net-minus-eegnet",
+   "check": "E2/P/beta-4ch/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/beta-4ch/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/beta-4ch/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/beta-4ch/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/beta-4ch/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/beta-8ch/deep4net-minus-eegnet",
+   "check": "E2/P/beta-8ch/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/beta-8ch/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/beta-8ch/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/beta-8ch/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/beta-8ch/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/mi-rest/deep4net-minus-eegnet",
+   "check": "E2/P/mi-rest/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/mi-rest/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/mi-rest/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/mi-rest/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/mi-rest/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/p300-target/csp-lda-minus-eegnet",
+   "check": "E2/P/p300-target/csp-lda-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/p300-target/deep4net-minus-eegnet",
+   "check": "E2/P/p300-target/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/p300-target/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/p300-target/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/p300-target/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/p300-target/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/semantic-target/csp-lda-minus-eegnet",
+   "check": "E2/P/semantic-target/csp-lda-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/semantic-target/deep4net-minus-eegnet",
+   "check": "E2/P/semantic-target/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/semantic-target/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/semantic-target/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/semantic-target/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/semantic-target/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/sleep-scalp/csp-lda-ovr-minus-eegnet",
+   "check": "E2/P/sleep-scalp/csp-lda-ovr-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/sleep-scalp/deep4net-minus-eegnet",
+   "check": "E2/P/sleep-scalp/deep4net-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/P/sleep-scalp/shallowfbcspnet-minus-eegnet",
+   "check": "E2/P/sleep-scalp/shallowfbcspnet-minus-eegnet: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "contrast:E2/S/sleep-scalp/shallowfbcspnet-minus-deep4net",
+   "check": "E2/S/sleep-scalp/shallowfbcspnet-minus-deep4net: mean, intervals, reading, label and pages from the record",
+   "result": "pass"
+  },
+  {
+   "id": "means",
+   "check": "E1 and E2 contrast means equal the difference of the two cells’ means",
+   "result": "pass"
+  },
+  {
+   "id": "d57",
+   "check": "the D57 label sits on E1 C2/C4, the 18 E2 primaries and E5 S1–S8 and nowhere else",
+   "result": "pass"
+  },
+  {
+   "id": "tables",
+   "check": "E1 tables vs-cca and vs-eegnet; E2 primaries vs-eegnet; E2 secondaries descriptive, 95 % only, no page",
+   "result": "pass"
+  },
+  {
+   "id": "s1-s8",
+   "check": "S1–S4 on /methods/riemannian/ and S5–S8 on /methods/xdawn/ at #vs-eegnet, secondary, nominal 95 %",
+   "result": "pass"
+  },
+  {
+   "id": "pairs",
+   "check": "P3 sits with S19 and P4 with S21",
+   "result": "pass"
+  },
+  {
+   "id": "sensitivity",
+   "check": "the ten sensitivity lines, on the method pages only",
+   "result": "pass"
+  },
+  {
+   "id": "sens:mi-rest/ts-lr/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:mi-rest/ts-lr/bp8-32",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:mi-rest/mdm/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:mi-rest/mdm/bp8-32",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:arithmetic-rest/ts-lr/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:arithmetic-rest/mdm/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:p300-target/xdawncov-ts-lr/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:p300-target/xdawn-lda/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:semantic-target/xdawncov-ts-lr/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "sens:semantic-target/xdawn-lda/raw",
+   "check": "sensitivity values equal the aggregate",
+   "result": "pass"
+  },
+  {
+   "id": "idle-differences",
+   "check": "TS+LR and MDM against the published EEGNet and CSP+LDA idle rows, summed counts, no interval",
+   "result": "pass"
+  },
+  {
+   "id": "matrix",
+   "check": "112 cells: 69 filled (39 released, 30 in this file), 26 not applicable, 17 not run, 14 methods",
+   "result": "pass"
+  },
+  {
+   "id": "d64",
+   "check": "temporal ridge, xDAWN+LDA and XDAWNCov+TS+LR are not run on beta-8ch and beta-4ch",
+   "result": "pass"
+  },
+  {
+   "id": "reasons",
+   "check": "the three reasons: freq and erp as worded for the release, csp40 the E2 handoff’s display wording",
+   "result": "pass"
+  },
+  {
+   "id": "printed",
+   "check": "all 446 printed leaves print the exact value rounded half away from zero",
+   "result": "pass"
+  },
+  {
+   "id": "ties",
+   "check": "every half among the printed leaves is in rounding.ties with its printed string, and no other",
+   "result": "pass"
+  },
+  {
+   "id": "ties-pinned",
+   "check": "the plan’s ties for this payload print as pinned",
+   "result": "pass"
+  },
+  {
+   "id": "fbcca-79",
+   "check": "the 8-electrode FBCCA mean is the one shared value, stored raw",
+   "result": "pass"
+  },
+  {
+   "id": "caveats:e1",
+   "check": "E1 prints c1, c2, c4, c5 and c6 as the handoff quotes them; c3 gives way to the D57 label",
+   "result": "pass"
+  },
+  {
+   "id": "caveats:e2",
+   "check": "E2 prints handoff items 1, 2 and 5 as quoted, item 9 as a row note; 4 is covered by E5 C4",
+   "result": "pass"
+  },
+  {
+   "id": "caveats:e5",
+   "check": "E5 prints C1 (two sentences), C2, C4–C9 as reviewed and C10 in the D58 wording; C3 is structure",
+   "result": "pass"
+  },
+  {
+   "id": "instructions",
+   "check": "no printed caveat or row note holds an owner-decision id or an exporter instruction",
+   "result": "pass"
+  },
+  {
+   "id": "seeds",
+   "check": "no seed number in any E1 or E2 caveat or note, nor anywhere in the payload",
+   "result": "pass"
+  },
+  {
+   "id": "figures",
+   "check": "E2 item 9 types the interval end at two and one decimals and its distance to 50; item 5 the drift",
+   "result": "pass"
+  },
+  {
+   "id": "csv:mi-rest",
+   "check": "core-matrix-20261106-mi-rest.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:idle",
+   "check": "core-matrix-20261106-idle.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:beta-8ch",
+   "check": "core-matrix-20261106-beta-8ch.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:beta-4ch",
+   "check": "core-matrix-20261106-beta-4ch.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:arithmetic-rest",
+   "check": "core-matrix-20261106-arithmetic-rest.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:p300-target",
+   "check": "core-matrix-20261106-p300-target.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:semantic-target",
+   "check": "core-matrix-20261106-semantic-target.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:sleep-scalp",
+   "check": "core-matrix-20261106-sleep-scalp.csv: the released columns then the release columns; every cell equals the JSON",
+   "result": "pass"
+  },
+  {
+   "id": "csv:protocol-line",
+   "check": "each E2 CSP+LDA row’s protocol line is its own CSP recipe and names no training run",
+   "result": "pass"
+  },
+  {
+   "id": "csv-names",
+   "check": "no CSV is named *-results.csv or foundation-models-*.csv",
+   "result": "pass"
+  },
+  {
+   "id": "withheld",
+   "check": "the idle mean test-window AUROC is no numeric leaf of the JSON or any CSV",
+   "result": "pass"
+  },
+  {
+   "id": "keys",
+   "check": "no engineering or per-person key",
+   "result": "pass"
+  },
+  {
+   "id": "names",
+   "check": "no private path, machine name or the thread rule’s words, in the JSON or the CSVs",
+   "result": "pass"
+  },
+  {
+   "id": "words",
+   "check": "no venue, update or ranking word, and no Han character",
+   "result": "pass"
+  },
+  {
+   "id": "abstain",
+   "check": "no count of people meeting a criterion: every abstain is empty",
+   "result": "pass"
+  },
+  {
+   "id": "manifest-clean",
+   "check": "the manifest holds no private path, machine name, venue word or the machine word",
+   "result": "pass"
+  }
+ ]
+}

@@ -27,66 +27,34 @@ chance level, training budget and known limitations that produced each number �
 and refuses to collapse them into one ranking, because the protocols do not
 share a scale.
 
-39 model-by-protocol scores across 8 fixed protocols and 7 public datasets, and
-82 measurements across four deployment questions. Later batches are reviewed and
-released on their own: in-ear versus scalp sleep staging, four electrodes against
-sixteen, and a physical-phantom artifact test (22 September); a 149-person
-Parkinson's and control comparison printed beside an age-and-sex-only confound
-comparator (23 September); screen-to-VR P300 transfer, treadmill walking speed
-beside a movement-nuisance comparator, and an asynchronous SSVEP non-control
-pilot (27 September); LaBraM adapted to new people three ways — head only,
-last block, rank-4 LoRA — with one matched recipe and three seeds (1 October);
-and that SSVEP non-control test extended to twenty further people under a
-pilot-fixed and a personal rejection threshold, plus a P300 decoder trained at
-one image rate and tested at another (2 October); and two simple sleep-staging
-baselines on healthy and sleep-apnoea cohorts kept as separate experiments,
-with accuracy beside balanced accuracy, plus a motor-imagery decoder carried to
-each person's next session with 0 to 40 labelled trials from it (3 October);
-and when a decoder should decline to decide — a fixed confidence threshold, a
-coverage target, a certified selective risk and a learned reject option, with
-probability quality and a per-person recalibration's label cost, on saved test
-scores of published models, as method comparisons rather than deployment error
-rates (4 October); and sixteen further foundation-model encoder checkpoints, from
-eleven models, as frozen probes on the same eight protocols with only the encoder
-swapped, nine of them also adapted on EEGMAT, each cell marked with whether its
-dataset is in the model authors' published pretraining list (4 October); and
-whether one shared encoder with a fixed head per question answers several
-questions as well as a question-conditioned head or separate models, for less —
-motor imagery and sleep, at matched data and compute, every contrast with a
-margin fixed before any result, and a new sleep source published with three
-stated gaps in its consent and ethics record (7 October); and EEGPT as a frozen
-row beside the core matrix, from the same runs as the published LaBraM rows
-and, except on idle, the CBraMod rows, with its pretraining-attribution
-controls — its checkpoint licence unresolved and no weights distributed
-(13 October).
-They are kept apart rather than summed, because they measure different things. Research results, not
-diagnosis. No raw EEG, no per-participant scores, no model weights.
+The core matrix scores 14 methods on eight fixed protocols drawn from seven
+public datasets, 69 comparisons in all; cells that do not apply to a protocol
+are marked apart from cells not run. Around it, seventeen questions each read
+their own reviewed export: deployment conditions, clinical groups, foundation
+models as frozen probes and adapted, when a decoder should not act, questions
+asked in words, data quality checked end to end, measurements beyond scalp EEG
+and small pilots. They are kept apart rather than summed, because they measure
+different things. Research results, not diagnosis. No raw EEG, no
+per-participant scores, no model weights.
 
 ## Get the data
 
 ```python
 from datasets import load_dataset
 
-load_dataset("Twu31/bci-report", "results")   # 39 protocol × model scores
-load_dataset("Twu31/bci-report", "topics")    # 82 deployment-condition measurements
+load_dataset("Twu31/bci-report", "results")            # the core matrix as first released
+load_dataset("Twu31/bci-report", "core_matrix_rows")   # rows that entered the core matrix later
+load_dataset("Twu31/bci-report", "register")           # the open register's dataset ladder
 ```
+
+Other configurations — topics, contrasts, seed_sensitivity, foundation_models,
+eegpt_core, core_matrix_contrasts — are listed on the dataset card.
 
 Or straight from the site, no account:
 
 ```bash
-curl -O https://bci.report/data/experiments.json        # full release snapshot
-curl -O https://bci.report/data/deployment-topics.json  # four deployment questions
-curl -O https://bci.report/data/evidence-update.json    # the 22 September batch
-curl -O https://bci.report/data/clinical-update.json    # the 23 September batch
-curl -O https://bci.report/data/context-update.json     # the 27 September batch
-curl -O https://bci.report/data/adaptation-update.json  # the 1 October batch
-curl -O https://bci.report/data/extension-update.json   # the 2 October batch
-curl -O https://bci.report/data/large-source-update.json  # the 3 October batch
-curl -O https://bci.report/data/reliable-decisions-update.json  # the 4 October batch
-curl -O https://bci.report/data/foundation-models-update.json   # the 4 October foundation models
-curl -O https://bci.report/data/foundation-models-beta-8ch.csv  # their rows, one CSV per protocol
-curl -O https://bci.report/data/shared-representation-update.json  # the 7 October batch
-curl -O https://bci.report/data/eegpt-core-update.json   # EEGPT beside the core matrix, 13 October
+curl -O https://bci.report/data/experiments.json   # the core matrix as first released, with the directories
+curl -s https://bci.report/api/index.md            # every download, what it holds and the release that ships it
 ```
 
 What each file holds, loading examples and how to cite a release:
@@ -246,6 +214,7 @@ describes the repository for that archive; it is written by
 `site/scripts/write-zenodo-metadata.mjs` from `CITATION.cff` and the built
 dataset pages, and the site checks hold it to them.
 
-> **Known limits.** Six of eight core protocols run a single seed, the smallest
-> cohort is four people, and 11 of 18 catalogued methods have been scored. Each
-> page states its own limits next to its numbers.
+> **Known limits.** Most core-matrix cells come from one seed, the smallest
+> cohort is four people, and catalogued models without a score are listed as
+> such in the model directory. Each page states its own limits next to its
+> numbers.

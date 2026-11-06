@@ -1,0 +1,123 @@
+---
+/**
+ * does-pretraining-help, #random-init-further: the random-initialization controls for REVE Large, ST-EEGFormer Base and
+ * Large, SingLEM and EEGMamba on motor imagery and rest, mental workload and sleep staging (random-init-controls-update.json;
+ * Release Layout Plan M18, M41; E3 review C1–C4, C6). Placed between the scores section and the training-seed section.
+ *
+ * Its own interval plot, on its own axis (the plot above keeps its ±12-point domain), rows in fixed protocol order and
+ * fixed family order, the fixed readout dark and the train-selected readout rust; the fifteen fixed-readout rows with
+ * the pretrained cell, the random mean, the paired difference, its interval and the reading the payload states; the
+ * train-selected table only when the payload has one; the limitations once; the exposure line; terms and the file.
+ * No per-seed value, seed range or count of people helped or harmed exists in the payload or here.
+ */
+import Fig from './Fig.astro';
+import IntervalPlot from './IntervalPlot.astro';
+import { topicChrome, type Locale } from '../data/i18n';
+import { RI_ANCHOR, RI_JSON, riEncoderNotes, riExposure, riFrozenRecipe, riIntervalText, riLimits, riMethods, riProtocols, riRandomCount,
+         riRandomRule, riReadouts, riRelease, riRights, riRows, riSensitivity, riSleepSensitivityNote, riTally, riTaskLabel, riTaskWord, riText,
+         type RiRow } from '../data/random-init';
+import type { Fig as FigValue } from '../data/entities';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const tc = topicChrome[locale];
+const t = (en: string) => riText(en, locale);
+const people = (id: string): FigValue => riRows.find(r => r.protocol === id)!.people;
+const [mi, wl, sl] = riProtocols.map(p => p.id);
+const below = riRows.filter(r => r.reading === 'below');
+
+const c = {
+  en: {
+    eyebrow: 'Paired attribution contrasts · further encoders',
+    h2: 'Pretrained minus random, further encoders',
+    lede: ['REVE Large, ST-EEGFormer Base and Large, SingLEM and EEGMamba, each against the mean of ', riRandomCount,
+           ' constructor-random initializations of its own architecture, on motor imagery and rest (', people(mi), ' people), mental workload (',
+           people(wl), ') and sleep staging (', people(sl), '): the same windows, folds, pooling and ridge head as their published rows, so only the weights differ.'],
+    readings: ['Under the fixed readout, ', riTally.above, ' of the ', riTally.intervals, ' paired intervals lie wholly above zero, ', riTally.below,
+               ` wholly below (${below.map(r => `${r.encoder.name} on ${riTaskWord(r.protocol, 'en')}`).join(' and ')}) and `, riTally.overlap, ' include zero.'],
+    plotCaption: 'Pretrained minus random, by task and encoder.',
+    plotLegend: 'Difference in participant-mean balanced accuracy, in percentage points (pp): pretrained encoder minus the mean of its random initializations, same frozen architecture, people and folds. Dot: the difference; line: paired participant bootstrap 95% interval, printed under each label; dashed line: zero. Dark rows use the fixed readout, rust rows the train-selected readout. This axis is wider than the one above.',
+    region: (l: string) => `${l}: further encoders against their random initializations, scrolls horizontally`,
+    caption: (l: string, text: string) => `${l} · ${text} Participant-mean balanced accuracy; the difference and its paired 95% interval in percentage points.`,
+    cols: ['Task / encoder', 'Pretrained encoder', 'Random encoder mean', 'Paired difference', 'Reading'],
+    to: 'to',
+    notesLead: 'Row notes, as on the published rows:',
+    limitsH3: 'Limits of these controls',
+    methodsH3: 'How these were run',
+    exposure: 'Exposure:',
+    terms: 'Terms:',
+  },
+  zh: {
+    eyebrow: '预训练贡献的配对对比 · 另外几种编码器',
+    h2: '预训练减随机初始化：另外几种编码器',
+    lede: ['REVE Large、ST-EEGFormer Base 与 Large、SingLEM 和 EEGMamba，各自与同一架构 ', riRandomCount,
+           ' 次随机初始化的均值相比，任务为运动想象/静息（', people(mi), ' 名被试）、脑力负荷（', people(wl), ' 名）和睡眠分期（', people(sl),
+           ' 名）：时间窗、折、池化和岭回归分类头都与已发布的行相同，只有权重不同。'],
+    readings: ['在固定分类头下，有 ', riTally.above, ' 个配对区间整体高于零（共 ', riTally.intervals, ' 个），', riTally.below,
+               ` 个整体低于零（${below.map(r => `${r.encoder.name} 在${riTaskWord(r.protocol, 'zh')}上`).join('、')}），`, riTally.overlap, ' 个包含零。'],
+    plotCaption: '预训练减随机初始化，按任务与编码器。',
+    plotLegend: '被试平均平衡准确率之差，单位为百分点（pp）：预训练编码器减其随机初始化的均值，架构冻结，被试与折相同。点为差值，横线为被试配对 bootstrap 95% 区间（数值见各行标签下方），虚线为零。深色行为固定分类头，锈色行为训练集内选定分类头。这条坐标轴比上面那张图的更宽。',
+    region: (l: string) => `${l}：另外几种编码器与其随机初始化，可横向滚动`,
+    caption: (l: string, text: string) => `${l} · ${text}被试平均平衡准确率；差值及其配对 95% 区间的单位为百分点。`,
+    cols: ['任务 / 编码器', '预训练编码器', '随机初始化编码器均值', '配对差值', '解读'],
+    to: '至',
+    notesLead: '各行说明，与已发布的行相同：',
+    limitsH3: '这些对照的局限',
+    methodsH3: '运行方式',
+    exposure: '预训练数据：',
+    terms: '使用条款：',
+  },
+}[locale];
+
+const interval = (r: RiRow): (string | FigValue)[] => [r.interval[0], ` ${c.to} `, r.interval[1], ' pp'];
+const plotRows = riRows.flatMap((r, i) => [r, ...(riSensitivity ? [riSensitivity[i]] : [])]).map(r => ({
+  label: `${r.encoder.name} · ${riTaskLabel(r.protocol, locale)}`,
+  noteParts: [`${t(riReadouts[r.readout].label)} · `, ...interval(r)],
+  value: r.value, interval: r.bounds, fig: r.difference, tone: r.readout === 'fixed' ? 'ink' as const : 'rust' as const,
+}));
+const tables = [
+  { readout: 'fixed' as const, rows: riRows },
+  ...(riSensitivity ? [{ readout: 'selected' as const, rows: riSensitivity }] : []),
+];
+const sep = zh ? '' : ' ';
+---
+<section class="topic-section ri-further" id={RI_ANCHOR} aria-labelledby="random-init-further-heading" data-release={riRelease.id}>
+  <div class="topic-heading"><div><p class="eyebrow">{c.eyebrow}</p><h2 id="random-init-further-heading">{c.h2}</h2></div><p class="ri-lede">{c.lede.map(x => typeof x === 'string' ? x : <Fig f={x}/>)}</p></div>
+  <p class="ri-readings" data-ri-readings="fixed">{c.readings.map(x => typeof x === 'string' ? x : <Fig f={x}/>)}</p>
+  <IntervalPlot
+    id="random-init-further-plot"
+    caption={c.plotCaption}
+    legend={c.plotLegend}
+    domain={[-0.15, 0.45]}
+    ticks={['−15', '0', '+15', '+30', '+45']}
+    reference={0}
+    rows={plotRows}
+  />
+  {tables.map(tb => (
+    <div class="topic-table topic-table-spaced scroll" tabindex="0" role="region" aria-label={c.region(t(riReadouts[tb.readout].label))}>
+      <table class="ri-results" data-readout={tb.readout}>
+        <caption>{c.caption(t(riReadouts[tb.readout].label), t(riReadouts[tb.readout].text))}</caption>
+        <thead><tr>{c.cols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{tb.rows.map(r => (
+          <tr data-ri-row={`${r.encoder.id}|${r.protocol}`} data-readout={r.readout} data-reading={r.reading}>
+            <th scope="row">{r.encoder.name}<small>{riTaskLabel(r.protocol, locale)} · n=<Fig f={r.people}/></small></th>
+            <td><span class="metric"><Fig f={r.pretrained}/></span></td>
+            <td><span class="metric"><Fig f={r.random}/></span></td>
+            <td><span class="metric"><Fig f={r.difference}/></span><span class="interval">{interval(r).map(x => typeof x === 'string' ? x : <Fig f={x}/>)}</span></td>
+            <td>{t(r.label)}{r.note && !(r.readout === 'selected' && r.protocol === 'sleep-scalp') && <small class="ri-row-note">{t(r.note)}</small>}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  ))}
+  {riSleepSensitivityNote && <p class="citation-note ri-note" data-ri-note="sleep-selected">{t(riReadouts.selected.label)} · {riTaskLabel('sleep-scalp', locale)}{zh ? '：' : ': '}{t(riSleepSensitivityNote)}</p>}
+  <p class="citation-note ri-note" data-ri-note="encoders">{c.notesLead}{riEncoderNotes.map((n, i) => <>{(i > 0 || !zh) && sep}<span data-ri-encoder-note={n.id}>{n.name}{zh ? '：' : ': '}{t(n.text)}</span></>)}</p>
+  <h3 class="limits-label">{c.limitsH3}</h3>
+  <ul class="ri-limits">{riLimits.map(l => <li data-ri-limit={l.id}>{t(l.text)}</li>)}</ul>
+  <h3 class="limits-label">{c.methodsH3}</h3>
+  <ul class="ri-methods">{[riFrozenRecipe, riRandomRule, riIntervalText, ...riMethods].map(m => <li>{t(m)}</li>)}</ul>
+  <p class="citation-note ri-exposure">{c.exposure}{sep}{t(riExposure.text)}</p>
+  <p class="citation-note ri-terms">{c.terms}{sep}{t(riRights)}</p>
+  <p class="citation-note">{tc.dataSource} <a href={`/data/${RI_JSON}`} download>{RI_JSON}</a> · {tc.schema} {riRelease.schema}{tc.period}</p>
+</section>

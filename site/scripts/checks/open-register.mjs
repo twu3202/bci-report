@@ -35,8 +35,10 @@
 // 10. /datasets/: one link line to the register with the dataset row count as a figure; its results table keeps its
 //     five columns;
 // 11. the page's weight, reported;
-// 12. the register's earlier files stay served byte for byte (open-register-20261020.json, whose bytes cite that release's
-//     hold ids), and the page reads the newest; the four dataset checks of the 20261028 round are this site's rows at
+// 12. the register's earlier files stay served byte for byte (open-register-20261020.json and open-register-20261028.json,
+//     whose bytes cite their releases' hold ids), and the page reads the newest; the 20261106 round's rows: ASEEG at step 4
+//     linking its clinical-groups section, eldBETA published with its cohort result and no hold; a provisional register
+//     (status 'provisional', plan M37) is always refused; the four dataset checks of the 20261028 round are this site's rows at
 //     step 4, each with its MOABB record folded in (its loader among its names, the MOABB row gone), linking its case on
 //     the data-quality page (Kim beta-range also its dataset page), with the holds the file gives, and no figure in a
 //     row whose scores are held; NeBULA's row names no Zenodo record; a row an earlier file holds unchanged keeps that
@@ -51,7 +53,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const PATH = 'datasets/register/';
 // The register's earlier files, served unchanged: name -> SHA-256 of the bytes released.
 const EARLIER = { 'open-register-20261020.json': 'c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558',
-                  'open-register-20261020.csv': 'aef5cffcac9fa23b14a0276ee0a8d9cb79aecf1d0f81eb95613f7d7874b7a9fe' };
+                  'open-register-20261020.csv': 'aef5cffcac9fa23b14a0276ee0a8d9cb79aecf1d0f81eb95613f7d7874b7a9fe',
+                  'open-register-20261028.json': '0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff',
+                  'open-register-20261028.csv': 'c499d614dd3999c7679cc2f7e5701e0e93f20fdefebc7c23707b49ec632432c5' };
+// The 20261106 round's site rows (owner decisions D52, D53): row -> [status, link, the link's key, terms as stated at the freeze].
+const ROUND_1106 = {
+  'r-site-aseeg': ['published', '/topics/clinical-groups/#aseeg', 'page', { value: 'CC-BY-4.0', by: 'site_release' }],
+  'r-site-eldbeta': ['published', '/topics/data-quality/#eldbeta', 'case', null],
+};
+// The one article line the register page carries (site.ts `elsewhere.articles`, the entry for /datasets/register/, read from
+// its source): its Hugging Face blog address is the only huggingface.co link that is not a search, inside #register-article.
+const registerArticleUrls = () => {
+  const src = readFileSync(fileURLToPath(new URL('../../src/data/site.ts', import.meta.url)), 'utf8');
+  return [...src.matchAll(/page: '\/datasets\/register\/'[^}]*?url: '([^']+)'/g)].map(m => m[1]);
+};
 // The 20261028 round's dataset checks (dataset-checks-update.json): row -> [MOABB row folded in, its loader, status, case, page].
 const ROUND = {
   'r-site-kim2025-beta-range': ['r-moabb-0071', 'Kim2025BetaRange', 'published', '/topics/data-quality/#kim2025-beta-range', '/datasets/kim2025-beta-range/'],
@@ -129,6 +144,10 @@ export function checkOpenRegister(distDir) {
   const text = read(`data/${FILE}`);
   assert.equal(text, readFileSync(fileURLToPath(new URL(`../../public/data/${FILE}`, import.meta.url)), 'utf8'), `${FILE}: the served copy is public/data's`);
   const R = JSON.parse(text);
+  // The committed check always refuses a provisional register (plan M37).
+  const provisional = false;
+  assert.notEqual(R.status, 'provisional', `${FILE} is provisional; freeze the register before checking it`);
+  const ARTICLE_URLS = new Set(registerArticleUrls());
   // The release that ships the newest file is named by its date.
   const RELEASE = `open-register-update-${FILE.match(/(\d{8})/)[1]}`;
   assert.equal(R.release_id, RELEASE, 'the release');
@@ -259,8 +278,12 @@ export function checkOpenRegister(distDir) {
     // 4. Links and anchors.
     const ids = [...main.matchAll(/\sid="([^"]+)"/g)].map(x => x[1]);
     ok(new Set(ids).size === ids.length, `${where}: every id once`);
-    for (const id of ids) ok(/^(?:r-[a-z0-9-]+|group-[a-z_]+|[a-z]+(?:-[a-z]+)*-heading|counts|levels|datasets|register-files|cite|entity-content)$/.test(id), `${where}: the anchor "${id}" is opaque`);
-    for (const [, raw] of body.matchAll(/href="([^"]+)"/g)) {
+    for (const id of ids) ok(/^(?:r-[a-z0-9-]+|group-[a-z_]+|[a-z]+(?:-[a-z]+)*-heading|counts|levels|datasets|register-files|register-article|cite|entity-content)$/.test(id), `${where}: the anchor "${id}" is opaque`);
+    // The article line (S7): its own address, and only there.
+    const articleAt = main.indexOf('<p class="citation-note" id="register-article">');
+    const article = articleAt >= 0 ? main.slice(articleAt, spanEnd(main, articleAt)) : '';
+    for (const [, raw] of article.matchAll(/href="([^"]+)"/g)) ok(ARTICLE_URLS.has(decode(raw)), `${where}: #register-article links ${decode(raw)}, not the article site.ts lists`);
+    for (const [, raw] of body.replace(article || '\u0000', ' ').matchAll(/href="([^"]+)"/g)) {
       const href = decode(raw);
       if (/^https?:/.test(href)) {
         const u = new URL(href);
@@ -413,17 +436,39 @@ export function checkOpenRegister(distDir) {
     const moved = JSON.parse(read(`data/${f}`)).entries.filter(p => byId.has(p.id) && rest(byId.get(p.id)) === rest(p) && byId.get(p.id).checked !== p.checked);
     ok(moved.length === 0, `${FILE}: ${moved.length} rows that ${f} holds unchanged carry a later checked date (${moved.slice(0, 3).map(p => p.id).join(', ')})`);
   }
+  // The 20261106 round's rows. Their freeze-time facts (terms, case links) are the frozen file's; a provisional file's
+  // placeholders carry the census's.
+  if (R.release_id >= 'open-register-update-20261106') {
+    for (const [id, [status, link, key, terms]] of Object.entries(ROUND_1106)) {
+      const e = byId.get(id);
+      ok(e && e.group === 'site' && e.level === 4 && e.status === status && !e.findings.some(f => f.code === 'hold'), `${id}: this site's row at step 4, ${status}, no hold`);
+      ok(!e.gaps.some(g => g.item === 'chance_stated'), `${id}: its chance level is stated`);
+      if (!provisional) {
+        ok(e.links[key] === link, `${id}: links ${link}`);
+        if (terms) ok(JSON.stringify(e.terms_as_stated) === JSON.stringify(terms), `${id}: terms as stated ${terms.value}`);
+        for (const lang of ['en', 'zh']) {
+          const pfx = lang === 'zh' ? '/zh' : '';
+          const tr = mains[lang].slice(mains[lang].indexOf(`<tr id="${id}"`), spanEnd(mains[lang], mains[lang].indexOf(`<tr id="${id}"`)));
+          ok(tr.includes(`href="${pfx}${link}"`), `${pfx}/${PATH}#${id}: links ${link}`);
+        }
+      }
+    }
+    // The core datasets the further checkpoints' pretraining lists name (foundation-checkpoints-update.json).
+    for (const id of ['r-site-ds003810', 'r-site-ds005342', 'r-site-eegmat', 'r-site-ds006593', 'r-site-tmnred'])
+      ok(byId.get(id)?.findings.some(f => f.code === 'named_in_corpus' && f.params.models.some(m => /^LaBraM at Scale /.test(m))), `${id}: named in LaBraM at Scale's pretraining lists`);
+  }
   if (Object.keys(ROUND).some(id => byId.has(id))) {
     for (const [id, [moabb, loader, status, caseLink, page]] of Object.entries(ROUND)) {
       const e = byId.get(id);
       ok(e && e.group === 'site' && e.level === 4 && e.status === status, `${id}: this site's row at step 4, ${status}`);
       ok(!byId.has(moabb) && e.aliases.some(a => a.kind === 'moabb_loader' && a.value === loader) && e.source_groups.includes('moabb'),
         `${id}: ${moabb} folded in, ${loader} among its names`);
-      ok(e.links.case === caseLink && (e.links.page ?? null) === page, `${id}: its case ${caseLink}${page ? ` and its page ${page}` : ''}`);
+      // Its case and page links are freeze-time facts (a provisional file's placeholders carry the census's).
+      if (!provisional) ok(e.links.case === caseLink && (e.links.page ?? null) === page, `${id}: its case ${caseLink}${page ? ` and its page ${page}` : ''}`);
       for (const lang of ['en', 'zh']) {
         const pfx = lang === 'zh' ? '/zh' : '';
         const tr = mains[lang].slice(mains[lang].indexOf(`<tr id="${id}"`), spanEnd(mains[lang], mains[lang].indexOf(`<tr id="${id}"`)));
-        ok(tr.includes(`href="${pfx}${caseLink}"`) && (!page || tr.includes(`href="${pfx}${page}"`)), `${pfx}/${PATH}#${id}: links its case${page ? ' and its page' : ''}`);
+        if (!provisional) ok(tr.includes(`href="${pfx}${caseLink}"`) && (!page || tr.includes(`href="${pfx}${page}"`)), `${pfx}/${PATH}#${id}: links its case${page ? ' and its page' : ''}`);
         if (status === 'score_held') ok(figAttrs(tr).length === 0, `${pfx}/${PATH}#${id}: no figure in a row whose scores are held`);
         ok(!/13627307/.test(tr), `${pfx}/${PATH}#${id}: no Zenodo record that does not resolve`);
       }

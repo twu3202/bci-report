@@ -1,0 +1,29 @@
+---
+/**
+ * `<section id="sources-signal-jepa-eegsimpleconv">` on /data-use/ (English only), mounted only while the export is served
+ * (areas/beside.md 4.8): the two protocols' released records reused unchanged, the models' licences part by part, Lee2019's
+ * terms not checked, nothing redistributed, the correction to the released directory notes, what is not published and
+ * the release. No figure prints here.
+ */
+import { SJESC_ANCHOR, sjescCorrection, sjescModels, sjescNotPublished, sjescRecord, sjescRelease, sjescReleased, sjescTerms } from '../../data/signal-jepa-eegsimpleconv';
+import { sjescPayload } from '../../data/release-switches';
+
+const on = sjescReleased && sjescModels && sjescRecord && sjescRelease && sjescCorrection && sjescTerms;
+const R = sjescPayload?.rights;
+if (on) {
+  const { sj, esc } = sjescModels!;
+  if (sj.weights_distributed !== false || esc.weights_distributed !== false || sj.weights_licence !== 'MIT' || sj.code_licence !== 'BSD-3-Clause' || esc.code_licence !== 'BSD-3-Clause'
+      || R.signal_jepa.weights_distributed !== false || R.eegsimpleconv.weights_distributed !== false || R.signal_jepa.pretraining_data_terms !== 'not checked')
+    throw new Error('data-use/Sjesc: the terms are not as released (no weights distributed, MIT weights, BSD-3-Clause code, Lee2019 terms not checked)');
+}
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const listed = (xs: string[]) => xs.map(x => /^(?:EEGSimpleConv|Signal-JEPA)\b/.test(x) ? x.replace(/\.$/, '') : lowerFirst(x.replace(/\.$/, ''))).join('; ');
+const parts: [string, string, string][] = on ? [
+  ['Signal-JEPA weights', `${R.signal_jepa.weights}, as ${R.signal_jepa.weights_basis} states`, 'Not redistributed'],
+  ['Signal-JEPA code', `${R.signal_jepa.code} (${R.signal_jepa.code_basis})`, 'Not redistributed'],
+  ['Signal-JEPA pretraining data', `${R.signal_jepa.pretraining_data}, as its model card names it; its terms were not checked`, 'Not used here'],
+  ['EEGSimpleConv code', `${R.eegsimpleconv.code} (${R.eegsimpleconv.code_basis}); the separate author repository’s licence is ${R.eegsimpleconv.author_repository_licence}`, 'Not redistributed'],
+  ['EEGSimpleConv weights', R.eegsimpleconv.weights, 'None shared'],
+] : [];
+---
+{on && <section id="sources-signal-jepa-eegsimpleconv" class="data-use-source"><h2>Signal-JEPA and EEGSimpleConv beside the matrix</h2><p>Signal-JEPA, kept frozen and read by a ridge head fitted on the training people, and EEGSimpleConv, trained from scratch with the mean of three seeds published, as aggregate scores beside the core matrix on the <a href={`/protocols/mi-rest/#${SJESC_ANCHOR}`}>motor imagery &amp; rest</a> and <a href={`/protocols/arithmetic-rest/#${SJESC_ANCHOR}`}>arithmetic &amp; rest</a> protocol pages, each compared with EEGNet on the same people. No new dataset: each protocol’s released record is reused unchanged, in the table below. {sjescRecord!.rights} {sjescCorrection!.text} The released file keeps its bytes, and the correction is listed on <a href="/releases/#corrections">the releases page</a>. Not published: {listed(sjescNotPublished)}. Release <a href={`/releases/#${sjescRelease!.id}`}><code>{sjescRelease!.id}</code></a>.</p><div class="scroll" tabindex="0" role="region" aria-label="Signal-JEPA and EEGSimpleConv, source terms, scrolls horizontally"><table data-sjesc-source="true"><thead><tr><th>Dataset or part</th><th>Terms</th><th>Here</th></tr></thead><tbody>{R.data.map((d: any) => <tr data-sjesc-dataset={d.protocol}><td><a href={d.source} target="_blank" rel="noreferrer">{d.dataset} ↗</a><small>{d.attribution}</small></td><td><a href={d.license_url} target="_blank" rel="noreferrer">{d.license} ↗</a></td><td>Aggregate scores; released record reused</td></tr>)}{parts.map(([part, terms, here]) => <tr data-sjesc-part={part}><td>{part}</td><td>{terms}</td><td>{here}</td></tr>)}</tbody></table></div></section>}

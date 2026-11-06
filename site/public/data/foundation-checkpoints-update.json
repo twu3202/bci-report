@@ -1,0 +1,2824 @@
+{
+ "schema_version": "bci-report-foundation-checkpoints-update-v1",
+ "release_id": "foundation-checkpoints-update-20261106",
+ "generated_at": "2026-11-06",
+ "status": "reviewed aggregate",
+ "title": "LaBraM at Scale and REVE Small as frozen probes on the core protocols",
+ "placement": {
+  "topic": "/topics/does-pretraining-help/",
+  "topic_anchor": "more-checkpoints",
+  "step_anchor": "fc-quark-g-step",
+  "protocol_anchor": "more-checkpoints",
+  "protocol_pages": [
+   "/protocols/mi-rest/",
+   "/protocols/idle/",
+   "/protocols/beta-8ch/",
+   "/protocols/beta-4ch/",
+   "/protocols/arithmetic-rest/",
+   "/protocols/p300-target/",
+   "/protocols/semantic-target/",
+   "/protocols/sleep-scalp/"
+  ],
+  "methods": [
+   {
+    "page": "/methods/labram/",
+    "anchor": "labram-at-scale"
+   },
+   {
+    "page": "/methods/reve/",
+    "anchor": "reve-small"
+   }
+  ],
+  "data_use": {
+   "page": "/data-use/",
+   "anchor": "sources-foundation-checkpoints"
+  },
+  "matrix": false,
+  "leaderboard": false
+ },
+ "metric_units": "balanced accuracy and macro F1 are equal-person means of per-person values, proportions in [0, 1]; each percent block gives the same figures × 100, rounded to 12 decimals; paired differences and their intervals are proportions, printed in percentage points; idle trial counts are whole trials out of 60; the mean window AUROC is a proportion",
+ "design": {
+  "frozen_probe": "The published 250 Hz microvolt windows, resampled from 250 to 200 Hz (resample_poly 4, 5); 1 s and 2 s windows are one or two patches; sleep is the mean of the pooled features of 15 two-second segments; recorded channels only, with no padding or interpolation.",
+  "head": "Ridge, α = 100 (Cholesky), on train-fold-standardised features, class-balanced except on BETA; idle: a per-person logistic head with a calibration-only threshold and a trigger after two consecutive decisions.",
+  "folds": "Participant-held-out: 5 folds, 7 on BETA.",
+  "intervals": "Cells: a descriptive participant bootstrap of the equal-person mean, 10,000 draws. Paired differences: a paired participant bootstrap, 10,000 draws, one draw matrix per dataset, with BETA's two montages resampled jointly.",
+  "determinism": "Extraction and heads are deterministic: each cell has one value.",
+  "backend": "The cells of Quark-B, Quark-L, Quark-H, Atom-L, Molecule-L and REVE Small ran on Local Ubuntu / CPU with 4 threads; Quark-G and the Quark-H baseline of its step ran on Local Ubuntu / CUDA."
+ },
+ "protocols": [
+  {
+   "id": "mi-rest",
+   "title": "Motor imagery & rest",
+   "dataset": "ds003810",
+   "type": "accuracy",
+   "people": 10,
+   "windows": 1200,
+   "chance_level": 0.5
+  },
+  {
+   "id": "idle",
+   "title": "Idle & command",
+   "dataset": "ds005342",
+   "type": "tradeoff",
+   "people": 4,
+   "windows": 1440
+  },
+  {
+   "id": "beta-8ch",
+   "title": "SSVEP · 8 channels",
+   "dataset": "BETA",
+   "type": "accuracy",
+   "people": 70,
+   "windows": 11200,
+   "chance_level": 0.025
+  },
+  {
+   "id": "beta-4ch",
+   "title": "SSVEP · 4 channels",
+   "dataset": "BETA",
+   "type": "accuracy",
+   "people": 70,
+   "windows": 11200,
+   "chance_level": 0.025
+  },
+  {
+   "id": "arithmetic-rest",
+   "title": "Arithmetic & rest",
+   "dataset": "EEGMAT",
+   "type": "accuracy",
+   "people": 36,
+   "windows": 2160,
+   "chance_level": 0.5
+  },
+  {
+   "id": "p300-target",
+   "title": "P300 target ERP",
+   "dataset": "ds006593",
+   "type": "accuracy",
+   "people": 21,
+   "windows": 2520,
+   "chance_level": 0.5
+  },
+  {
+   "id": "semantic-target",
+   "title": "Semantic target ERP",
+   "dataset": "ds005383",
+   "type": "accuracy",
+   "people": 30,
+   "windows": 3600,
+   "chance_level": 0.5
+  },
+  {
+   "id": "sleep-scalp",
+   "title": "Sleep staging",
+   "dataset": "EESM19",
+   "type": "accuracy",
+   "people": 20,
+   "windows": 3000,
+   "chance_level": 0.2
+  }
+ ],
+ "models": [
+  {
+   "id": "quark-base",
+   "name": "LaBraM at Scale Quark-B",
+   "family": "labram-at-scale",
+   "collection": "quark",
+   "size": "B",
+   "role": "ladder",
+   "encoder_parameters": 5819936,
+   "pooled_width": 200,
+   "backend": "Local Ubuntu / CPU",
+   "checkpoint": {
+    "repository": "Pan-Junyu/LaBraM-at-Scale",
+    "revision": "a0b0ce27",
+    "file": "quark/quark-base.safetensors",
+    "sha256": "3ffd4ca8fc7acf63dd89a8fc4be8c5d79666818e62bc61b10693767f0925648e"
+   },
+   "code": {
+    "repository": "AlbertMentat/LaBraM-at-Scale",
+    "revision": "faa387d9",
+    "file_sha256": "ff99c31afa9dceb1923f796e349ea9e132d633b8816c251a6e50be00e3306c8d"
+   },
+   "input_normalisation": "divided by 100",
+   "pooling": "the mean of the patch tokens after the pretrained final LayerNorm",
+   "weights_licence": "MIT",
+   "code_licence": "MIT",
+   "paper": "https://arxiv.org/abs/2611.03165",
+   "cite_also": [
+    "https://arxiv.org/abs/2405.18765"
+   ]
+  },
+  {
+   "id": "quark-large",
+   "name": "LaBraM at Scale Quark-L",
+   "family": "labram-at-scale",
+   "collection": "quark",
+   "size": "L",
+   "role": "ladder",
+   "encoder_parameters": 46258720,
+   "pooled_width": 400,
+   "backend": "Local Ubuntu / CPU",
+   "checkpoint": {
+    "repository": "Pan-Junyu/LaBraM-at-Scale",
+    "revision": "a0b0ce27",
+    "file": "quark/quark-large.safetensors",
+    "sha256": "8729eea4bb16567b11ce1d86d9e23b485324f4b5e8ad1122964003f7c89cd339"
+   },
+   "code": {
+    "repository": "AlbertMentat/LaBraM-at-Scale",
+    "revision": "faa387d9",
+    "file_sha256": "ff99c31afa9dceb1923f796e349ea9e132d633b8816c251a6e50be00e3306c8d"
+   },
+   "input_normalisation": "divided by 100",
+   "pooling": "the mean of the patch tokens after the pretrained final LayerNorm",
+   "weights_licence": "MIT",
+   "code_licence": "MIT",
+   "paper": "https://arxiv.org/abs/2611.03165",
+   "cite_also": [
+    "https://arxiv.org/abs/2405.18765"
+   ]
+  },
+  {
+   "id": "quark-huge",
+   "name": "LaBraM at Scale Quark-H",
+   "family": "labram-at-scale",
+   "collection": "quark",
+   "size": "H",
+   "role": "ladder",
+   "encoder_parameters": 369235712,
+   "pooled_width": 800,
+   "backend": "Local Ubuntu / CPU",
+   "checkpoint": {
+    "repository": "Pan-Junyu/LaBraM-at-Scale",
+    "revision": "a0b0ce27",
+    "file": "quark/quark-huge.safetensors",
+    "sha256": "246b875445b156d54e6ebb0b97f90dbd6890e848e8255290e7d9c7c48a2728c5"
+   },
+   "code": {
+    "repository": "AlbertMentat/LaBraM-at-Scale",
+    "revision": "faa387d9",
+    "file_sha256": "ff99c31afa9dceb1923f796e349ea9e132d633b8816c251a6e50be00e3306c8d"
+   },
+   "input_normalisation": "divided by 100",
+   "pooling": "the mean of the patch tokens after the pretrained final LayerNorm",
+   "weights_licence": "MIT",
+   "code_licence": "MIT",
+   "paper": "https://arxiv.org/abs/2611.03165",
+   "cite_also": [
+    "https://arxiv.org/abs/2405.18765"
+   ]
+  },
+  {
+   "id": "atom-large",
+   "name": "LaBraM at Scale Atom-L",
+   "family": "labram-at-scale",
+   "collection": "atom",
+   "size": "L",
+   "role": "exposed-flagged",
+   "encoder_parameters": 46258720,
+   "pooled_width": 400,
+   "backend": "Local Ubuntu / CPU",
+   "checkpoint": {
+    "repository": "Pan-Junyu/LaBraM-at-Scale",
+    "revision": "a0b0ce27",
+    "file": "atom/atom-large.safetensors",
+    "sha256": "a28e97f7bd73bd7ff55f3b5d680f48807c335cf3134d1281228a061056aaf52b"
+   },
+   "code": {
+    "repository": "AlbertMentat/LaBraM-at-Scale",
+    "revision": "faa387d9",
+    "file_sha256": "ff99c31afa9dceb1923f796e349ea9e132d633b8816c251a6e50be00e3306c8d"
+   },
+   "input_normalisation": "divided by 100",
+   "pooling": "the mean of the patch tokens after the pretrained final LayerNorm",
+   "weights_licence": "MIT",
+   "code_licence": "MIT",
+   "paper": "https://arxiv.org/abs/2611.03165",
+   "cite_also": [
+    "https://arxiv.org/abs/2405.18765"
+   ]
+  },
+  {
+   "id": "molecule-large",
+   "name": "LaBraM at Scale Molecule-L",
+   "family": "labram-at-scale",
+   "collection": "molecule",
+   "size": "L",
+   "role": "exposed-flagged",
+   "encoder_parameters": 46258720,
+   "pooled_width": 400,
+   "backend": "Local Ubuntu / CPU",
+   "checkpoint": {
+    "repository": "Pan-Junyu/LaBraM-at-Scale",
+    "revision": "a0b0ce27",
+    "file": "molecule/molecule-large.safetensors",
+    "sha256": "aa590160283a5ba5a081ee89f1535f1ade584ffc27455d409ab277be3b4ac8d0"
+   },
+   "code": {
+    "repository": "AlbertMentat/LaBraM-at-Scale",
+    "revision": "faa387d9",
+    "file_sha256": "ff99c31afa9dceb1923f796e349ea9e132d633b8816c251a6e50be00e3306c8d"
+   },
+   "input_normalisation": "a per-channel z-score over each segment, clipped at ±15",
+   "pooling": "the mean of the patch tokens after the pretrained final LayerNorm",
+   "weights_licence": "MIT",
+   "code_licence": "MIT",
+   "paper": "https://arxiv.org/abs/2611.03165",
+   "cite_also": [
+    "https://arxiv.org/abs/2405.18765"
+   ]
+  },
+  {
+   "id": "reve-small",
+   "name": "REVE Small",
+   "family": "reve",
+   "collection": null,
+   "size": null,
+   "role": "early-checkpoint",
+   "label": "early checkpoint (epoch 15 of 200)",
+   "encoder_parameters": 12667904,
+   "pooled_width": 512,
+   "backend": "Local Ubuntu / CPU",
+   "checkpoint": {
+    "repository": "brain-bzh/reve-small",
+    "revision": "3565bdcb",
+    "file": "model.safetensors",
+    "sha256": "e573ec80cc21f351e60d899920d112e1550c01930eb6b958d6bc7ff1d0ef2b7a"
+   },
+   "positions": "brain-bzh/reve-positions @ befa5b57",
+   "input_normalisation": "each segment's per-channel mean removed, then divided by 100",
+   "pooling": "attention pooling with the pretrained query token",
+   "weights_licence": "REVE Responsible Use License v1.0",
+   "code_licence": null,
+   "paper": "https://arxiv.org/abs/2510.21585",
+   "cite_also": []
+  }
+ ],
+ "cells": [
+  {
+   "model": "quark-base",
+   "protocol": "mi-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 10,
+   "windows": 1200,
+   "feature_width": 200,
+   "balanced_accuracy": 0.6191666666666666,
+   "interval_95": [
+    0.5908333333333334,
+    0.6441666666666668
+   ],
+   "macro_f1": 0.612085109004337,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 61.916666666667,
+    "interval_95": [
+     59.083333333333,
+     64.416666666667
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "idle",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 4,
+   "feature_width": 200,
+   "idle_false_trigger_trials": 4,
+   "idle_trials": 60,
+   "mi_detected_trials": 15,
+   "mi_trials": 60,
+   "mean_window_balanced_accuracy": 0.6083333333333334,
+   "mean_window_auroc": 0.7243209876543208,
+   "percent": {
+    "mean_window_balanced_accuracy": 60.833333333333
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "beta-8ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 200,
+   "balanced_accuracy": 0.2744642857142857,
+   "interval_95": [
+    0.23616071428571428,
+    0.31464285714285717
+   ],
+   "macro_f1": 0.2552725076742389,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 27.446428571429,
+    "interval_95": [
+     23.616071428571,
+     31.464285714286
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "beta-4ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 200,
+   "balanced_accuracy": 0.2783928571428572,
+   "interval_95": [
+    0.239640625,
+    0.31892857142857145
+   ],
+   "macro_f1": 0.260917631225103,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 27.839285714286,
+    "interval_95": [
+     23.9640625,
+     31.892857142857
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "arithmetic-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 36,
+   "windows": 2160,
+   "feature_width": 200,
+   "balanced_accuracy": 0.6597222222222221,
+   "interval_95": [
+    0.6199074074074074,
+    0.700462962962963
+   ],
+   "macro_f1": 0.6352464578815753,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 65.972222222222,
+    "interval_95": [
+     61.990740740741,
+     70.046296296296
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "p300-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 21,
+   "windows": 2520,
+   "feature_width": 200,
+   "balanced_accuracy": 0.49563492063492054,
+   "interval_95": [
+    0.4853174603174603,
+    0.5055555555555555
+   ],
+   "macro_f1": 0.4446592392499073,
+   "chance_level": 0.5,
+   "interval_includes_chance": true,
+   "percent": {
+    "balanced_accuracy": 49.563492063492,
+    "interval_95": [
+     48.531746031746,
+     50.555555555556
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "semantic-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 30,
+   "windows": 3600,
+   "feature_width": 200,
+   "balanced_accuracy": 0.5544444444444443,
+   "interval_95": [
+    0.5313888888888889,
+    0.5780555555555558
+   ],
+   "macro_f1": 0.5431643546691772,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 55.444444444444,
+    "interval_95": [
+     53.138888888889,
+     57.805555555556
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-base",
+   "protocol": "sleep-scalp",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 20,
+   "windows": 3000,
+   "feature_width": 200,
+   "balanced_accuracy": 0.7213333333333333,
+   "interval_95": [
+    0.7026666666666666,
+    0.7403333333333333
+   ],
+   "macro_f1": 0.7005152528864655,
+   "chance_level": 0.2,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 72.133333333333,
+    "interval_95": [
+     70.266666666667,
+     74.033333333333
+    ],
+    "chance_level": 20.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "mi-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 10,
+   "windows": 1200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5958333333333333,
+   "interval_95": [
+    0.5633333333333332,
+    0.6291666666666667
+   ],
+   "macro_f1": 0.5777258781229404,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 59.583333333333,
+    "interval_95": [
+     56.333333333333,
+     62.916666666667
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "idle",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 4,
+   "feature_width": 400,
+   "idle_false_trigger_trials": 2,
+   "idle_trials": 60,
+   "mi_detected_trials": 13,
+   "mi_trials": 60,
+   "mean_window_balanced_accuracy": 0.6111111111111112,
+   "mean_window_auroc": 0.6546913580246914,
+   "percent": {
+    "mean_window_balanced_accuracy": 61.111111111111
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "beta-8ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.27053571428571427,
+   "interval_95": [
+    0.23267857142857146,
+    0.30991294642857153
+   ],
+   "macro_f1": 0.24892603497051102,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 27.053571428571,
+    "interval_95": [
+     23.267857142857,
+     30.991294642857
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "beta-4ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.2798214285714286,
+   "interval_95": [
+    0.23991071428571428,
+    0.32241071428571433
+   ],
+   "macro_f1": 0.25944486787214693,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 27.982142857143,
+    "interval_95": [
+     23.991071428571,
+     32.241071428571
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "arithmetic-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 36,
+   "windows": 2160,
+   "feature_width": 400,
+   "balanced_accuracy": 0.638425925925926,
+   "interval_95": [
+    0.5981481481481481,
+    0.6777777777777777
+   ],
+   "macro_f1": 0.6191479161345442,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 63.842592592593,
+    "interval_95": [
+     59.814814814815,
+     67.777777777778
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "p300-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 21,
+   "windows": 2520,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5099206349206349,
+   "interval_95": [
+    0.49404761904761896,
+    0.5257936507936508
+   ],
+   "macro_f1": 0.4632828011825621,
+   "chance_level": 0.5,
+   "interval_includes_chance": true,
+   "percent": {
+    "balanced_accuracy": 50.992063492063,
+    "interval_95": [
+     49.404761904762,
+     52.579365079365
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "semantic-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 30,
+   "windows": 3600,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5480555555555555,
+   "interval_95": [
+    0.5302777777777777,
+    0.5661111111111111
+   ],
+   "macro_f1": 0.5427323433202283,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 54.805555555556,
+    "interval_95": [
+     53.027777777778,
+     56.611111111111
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-large",
+   "protocol": "sleep-scalp",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 20,
+   "windows": 3000,
+   "feature_width": 400,
+   "balanced_accuracy": 0.7033333333333334,
+   "interval_95": [
+    0.6796666666666666,
+    0.7253333333333334
+   ],
+   "macro_f1": 0.6856741502721061,
+   "chance_level": 0.2,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 70.333333333333,
+    "interval_95": [
+     67.966666666667,
+     72.533333333333
+    ],
+    "chance_level": 20.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "mi-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 10,
+   "windows": 1200,
+   "feature_width": 800,
+   "balanced_accuracy": 0.6016666666666667,
+   "interval_95": [
+    0.5741666666666667,
+    0.6291666666666667
+   ],
+   "macro_f1": 0.5962637228338199,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 60.166666666667,
+    "interval_95": [
+     57.416666666667,
+     62.916666666667
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "idle",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 4,
+   "feature_width": 800,
+   "idle_false_trigger_trials": 2,
+   "idle_trials": 60,
+   "mi_detected_trials": 15,
+   "mi_trials": 60,
+   "mean_window_balanced_accuracy": 0.6277777777777778,
+   "mean_window_auroc": 0.7455555555555555,
+   "percent": {
+    "mean_window_balanced_accuracy": 62.777777777778
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "beta-8ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 800,
+   "balanced_accuracy": 0.23669642857142859,
+   "interval_95": [
+    0.20241071428571428,
+    0.27285714285714285
+   ],
+   "macro_f1": 0.22049865559481877,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 23.669642857143,
+    "interval_95": [
+     20.241071428571,
+     27.285714285714
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "beta-4ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 800,
+   "balanced_accuracy": 0.26241071428571433,
+   "interval_95": [
+    0.22348214285714285,
+    0.3033035714285714
+   ],
+   "macro_f1": 0.244005291876814,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 26.241071428571,
+    "interval_95": [
+     22.348214285714,
+     30.330357142857
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "arithmetic-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 36,
+   "windows": 2160,
+   "feature_width": 800,
+   "balanced_accuracy": 0.6449074074074074,
+   "interval_95": [
+    0.6060185185185185,
+    0.6828703703703703
+   ],
+   "macro_f1": 0.6314526351167259,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 64.490740740741,
+    "interval_95": [
+     60.601851851852,
+     68.287037037037
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "p300-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 21,
+   "windows": 2520,
+   "feature_width": 800,
+   "balanced_accuracy": 0.5257936507936507,
+   "interval_95": [
+    0.5107142857142856,
+    0.5412698412698413
+   ],
+   "macro_f1": 0.500236545938546,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 52.579365079365,
+    "interval_95": [
+     51.071428571429,
+     54.126984126984
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "semantic-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 30,
+   "windows": 3600,
+   "feature_width": 800,
+   "balanced_accuracy": 0.5219444444444444,
+   "interval_95": [
+    0.5033333333333333,
+    0.5391666666666667
+   ],
+   "macro_f1": 0.516958261574848,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 52.194444444444,
+    "interval_95": [
+     50.333333333333,
+     53.916666666667
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "quark-huge",
+   "protocol": "sleep-scalp",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 20,
+   "windows": 3000,
+   "feature_width": 800,
+   "balanced_accuracy": 0.7286666666666667,
+   "interval_95": [
+    0.7146666666666668,
+    0.742
+   ],
+   "macro_f1": 0.7162352675259982,
+   "chance_level": 0.2,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 72.866666666667,
+    "interval_95": [
+     71.466666666667,
+     74.2
+    ],
+    "chance_level": 20.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "mi-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 10,
+   "windows": 1200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5691666666666666,
+   "interval_95": [
+    0.5333333333333333,
+    0.61
+   ],
+   "macro_f1": 0.5390954071313497,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 56.916666666667,
+    "interval_95": [
+     53.333333333333,
+     61.0
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds003810"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "idle",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 4,
+   "feature_width": 400,
+   "idle_false_trigger_trials": 2,
+   "idle_trials": 60,
+   "mi_detected_trials": 20,
+   "mi_trials": 60,
+   "mean_window_balanced_accuracy": 0.6611111111111112,
+   "mean_window_auroc": 0.721358024691358,
+   "percent": {
+    "mean_window_balanced_accuracy": 66.111111111111
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds005342"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "beta-8ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.25821428571428573,
+   "interval_95": [
+    0.22392857142857142,
+    0.29375000000000007
+   ],
+   "macro_f1": 0.229239728266284,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 25.821428571429,
+    "interval_95": [
+     22.392857142857,
+     29.375
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "beta-4ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.27964285714285725,
+   "interval_95": [
+    0.24276785714285717,
+    0.31830357142857146
+   ],
+   "macro_f1": 0.25126662564755947,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 27.964285714286,
+    "interval_95": [
+     24.276785714286,
+     31.830357142857
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "arithmetic-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 36,
+   "windows": 2160,
+   "feature_width": 400,
+   "balanced_accuracy": 0.675,
+   "interval_95": [
+    0.6370370370370371,
+    0.7134259259259259
+   ],
+   "macro_f1": 0.6551944569837826,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 67.5,
+    "interval_95": [
+     63.703703703704,
+     71.342592592593
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes EEGMAT"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "p300-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 21,
+   "windows": 2520,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5321428571428571,
+   "interval_95": [
+    0.515079365079365,
+    0.5488095238095239
+   ],
+   "macro_f1": 0.5201410218590811,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 53.214285714286,
+    "interval_95": [
+     51.507936507937,
+     54.880952380952
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds006593"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "semantic-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 30,
+   "windows": 3600,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5275000000000001,
+   "interval_95": [
+    0.5125000000000001,
+    0.5430555555555555
+   ],
+   "macro_f1": 0.5168813508479023,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 52.75,
+    "interval_95": [
+     51.25,
+     54.305555555556
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds005383"
+   }
+  },
+  {
+   "model": "atom-large",
+   "protocol": "sleep-scalp",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 20,
+   "windows": 3000,
+   "feature_width": 400,
+   "balanced_accuracy": 0.7266666666666667,
+   "interval_95": [
+    0.7063333333333334,
+    0.744
+   ],
+   "macro_f1": 0.7101489868447124,
+   "chance_level": 0.2,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 72.666666666667,
+    "interval_95": [
+     70.633333333333,
+     74.4
+    ],
+    "chance_level": 20.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Atom collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "mi-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 10,
+   "windows": 1200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5958333333333333,
+   "interval_95": [
+    0.5716666666666667,
+    0.6141666666666667
+   ],
+   "macro_f1": 0.5772717165469166,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 59.583333333333,
+    "interval_95": [
+     57.166666666667,
+     61.416666666667
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds003810"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "idle",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 4,
+   "feature_width": 400,
+   "idle_false_trigger_trials": 1,
+   "idle_trials": 60,
+   "mi_detected_trials": 10,
+   "mi_trials": 60,
+   "mean_window_balanced_accuracy": 0.6055555555555556,
+   "mean_window_auroc": 0.7232098765432099,
+   "percent": {
+    "mean_window_balanced_accuracy": 60.555555555556
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds005342"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "beta-8ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.2660714285714286,
+   "interval_95": [
+    0.22910714285714287,
+    0.3048214285714286
+   ],
+   "macro_f1": 0.24144609503460535,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 26.607142857143,
+    "interval_95": [
+     22.910714285714,
+     30.482142857143
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "beta-4ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 400,
+   "balanced_accuracy": 0.289375,
+   "interval_95": [
+    0.25053348214285703,
+    0.3301785714285714
+   ],
+   "macro_f1": 0.2649997178955647,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 28.9375,
+    "interval_95": [
+     25.053348214286,
+     33.017857142857
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "arithmetic-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 36,
+   "windows": 2160,
+   "feature_width": 400,
+   "balanced_accuracy": 0.6388888888888888,
+   "interval_95": [
+    0.598611111111111,
+    0.6801041666666666
+   ],
+   "macro_f1": 0.6119597426153551,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 63.888888888889,
+    "interval_95": [
+     59.861111111111,
+     68.010416666667
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes EEGMAT"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "p300-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 21,
+   "windows": 2520,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5138888888888888,
+   "interval_95": [
+    0.4920634920634921,
+    0.534920634920635
+   ],
+   "macro_f1": 0.5092127180128401,
+   "chance_level": 0.5,
+   "interval_includes_chance": true,
+   "percent": {
+    "balanced_accuracy": 51.388888888889,
+    "interval_95": [
+     49.206349206349,
+     53.492063492064
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds006593"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "semantic-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 30,
+   "windows": 3600,
+   "feature_width": 400,
+   "balanced_accuracy": 0.5469444444444443,
+   "interval_95": [
+    0.5288888888888889,
+    0.565
+   ],
+   "macro_f1": 0.5424540248936994,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 54.694444444444,
+    "interval_95": [
+     52.888888888889,
+     56.5
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "exposed",
+    "flag": "its pretraining corpus includes this protocol's dataset",
+    "statement": "the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9) includes ds005383"
+   }
+  },
+  {
+   "model": "molecule-large",
+   "protocol": "sleep-scalp",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 20,
+   "windows": 3000,
+   "feature_width": 400,
+   "balanced_accuracy": 0.7186666666666667,
+   "interval_95": [
+    0.7016666666666667,
+    0.7336666666666667
+   ],
+   "macro_f1": 0.6968166480810732,
+   "chance_level": 0.2,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 71.866666666667,
+    "interval_95": [
+     70.166666666667,
+     73.366666666667
+    ],
+    "chance_level": 20.0
+   },
+   "exposure": {
+    "status": "not_exposed",
+    "flag": null,
+    "statement": "outside the Molecule collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+   }
+  },
+  {
+   "model": "reve-small",
+   "protocol": "mi-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 10,
+   "windows": 1200,
+   "feature_width": 512,
+   "balanced_accuracy": 0.615,
+   "interval_95": [
+    0.5824999999999999,
+    0.6483333333333332
+   ],
+   "macro_f1": 0.5903419246214171,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 61.5,
+    "interval_95": [
+     58.25,
+     64.833333333333
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "idle",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 4,
+   "feature_width": 512,
+   "idle_false_trigger_trials": 1,
+   "idle_trials": 60,
+   "mi_detected_trials": 8,
+   "mi_trials": 60,
+   "mean_window_balanced_accuracy": 0.5444444444444445,
+   "mean_window_auroc": 0.6802469135802469,
+   "percent": {
+    "mean_window_balanced_accuracy": 54.444444444444
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "beta-8ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 512,
+   "balanced_accuracy": 0.3933928571428571,
+   "interval_95": [
+    0.35160714285714284,
+    0.43625
+   ],
+   "macro_f1": 0.371579535642008,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 39.339285714286,
+    "interval_95": [
+     35.160714285714,
+     43.625
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "beta-4ch",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 70,
+   "windows": 11200,
+   "feature_width": 512,
+   "balanced_accuracy": 0.35928571428571426,
+   "interval_95": [
+    0.3200892857142858,
+    0.3999107142857143
+   ],
+   "macro_f1": 0.33415513867783814,
+   "chance_level": 0.025,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 35.928571428571,
+    "interval_95": [
+     32.008928571429,
+     39.991071428571
+    ],
+    "chance_level": 2.5
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "arithmetic-rest",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 36,
+   "windows": 2160,
+   "feature_width": 512,
+   "balanced_accuracy": 0.6518518518518519,
+   "interval_95": [
+    0.6046296296296296,
+    0.6995486111111111
+   ],
+   "macro_f1": 0.6245933581854624,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 65.185185185185,
+    "interval_95": [
+     60.462962962963,
+     69.954861111111
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "p300-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 21,
+   "windows": 2520,
+   "feature_width": 512,
+   "balanced_accuracy": 0.5432539682539682,
+   "interval_95": [
+    0.528968253968254,
+    0.5587301587301587
+   ],
+   "macro_f1": 0.5338101360518948,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 54.325396825397,
+    "interval_95": [
+     52.896825396825,
+     55.873015873016
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "semantic-target",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 30,
+   "windows": 3600,
+   "feature_width": 512,
+   "balanced_accuracy": 0.5669444444444445,
+   "interval_95": [
+    0.5452777777777779,
+    0.5900069444444445
+   ],
+   "macro_f1": 0.5579486232337799,
+   "chance_level": 0.5,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 56.694444444444,
+    "interval_95": [
+     54.527777777778,
+     59.000694444444
+    ],
+    "chance_level": 50.0
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  },
+  {
+   "model": "reve-small",
+   "protocol": "sleep-scalp",
+   "status": "complete",
+   "backend": "Local Ubuntu / CPU",
+   "people": 20,
+   "windows": 3000,
+   "feature_width": 512,
+   "balanced_accuracy": 0.6453333333333333,
+   "interval_95": [
+    0.625,
+    0.6659999999999999
+   ],
+   "macro_f1": 0.6255499508451747,
+   "chance_level": 0.2,
+   "interval_includes_chance": false,
+   "percent": {
+    "balanced_accuracy": 64.533333333333,
+    "interval_95": [
+     62.5,
+     66.6
+    ],
+    "chance_level": 20.0
+   },
+   "exposure": {
+    "status": "not_exposed_inferred",
+    "flag": null,
+    "statement": "inferred from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets; the REVE Small card does not restate its corpus"
+   },
+   "label": "early checkpoint (epoch 15 of 200)"
+  }
+ ],
+ "ladder": {
+  "primary": [
+   {
+    "id": "C1-avg",
+    "a": "quark-large",
+    "b": "quark-base",
+    "label": "Quark-L minus Quark-B, dataset-weighted",
+    "weights": {
+     "mi-rest": 0.16666666666666666,
+     "beta-8ch": 0.08333333333333333,
+     "beta-4ch": 0.08333333333333333,
+     "arithmetic-rest": 0.16666666666666666,
+     "p300-target": 0.16666666666666666,
+     "semantic-target": 0.16666666666666666,
+     "sleep-scalp": 0.16666666666666666
+    },
+    "difference": -0.00933046737213405,
+    "interval_95": [
+     -0.017476172563932992,
+     -0.0009257743606702193
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C2-avg",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "label": "Quark-H minus Quark-L, dataset-weighted",
+    "weights": {
+     "mi-rest": 0.16666666666666666,
+     "beta-8ch": 0.08333333333333333,
+     "beta-4ch": 0.08333333333333333,
+     "arithmetic-rest": 0.16666666666666666,
+     "p300-target": 0.16666666666666666,
+     "semantic-target": 0.16666666666666666,
+     "sleep-scalp": 0.16666666666666666
+    },
+    "difference": 0.0002975088183421644,
+    "interval_95": [
+     -0.009034941302910035,
+     0.00918162615740742
+    ],
+    "excludes_zero": false
+   }
+  ],
+  "per_protocol": [
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "mi-rest",
+    "dataset": "ds003810",
+    "people": 10,
+    "difference": -0.023333333333333373,
+    "interval_95": [
+     -0.048333333333333374,
+     -0.002500000000000024
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "beta-8ch",
+    "dataset": "BETA",
+    "people": 70,
+    "difference": -0.003928571428571427,
+    "interval_95": [
+     -0.013482142857142856,
+     0.005803571428571427
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "beta-4ch",
+    "dataset": "BETA",
+    "people": 70,
+    "difference": 0.0014285714285714294,
+    "interval_95": [
+     -0.008660714285714285,
+     0.01169866071428569
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "arithmetic-rest",
+    "dataset": "EEGMAT",
+    "people": 36,
+    "difference": -0.0212962962962963,
+    "interval_95": [
+     -0.05046296296296296,
+     0.007870370370370364
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "p300-target",
+    "dataset": "ds006593",
+    "people": 21,
+    "difference": 0.014285714285714287,
+    "interval_95": [
+     -0.003174603174603187,
+     0.03293650793650794
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "semantic-target",
+    "dataset": "ds005383",
+    "people": 30,
+    "difference": -0.006388888888888913,
+    "interval_95": [
+     -0.028333333333333353,
+     0.016666666666666625
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C1",
+    "role": "secondary",
+    "a": "quark-large",
+    "b": "quark-base",
+    "protocol": "sleep-scalp",
+    "dataset": "EESM19",
+    "people": 20,
+    "difference": -0.018,
+    "interval_95": [
+     -0.03299999999999999,
+     -0.002666666666666684
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "mi-rest",
+    "dataset": "ds003810",
+    "people": 10,
+    "difference": 0.005833333333333357,
+    "interval_95": [
+     -0.030833333333333313,
+     0.03500000000000001
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "beta-8ch",
+    "dataset": "BETA",
+    "people": 70,
+    "difference": -0.033839285714285725,
+    "interval_95": [
+     -0.04366071428571429,
+     -0.024462053571428603
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "beta-4ch",
+    "dataset": "BETA",
+    "people": 70,
+    "difference": -0.017410714285714286,
+    "interval_95": [
+     -0.027410714285714285,
+     -0.007589285714285714
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "arithmetic-rest",
+    "dataset": "EEGMAT",
+    "people": 36,
+    "difference": 0.006481481481481491,
+    "interval_95": [
+     -0.01666666666666666,
+     0.028252314814814668
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "p300-target",
+    "dataset": "ds006593",
+    "people": 21,
+    "difference": 0.0158730158730159,
+    "interval_95": [
+     -0.003968253968253944,
+     0.034920634920634956
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "semantic-target",
+    "dataset": "ds005383",
+    "people": 30,
+    "difference": -0.026111111111111092,
+    "interval_95": [
+     -0.0511111111111111,
+     -0.0011111111111110998
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C2",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-large",
+    "protocol": "sleep-scalp",
+    "dataset": "EESM19",
+    "people": 20,
+    "difference": 0.025333333333333336,
+    "interval_95": [
+     0.009999999999999986,
+     0.04200833333333323
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "mi-rest",
+    "dataset": "ds003810",
+    "people": 10,
+    "difference": -0.017500000000000016,
+    "interval_95": [
+     -0.051666666666666694,
+     0.009999999999999976
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "beta-8ch",
+    "dataset": "BETA",
+    "people": 70,
+    "difference": -0.037767857142857145,
+    "interval_95": [
+     -0.04776785714285714,
+     -0.027857142857142865
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "beta-4ch",
+    "dataset": "BETA",
+    "people": 70,
+    "difference": -0.015982142857142854,
+    "interval_95": [
+     -0.025,
+     -0.006696428571428573
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "arithmetic-rest",
+    "dataset": "EEGMAT",
+    "people": 36,
+    "difference": -0.014814814814814805,
+    "interval_95": [
+     -0.043530092592592586,
+     0.012500000000000002
+    ],
+    "excludes_zero": false
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "p300-target",
+    "dataset": "ds006593",
+    "people": 21,
+    "difference": 0.03015873015873019,
+    "interval_95": [
+     0.013095238095238113,
+     0.04841269841269844
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "semantic-target",
+    "dataset": "ds005383",
+    "people": 30,
+    "difference": -0.0325,
+    "interval_95": [
+     -0.05527777777777779,
+     -0.009444444444444446
+    ],
+    "excludes_zero": true
+   },
+   {
+    "id": "C3",
+    "role": "secondary",
+    "a": "quark-huge",
+    "b": "quark-base",
+    "protocol": "sleep-scalp",
+    "dataset": "EESM19",
+    "people": 20,
+    "difference": 0.007333333333333336,
+    "interval_95": [
+     -0.009333333333333327,
+     0.025000000000000005
+    ],
+    "excludes_zero": false
+   }
+  ],
+  "multiplicity": {
+   "intervals": 14,
+   "expected_excluding_zero_by_chance": 0.7,
+   "note": "The near-zero average of Quark-H minus Quark-L is made of differences in both directions; the two BETA montages are the same people."
+  },
+  "reading": {
+   "holds": true,
+   "sentence": "Under this probe, among Quark-B, Quark-L and Quark-H, the larger released encoders did not reach a higher average balanced accuracy on these protocols."
+  },
+  "not_computed": [
+   {
+    "contrast": "exposure",
+    "reason": "Atom-L and Molecule-L differ from Quark in corpus size, composition and input normalisation, so their rows stand on their own."
+   },
+   {
+    "contrast": "REVE Small against REVE Base or Large",
+    "reason": "depth and training stage differ at once, so the REVE Small rows stand on their own."
+   },
+   {
+    "contrast": "an average of Quark-H minus Quark-B",
+    "reason": "the two prespecified averages are the Quark-L and Quark-H steps; the Quark-H minus Quark-B rows are per-protocol detail."
+   },
+   {
+    "contrast": "Quark-G against Quark-B or Quark-L, and sums of steps",
+    "reason": "each step is its own prespecified contrast between neighbouring sizes."
+   }
+  ]
+ },
+ "quark_giant": {
+  "model": {
+   "id": "quark-giant",
+   "name": "LaBraM at Scale Quark-G",
+   "collection": "quark",
+   "size": "G",
+   "role": "ladder",
+   "encoder_parameters": 1967592192,
+   "pooled_width": 1600,
+   "backend": "Local Ubuntu / CUDA",
+   "checkpoint": {
+    "repository": "Pan-Junyu/LaBraM-at-Scale",
+    "revision": "a0b0ce27",
+    "file": "quark/quark-giant.safetensors",
+    "sha256": "fe75959108ba07f0b435898dc43ceefca1de6b92b4f77c0486a6bec670ed835e",
+    "licence": "MIT"
+   },
+   "exposure": "not_exposed"
+  },
+  "cells": [
+   {
+    "model": "quark-giant",
+    "protocol": "mi-rest",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 10,
+    "windows": 1200,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.5866666666666667,
+    "interval_95": [
+     0.5725,
+     0.6008333333333333
+    ],
+    "macro_f1": 0.5790199917218537,
+    "chance_level": 0.5,
+    "interval_includes_chance": false,
+    "percent": {
+     "balanced_accuracy": 58.666666666667,
+     "interval_95": [
+      57.25,
+      60.083333333333
+     ],
+     "chance_level": 50.0
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "idle",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 4,
+    "feature_width": 1600,
+    "idle_false_trigger_trials": 2,
+    "idle_trials": 60,
+    "mi_detected_trials": 10,
+    "mi_trials": 60,
+    "mean_window_balanced_accuracy": 0.5722222222222222,
+    "mean_window_auroc": 0.7224691358024691,
+    "percent": {
+     "mean_window_balanced_accuracy": 57.222222222222
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "beta-8ch",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 70,
+    "windows": 11200,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.24982142857142847,
+    "interval_95": [
+     0.21330133928571426,
+     0.28812499999999996
+    ],
+    "macro_f1": 0.23440092970386536,
+    "chance_level": 0.025,
+    "interval_includes_chance": false,
+    "percent": {
+     "balanced_accuracy": 24.982142857143,
+     "interval_95": [
+      21.330133928571,
+      28.8125
+     ],
+     "chance_level": 2.5
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "beta-4ch",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 70,
+    "windows": 11200,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.2683928571428571,
+    "interval_95": [
+     0.22803571428571426,
+     0.3108928571428571
+    ],
+    "macro_f1": 0.2546118223330682,
+    "chance_level": 0.025,
+    "interval_includes_chance": false,
+    "percent": {
+     "balanced_accuracy": 26.839285714286,
+     "interval_95": [
+      22.803571428571,
+      31.089285714286
+     ],
+     "chance_level": 2.5
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "arithmetic-rest",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 36,
+    "windows": 2160,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.5935185185185184,
+    "interval_95": [
+     0.5689814814814814,
+     0.6171296296296297
+    ],
+    "macro_f1": 0.5856663163627962,
+    "chance_level": 0.5,
+    "interval_includes_chance": false,
+    "percent": {
+     "balanced_accuracy": 59.351851851852,
+     "interval_95": [
+      56.898148148148,
+      61.712962962963
+     ],
+     "chance_level": 50.0
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "p300-target",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 21,
+    "windows": 2520,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.5031746031746032,
+    "interval_95": [
+     0.4849206349206349,
+     0.5214285714285714
+    ],
+    "macro_f1": 0.4901806872283526,
+    "chance_level": 0.5,
+    "interval_includes_chance": true,
+    "percent": {
+     "balanced_accuracy": 50.31746031746,
+     "interval_95": [
+      48.492063492063,
+      52.142857142857
+     ],
+     "chance_level": 50.0
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "semantic-target",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 30,
+    "windows": 3600,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.5175,
+    "interval_95": [
+     0.5011111111111112,
+     0.5344444444444445
+    ],
+    "macro_f1": 0.5141988862322735,
+    "chance_level": 0.5,
+    "interval_includes_chance": false,
+    "percent": {
+     "balanced_accuracy": 51.75,
+     "interval_95": [
+      50.111111111111,
+      53.444444444444
+     ],
+     "chance_level": 50.0
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   },
+   {
+    "model": "quark-giant",
+    "protocol": "sleep-scalp",
+    "status": "complete",
+    "backend": "Local Ubuntu / CUDA",
+    "people": 20,
+    "windows": 3000,
+    "feature_width": 1600,
+    "balanced_accuracy": 0.6726666666666665,
+    "interval_95": [
+     0.6559999999999999,
+     0.6886666666666666
+    ],
+    "macro_f1": 0.6699806999197675,
+    "chance_level": 0.2,
+    "interval_includes_chance": false,
+    "percent": {
+     "balanced_accuracy": 67.266666666667,
+     "interval_95": [
+      65.6,
+      68.866666666667
+     ],
+     "chance_level": 20.0
+    },
+    "exposure": {
+     "status": "not_exposed",
+     "flag": null,
+     "statement": "outside the Quark collection's pretraining list (data_manifests/pretraining/datasets.csv at faa387d9)"
+    }
+   }
+  ],
+  "per_protocol": [
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "mi-rest",
+    "dataset": "ds003810",
+    "difference": -0.01499999999999998,
+    "interval_95": [
+     -0.03916666666666664,
+     0.015833333333333366
+    ],
+    "excludes_zero": false,
+    "cohort_size": 10
+   },
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "beta-8ch",
+    "dataset": "BETA",
+    "difference": 0.013125,
+    "interval_95": [
+     0.003392857142857141,
+     0.02348214285714285
+    ],
+    "excludes_zero": true,
+    "cohort_size": 70
+   },
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "beta-4ch",
+    "dataset": "BETA",
+    "difference": 0.006071428571428572,
+    "interval_95": [
+     -0.003752232142857143,
+     0.01571651785714283
+    ],
+    "excludes_zero": false,
+    "cohort_size": 70
+   },
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "arithmetic-rest",
+    "dataset": "EEGMAT",
+    "difference": -0.051388888888888914,
+    "interval_95": [
+     -0.08842592592592594,
+     -0.014351851851851866
+    ],
+    "excludes_zero": true,
+    "cohort_size": 36
+   },
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "p300-target",
+    "dataset": "ds006593",
+    "difference": -0.02261904761904764,
+    "interval_95": [
+     -0.046825396825396826,
+     0.0007936507936507802
+    ],
+    "excludes_zero": false,
+    "cohort_size": 21
+   },
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "semantic-target",
+    "dataset": "ds005383",
+    "difference": -0.004444444444444436,
+    "interval_95": [
+     -0.028611111111111094,
+     0.019444444444444445
+    ],
+    "excludes_zero": false,
+    "cohort_size": 30
+   },
+   {
+    "id": "C4",
+    "a": "quark-giant",
+    "b": "quark-huge",
+    "b_note": "re-run on the same GPU",
+    "protocol": "sleep-scalp",
+    "dataset": "EESM19",
+    "difference": -0.056000000000000015,
+    "interval_95": [
+     -0.06866666666666667,
+     -0.041999999999999996
+    ],
+    "excludes_zero": true,
+    "cohort_size": 20
+   }
+  ],
+  "step": {
+   "id": "C4-avg",
+   "averaging": "dataset-weighted",
+   "weights": {
+    "mi-rest": 0.16666666666666666,
+    "beta-8ch": 0.08333333333333333,
+    "beta-4ch": 0.08333333333333333,
+    "arithmetic-rest": 0.16666666666666666,
+    "p300-target": 0.16666666666666666,
+    "semantic-target": 0.16666666666666666,
+    "sleep-scalp": 0.16666666666666666
+   },
+   "difference": -0.023309027777777783,
+   "interval_95": [
+    -0.033026003086419765,
+    -0.013180454971340398
+   ],
+   "excludes_zero": true
+  },
+  "multiplicity": {
+   "intervals": 7,
+   "expected_excluding_zero_by_chance": 0.35,
+   "excluding_zero": 3
+  },
+  "device_note": {
+   "beta4ch_step": 0.006071428571428572,
+   "beta4ch_against_displayed": 0.005982142857142769
+  },
+  "methods_clause": {
+   "gpu_path": "On the GPU path, one published cell (LaBraM, arithmetic and rest) was re-extracted and matched its published value.",
+   "quark_h_rerun": "The GPU re-run of Quark-H, the baseline of the Quark-G step, reproduces the Quark-H cells shown except two window predictions on beta-4ch."
+  },
+  "templates": {
+   "T-LADDER-H3": "The Quark ladder: B, L, H and G",
+   "T-READ": "Under this probe, among Quark-B, Quark-L and Quark-H, the larger released encoders did not reach a higher average balanced accuracy on these protocols.",
+   "T-C4AVG": "Quark-G minus Quark-H, with both encoders run on the same GPU, averaged {c4} over the six datasets, dataset-weighted (95% interval {lo} to {hi}); the probe's input width doubles from 800 to 1600 under one fixed penalty, so this step includes that change.",
+   "T-W": "One fixed ridge probe (α = 100 on standardised training-fold features) reads every encoder; the feature width grows from 200 to 400 to 800 to 1600, so each step, the Quark-G step included, includes the probe's width under one penalty.",
+   "T-REL": "Each Quark size, Quark-G included, comes with its own pretraining recipe; the ladder compares the encoders as released.",
+   "T-AVG": "Each of the six datasets weighs one sixth; the two BETA montages, the same 70 people, one twelfth each. The values are balanced-accuracy points across 2-, 5- and 40-class protocols, not normalised effects. The intervals resample people within these datasets, not the choice of datasets, and the three step summaries, prespecified in two protocols, carry no multiplicity correction.",
+   "T-C4CAP": "Quark-G minus Quark-H, both on the same GPU: paired participant bootstrap, 10,000 draws; the probe's input width doubles from 800 to 1600 under one fixed penalty.",
+   "T-C4PP": "Per protocol, Quark-G was lower than Quark-H on {lower_list} and higher on {higher_list}, each step including the probe's input width doubling from 800 to 1600 under one fixed penalty; the other {k} intervals include zero. If no true difference existed, about {expected} of the {intervals} intervals would exclude zero by chance; {top_two} carry most of the average, and the two BETA montages are the same people.",
+   "T-DEV": "Quark-G and the Quark-H baseline of its step ran on Local Ubuntu / CUDA; the Quark-H cells shown ran on Local Ubuntu / CPU. The GPU re-run reproduces them except two window predictions on beta-4ch, where the step reads {b4step} against the GPU baseline ({b4disp} against the cell shown) and, like every Quark-G step, includes the probe's input width doubling from 800 to 1600 under one fixed penalty.",
+   "T-DEV-SHORT": "Run on Local Ubuntu / CUDA; its step is read against a GPU re-run of Quark-H and includes the probe's input width doubling from 800 to 1600 under one fixed penalty (see the topic page).",
+   "T-METH": "On the GPU path, one published cell (LaBraM, arithmetic and rest) was re-extracted and matched its published value.",
+   "T-R4": "Quark-G minus Quark-H, with both encoders on the same GPU: {c4} averaged over six datasets, dataset-weighted (95% interval {lo} to {hi}); the probe's input width doubles from 800 to 1600 under one fixed penalty, so the step includes that change."
+  },
+  "slots": {
+   "c4": "quark_giant.step.difference",
+   "lo": "quark_giant.step.interval_95.0",
+   "hi": "quark_giant.step.interval_95.1",
+   "b4step": "quark_giant.device_note.beta4ch_step",
+   "b4disp": "quark_giant.device_note.beta4ch_against_displayed",
+   "expected": "quark_giant.multiplicity.expected_excluding_zero_by_chance",
+   "intervals": "quark_giant.multiplicity.intervals",
+   "lower_list": "quark_giant.per_protocol",
+   "higher_list": "quark_giant.per_protocol",
+   "k": "quark_giant.per_protocol",
+   "top_two": "quark_giant.per_protocol"
+  },
+  "publication_decision": {
+   "ids": [
+    "D54",
+    "D60"
+   ]
+  },
+  "records_sha256": {
+   "protocol": "012b6040b82338636a6be152ea6593329e4824dee6a1fb92fbb0f2708f47d2e1",
+   "amendments": "39b1127c3e73b517a9a5650bc4b48fac08e4cab8e14e8bbda29702650ba261f2",
+   "freeze": "63c1561a835d1a079fad56249ca5c2fc092983de01feea080230c71cbd55de35",
+   "inputs": "d3bf687d2ef0a86aecb4918b2768386a1837155c127ca775d9e814b9a2a660f0",
+   "smoke_test": "3a6c31e5309e728d5a813d6a77f795862f0618ae5df9a0fe5975d2fa262299ac",
+   "smoke_test_a1": "27ab318f477ee22b814c5cfe82422b19e8667bb4bfc4a0e4af1a5e2c24cc741a",
+   "audit_brief_n1": "c2fecd3e48fd54bcf0d62b55a01c9879cba32b3911f64efd5a049cfa5446063a",
+   "aggregate": "c6b2e91bd5433e9851ed17f11e52dc29e92b7e84e307a20dba73323f832f7ae1",
+   "seal": "7f8d1212186b67ce69ce3d83945e1493d93142c1be7563eaa1b52d54348b2f89",
+   "run_log": "47e3e23e7163a82a39bbbb54e1aeb5b3bec4f2ca9ddb0bc01e194d6f2dfbadc5",
+   "run_receipt": "cfdef6ea6e94c2f63f6ce1e35c1c94a8e1ee2dcb61a0dcd931e477c942b3a1e4",
+   "pre_execution_review": "291c8fdfc33d52ebf5ced414f1a9571eb6b91d0e57afd3cf6249bd172f755776",
+   "audit": "76138a4c2e398e3320e8234638ec569bd36179cd7c9a02bab68c68c5810c3ac9",
+   "interpretation_review": "4e668d52ce0d08fbd173de86554e206003a8da11139ec2344029352f6b8744c0",
+   "handoff": "5da49036344d18003b51e2de881a11699698cc2de1e9d0c74c760d791c58929d"
+  }
+ },
+ "exposure": {
+  "checked_on": {
+   "labram_at_scale": "2026-11-05",
+   "reve": "2026-10-04"
+  },
+  "source": {
+   "file": "data_manifests/pretraining/datasets.csv",
+   "repository": "AlbertMentat/LaBraM-at-Scale",
+   "revision": "faa387d9",
+   "paper_table": "Table 5"
+  },
+  "flag_text": "its pretraining corpus includes this protocol's dataset",
+  "flagged": [
+   {
+    "model": "atom-large",
+    "protocol": "mi-rest"
+   },
+   {
+    "model": "atom-large",
+    "protocol": "idle"
+   },
+   {
+    "model": "atom-large",
+    "protocol": "arithmetic-rest"
+   },
+   {
+    "model": "atom-large",
+    "protocol": "p300-target"
+   },
+   {
+    "model": "atom-large",
+    "protocol": "semantic-target"
+   },
+   {
+    "model": "molecule-large",
+    "protocol": "mi-rest"
+   },
+   {
+    "model": "molecule-large",
+    "protocol": "idle"
+   },
+   {
+    "model": "molecule-large",
+    "protocol": "arithmetic-rest"
+   },
+   {
+    "model": "molecule-large",
+    "protocol": "p300-target"
+   },
+   {
+    "model": "molecule-large",
+    "protocol": "semantic-target"
+   }
+  ],
+  "quark_sources": [
+   "Alljoined",
+   "Game",
+   "HMC",
+   "SEED",
+   "SEED-IV",
+   "SEED-V",
+   "SEED-VII",
+   "THINGS-EEG2",
+   "TUH"
+  ],
+  "reve_small": {
+   "status": "not_exposed_inferred",
+   "statement": "its card does not restate its corpus; the REVE corpus list (checked 2026-10-04) includes none of the core datasets"
+  }
+ },
+ "methods_note": {
+  "reextraction": [
+   {
+    "published_cell": "REVE Base, arithmetic and rest",
+    "result": "matched"
+   },
+   {
+    "published_cell": "LaBraM, arithmetic and rest",
+    "result": "matched"
+   }
+  ],
+  "adapter_check": "The audit re-extracted sample windows of two LaBraM at Scale encoders, Quark-B and Molecule-L, with its own code and matched them.",
+  "reve_small_check": "An export-stage check re-extracted sample windows of REVE Small on CPU and matched them.",
+  "gpu_check": "On the GPU path, one published cell (LaBraM, arithmetic and rest) was re-extracted and matched its published value."
+ },
+ "rights": {
+  "labram_at_scale": {
+   "code": "MIT",
+   "weights": "MIT",
+   "licence_sha256": "d5a942b3c81cd683fbf6a3ad41576fa5a946811954a0b2f6edc7d44ff942a5e7",
+   "access": "ungated",
+   "code_repository": "AlbertMentat/LaBraM-at-Scale @ faa387d9",
+   "weights_repository": "Pan-Junyu/LaBraM-at-Scale @ a0b0ce27",
+   "paper": "https://arxiv.org/abs/2611.03165",
+   "citation": "Pan J-Y, Yin R, Lu B-L, Li D, Zheng W-L, Wang Y. LaBraM at Scale: Scaling Data and Models for EEG Pretraining. arXiv 2611.03165, 2026.",
+   "cite_also": "https://arxiv.org/abs/2405.18765",
+   "naming": "collection, size and revision"
+  },
+  "reve_small": {
+   "licence": "REVE Responsible Use License v1.0",
+   "licence_sha256": "cda77c38a1fcf002009678642608748f221458f83bc5ee3944f1e0c83939cd96",
+   "version": "reve-small @ 3565bdcb",
+   "paper": "https://arxiv.org/abs/2510.21585",
+   "conditions": [
+    "aggregate scientific results only",
+    "no re-identification, inversion, membership inference or profiling",
+    "cite the REVE paper and name the model version",
+    "no adapted weights"
+   ],
+   "approval": "owner decision D37"
+  },
+  "datasets": [
+   {
+    "protocol": "mi-rest",
+    "dataset": "ds003810",
+    "licence": "CC0-1.0"
+   },
+   {
+    "protocol": "idle",
+    "dataset": "ds005342",
+    "licence": "CC0-1.0"
+   },
+   {
+    "protocol": "beta-8ch",
+    "dataset": "BETA",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "protocol": "beta-4ch",
+    "dataset": "BETA",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "protocol": "arithmetic-rest",
+    "dataset": "EEGMAT",
+    "licence": "ODC-By 1.0"
+   },
+   {
+    "protocol": "p300-target",
+    "dataset": "ds006593",
+    "licence": "CC0-1.0"
+   },
+   {
+    "protocol": "semantic-target",
+    "dataset": "ds005383",
+    "licence": "CC BY 4.0, the stricter of the two stated terms"
+   },
+   {
+    "protocol": "sleep-scalp",
+    "dataset": "EESM19",
+    "licence": "CC0-1.0"
+   }
+  ],
+  "weights_distributed": false
+ },
+ "release_record": {
+  "date": "2026-11-06",
+  "decision": "Publish the frozen-probe cells of six LaBraM at Scale encoders (Quark-B, Quark-L, Quark-H and Quark-G, and the Large encoders of Atom and Molecule) and of REVE Small, the Quark ladder's paired differences and the Quark-G step beside the core matrix, as aggregates only (owner decisions D37, D45, D46, D47, D54, D58 and D60).",
+  "rights": "LaBraM at Scale code and weights are MIT and ungated; REVE Small is under the REVE Responsible Use License v1.0, aggregate scientific results only; no weights are distributed."
+ },
+ "required_limitations": [
+  {
+   "id": "probe-width",
+   "text": "One fixed ridge probe (α = 100 on standardised training-fold features) reads every encoder; the feature width grows from 200 to 400 to 800 to 1600, so each step, the Quark-G step included, includes the probe's width under one penalty."
+  },
+  {
+   "id": "released-encoders",
+   "text": "Each Quark size, Quark-G included, comes with its own pretraining recipe; the ladder compares the encoders as released."
+  },
+  {
+   "id": "averages",
+   "text": "Each of the six datasets weighs one sixth; the two BETA montages, the same 70 people, one twelfth each. The values are balanced-accuracy points across 2-, 5- and 40-class protocols, not normalised effects. The intervals resample people within these datasets, not the choice of datasets, and the three step summaries, prespecified in two protocols, carry no multiplicity correction."
+  },
+  {
+   "id": "per-protocol",
+   "text": "If no true difference existed, about one in twenty of the per-protocol intervals would exclude zero by chance; the near-zero average of Quark-H minus Quark-L is made of differences in both directions, and the two BETA montages are the same people."
+  },
+  {
+   "id": "exposure",
+   "text": "The Large encoders of LaBraM at Scale's Atom and Molecule collections are read the same way. Their pretraining lists include five of the core datasets, so their cells on motor imagery and rest, idle, arithmetic and rest, P300 target and semantic target carry the flag \"its pretraining corpus includes this protocol's dataset\". Atom and Molecule differ from Quark in corpus size, composition and input normalisation, so these rows stand on their own."
+  },
+  {
+   "id": "reve-small-label",
+   "text": "REVE Small's encoder was released at epoch 15 of a 200-epoch schedule; every REVE Small value carries the label \"early checkpoint (epoch 15 of 200)\"."
+  },
+  {
+   "id": "reve-small-exposure",
+   "text": "REVE Small's card does not restate its corpus; its exposure is read from the REVE corpus list (checked 2026-10-04), which includes none of the core datasets."
+  },
+  {
+   "id": "reve-small-input",
+   "text": "REVE Small reads its input as the REVE Base and Large rows do: each segment's per-channel mean is removed before dividing by 100; no sensitivity run was made for Small."
+  },
+  {
+   "id": "idle-pooling",
+   "text": "LaBraM at Scale's pooled features are global on idle; the published LaBraM idle row kept the channel axis."
+  },
+  {
+   "id": "idle-trials",
+   "text": "Idle is a within-person protocol: each row gives the cohort size, trial counts and window metrics, with no contrast."
+  }
+ ],
+ "audits": {
+  "numeric": {
+   "passed": 38,
+   "of": 38
+  },
+  "quark_giant_numeric": {
+   "passed": 41,
+   "of": 41
+  },
+  "export": {
+   "file": "foundation-checkpoints-export-audit.json"
+  }
+ },
+ "not_published": [
+  "Per-person, per-fold and per-window values of any kind; features, fitted heads, idle thresholds and participant identifiers.",
+  "Counts of people meeting a criterion on the idle protocol, whose cohort of four prints as a protocol fact beside the trial counts.",
+  "Contrasts that were not computed: Atom-L or Molecule-L against Quark, REVE Small against REVE Base or Large, and an average of Quark-H minus Quark-B.",
+  "Quark-G against Quark-B or Quark-L, any sum of ladder steps, and a GPU restatement of the Quark-L and Quark-H steps, with anything derived from them.",
+  "The GPU re-run of Quark-H as cells: it is the baseline of the Quark-G step, and the Quark-H cells shown are the CPU cells.",
+  "The re-extraction and attention-kernel checks as results; they are a methods note.",
+  "Context values of the numeric checks: an unweighted mean over protocols, intervals from an unrelated bootstrap seed, a numeric order of the BETA participants and training-fold sizes.",
+  "Weights of any kind: none were adapted, and downloaded weights are never redistributed.",
+  "Timings, memory, device readings, free-space values, the compute estimate and the download time from the runs.",
+  "The research records themselves, pinned by hash in the release manifest because several carry private storage paths."
+ ],
+ "rounding": {
+  "rule": "exact value rounded half away from zero at the printed precision",
+  "helper_sha256": "1aaf37e466d56c55d5737233f6f989276119e4f9da351110251bb026cb8f4c9b",
+  "ties": [
+   {
+    "path": "cells.30.percent.balanced_accuracy",
+    "value": 52.75,
+    "fmt": "pct1raw",
+    "prints": "52.8%"
+   },
+   {
+    "path": "cells.30.percent.interval_95.0",
+    "value": 51.25,
+    "fmt": "pct1raw",
+    "prints": "51.3%"
+   },
+   {
+    "path": "cells.40.percent.interval_95.0",
+    "value": 58.25,
+    "fmt": "pct1raw",
+    "prints": "58.3%"
+   },
+   {
+    "path": "quark_giant.cells.0.percent.interval_95.0",
+    "value": 57.25,
+    "fmt": "pct1raw",
+    "prints": "57.3%"
+   },
+   {
+    "path": "quark_giant.cells.6.percent.balanced_accuracy",
+    "value": 51.75,
+    "fmt": "pct1raw",
+    "prints": "51.8%"
+   }
+  ]
+ },
+ "provenance": {
+  "manifest_sha256": "b0fbab1d24e1c7effa198e921b3238932980ee4d296a9ad9f2379e1bbccdac36",
+  "records_sha256": {
+   "protocol": "1c410fb31a2bcf6601704b90879099130069de45efa11453b1b9bfcd79ab3a2c",
+   "amendments": "f3bc8b896b88413de874dc6c04f26c7cd8a620873a427a86fe4bfb4e84f19165",
+   "freeze": "cecaf0ab32cc5e64f4d99fb37a56b95e975519e3566183de9e0c3c04adf47a26",
+   "aggregate": "589bb87d5a0b9220c08fe354732667456b00f4b67d77b3d0fcc253e5e046f8a5",
+   "audit": "a9808eab0445ab970d3dcc70d563b0fc13f714f8cd14e973604fda5fee101210",
+   "seal": "36354ac419960d89461d12cbbb8a74df0da8c9fee2178c47f3bbc48d938c1c27",
+   "interpretation_review": "8c5862d4aebc9768654079534ce9c00c2ae8c9bc7992067e9b00df774dfb2288",
+   "handoff": "20398ed67c4ea84c4a38903dff33f239a0dc26ff95e48b08dcfd6faef6050142"
+  },
+  "reve_small_receipt_sha256": "1f1c6bdd6d21b6d94bfb6bee6fd2f441810e422b223c546d890358449bd59cc6",
+  "released_files_unchanged": [
+   "deployment-topics.json",
+   "eegpt-core-update.json",
+   "foundation-models-arithmetic-rest.csv",
+   "foundation-models-beta-4ch.csv",
+   "foundation-models-beta-8ch.csv",
+   "foundation-models-idle.csv",
+   "foundation-models-mi-rest.csv",
+   "foundation-models-p300-target.csv",
+   "foundation-models-semantic-target.csv",
+   "foundation-models-sleep-scalp.csv",
+   "foundation-models-update.json",
+   "mvp.json"
+  ]
+ }
+}

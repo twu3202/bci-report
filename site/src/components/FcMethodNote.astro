@@ -1,0 +1,96 @@
+---
+/**
+ * Method pages: /methods/labram/#labram-at-scale and /methods/reve/#reve-small (foundation-checkpoints-update.json;
+ * areas/fm.md §7.3, §9.4; Release Layout Plan §11.2). After #pretraining-exposure, never inside #checkpoints (whose
+ * fm-checkpoint articles are the v9 export's). The LaBraM at Scale note names its encoders from the payload (Quark-B,
+ * Quark-L, Quark-H and Quark-G, and the Large encoders of Atom and Molecule) and links the Quark-G step on the topic page
+ * without printing a step. The REVE Small note renders only while the payload carries REVE Small (M26).
+ */
+import Fig from './Fig.astro';
+import { hrefFor, topicCards, type Locale } from '../data/i18n';
+import { FC_JSON, FC_LABEL, FC_TOPIC_ANCHORS as A, arxivId, fcCells, fcExposure, fcLimit, fcRelease, fcReveSmall, fcRights, fcText, flaggedModels,
+         lasModels, quarkModels, quarkNames, reveSmall, type FcModel } from '../data/foundation-checkpoints';
+
+interface Props { slug: 'labram' | 'reve'; locale: Locale }
+const { slug, locale } = Astro.props as Props;
+const zh = locale === 'zh';
+const t = (en: string) => fcText(en, locale);
+const EN_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const ZH_WORDS = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
+const word = (n: number) => zh ? ZH_WORDS[n] : EN_WORDS[n];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const show = slug === 'labram' || (slug === 'reve' && fcReveSmall && !!reveSmall);
+const authors = fcRights.las.authors;
+const collections = [...new Set(lasModels.map(m => m.collection!))];
+const flaggedEach = new Set(Object.values(fcCells).flat().filter(x => x.flagged && x.model.id === flaggedModels[0].id).map(x => x.protocol)).size;
+const topic = topicCards[locale]['does-pretraining-help'].question;
+const c = {
+  en: {
+    lasH2: 'LaBraM at Scale',
+    lasText: `LaBraM at Scale (${authors.slice(0, -1).join(', ')} and ${authors.at(-1)}, arXiv ${arxivId(fcRights.las.paper)}) releases encoders with LaBraM’s architecture, pretrained on ${word(collections.length)} collections, ${collections.map(x => cap(x)).join(', ').replace(/, ([^,]*)$/, ' and $1')}, at several sizes. ${cap(word(lasModels.length))} were run frozen with the published ridge head: ${quarkNames('en')}, and the Large encoders of ${flaggedModels.map(m => cap(m.collection!)).join(' and ')}. Quark’s ${word(fcExposure.quarkSources.length)} pretraining sources are ${fcExposure.quarkSources.join(', ').replace(/, ([^,]*)$/, ' and $1')}; Atom’s and Molecule’s lists include ${word(flaggedEach)} of the core datasets, so those cells carry a flag.`,
+    lasLinks: ['Their cells, the Quark ladder and ', 'the Quark-G step', ' are on “', '”; each cell is also on its protocol page.'],
+    reveH2: 'REVE Small, an early checkpoint',
+    dt: { params: 'Parameters', width: 'Pooled width', checkpoint: 'Checkpoint', sha: 'SHA-256', input: 'Input', pooling: 'Pooling', backend: 'Backend',
+          positions: 'Positions', label: 'Label', exposure: 'Exposure' },
+    lasTerms: `Terms: code and weights under ${fcRights.las.code}, ${fcRights.las.access} (${fcRights.las.weightsRepo}; code ${fcRights.las.codeRepo}). Cite `,
+    lasTermsMid: ' and, for the architecture, LaBraM (',
+    lasTermsEnd: '). No weights are distributed.',
+    reveTerms: `Terms: the ${fcRights.reveSmall?.licence} (model version ${fcRights.reveSmall?.version}), aggregate scientific results only; cite `,
+    reveTermsEnd: '. No weights are distributed.',
+    reveLinks: ['Its cells are on “', '” and on each protocol page.'],
+  },
+  zh: {
+    lasH2: 'LaBraM at Scale',
+    lasText: `LaBraM at Scale（${authors.join('、')}，arXiv ${arxivId(fcRights.las.paper)}）发布了采用 LaBraM 架构的编码器，在 ${collections.map(x => cap(x)).join('、')} ${word(collections.length)}个语料集上以多种规模预训练。本站冻结运行了其中${word(lasModels.length)}个，接上已发布的岭回归分类头：${quarkNames('zh')}，以及 ${flaggedModels.map(m => cap(m.collection!)).join(' 与 ')} 的 Large 编码器。Quark 的${word(fcExposure.quarkSources.length)}个预训练来源为 ${fcExposure.quarkSources.join('、')}；Atom 与 Molecule 的清单包含${word(flaggedEach)}个核心数据集，所以相应单元格带有标记。`,
+    lasLinks: ['它们的单元格、Quark 序列与 ', 'Quark-G 这一级', '见「', '」；每个单元格也在各自的协议页面上。'],
+    reveH2: 'REVE Small：早期检查点',
+    dt: { params: '参数量', width: '池化宽度', checkpoint: '检查点', sha: 'SHA-256', input: '输入', pooling: '池化', backend: '运行环境',
+          positions: '电极位置', label: '标签', exposure: '预训练数据' },
+    lasTerms: `条款：代码与权重均为 ${fcRights.las.code} 许可，无需申请（${fcRights.las.weightsRepo}；代码 ${fcRights.las.codeRepo}）。请引用 `,
+    lasTermsMid: '，架构请同时引用 LaBraM（',
+    lasTermsEnd: '）。不分发任何权重。',
+    reveTerms: `条款：${fcRights.reveSmall?.licence}（模型版本 ${fcRights.reveSmall?.version}），只发布聚合的科学结果；请引用 `,
+    reveTermsEnd: '。不分发任何权重。',
+    reveLinks: ['它的单元格见「', '」以及各协议页面。'],
+  },
+}[locale];
+---
+{show && slug === 'labram' && <section class="topic-section fc-method" id="labram-at-scale" aria-labelledby="labram-at-scale-heading" data-release={fcRelease.id}>
+  <div class="topic-heading"><div><h2 id="labram-at-scale-heading">{c.lasH2}</h2></div><p class="fc-method-lede">{c.lasText}</p></div>
+  {lasModels.map(m => <article class="fc-checkpoint" data-fc-checkpoint={m.id}><h3 lang="en">{m.name}</h3><dl class="protocol-facts">
+  <div><dt>{c.dt.params}</dt><dd><Fig f={m.params} cls="fig"/></dd></div>
+  <div><dt>{c.dt.width}</dt><dd><Fig f={m.width}/></dd></div>
+  <div><dt>{c.dt.checkpoint}</dt><dd><code>{m.checkpoint.repository} @ {m.checkpoint.revision}</code> · <code>{m.checkpoint.file}</code></dd></div>
+  <div><dt>{c.dt.sha}</dt><dd><code class="hash">{m.checkpoint.sha256}</code></dd></div>
+  {m.inputNorm && <div><dt>{c.dt.input}</dt><dd>{t(m.inputNorm)}</dd></div>}
+  {m.pooling && <div><dt>{c.dt.pooling}</dt><dd>{t(m.pooling)}</dd></div>}
+  {m.positions && <div><dt>{c.dt.positions}</dt><dd><code>{m.positions}</code></dd></div>}
+  <div><dt>{c.dt.backend}</dt><dd lang="en">{m.backend}</dd></div>
+</dl></article>)}
+  <p class="citation-note fc-pointer">{c.lasLinks[0]}<a href={hrefFor(`/topics/does-pretraining-help/#${A.step}`, locale)}>{c.lasLinks[1]}</a>{c.lasLinks[2]}<a href={hrefFor('/topics/does-pretraining-help/#more-checkpoints', locale)}>{topic}</a>{c.lasLinks[3]}</p>
+  <p class="citation-note fc-terms">{c.lasTerms}<a href={fcRights.las.paper} target="_blank" rel="noreferrer">arXiv {arxivId(fcRights.las.paper)}</a>{c.lasTermsMid}<a href={fcRights.las.citeAlso} target="_blank" rel="noreferrer">arXiv {arxivId(fcRights.las.citeAlso)}</a>{c.lasTermsEnd}</p>
+  <p class="citation-note"><a href={`/data/${FC_JSON}`} download>{FC_JSON}</a> · <a href={hrefFor(`/releases/#${fcRelease.id}`, locale)}><code>{fcRelease.id}</code></a></p>
+</section>}
+{show && slug === 'reve' && reveSmall && <section class="topic-section fc-method" id="reve-small" aria-labelledby="reve-small-heading" data-release={fcRelease.id}>
+  <div class="topic-heading"><div><h2 id="reve-small-heading">{c.reveH2}</h2></div><p class="fc-method-lede">{t(fcLimit('reve-small-label'))}</p></div>
+  <article class="fc-checkpoint" data-fc-checkpoint={reveSmall.id}><h3 lang="en">{reveSmall.name}</h3>
+    {[reveSmall].map(m => <dl class="protocol-facts">
+  <div><dt>{c.dt.params}</dt><dd><Fig f={m.params} cls="fig"/></dd></div>
+  <div><dt>{c.dt.width}</dt><dd><Fig f={m.width}/></dd></div>
+  <div><dt>{c.dt.checkpoint}</dt><dd><code>{m.checkpoint.repository} @ {m.checkpoint.revision}</code> · <code>{m.checkpoint.file}</code></dd></div>
+  <div><dt>{c.dt.sha}</dt><dd><code class="hash">{m.checkpoint.sha256}</code></dd></div>
+  {m.inputNorm && <div><dt>{c.dt.input}</dt><dd>{t(m.inputNorm)}</dd></div>}
+  {m.pooling && <div><dt>{c.dt.pooling}</dt><dd>{t(m.pooling)}</dd></div>}
+  {m.positions && <div><dt>{c.dt.positions}</dt><dd><code>{m.positions}</code></dd></div>}
+  <div><dt>{c.dt.backend}</dt><dd lang="en">{m.backend}</dd></div>
+</dl>)}
+    <dl class="protocol-facts">
+      <div><dt>{c.dt.label}</dt><dd>{t(FC_LABEL!)}</dd></div>
+      <div><dt>{c.dt.input}</dt><dd>{t(fcLimit('reve-small-input'))}</dd></div>
+      <div><dt>{c.dt.exposure}</dt><dd>{t(fcLimit('reve-small-exposure'))}</dd></div>
+    </dl>
+  </article>
+  <p class="citation-note fc-pointer">{c.reveLinks[0]}<a href={hrefFor(`/topics/does-pretraining-help/#${A.reveSmall}`, locale)}>{topic}</a>{c.reveLinks[1]}</p>
+  <p class="citation-note fc-terms">{c.reveTerms}<a href={fcRights.reveSmall!.paper} target="_blank" rel="noreferrer">arXiv {arxivId(fcRights.reveSmall!.paper)}</a>{c.reveTermsEnd}</p>
+  <p class="citation-note"><a href={`/data/${FC_JSON}`} download>{FC_JSON}</a> · <a href={hrefFor(`/releases/#${fcRelease.id}`, locale)}><code>{fcRelease.id}</code></a></p>
+</section>}

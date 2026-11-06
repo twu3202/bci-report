@@ -22,6 +22,7 @@
  * each caveat once, beside its evidence; no figure of the commenter's own confidence anywhere; the bet only on card 4.
  */
 import TopicLayout from '../../../components/TopicLayout.astro';
+import { elsewhere } from '../../../data/site';
 import QueryCards from '../../../components/ssvep/QueryCards.astro';
 import PhaseCards from '../../../components/ssvep/PhaseCards.astro';
 import CcaCards from '../../../components/ssvep/CcaCards.astro';
@@ -48,6 +49,13 @@ export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
 const zh = locale === 'zh';
 const tc = topicChrome[locale];
+// The longer write-up of these follow-ups (site.ts `elsewhere`): one low-key line at the end of #related. The title is not
+// printed: it carries a digit, and the page's figure rules would read it.
+const article = elsewhere.articles.find(a => a.page === '/topics/new-ssvep-frequencies/');
+const articleCopy = {
+  en: ['A longer write-up of these follow-ups is in ', 'Towards AI ↗'],
+  zh: ['', '这些后续检验的长文解读（英文，Towards AI）↗'],
+}[locale];
 const F = (x: SsvepFig) => formatSsvep(x);
 
 // --- The facts every sentence below rests on; the page refuses to build without them. -----------------------
@@ -555,6 +563,7 @@ need(scRights.datasets.beta.citation === beta.citation && fbcca.cards.every((n: 
   <section class="topic-section" id="related" aria-labelledby="related-heading">
     <div class="topic-heading"><div><h2 id="related-heading">{copy.relatedH2}</h2></div></div>
     <ul class="rd-rules" data-ssvep-note="related">{copy.related.map(x => <li>{x.text}<a href={hrefFor(x.href, locale)}>{x.link}</a></li>)}</ul>
+    {article && <p class="citation-note" id="nsf-article">{articleCopy[0]}<a href={article.url} target="_blank" rel="noreferrer" hreflang="en">{articleCopy[1]}</a></p>}
   </section>
 </TopicLayout>
 

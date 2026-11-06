@@ -1,0 +1,119 @@
+---
+/**
+ * Protocol pages, #more-checkpoints: LaBraM at Scale's six encoders (Quark-B, L, H and G; Atom-L and Molecule-L) and
+ * REVE Small, frozen, on this protocol (foundation-checkpoints-update.json; areas/fm.md §7.2, §9.3; Release Layout Plan
+ * §11.2, M25, M32). After the EEGPT section, before #methods-and-limits; mounted on all eight protocol pages.
+ *
+ * Accuracy protocols: one table, grouped (the Quark ladder in size order, Atom-L and Molecule-L with the flag, REVE Small
+ * under its label), balanced accuracy with its interval and macro F1; Quark-G's row names its backend and carries the
+ * mark to T-DEV-SHORT. Idle: the cohort size n = 4 as a protocol fact, trial counts and window metrics, no contrast
+ * (D58). The ladder's differences and the Quark-G step stay on the topic page, linked here.
+ */
+import Fig from './Fig.astro';
+import Parts from './Parts.astro';
+import { hrefFor, topicCards, type Locale } from '../data/i18n';
+import { FC_ANCHOR, FC_FLAG, FC_JSON, FC_LABEL, FC_TOPIC_ANCHORS as A, fcCells, fcExposure, fcIdlePeople, fcLimit, fcProtocols, fcRelease,
+         fcReveSmall, fcRights, fcText, fillTemplate, flaggedModels, lasModels, quarkModels, reveSmall, type FcCell } from '../data/foundation-checkpoints';
+
+interface Props { protocol: string; locale: Locale }
+const { protocol, locale } = Astro.props;
+const zh = locale === 'zh';
+const t = (en: string) => fcText(en, locale);
+const p = fcProtocols.find(x => x.id === protocol);
+if (!p) throw new Error(`FcProtocolSection: no protocol ${protocol} in the checkpoints payload`);
+const idle = p.type === 'tradeoff';
+const cells = fcCells[protocol];
+const EN_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const ZH_WORDS = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
+const n = lasModels.length;
+const c = {
+  en: {
+    eyebrow: 'Frozen-probe comparison',
+    h2: fcReveSmall ? 'LaBraM at Scale and REVE Small, frozen' : 'LaBraM at Scale, frozen',
+    lede: `${EN_WORDS[n][0].toUpperCase()}${EN_WORDS[n].slice(1)} LaBraM at Scale encoders${fcReveSmall ? ' and REVE Small’s encoder' : ''} in the same frozen recipe as the rows above: the same windows, people, folds, head and scoring, with no random-initialization control.`,
+    region: 'LaBraM at Scale and REVE Small on this protocol, scrolls horizontally',
+    caption: 'Balanced accuracy with its 95% interval, and macro F1, frozen encoders.',
+    cols: ['Encoder', 'Balanced accuracy (95% interval)', 'Macro F1', 'Exposure'],
+    quark: 'LaBraM at Scale · Quark ladder',
+    flagged: `LaBraM at Scale · ${flaggedModels.map(m => m.short).join(' and ')}`,
+    reve: `REVE Small · ${FC_LABEL}`,
+    chance: 'interval includes chance',
+    notFlagged: '—',
+    idleCaption: ['Cohort size n = ', fcIdlePeople, ' (a protocol fact): idle trials with a false trigger, command trials detected within 3 s, and the window metrics.'],
+    idleCols: ['Encoder', 'Idle false triggers', 'Commands detected ≤3 s', 'Mean window balanced accuracy', 'Mean window AUROC'],
+    devMark: 'Quark-G’s device: see the note under the table',
+    key: `Unless a cell is flagged, its dataset is not in that collection’s published pretraining list (the LaBraM at Scale pretraining manifest at ${fcExposure.revision}, checked ${fcExposure.checkedLas})${fcReveSmall ? `; REVE Small’s is read from the REVE corpus list (checked ${fcExposure.checkedReve})` : ''}.`,
+    pointer: ['The Quark ladder’s paired differences across protocols, the Quark-G step among them, are on “', '”.'],
+    terms: `Terms: LaBraM at Scale’s code and weights under ${fcRights.las.code} (${fcRights.las.weightsRepo})${fcRights.reveSmall ? `; REVE Small under the ${fcRights.reveSmall.licence} (${fcRights.reveSmall.version}), aggregate scientific results only` : ''}. No weights are distributed.`,
+    download: 'Download the JSON',
+    release: 'Release',
+  },
+  zh: {
+    eyebrow: '冻结探针比较',
+    h2: fcReveSmall ? 'LaBraM at Scale 与 REVE Small（冻结）' : 'LaBraM at Scale（冻结）',
+    lede: `LaBraM at Scale 的${ZH_WORDS[n]}个编码器${fcReveSmall ? '与 REVE Small 的编码器' : ''}，沿用上面各行的同一冻结方案：时间窗、被试、折、分类头与评分方式都相同，没有随机初始化对照。`,
+    region: 'LaBraM at Scale 与 REVE Small 在本协议上的结果，可横向滚动',
+    caption: '平衡准确率及其 95% 区间，以及宏 F1；编码器均冻结。',
+    cols: ['编码器', '平衡准确率（95% 区间）', '宏 F1', '预训练数据'],
+    quark: 'LaBraM at Scale · Quark 序列',
+    flagged: `LaBraM at Scale · ${flaggedModels.map(m => m.short).join(' 与 ')}`,
+    reve: `REVE Small · ${t(FC_LABEL ?? 'early checkpoint (epoch 15 of 200)')}`,
+    chance: '区间包含机会水平',
+    notFlagged: '—',
+    idleCaption: ['队列人数 n = ', fcIdlePeople, '（协议本身的设定）：出现误触发的空闲试次、3 s 内检出的指令试次，以及窗口指标。'],
+    idleCols: ['编码器', '空闲误触发', '指令检出 ≤3 s', '窗口平均平衡准确率', '窗口平均 AUROC'],
+    devMark: 'Quark-G 的运行设备：见表格下方的说明',
+    key: `未加标记的单元格，其数据集不在对应语料集公开的预训练数据清单中（LaBraM at Scale 的预训练清单 ${fcExposure.revision} 版，${fcExposure.checkedLas} 核查）${fcReveSmall ? `；REVE Small 依据 REVE 的语料清单（${fcExposure.checkedReve} 核查）` : ''}。`,
+    pointer: ['Quark 序列跨协议的配对差值（包括 Quark-G 这一级）见「', '」。'],
+    terms: `使用条款：LaBraM at Scale 的代码与权重为 ${fcRights.las.code} 许可（${fcRights.las.weightsRepo}）${fcRights.reveSmall ? `；REVE Small 适用 ${fcRights.reveSmall.licence}（${fcRights.reveSmall.version}），只发布聚合的科学结果` : ''}。不分发任何权重。`,
+    download: '下载 JSON',
+    release: '发布版本',
+  },
+}[locale];
+const sep = zh ? '' : ' ';
+const groups = [
+  { label: c.quark, cells: quarkModels.map(m => cells.find(x => x.model.id === m.id)!) },
+  { label: c.flagged, cells: flaggedModels.map(m => cells.find(x => x.model.id === m.id)!) },
+  ...(reveSmall ? [{ label: c.reve, cells: [cells.find(x => x.model.id === 'reve-small')!] }] : []),
+];
+const devShort = !idle;
+---
+<section class="topic-section fc-section" id={FC_ANCHOR} aria-labelledby="fc-heading" data-release={fcRelease.id} data-protocol={protocol}>
+  <div class="topic-heading"><div><p class="eyebrow">{c.eyebrow}</p><h2 id="fc-heading">{c.h2}</h2></div><p class="fc-lede">{c.lede}</p></div>
+  {!idle ? (
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.region}>
+      <table class="fc-results" data-fc-table="protocol"><caption>{c.caption}</caption>
+        <thead><tr>{c.cols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+        {groups.map(g => <tbody><tr class="fc-group"><th colspan="4" scope="colgroup">{g.label}</th></tr>{g.cells.map(cell => (
+          <tr data-fc-row={cell.model.id} data-fc-cell={`${cell.model.id}|${protocol}`} data-flagged={String(cell.flagged)}>
+            <th scope="row"><span lang={zh ? 'en' : undefined}>{cell.model.short}</span>{cell.model.giant && devShort && <sup class="fc-mark"><a href="#fc-dev-short" aria-label={c.devMark}>†</a></sup>}<small lang="en">{cell.backend}</small></th>
+            <td><span class="metric"><Fig f={cell.ba!}/></span><span class="interval"><Fig f={cell.interval![0]}/>–<Fig f={cell.interval![1]}/></span>{cell.chanceIncluded && <small>{c.chance}</small>}</td>
+            <td><Fig f={cell.macroF1!}/></td>
+            <td>{cell.flagged ? <span class="flag fc-flag">{t(FC_FLAG)}</span> : c.notFlagged}</td>
+          </tr>
+        ))}</tbody>)}
+      </table>
+    </div>
+  ) : (
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.region}>
+      <table class="fc-results" data-fc-table="idle"><caption><Parts p={c.idleCaption}/></caption>
+        <thead><tr>{c.idleCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+        {groups.map(g => <tbody><tr class="fc-group"><th colspan="5" scope="colgroup">{g.label}</th></tr>{g.cells.map(cell => (
+          <tr data-fc-row={cell.model.id} data-fc-cell={`${cell.model.id}|idle`} data-flagged={String(cell.flagged)}>
+            <th scope="row"><span lang={zh ? 'en' : undefined}>{cell.model.short}</span>{cell.model.giant && devShort && <sup class="fc-mark"><a href="#fc-dev-short" aria-label={c.devMark}>†</a></sup>}<small lang="en">{cell.backend}</small></th>
+            <td><Fig f={cell.idle!.falseTriggers}/> / <Fig f={cell.idle!.idleTrials}/>{cell.flagged && <small class="flag fc-flag">{t(FC_FLAG)}</small>}</td>
+            <td><Fig f={cell.idle!.detected}/> / <Fig f={cell.idle!.miTrials}/></td>
+            <td><Fig f={cell.idle!.windowBa}/></td>
+            <td><Fig f={cell.idle!.windowAuroc}/></td>
+          </tr>
+        ))}</tbody>)}
+      </table>
+    </div>
+  )}
+  {devShort && <p class="citation-note fc-note" id="fc-dev-short">† Quark-G{zh ? '：' : ': '}<Parts p={fillTemplate('T-DEV-SHORT', locale)}/></p>}
+  {idle && <p class="citation-note fc-note">{t(fcLimit('idle-trials'))}{sep}{t(fcLimit('idle-pooling'))}</p>}
+  <p class="citation-note fc-exposure-key">{c.key}</p>
+  <p class="citation-note fc-pointer">{c.pointer[0]}<a href={hrefFor(`/topics/does-pretraining-help/#${A.ladder}`, locale)}>{topicCards[locale]['does-pretraining-help'].question}</a>{c.pointer[1]}</p>
+  <p class="citation-note fc-terms">{c.terms}</p>
+  <div class="topic-actions"><a class="button" href={`/data/${FC_JSON}`} download>{c.download}</a><a class="button fm-release" href={hrefFor(`/releases/#${fcRelease.id}`, locale)}>{c.release}{' '}<code>{fcRelease.id}</code></a></div>
+</section>

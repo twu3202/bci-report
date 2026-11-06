@@ -31,9 +31,9 @@ import mvp from './mvp.json';
 import { registerServed } from './files';
 import { openRegister } from './releases';
 import { site } from './site';
-import { datasetLadder, directoryText, hrefFor, modelLadder, registerCopy, registerCorrectionHref, topicCards, translatedPaths, type Locale } from './i18n';
+import { datasetLadder, directoryText, hrefFor, modelLadder, registerCopy, registerCorrectionHref, topicCards, trackTitle, translatedPaths, type Locale } from './i18n';
 import { entityCopy } from './entity-copy';
-import { datasets as datasetEntities, entityPaths, formatFig, tr, type Fig, type Fmt } from './entities';
+import { datasets as datasetEntities, entityPaths, formatFig, methods as methodEntities, tr, type Fig, type Fmt } from './entities';
 import { topicPages } from './topics';
 import { BINGO_DATASET, HANDWRITING_DATASET, bingoReleased, handwritingReleased } from './pilot-switch';
 
@@ -264,6 +264,8 @@ const holdReason: Record<string, T> = {
   amplitude_units_unresolved: { en: 'Held: models whose output depends on amplitude, because amplitude units, channel gains and the saved reference history are not established.',
                                 zh: '暂缓：输出依赖幅值的模型，因为幅值单位、通道增益与保存下来的参考历史都没有确立。' },
   no_release_found: { en: 'Held: no official release of code or weights was found.', zh: '暂缓：没有找到官方发布的代码或权重。' },
+  // The NSP row (owner decisions D36, D63): the authors' checkpoint was looked for and not found.
+  no_checkpoint_found: { en: 'Held: no checkpoint was found in the sources checked.', zh: '暂缓：在核查过的来源中没有找到检查点。' },
 };
 /** policy_note findings, by source. */
 const policyNote: Record<string, T> = {
@@ -317,7 +319,7 @@ export const ui = {
     correct: registerCopy.en.correct,
     venue: (v: Venue, date: string): Part[] => [v.url ? { a: v.url, t: `${v.value} paper`, ext: true } : `${v.value} paper`, ` · status checked ${date}`],
     exposureField: (v: string) => `Pretraining exposure: ${v}`,
-    exposureValue: { unknown: 'unknown' } as Record<string, string>,
+    exposureValue: { unknown: 'unknown', eegmat_labels: 'label-level on Arithmetic & rest (its instruction-tuned checkpoint uses EEGMAT’s labels)' } as Record<string, string>,
     modelLinks: { paper: 'Paper', code: 'Code', weights: 'Weights', data: 'Data' } as Record<string, string>,
     sourceAgain: 'That source',
     filter: { legend: 'Show only', group: 'Group', step: 'Step', terms: 'Terms', all: 'All', stated: 'Terms stated', unstated: 'No terms stated',
@@ -358,7 +360,7 @@ export const ui = {
     correct: registerCopy.zh.correct,
     venue: (v: Venue, date: string): Part[] => [v.url ? { a: v.url, t: `${v.value} 论文`, ext: true } : `${v.value} 论文`, ` · 状态于 ${date}核对`],
     exposureField: (v: string) => `是否出现在预训练数据中：${v}`,
-    exposureValue: { unknown: '未知' } as Record<string, string>,
+    exposureValue: { unknown: '未知', eegmat_labels: '标签层面，涉及心算与静息（其指令微调检查点使用了 EEGMAT 的标签）' } as Record<string, string>,
     modelLinks: { paper: '论文', code: '代码', weights: '权重', data: '数据' } as Record<string, string>,
     sourceAgain: '该来源',
     filter: { legend: '只显示', group: '分组', step: '步骤', terms: '条款', all: '全部', stated: '有所述条款', unstated: '没有所述条款',
@@ -885,16 +887,36 @@ function checkedCell(e: RegisterEntry, locale: Locale): { badge: string; lines: 
   return { badge, lines };
 }
 
+/**
+ * A case's page, named as the site names it: a topic page by its card title, a protocol page by its protocol's title, a
+ * method page by its method's name (the 20261106 rows: LaBraM at Scale's section on the LaBraM page, Signal-JEPA's and
+ * EEGSimpleConv's sections on two protocol pages).
+ */
+function caseTitle(c: string, locale: Locale, id: string): string {
+  const topic = c.match(/^\/topics\/([^/]+)\//)?.[1];
+  if (topic) {
+    need(topicPages.some(t => t.slug === topic), `${id}: ${c} is not a topic page`);
+    return topicCards[locale][topic].title;
+  }
+  const protocol = c.match(/^\/protocols\/([^/]+)\//)?.[1];
+  if (protocol) {
+    const t = mvp.tracks.find(x => x.id === protocol);
+    need(t, `${id}: ${c} is not a protocol page`);
+    return trackTitle(t!.title, locale);
+  }
+  const method = c.match(/^\/methods\/([^/]+)\//)?.[1];
+  const m = method ? methodEntities.find(x => x.slug === method) : undefined;
+  need(m, `${id}: ${c} is not a topic, protocol or method page`);
+  return m!.name;
+}
+
 function foundCell(e: RegisterEntry, locale: Locale): { items: Part[][]; links: Part[] } {
   const L = ui[locale];
   const items = findingItems(e, locale);
   if (e.exposure) items.push([L.exposureField(L.exposureValue[e.exposure] ?? e.exposure)]);
   if (e.links.cases?.length)
-    items.push([L.cases, ...(locale === 'zh' ? [] : [' ']), ...join(e.links.cases.map(c => {
-      const slug = c.match(/^\/topics\/([^/]+)\//)?.[1];
-      need(slug && topicPages.some(t => t.slug === slug), `${e.id}: ${c} is not a topic page`);
-      return [{ a: sitePath(c, locale, e.id), t: topicCards[locale][slug!].title }] as Part[];
-    }), [locale === 'zh' ? '、' : ', '])]);
+    items.push([L.cases, ...(locale === 'zh' ? [] : [' ']), ...join(e.links.cases.map(c =>
+      [{ a: sitePath(c, locale, e.id), t: caseTitle(c, locale, e.id) }] as Part[]), [locale === 'zh' ? '、' : ', '])]);
   const links: Part[][] = [];
   if (e.links.page && !heldPages.has(e.links.page) && e.ladder === 'dataset') links.push([{ a: sitePath(e.links.page, locale, e.id), t: L.page }]);
   if (e.links.case) links.push([{ a: sitePath(e.links.case, locale, e.id), t: L.caseLink }]);

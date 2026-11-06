@@ -1,0 +1,131 @@
+---
+/**
+ * `#core-rows` on a protocol page: how the rows of core-matrix-update-20261106 were run (areas/core.md 5.7, M5).
+ *
+ * One block per experiment with rows under this protocol, in the payload's order: its recipe per method, the protocol
+ * line and the selection rule (each left out where a caveat printed in the block already says it word for word), the
+ * backend label of each row exactly as the payload gives it (M32), the release link, the experiment's `core-rows`
+ * caveats for this page and the row notes. On /protocols/idle/: C9 beside MDM's note, C10 (D58) for the abstain count
+ * the idle rows leave empty, and the count differences against the published EEGNet and CSP+LDA rows (D57, M22).
+ *
+ * Every sentence is the payload's (core-matrix.ts, with core-matrix-zh.ts) or protocolCopy's; the block prints no
+ * figure except the idle count differences, each a Fig on core-matrix-20261106.json. E2's `record` caveat prints in
+ * the page's #record section, its `paired-differences` caveats beside its table (CoreContrasts.astro).
+ */
+import Fig from './Fig.astro';
+import { familyLabel, hrefFor, topicCards, type Locale } from '../data/i18n';
+import { protocolCopy } from '../data/entity-copy';
+import { protocolById, type ProtocolRow } from '../data/protocols';
+import { coreCaveats, coreExperiments, coreMatrixRelease, experimentTitle, type IdleDifference } from '../data/core-matrix';
+import type { L } from '../data/entities';
+import shift from '../data/electrode-shift-update.json';
+
+interface Props { protocol: string; locale: Locale; idleDifferences: IdleDifference[] }
+const { protocol, locale, idleDifferences } = Astro.props as Props;
+const c = protocolCopy[locale];
+const zh = locale === 'zh';
+const TRAINING_FREE = /, training-free$/;
+const t = (x: L) => (zh ? x.zh ?? x.en : x.en);
+const path = `/protocols/${protocol}/`;
+const p = protocolById[protocol];
+if (!p) throw new Error(`CoreRecipes: no protocol ${protocol}`);
+const colon = zh ? '：' : ': ';
+const sep = zh ? '、' : ', ';
+// Labels of this block that protocolCopy does not carry yet (i-copy-final may move them there).
+const W = zh
+  ? { recipe: '方案', protocolLine: '协议', selection: '配置选择', rows: '各行', abstain: '始终拒识的人数', notes: '各行说明' }
+  : { recipe: 'Recipe', protocolLine: 'Protocol', selection: 'Selection', rows: 'Rows', abstain: 'People who always abstained', notes: 'Row notes' };
+
+// The links of a caveat: a topic page's own title. The electrode-shift section is linked only where its payload places it.
+const shiftBuilt = shift.placement.page === '/topics/fewer-electrodes/' && shift.placement.section === 'cap-shift';
+const linkOk = (href: string) => href !== '/topics/fewer-electrodes/#cap-shift' || shiftBuilt;
+const linkLabel = (href: string) => {
+  const slug = href.match(/^\/topics\/([^/]+)\//)?.[1];
+  if (!slug || !topicCards[locale][slug]) throw new Error(`CoreRecipes: no title for the link ${href}`);
+  return topicCards[locale][slug].title;
+};
+
+const added = p.rows.filter(r => r.added);
+type Group = { names: string[]; rows: ProtocolRow[]; text: string };
+/** Rows that share a text (recipe, backend, note), in row order. */
+const groupBy = (rows: ProtocolRow[], key: (r: ProtocolRow) => string | null | undefined): Group[] => {
+  const m = new Map<string, ProtocolRow[]>();
+  for (const r of rows) { const k = key(r); if (k) (m.get(k) ?? m.set(k, []).get(k)!).push(r); }
+  return [...m].map(([text, rs]) => ({ names: rs.map(r => r.name), rows: rs, text }));
+};
+
+const blocks = coreExperiments.map(e => {
+  const rows = added.filter(r => r.added!.experiment === e.id);
+  if (!rows.length) return null;
+  const caveats = coreCaveats(path, 'core-rows').filter(x => x.experiment === e.id);
+  const said = caveats.map(x => x.text.en).join(' ');
+  const idle = p.type === 'tradeoff';
+  const line = idle ? e.protocolLineIdle ?? e.protocolLine : e.protocolLine;
+  // E2's protocol line is the networks' training sentence; a CSP+LDA row has its own line in its note (x-core).
+  const lineRows = e.id === 'e2' ? rows.filter(r => r.family !== 'classical') : rows;
+  const rowCaveats = (name: string) => coreCaveats(path).filter(x => x.experiment === e.id && x.where === `row:${protocol}/${rows.find(r => r.name === name)?.id}`);
+  const abstain = coreCaveats(path).filter(x => x.experiment === e.id && x.where === `abstain:${protocol}`);
+  return {
+    e, rows, caveats, idle,
+    recipes: groupBy(rows, r => t(r.added!.recipe) + (r.added!.role ? ` · ${t(r.added!.role)}` : '')),
+    // E2's line is also caveat 1 of its record, which prints it once (plan §4).
+    line: e.id === 'e2' || said.includes(line.en) ? null : { text: line, names: lineRows.length === rows.length ? null : lineRows.map(r => r.name) },
+    selection: e.selection && !said.includes(e.selection.en) ? e.selection : null,
+    backends: groupBy(rows, r => r.added!.backend),
+    notes: groupBy(rows, r => r.added!.note ? t(r.added!.note) : null),
+    rowCaveats, abstain,
+  };
+}).filter(b => b !== null);
+if (!blocks.length) throw new Error(`CoreRecipes: ${protocol} has no rows of ${coreMatrixRelease.id}`);
+for (const b of blocks) for (const x of b.caveats) if (x.links) for (const h of x.links) if (h.startsWith('/topics/')) linkLabel(h);
+
+// The idle count differences: one row per method, the EEGNet pair then the CSP+LDA pair (D57: the label once per comparator).
+const versus = [...new Set(idleDifferences.map(d => d.versus))];
+const methods = [...new Set(idleDifferences.map(d => d.name))];
+const cellOf = (m: string, v: string) => {
+  const d = idleDifferences.filter(x => x.name === m && x.versus === v);
+  if (d.length !== 1) throw new Error(`CoreRecipes: ${m} against ${v} is not one idle difference`);
+  return d[0];
+};
+const labelOf = (v: string) => {
+  const ls = [...new Set(idleDifferences.filter(d => d.versus === v).map(d => d.comparatorLabel.en))];
+  if (ls.length !== 1) throw new Error(`CoreRecipes: the idle differences against ${v} carry ${ls.length} labels`);
+  return idleDifferences.find(d => d.versus === v)!.comparatorLabel;
+};
+if (idleDifferences.length && (versus.join('|') !== 'EEGNet|CSP+LDA' || p.type !== 'tradeoff'))
+  throw new Error('CoreRecipes: the idle count differences are against EEGNet and CSP+LDA, on the idle protocol only');
+const vsHead = (v: string) => (v === 'EEGNet' ? c.idleDiffVsEegnet : c.idleDiffVsCsp);
+const plus = (f: { raw: number }) => (f.raw > 0 ? '+' : '');
+---
+<section class="topic-section" id="core-rows" aria-labelledby="core-rows-heading" data-release={coreMatrixRelease.id}>
+  <h2 id="core-rows-heading">{c.coreRowsH2}</h2>
+  {blocks.map(b => (
+    <div class="core-recipe" data-experiment={b.e.id}>
+      <h3 class="roadmap-h3">{t(experimentTitle(b.e, protocol))}</h3>
+      <dl class="protocol-facts">
+        <div><dt>{W.recipe}</dt><dd>{b.recipes.map((g, i) => <>{i > 0 && (zh ? '；' : '; ')}{g.names.map((n, i) => <>{i > 0 && sep}<span lang="en">{n}</span></>)}{colon}{g.text}</>)}</dd></div>
+        {b.line && <div><dt>{W.protocolLine}</dt><dd>{b.line.names && <>{b.line.names.map((n, i) => <>{i > 0 && sep}<span lang="en">{n}</span></>)}{colon}</>}{t(b.line.text)}</dd></div>}
+        {b.selection && <div><dt>{W.selection}</dt><dd>{t(b.selection)}</dd></div>}
+        <div><dt>{c.dtBackend}</dt><dd>{b.backends.map((g, i) => <>{i > 0 && (zh ? '；' : '; ')}{g.names.map((n, i) => <>{i > 0 && sep}<span lang="en">{n}</span></>)}{colon}{zh && TRAINING_FREE.test(g.text) ? <><span lang="en">{g.text.replace(TRAINING_FREE, '')}</span> · 不需要训练</> : <span lang="en">{g.text}</span>}</>)}</dd></div>
+        <div><dt>{c.fmRelease}</dt><dd><a href={hrefFor(`/releases/#${coreMatrixRelease.id}`, locale)}><code>{coreMatrixRelease.id}</code></a></dd></div>
+      </dl>
+      {b.caveats.map(x => <p class="protocol-note core-caveat" data-caveat={`${x.experiment}/${x.id}`}>{t(x.text)}{(x.links ?? []).filter(linkOk).map(h => <> <a href={hrefFor(h, locale)}>{linkLabel(h)} →</a></>)}</p>)}
+      {(b.notes.length > 0 || b.abstain.length > 0 || b.rows.some(r => b.rowCaveats(r.name).length)) && <ul class="entity-links protocol-prose core-row-notes">
+        {b.notes.map(g => <li><strong>{g.names.map((n, i) => <>{i > 0 && sep}<span lang="en">{n}</span></>)}</strong>{colon}{g.text}</li>)}
+        {b.rows.flatMap(r => b.rowCaveats(r.name).map(x => <li data-caveat={`${x.experiment}/${x.id}`}><strong lang="en">{r.name}</strong>{colon}{t(x.text)}</li>))}
+        {b.abstain.map(x => <li data-caveat={`${x.experiment}/${x.id}`} data-abstain="empty"><strong>{W.abstain}</strong>{zh ? '（' : ' ('}{b.rows.map(r => r.name).map((n, i) => <>{i > 0 && sep}<span lang="en">{n}</span></>)}{zh ? '）' : ')'}{colon}{t(x.text)}</li>)}
+      </ul>}
+      {b.idle && idleDifferences.length > 0 && <>
+        <h4 class="roadmap-h3" id="idle-differences">{c.idleDiffH3}</h4>
+        <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.idleDiffRegion}>
+          <table class="idle-differences">
+            {/* One header row (stacked labels and the Markdown copy read it); each comparator's label once, in the caption (D57). */}
+            <caption>{c.idleDiffCaption}{versus.map(v => <span class="comparator-label" data-versus={v}>{zh ? '' : ' '}{vsHead(v)}{colon}{t(labelOf(v))}{zh ? '。' : '.'}</span>)}</caption>
+            <thead><tr><th scope="col">{c.idleDiffMethod}</th>{versus.map(v => <><th scope="col">{vsHead(v)} · {c.idleDiffFalse}</th><th scope="col">{vsHead(v)} · {c.idleDiffDetected}</th></>)}</tr></thead>
+            <tbody>{methods.map(m => <tr data-method={m}><th scope="row" lang="en">{m}</th>{versus.map(v => { const d = cellOf(m, v); return <><td><span class="signed">{plus(d.falseTriggerTrials)}<Fig f={d.falseTriggerTrials}/></span></td><td><span class="signed">{plus(d.detectedTrials)}<Fig f={d.detectedTrials}/></span></td></>; })}</tr>)}</tbody>
+          </table>
+        </div>
+      </>}
+    </div>
+  ))}
+</section>

@@ -1,0 +1,34 @@
+{
+  "status": "pass",
+  "release_id": "nsp-components-update-20261106",
+  "export_sha256": "8cacdeda2642721661443f246dd4cabdcdb3083b9591340e65340332d1c295da",
+  "manifest_sha256": "738420654f2715c0f53fe629af6fb7ccb6fde0fa6188c6340ee8d92cbbdb010d",
+  "auditor": "pipeline/publication/audit_nsp_components_export.py",
+  "independence": "A separate program from the export, importing nothing from it or from the rounding helper. Block 3 is read from the stage A audit record, block 1 from the corrected C audit and block 2 from the supplement audit (the export reads the three aggregates). Probe means and content-dependence drops are the C interpretation’s values, recomputed here from the corrected audit’s diagnostics with exact fractions; counts come from the audits’ verification blocks, their seed-by-fold tables (read, never printed) and the pinned comparator code.",
+  "figures_checked": 426,
+  "printed_strings_checked": 333,
+  "figures_in_sentences": 26,
+  "ties": 3,
+  "withheld_values_checked_absent": 5068,
+  "coincidences_with_approved_figures": 3,
+  "checks": [
+    "the two served copies are byte-identical, the switch is released, and the served file names the manifest it was built from",
+    "every number, flag and null in the served file has an expected value derived here from the pinned records, type included, and every expected value is in the file",
+    "every printed leaf prints its exact value rounded half away from zero: halves found with exact fractions, the site’s toFixed emulated on the stored double, and the payload’s ties equal to the halves found here",
+    "every figure written inside a limitation, an audit sentence or the refitted-head sentence is the printed form of a leaf of the file",
+    "labels, limitation ids, the not-run list, the comparator definition against the pinned comparator code, the dataset rights records word for word, the NSP terms, the release record, the not-published list, the hashes and the checkpoints as run are checked as strings",
+    "which all-channel cells equal the released frozen-probe cells is recomputed from the stage A audit record and the released file",
+    "no seed-by-fold, per-fold or per-job value, absolute cosine or spread in the served file beyond the approved figures that equal one by coincidence",
+    "no token of the NSP scope digests, checkpoint claim, word of the NSP plain-word list, refused host, path or thread token, private user, host or volume name, author or affiliation, distributed-training word, seed-by-fold sign count, article platform, venue status word, version label or month name"
+  ],
+  "audit_bindings": {
+    "bound": [
+      "every figure: equal to a pinned record leaf, or recomputed here from pinned record leaves",
+      "the released files the export compares with: pinned by SHA-256 in the manifest"
+    ],
+    "not_bound": [
+      "prose beyond the strings named above is checked by the export",
+      "the encoders, the training and the sealed features: the research audits replayed heads and predictions from sealed features and did not rerun them"
+    ]
+  }
+}

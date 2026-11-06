@@ -50,7 +50,7 @@ site/node_modules/
 site/node_modules
 site/.astro/
 site/.wrangler/
-site/.git.superseded-*/
+site/.git.*/
 .venv/
 __pycache__/
 *.pyc
@@ -96,3 +96,10 @@ site/.indexnow-state.json
 site/.deploy.log
 research/decision_route3_20261007/
 research/eegpt_core_review_20261012/
+
+# --- The 2026-11-06 round's owner decisions, release plan and the NSP study's notes. They hold venue, host and path
+# --- text and are not product content; the release manifests pin what they need by SHA-256, and the neutral copy of
+# --- the decisions the release applies is research/publication_review_20261106/owner-decisions.json.
+research/site_round_20261105/
+research/site_release_plan_20261106/
+research/nsp_mechanism_20261026/

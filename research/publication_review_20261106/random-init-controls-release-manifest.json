@@ -1,0 +1,205 @@
+{
+  "release_id": "random-init-controls-update-20261106",
+  "schema_version": "bci-report-random-init-controls-update-v1",
+  "freeze_date": "2026-11-06",
+  "checked_at": "2026-11-06",
+  "checked_by": "publishing session",
+  "scope": "Random-initialization controls for REVE Large, ST-EEGFormer Base, ST-EEGFormer Large, SingLEM and EEGMamba on motor imagery and rest, mental arithmetic and rest, and sleep staging: per cell, the published frozen pretrained score, the mean of three constructor-random initializations of the same architecture, their paired difference with its paired participant-bootstrap interval and the reading of that interval, under the published fixed readout and, as a sensitivity table, the train-selected readout. One new file, random-init-controls-update.json, for one section of /topics/does-pretraining-help/ beside the core matrix. Every figure is read from a record this manifest pins by SHA-256, through a read-only copy whose hash equals the pin. Nothing was re-run for the export beyond the pinned sample re-extraction receipt.",
+  "outputs": [
+    "site/src/data/random-init-controls-update.json",
+    "site/public/data/random-init-controls-update.json"
+  ],
+  "copies": {
+    "directory": "research/publication_review_20261106/inputs/random-init-controls",
+    "rule": "Each record the exporter reads is copied here, made read-only and checked against its original and its pin; the exporter and the export audit read only the copies. The directory stays local."
+  },
+  "records": [
+    {
+      "label": "protocol",
+      "path": "research/site_round_20261105/experiments/e3-random-init/protocol.json",
+      "sha256": "9ca836410bc18c2cccb03a90a294c932165f68f5bac551d79e14edad374e31ec",
+      "copy": "research/publication_review_20261106/inputs/random-init-controls/protocol.json",
+      "use": "encoders, checkpoints, feature widths, protocols, reading rules, role rule, limitations"
+    },
+    {
+      "label": "aggregate",
+      "path": "research/site_round_20261105/experiments/e3-random-init/aggregate.json",
+      "sha256": "d778e00d0999ab6b3487c8397beda330743cd3c6401566716ea06496ed0c6b9f",
+      "copy": "research/publication_review_20261106/inputs/random-init-controls/aggregate.json",
+      "use": "every value: the fifteen fixed-readout and fifteen train-selected rows, gates, exposure"
+    },
+    {
+      "label": "numeric audit",
+      "path": "research/site_round_20261105/experiments/e3-random-init/audit.json",
+      "sha256": "c6f20d2f592bbf0d9fc26eb0df13e9a3cae52a3479426ca067319b7e353d8021",
+      "copy": "research/publication_review_20261106/inputs/random-init-controls/audit.json",
+      "use": "pass, 48 of 48 checks, and the decision that one train-selected lower bound is exactly zero"
+    },
+    {
+      "label": "interpretation record",
+      "path": "research/site_round_20261105/experiments/e3-random-init/review/interpretation-review.json",
+      "sha256": "ee9c59b1650ac4700685ba21f9d469460ec97e411f1e95d668315c94643bdadd",
+      "copy": "research/publication_review_20261106/inputs/random-init-controls/interpretation.json",
+      "use": "pass with no holds; the reading of each row; claims, caveats, rights and the seven export conditions"
+    },
+    {
+      "label": "results handoff",
+      "path": "research/site_round_20261105/experiments/e3-random-init/Random-Initialisation Controls for Four Further Encoders Results Handoff.md",
+      "sha256": "6a3e41556ed0344343039513d3a5129056e33a49922a1a4b1c4ffd8e1c1b885e",
+      "copy": "research/publication_review_20261106/inputs/random-init-controls/results-handoff.md",
+      "use": "the rounded reading copy the export audit compares with"
+    },
+    {
+      "label": "seal",
+      "path": "research/site_round_20261105/experiments/e3-random-init/seal.json",
+      "sha256": "e9a47dddee5bbaff2a2f626bf6199eea4e919c67e72e2788fa8ba5a6325038e1",
+      "copy": null,
+      "use": "pinned only"
+    },
+    {
+      "label": "freeze",
+      "path": "research/site_round_20261105/experiments/e3-random-init/freeze.json",
+      "sha256": "a5aa0f8f74e3a36a7073b24929241d5cba07fded05072f32886884a171c020e8",
+      "copy": null,
+      "use": "pinned only: it carries private storage paths"
+    },
+    {
+      "label": "inputs",
+      "path": "research/site_round_20261105/experiments/e3-random-init/inputs.json",
+      "sha256": "9ed199b8060ec32759bfd59b5ccfb41bc35b8fafe7e70a50eded917d4ff4b857",
+      "copy": null,
+      "use": "pinned only"
+    },
+    {
+      "label": "inputs run addendum",
+      "path": "research/site_round_20261105/experiments/e3-random-init/inputs-run-addendum.json",
+      "sha256": "48995305ca8ae3205204819ff024da758b2ee66ea8d0352e7b5de68bb2f7155e",
+      "copy": null,
+      "use": "pinned only"
+    },
+    {
+      "label": "smoke",
+      "path": "research/site_round_20261105/experiments/e3-random-init/smoke.json",
+      "sha256": "65b216827bf1f16e289a76ff4d22cb40aae1d434cc0e7c46baea5e9af76e5f09",
+      "copy": null,
+      "use": "pinned only"
+    },
+    {
+      "label": "pre-run protocol check",
+      "path": "research/site_round_20261105/experiments/e3-random-init/review/pre-execution-review.json",
+      "sha256": "4095215af1ad1cc5110c0fd164523f37cd0d29374153d37334793edf0b1781b3",
+      "copy": null,
+      "use": "pinned only"
+    },
+    {
+      "label": "run handoff",
+      "path": "research/site_round_20261105/experiments/e3-random-init/Random-Initialisation Controls for Four Further Encoders Run Handoff.md",
+      "sha256": "54c228213d9e6ebfc16cc6ea0253079ade5deda7cac793ed2d65263f453841d4",
+      "copy": null,
+      "use": "pinned only"
+    }
+  ],
+  "evidence": {
+    "c5_receipt": {
+      "path": "research/publication_review_20261106/evidence/e3-random-arm-reextract-receipt.json",
+      "sha256": "3a1d76e72532dce3ae1709dfbe4f9904e6fd0dcd4a57d63bfb5a5826373c6929",
+      "copy": "research/publication_review_20261106/inputs/random-init-controls/c5-receipt.json",
+      "use": "condition C5: one random initialization of REVE Large rebuilt on CPU, a sample of motor-imagery windows re-extracted and compared with the sealed features"
+    },
+    "c5_script": {
+      "path": "research/publication_review_20261106/evidence/e3_random_arm_reextract.py",
+      "sha256": "de5a58dd1baaf05479a99ec6ef1150a519d2b51cd0a79f55ad3dbd0c858b6233",
+      "copy": null,
+      "use": "pinned only; equal to the script hash the receipt records"
+    }
+  },
+  "comparator": {
+    "file": "site/public/data/foundation-models-update.json",
+    "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+    "cells": [
+      {
+        "model": "singlem",
+        "protocol": "mi-rest"
+      },
+      {
+        "model": "reve-large",
+        "protocol": "arithmetic-rest"
+      },
+      {
+        "model": "steegformer-large",
+        "protocol": "sleep-scalp"
+      }
+    ],
+    "rule": "Each pretrained value is the served frozen-probe balanced accuracy of this file, equal as a double (the three cells named here are the comparators the log band-power ridge section uses as well), and 100 times it is within 1e-9 of the per-protocol CSV cell."
+  },
+  "released_files_unchanged": {
+    "site/src/data/foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+    "site/public/data/foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+    "site/public/data/foundation-models-mi-rest.csv": "29f29270ca80637936b3a54fe7f1d8b000516329b9584b90265f4c0d5a481775",
+    "site/public/data/foundation-models-idle.csv": "9c32e21661d602c8c7cb90ee08617c1ce34dc69afe60e03731c3566236d37464",
+    "site/public/data/foundation-models-arithmetic-rest.csv": "61cd05ee7bf418e759663632942e57da8a0b4ded6b2156aa3885fe0c2005db7c",
+    "site/public/data/foundation-models-p300-target.csv": "45e9bb5e87ed07e94d783078416171a1da05b6686a5653517f004f570f6d96c4",
+    "site/public/data/foundation-models-semantic-target.csv": "011e724ab480305b98cc8d910e0d83df7f65d94123bb8620ab0a88529c76b115",
+    "site/public/data/foundation-models-beta-8ch.csv": "8ed510e75ec78e6db8f81c5b3d3c9c53bc92188ac59d27936f69b6fca01d88f9",
+    "site/public/data/foundation-models-beta-4ch.csv": "56e716518fe5383bcabe50977a588082d8ef780486569740cb80f62392bbf9be",
+    "site/public/data/foundation-models-sleep-scalp.csv": "9128234574c9c49152db7b8a1c052b65ad42f5cb56afab57dc97f4e9ab2b5e7d",
+    "site/src/data/mvp.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+    "site/src/data/eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+    "site/public/data/eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+    "site/src/data/deployment-topics.json": "708e6daad94bad3e32a4602af276e40d559e262741e92196a3590a74c6d9232f",
+    "site/public/data/deployment-topics.json": "708e6daad94bad3e32a4602af276e40d559e262741e92196a3590a74c6d9232f"
+  },
+  "owner_decisions": {
+    "file": "research/publication_review_20261106/owner-decisions.json",
+    "rule": "Quoted by key and text from the neutral copy; the export requires each quoted text to equal the current value at its key.",
+    "quoted": {
+      "D37": "E1, E2, E3 and E4 run as planned; code and weights are downloaded through a proxy.",
+      "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+      "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range."
+    },
+    "local_source": {
+      "file": "research/site_round_20261105/owner-decisions.json",
+      "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+      "kept_local": true,
+      "informational": true
+    }
+  },
+  "conditions": {
+    "C1": {
+      "state": "applied",
+      "text": "Every row carries its reading in the protocol phrases and a reading case; the fixed readout reads 10 above zero, 1 below and 4 including zero, the train-selected readout 9, 1 and 5, and EEGMamba on mental arithmetic under the train-selected readout reads \"no difference shown\" with its lower bound stored as the exact zero the numeric audit found. Readings come from the interpretation record, never from a sign test on a rounded bound."
+    },
+    "C2": {
+      "state": "applied",
+      "text": "The role rule is printed without the clause about encoders that already carry random-initialization evidence on the page, and with the statement that roles set reporting priority only."
+    },
+    "C3": {
+      "state": "site",
+      "text": "Page copy and its build guards belong to the site packages."
+    },
+    "C4": {
+      "state": "site",
+      "text": "The plot domain and row order belong to the site packages; the rows keep the fixed protocol and family order."
+    },
+    "C5": {
+      "state": "run",
+      "receipt": "research/publication_review_20261106/evidence/e3-random-arm-reextract-receipt.json",
+      "result": "matched"
+    },
+    "C6": {
+      "state": "applied",
+      "text": "No conference wording; the five display names of the published rows; SingLEM named with its downstream-excluded checkpoint in a methods line."
+    },
+    "C7": {
+      "state": "owner",
+      "text": "Local feature copies stay until the owner clears them after the release (D62)."
+    }
+  },
+  "decisionsOfThisRelease": [
+    "Values: every score, difference and interval is the aggregate double, equal to the numeric audit; the one train-selected lower bound the audit found to be exactly zero is stored as 0.",
+    "Pretrained values: the served frozen-probe leaves of foundation-models-update.json, equal to the aggregate.",
+    "Seeds: only the mean of the three random initializations is published (D46); cohort sizes 10, 36 and 20 (D45).",
+    "Rounding: every printed leaf passes site_rounding.store; percent blocks hold 100 times the value rounded to 12 decimals.",
+    "Placement: one section on /topics/does-pretraining-help/, anchor random-init-further, beside the core matrix."
+  ]
+}

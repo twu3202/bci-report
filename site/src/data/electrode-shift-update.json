@@ -1,0 +1,3584 @@
+{
+  "schema_version": "bci-report-electrode-shift-update-v1",
+  "release_id": "electrode-shift-update-20261106",
+  "generated_at": "2026-11-06",
+  "status": "aggregate_preview",
+  "question": "What if the cap sits one electrode off?",
+  "placement": {
+    "page": "/topics/fewer-electrodes/",
+    "section": "cap-shift",
+    "after": "v9-montage",
+    "before": "methods-and-limits",
+    "leaderboard": false,
+    "core_matrix": false,
+    "dataset_page": false,
+    "new_dataset_count": 0,
+    "new_model_count": 0,
+    "transfer_map": {
+      "row": "sensor",
+      "state": "measured",
+      "key": "sensor:cap-shift",
+      "comparison": false,
+      "with": null
+    }
+  },
+  "metric_units": {
+    "accuracy_pct": "percent of trials correct; cohort mean of per-person accuracy over 160 trials (EEGNet over 480, its three training seeds pooled)",
+    "mean_pp": "percentage points, shifted minus original, paired by person"
+  },
+  "interval_method": "participant bootstrap, 100,000 draws",
+  "cohort": {
+    "dataset": "BETA",
+    "people": 70,
+    "blocks": 4,
+    "trials_per_person": 160,
+    "trials": 11200,
+    "targets": 40,
+    "frequency_range_hz": [
+      8.0,
+      15.8
+    ],
+    "chance_pct": 2.5,
+    "window_s": 2,
+    "secondary_window_s": 1,
+    "sampling_hz": 250,
+    "decoding_sites": [
+      "PO5",
+      "PO3",
+      "POZ",
+      "PO4",
+      "PO6",
+      "O1",
+      "OZ",
+      "O2"
+    ]
+  },
+  "decoders": [
+    {
+      "id": "cca",
+      "name": "CCA",
+      "training": "none",
+      "detail": "joint CCA, three harmonics, 6–80 Hz window filter",
+      "method_page": "/methods/cca/"
+    },
+    {
+      "id": "fbcca",
+      "name": "Filter-bank CCA",
+      "training": "none",
+      "detail": "seven sub-bands, five harmonics, weights n^−1.25 + 0.25",
+      "method_page": "/methods/fbcca/"
+    },
+    {
+      "id": "etrca",
+      "name": "eTRCA",
+      "training": "per person, leave one block out (three training trials per target)",
+      "detail": "ensemble TRCA (Nakanishi et al. 2018) on the same seven-band filter bank",
+      "method_page": "/methods/etrca/"
+    },
+    {
+      "id": "ridge",
+      "name": "Spectral ridge",
+      "training": "across people, seven participant folds",
+      "detail": "log power at three harmonics of the 40 targets per channel; ridge, alpha 100"
+    },
+    {
+      "id": "eegnet",
+      "name": "EEGNet",
+      "training": "across people, seven participant folds, from scratch; three training seeds averaged",
+      "method_page": "/methods/eegnet/"
+    },
+    {
+      "id": "cbramod",
+      "name": "CBraMod",
+      "training": "frozen encoder, ridge readout across people, seven participant folds",
+      "method_page": "/methods/cbramod/",
+      "code_licence": "MIT",
+      "weights_licence": "Apache-2.0",
+      "weights_licence_source": "official model card",
+      "weights_distributed": false
+    }
+  ],
+  "variants": {
+    "deployed": "fitted at the original positions and tested on the shifted cap",
+    "recalibrated": "fitted and tested on the shifted cap; the shift is known in advance"
+  },
+  "neighbour_maps": [
+    {
+      "id": "NB-FORWARD-1",
+      "shift": "forward one row",
+      "reads": [
+        "P3",
+        "P1",
+        "PZ",
+        "P2",
+        "P4",
+        "PO3",
+        "POZ",
+        "PO4"
+      ],
+      "sites_kept": 3,
+      "kept": [
+        "PO3",
+        "POZ",
+        "PO4"
+      ],
+      "swapped_in": [
+        "P3",
+        "P1",
+        "PZ",
+        "P2",
+        "P4"
+      ],
+      "swapped_out": [
+        "PO5",
+        "PO6",
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "read_site_displacement_cm": {
+        "min": 2.7,
+        "max": 4.0,
+        "mean": 3.48
+      },
+      "max_off_rotation_cm": 0.92
+    },
+    {
+      "id": "NB-LEFT-1",
+      "shift": "left one column",
+      "reads": [
+        "P5",
+        "PO5",
+        "PO3",
+        "POZ",
+        "O2",
+        "PO7",
+        "O1",
+        "OZ"
+      ],
+      "sites_kept": 6,
+      "kept": [
+        "PO5",
+        "PO3",
+        "POZ",
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "swapped_in": [
+        "P5",
+        "PO7"
+      ],
+      "swapped_out": [
+        "PO4",
+        "PO6"
+      ],
+      "read_site_displacement_cm": {
+        "min": 1.8,
+        "max": 3.5,
+        "mean": 2.82
+      },
+      "max_off_rotation_cm": 1.97
+    },
+    {
+      "id": "NB-RIGHT-1",
+      "shift": "right one column",
+      "reads": [
+        "O1",
+        "POZ",
+        "PO4",
+        "PO6",
+        "P6",
+        "OZ",
+        "O2",
+        "PO8"
+      ],
+      "sites_kept": 6,
+      "kept": [
+        "POZ",
+        "PO4",
+        "PO6",
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "swapped_in": [
+        "P6",
+        "PO8"
+      ],
+      "swapped_out": [
+        "PO5",
+        "PO3"
+      ],
+      "read_site_displacement_cm": {
+        "min": 1.8,
+        "max": 3.5,
+        "mean": 2.82
+      },
+      "max_off_rotation_cm": 1.97
+    }
+  ],
+  "rotation": {
+    "forward": {
+      "degrees": 22.8,
+      "mean_site_move_cm": 3.31
+    },
+    "sideways": {
+      "degrees": 17.9,
+      "mean_site_move_cm": 2.73
+    }
+  },
+  "spline": {
+    "method": "Perrin spherical splines, order 4, 50 Legendre terms, exact interpolation from the 60 cap sites with coordinates",
+    "doses_cm": [
+      1,
+      2,
+      3
+    ]
+  },
+  "statistics": {
+    "unit": "participant",
+    "bootstrap": {
+      "draws": 100000,
+      "seed": 20261104,
+      "interval": "percentile",
+      "same_draws_every_contrast": true,
+      "conditional_on_fitted_models": true
+    },
+    "primary": {
+      "family_size": 12,
+      "interval_level": 0.9958333333333333,
+      "correction": "Bonferroni over the 12"
+    },
+    "secondary": {
+      "contrasts": 132,
+      "interval_level": 0.95,
+      "familywise_claim": false
+    },
+    "practical_band_pp": 2.0,
+    "direction_rule": "interval wholly below 0: lower; wholly above: higher; otherwise unresolved"
+  },
+  "contrast_families": {
+    "P": "primary: shifted minus original accuracy, decoders fitted at the original positions, 2-second window",
+    "S1-drop": "shifted minus original accuracy, fitted at the original positions, for spectral ridge and CBraMod",
+    "S2-mismatch": "fitted at the original positions minus recalibrated on the shifted cap, both on the shifted cap",
+    "S3-refit-loss": "recalibrated on the shifted cap minus original accuracy: the loss that remains after refitting",
+    "S4-spline": "cap interpolated 1, 2 or 3 cm forward, left or right minus original, fitted at the original positions",
+    "S5-spline0": "the spline rebuilding the original sites with no shift minus original",
+    "S5-loo": "each original site rebuilt from the other cap sites with no shift minus original",
+    "S5-step-vs-nb": "the spline at the neighbour map’s angle minus the neighbour map",
+    "S6-1s-drop": "shifted minus original accuracy, fitted at the original positions, 1-second window",
+    "S6-1s-mismatch": "fitted at the original positions minus recalibrated on the shifted cap, 1-second window",
+    "S7-did": "difference in drop: the first decoder’s change minus the second decoder’s change, same shift"
+  },
+  "arms": [
+    {
+      "method": "cca",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 2,
+      "accuracy_pct": 63.11607142857143,
+      "interval95_pct": [
+        57.2140625,
+        68.875
+      ]
+    },
+    {
+      "method": "cca",
+      "variant": "deployed",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 45.49107142857143,
+      "interval95_pct": [
+        39.294419642857136,
+        51.767857142857146
+      ]
+    },
+    {
+      "method": "cca",
+      "variant": "deployed",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 57.223214285714285,
+      "interval95_pct": [
+        51.098214285714285,
+        63.28571428571429
+      ]
+    },
+    {
+      "method": "cca",
+      "variant": "deployed",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 62.098214285714285,
+      "interval95_pct": [
+        56.25892857142858,
+        67.81250000000001
+      ]
+    },
+    {
+      "method": "fbcca",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 2,
+      "accuracy_pct": 79.08928571428571,
+      "interval95_pct": [
+        75.0625,
+        82.85714285714286
+      ]
+    },
+    {
+      "method": "fbcca",
+      "variant": "deployed",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 64.74107142857143,
+      "interval95_pct": [
+        59.375,
+        69.96428571428571
+      ]
+    },
+    {
+      "method": "fbcca",
+      "variant": "deployed",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 74.74107142857143,
+      "interval95_pct": [
+        69.88392857142857,
+        79.27678571428571
+      ]
+    },
+    {
+      "method": "fbcca",
+      "variant": "deployed",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 77.9375,
+      "interval95_pct": [
+        73.83928571428571,
+        81.83035714285714
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 2,
+      "accuracy_pct": 83.46428571428571,
+      "interval95_pct": [
+        79.22321428571428,
+        87.34821428571428
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "deployed",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 55.25,
+      "interval95_pct": [
+        48.3482142857143,
+        61.919642857142854
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "deployed",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 46.51785714285713,
+      "interval95_pct": [
+        39.83035714285714,
+        53.27678571428572
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "deployed",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 41.24107142857142,
+      "interval95_pct": [
+        35.339285714285715,
+        47.205357142857146
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 2,
+      "accuracy_pct": 50.705357142857146,
+      "interval95_pct": [
+        45.625,
+        55.776785714285715
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "deployed",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 37.35714285714286,
+      "interval95_pct": [
+        32.410714285714285,
+        42.52678571428572
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "deployed",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 40.19642857142857,
+      "interval95_pct": [
+        35.08035714285714,
+        45.36607142857142
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "deployed",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 40.375,
+      "interval95_pct": [
+        35.95535714285715,
+        44.794642857142854
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 2,
+      "accuracy_pct": 55.98511904761906,
+      "interval95_pct": [
+        50.43452380952381,
+        61.404761904761905
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "deployed",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 40.9404761904762,
+      "interval95_pct": [
+        35.425595238095234,
+        46.5625
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "deployed",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 30.366071428571423,
+      "interval95_pct": [
+        25.038690476190478,
+        35.979166666666664
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "deployed",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 28.622023809523817,
+      "interval95_pct": [
+        23.92559523809524,
+        33.44940476190475
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 2,
+      "accuracy_pct": 33.66964285714286,
+      "interval95_pct": [
+        29.79464285714286,
+        37.66071428571428
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "deployed",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 24.348214285714285,
+      "interval95_pct": [
+        21.22321428571429,
+        27.75
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "deployed",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 18.4375,
+      "interval95_pct": [
+        15.705357142857146,
+        21.366294642857092
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "deployed",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 17.46428571428571,
+      "interval95_pct": [
+        15.08035714285714,
+        20.008928571428573
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "recalibrated",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 77.71428571428572,
+      "interval95_pct": [
+        72.83035714285714,
+        82.28571428571429
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "recalibrated",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 79.25,
+      "interval95_pct": [
+        74.11607142857144,
+        84.00000000000001
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "recalibrated",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 82.51785714285714,
+      "interval95_pct": [
+        78.08035714285714,
+        86.61607142857142
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "recalibrated",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 45.58035714285714,
+      "interval95_pct": [
+        40.36607142857143,
+        50.83928571428572
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "recalibrated",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 47.0,
+      "interval95_pct": [
+        41.89263392857143,
+        52.11607142857143
+      ]
+    },
+    {
+      "method": "ridge",
+      "variant": "recalibrated",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 49.78571428571428,
+      "interval95_pct": [
+        44.75,
+        54.81272321428567
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "recalibrated",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 42.11904761904762,
+      "interval95_pct": [
+        36.845238095238095,
+        47.425595238095234
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "recalibrated",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 49.71130952380952,
+      "interval95_pct": [
+        44.02976190476192,
+        55.3392857142857
+      ]
+    },
+    {
+      "method": "eegnet",
+      "variant": "recalibrated",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 55.07142857142857,
+      "interval95_pct": [
+        49.720238095238095,
+        60.31845238095238
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "recalibrated",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "accuracy_pct": 28.875,
+      "interval95_pct": [
+        25.562499999999993,
+        32.32142857142858
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "recalibrated",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "accuracy_pct": 29.17857142857143,
+      "interval95_pct": [
+        25.633928571428573,
+        32.85714285714286
+      ]
+    },
+    {
+      "method": "cbramod",
+      "variant": "recalibrated",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "accuracy_pct": 35.223214285714285,
+      "interval95_pct": [
+        30.99107142857142,
+        39.53593749999995
+      ]
+    },
+    {
+      "method": "cca",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 1,
+      "accuracy_pct": 25.080357142857146,
+      "interval95_pct": [
+        21.410714285714285,
+        28.857142857142854
+      ]
+    },
+    {
+      "method": "fbcca",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 1,
+      "accuracy_pct": 44.526785714285715,
+      "interval95_pct": [
+        40.02678571428572,
+        49.035714285714285
+      ]
+    },
+    {
+      "method": "etrca",
+      "variant": "deployed",
+      "condition": "ORIG",
+      "window_s": 1,
+      "accuracy_pct": 70.83035714285715,
+      "interval95_pct": [
+        65.03571428571429,
+        76.26785714285714
+      ]
+    }
+  ],
+  "contrasts": [
+    {
+      "id": "P/cca/NB-FORWARD-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "cca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -17.625,
+      "interval_pp": [
+        -22.488113839285713,
+        -13.035714285714286
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/fbcca/NB-FORWARD-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "fbcca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -14.348214285714286,
+      "interval_pp": [
+        -20.517857142857142,
+        -8.68152901785717
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/etrca/NB-FORWARD-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "etrca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -28.214285714285715,
+      "interval_pp": [
+        -36.910714285714285,
+        -20.690457589285742
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/eegnet/NB-FORWARD-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "eegnet",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -15.044642857142861,
+      "interval_pp": [
+        -22.174609375000003,
+        -8.025781250000016
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/cca/NB-LEFT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "cca",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -5.892857142857142,
+      "interval_pp": [
+        -8.482142857142858,
+        -3.517857142857142
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/fbcca/NB-LEFT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "fbcca",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -4.348214285714284,
+      "interval_pp": [
+        -6.7142857142857135,
+        -2.2321428571428568
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/etrca/NB-LEFT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "etrca",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -36.94642857142857,
+      "interval_pp": [
+        -45.86908482142857,
+        -28.607142857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/eegnet/NB-LEFT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "eegnet",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -25.61904761904762,
+      "interval_pp": [
+        -33.19047619047618,
+        -18.274795386904774
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/cca/NB-RIGHT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "cca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -1.0178571428571423,
+      "interval_pp": [
+        -2.875,
+        0.7053571428571436
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/fbcca/NB-RIGHT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "fbcca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -1.1517857142857146,
+      "interval_pp": [
+        -2.7291852678571438,
+        0.3482142857142858
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/etrca/NB-RIGHT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "etrca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -42.223214285714285,
+      "interval_pp": [
+        -50.84525669642857,
+        -34.19045758928574
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "P/eegnet/NB-RIGHT-1",
+      "role": "primary",
+      "family": "P",
+      "decoder": "eegnet",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.9958333333333333,
+      "mean_pp": -27.36309523809524,
+      "interval_pp": [
+        -36.01984747023809,
+        -18.779761904761905
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S1-drop/ridge/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S1-drop",
+      "decoder": "ridge",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -13.348214285714286,
+      "interval_pp": [
+        -16.75,
+        -9.964285714285714
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S1-drop/cbramod/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S1-drop",
+      "decoder": "cbramod",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -9.321428571428571,
+      "interval_pp": [
+        -12.6875,
+        -5.910714285714286
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/etrca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "etrca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -22.464285714285715,
+      "interval_pp": [
+        -28.794642857142858,
+        -16.651785714285715
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/etrca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "etrca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -5.75,
+      "interval_pp": [
+        -8.25,
+        -3.205357142857143
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/ridge/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "ridge",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -8.223214285714286,
+      "interval_pp": [
+        -10.401785714285714,
+        -6.008928571428571
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/ridge/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "ridge",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -5.125,
+      "interval_pp": [
+        -7.535714285714287,
+        -2.767857142857143
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/eegnet/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "eegnet",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.1785714285714282,
+      "interval_pp": [
+        -3.633928571428571,
+        1.375
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/eegnet/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "eegnet",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -13.866071428571429,
+      "interval_pp": [
+        -18.666666666666668,
+        -9.053571428571429
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/cbramod/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "cbramod",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.526785714285714,
+      "interval_pp": [
+        -6.276785714285714,
+        -2.732142857142857
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/cbramod/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "cbramod",
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.794642857142857,
+      "interval_pp": [
+        -7.160714285714286,
+        -2.455357142857142
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S1-drop/ridge/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S1-drop",
+      "decoder": "ridge",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -10.508928571428571,
+      "interval_pp": [
+        -12.723214285714286,
+        -8.258928571428571
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S1-drop/cbramod/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S1-drop",
+      "decoder": "cbramod",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -15.232142857142858,
+      "interval_pp": [
+        -17.75,
+        -12.75
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/etrca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "etrca",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -32.732142857142854,
+      "interval_pp": [
+        -38.767857142857146,
+        -27.017857142857142
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/etrca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "etrca",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.2142857142857135,
+      "interval_pp": [
+        -5.482142857142856,
+        -3.0446428571428563
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/ridge/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "ridge",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -6.803571428571429,
+      "interval_pp": [
+        -8.892857142857142,
+        -4.705357142857143
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/ridge/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "ridge",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -3.705357142857143,
+      "interval_pp": [
+        -4.919642857142857,
+        -2.5357142857142847
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/eegnet/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "eegnet",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -19.345238095238095,
+      "interval_pp": [
+        -24.020833333333336,
+        -14.773809523809526
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/eegnet/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "eegnet",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -6.273809523809522,
+      "interval_pp": [
+        -8.473214285714286,
+        -4.071428571428572
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/cbramod/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "cbramod",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -10.741071428571429,
+      "interval_pp": [
+        -12.758928571428571,
+        -8.758928571428571
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/cbramod/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "cbramod",
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.491071428571429,
+      "interval_pp": [
+        -5.955357142857143,
+        -3.044642857142857
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S1-drop/ridge/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S1-drop",
+      "decoder": "ridge",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -10.330357142857142,
+      "interval_pp": [
+        -13.258928571428571,
+        -7.508928571428571
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S1-drop/cbramod/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S1-drop",
+      "decoder": "cbramod",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -16.205357142857142,
+      "interval_pp": [
+        -19.642857142857142,
+        -12.964285714285714
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/etrca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "etrca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -41.276785714285715,
+      "interval_pp": [
+        -47.07142857142857,
+        -35.723214285714285
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/etrca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "etrca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.9464285714285704,
+      "interval_pp": [
+        -1.794642857142857,
+        -0.125
+      ],
+      "direction": "lower",
+      "within_practical_band": true
+    },
+    {
+      "id": "S2-mismatch/ridge/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "ridge",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -9.410714285714286,
+      "interval_pp": [
+        -12.205357142857142,
+        -6.678571428571429
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/ridge/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "ridge",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.9196428571428573,
+      "interval_pp": [
+        -1.9821428571428577,
+        0.27678571428571314
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S2-mismatch/eegnet/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "eegnet",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -26.449404761904763,
+      "interval_pp": [
+        -31.961309523809522,
+        -20.95535714285714
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/eegnet/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "eegnet",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.9136904761904772,
+      "interval_pp": [
+        -2.8690476190476213,
+        1.0267857142857142
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "S2-mismatch/cbramod/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S2-mismatch",
+      "decoder": "cbramod",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -17.758928571428573,
+      "interval_pp": [
+        -21.607142857142858,
+        -14.098214285714286
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S3-refit-loss/cbramod/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S3-refit-loss",
+      "decoder": "cbramod",
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 1.5535714285714286,
+      "interval_pp": [
+        0.19642857142857154,
+        2.982142857142857
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cca/FORWARD-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "FORWARD-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.8660714285714277,
+      "interval_pp": [
+        -2.75892857142857,
+        -0.9999999999999988
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cca/FORWARD-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "FORWARD-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -6.669642857142857,
+      "interval_pp": [
+        -8.3125,
+        -5.089285714285713
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cca/FORWARD-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "FORWARD-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -14.875,
+      "interval_pp": [
+        -17.696428571428573,
+        -12.133928571428571
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cca/LEFT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "LEFT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.9821428571428559,
+      "interval_pp": [
+        -1.616071428571427,
+        -0.375
+      ],
+      "direction": "lower",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/cca/LEFT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "LEFT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -3.5178571428571423,
+      "interval_pp": [
+        -4.883928571428569,
+        -2.2767857142857144
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cca/LEFT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "LEFT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -7.5,
+      "interval_pp": [
+        -9.366071428571429,
+        -5.6875
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cca/RIGHT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "RIGHT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.44642857142857084,
+      "interval_pp": [
+        -1.2410714285714282,
+        0.3482142857142863
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/cca/RIGHT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "RIGHT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.5535714285714273,
+      "interval_pp": [
+        -1.6607142857142843,
+        0.5714285714285731
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/cca/RIGHT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cca",
+      "condition": "RIGHT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.5267857142857126,
+      "interval_pp": [
+        -2.7678571428571406,
+        -0.31249999999999867
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-spline0/cca",
+      "role": "secondary",
+      "family": "S5-spline0",
+      "decoder": "cca",
+      "condition": "SPL-0",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-loo/cca",
+      "role": "secondary",
+      "family": "S5-loo",
+      "decoder": "cca",
+      "condition": "SPL-LOO",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.7321428571428563,
+      "interval_pp": [
+        -2.964285714285714,
+        -0.5624999999999992
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/cca/FORWARD",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "cca",
+      "condition": "FORWARD",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 1.0625,
+      "interval_pp": [
+        0.3214285714285709,
+        1.8392857142857146
+      ],
+      "direction": "higher",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-step-vs-nb/cca/LEFT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "cca",
+      "condition": "LEFT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.6071428571428574,
+      "interval_pp": [
+        -1.6696428571428577,
+        0.40178571428571397
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-step-vs-nb/cca/RIGHT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "cca",
+      "condition": "RIGHT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.3482142857142856,
+      "interval_pp": [
+        -1.375,
+        0.625
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/fbcca/FORWARD-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "FORWARD-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.9017857142857137,
+      "interval_pp": [
+        -1.7142857142857135,
+        -0.05357142857142798
+      ],
+      "direction": "lower",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/fbcca/FORWARD-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "FORWARD-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.339285714285714,
+      "interval_pp": [
+        -5.955357142857143,
+        -2.6964285714285716
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/fbcca/FORWARD-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "FORWARD-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -11.857142857142858,
+      "interval_pp": [
+        -15.5625,
+        -8.339285714285714
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/fbcca/LEFT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "LEFT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.7589285714285715,
+      "interval_pp": [
+        -1.2946428571428568,
+        -0.25
+      ],
+      "direction": "lower",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/fbcca/LEFT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "LEFT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -2.7410714285714284,
+      "interval_pp": [
+        -3.6964285714285716,
+        -1.8214285714285714
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/fbcca/LEFT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "LEFT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -5.589285714285714,
+      "interval_pp": [
+        -7.214285714285714,
+        -4.0357142857142865
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/fbcca/RIGHT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "RIGHT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.21428571428571386,
+      "interval_pp": [
+        -0.7767857142857129,
+        0.34821428571428636
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/fbcca/RIGHT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "RIGHT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.5982142857142853,
+      "interval_pp": [
+        -1.5178571428571428,
+        0.375
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/fbcca/RIGHT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "fbcca",
+      "condition": "RIGHT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.5803571428571426,
+      "interval_pp": [
+        -2.6875,
+        -0.4821428571428574
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-spline0/fbcca",
+      "role": "secondary",
+      "family": "S5-spline0",
+      "decoder": "fbcca",
+      "condition": "SPL-0",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-loo/fbcca",
+      "role": "secondary",
+      "family": "S5-loo",
+      "decoder": "fbcca",
+      "condition": "SPL-LOO",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.1874999999999996,
+      "interval_pp": [
+        -2.1160714285714284,
+        -0.29464285714285654
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/fbcca/FORWARD",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "fbcca",
+      "condition": "FORWARD",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.39285714285714274,
+      "interval_pp": [
+        -0.43749999999999994,
+        1.2410714285714286
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-step-vs-nb/fbcca/LEFT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "fbcca",
+      "condition": "LEFT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.36607142857142944,
+      "interval_pp": [
+        -1.214285714285716,
+        0.48214285714285604
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-step-vs-nb/fbcca/RIGHT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "fbcca",
+      "condition": "RIGHT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.09821428571428506,
+      "interval_pp": [
+        -0.8482142857142838,
+        0.6785714285714295
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/etrca/FORWARD-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "FORWARD-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.794642857142857,
+      "interval_pp": [
+        -7.75,
+        -2.6160714285714284
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/FORWARD-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "FORWARD-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -12.071428571428571,
+      "interval_pp": [
+        -16.883928571428573,
+        -8.035714285714285
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/FORWARD-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "FORWARD-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -25.196428571428573,
+      "interval_pp": [
+        -31.0625,
+        -19.821428571428573
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/LEFT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "LEFT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -5.75,
+      "interval_pp": [
+        -8.151785714285714,
+        -3.830357142857143
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/LEFT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "LEFT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -18.464285714285715,
+      "interval_pp": [
+        -22.732142857142858,
+        -14.526785714285714
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/LEFT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "LEFT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -38.67857142857143,
+      "interval_pp": [
+        -44.5625,
+        -32.955357142857146
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/RIGHT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "RIGHT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.482142857142857,
+      "interval_pp": [
+        -6.303571428571429,
+        -2.9107142857142856
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/RIGHT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "RIGHT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -15.991071428571429,
+      "interval_pp": [
+        -19.696428571428573,
+        -12.544642857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/etrca/RIGHT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "etrca",
+      "condition": "RIGHT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -38.651785714285715,
+      "interval_pp": [
+        -44.642857142857146,
+        -32.8125
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-spline0/etrca",
+      "role": "secondary",
+      "family": "S5-spline0",
+      "decoder": "etrca",
+      "condition": "SPL-0",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-loo/etrca",
+      "role": "secondary",
+      "family": "S5-loo",
+      "decoder": "etrca",
+      "condition": "SPL-LOO",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -22.553571428571427,
+      "interval_pp": [
+        -28.116071428571427,
+        -17.375
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/etrca/FORWARD",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "etrca",
+      "condition": "FORWARD",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.9821428571428572,
+      "interval_pp": [
+        -3.892857142857143,
+        -0.0892857142857138
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/etrca/LEFT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "etrca",
+      "condition": "LEFT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 3.8035714285714284,
+      "interval_pp": [
+        0.25,
+        7.401785714285714
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/etrca/RIGHT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "etrca",
+      "condition": "RIGHT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 10.205357142857142,
+      "interval_pp": [
+        7.106919642857146,
+        13.446428571428571
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/FORWARD-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "FORWARD-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.6607142857142858,
+      "interval_pp": [
+        -3.3392857142857144,
+        -0.04464285714285634
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/FORWARD-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "FORWARD-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.669642857142857,
+      "interval_pp": [
+        -7.178571428571428,
+        -2.1785714285714284
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/FORWARD-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "FORWARD-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -8.946428571428571,
+      "interval_pp": [
+        -12.017857142857142,
+        -5.857142857142857
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/LEFT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "LEFT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.5892857142857135,
+      "interval_pp": [
+        -2.6160714285714284,
+        -0.5178571428571427
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/LEFT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "LEFT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -5.089285714285714,
+      "interval_pp": [
+        -6.794642857142857,
+        -3.3482142857142847
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/LEFT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "LEFT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -10.232142857142858,
+      "interval_pp": [
+        -12.294642857142858,
+        -8.160714285714286
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/RIGHT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "RIGHT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.7589285714285715,
+      "interval_pp": [
+        -1.7946428571428572,
+        0.22321428571428567
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/ridge/RIGHT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "RIGHT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -4.142857142857143,
+      "interval_pp": [
+        -6.053571428571429,
+        -2.4107142857142856
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/ridge/RIGHT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "ridge",
+      "condition": "RIGHT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -10.669642857142858,
+      "interval_pp": [
+        -13.446428571428571,
+        -8.08906250000005
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-spline0/ridge",
+      "role": "secondary",
+      "family": "S5-spline0",
+      "decoder": "ridge",
+      "condition": "SPL-0",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-loo/ridge",
+      "role": "secondary",
+      "family": "S5-loo",
+      "decoder": "ridge",
+      "condition": "SPL-LOO",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -2.5625,
+      "interval_pp": [
+        -4.267857142857143,
+        -1.0267857142857142
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/ridge/FORWARD",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "ridge",
+      "condition": "FORWARD",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 3.0357142857142856,
+      "interval_pp": [
+        2.3124999999999996,
+        3.75
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/ridge/LEFT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "ridge",
+      "condition": "LEFT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 1.7321428571428577,
+      "interval_pp": [
+        0.5178571428571432,
+        2.946428571428572
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/ridge/RIGHT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "ridge",
+      "condition": "RIGHT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 1.2946428571428577,
+      "interval_pp": [
+        -0.125,
+        2.643080357142806
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/FORWARD-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "FORWARD-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.1190476190476197,
+      "interval_pp": [
+        -3.050595238095238,
+        0.6726190476190461
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/FORWARD-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "FORWARD-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -5.6696428571428585,
+      "interval_pp": [
+        -8.892857142857142,
+        -2.479166666666667
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/FORWARD-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "FORWARD-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -12.217261904761902,
+      "interval_pp": [
+        -16.657738095238095,
+        -7.773809523809522
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/LEFT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "LEFT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -3.4732142857142856,
+      "interval_pp": [
+        -5.4553571428571415,
+        -1.535714285714286
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/LEFT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "LEFT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -12.523809523809524,
+      "interval_pp": [
+        -16.58928571428571,
+        -8.598214285714286
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/LEFT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "LEFT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -26.24702380952381,
+      "interval_pp": [
+        -31.761979166666666,
+        -20.82440476190476
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/RIGHT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "RIGHT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -2.830357142857143,
+      "interval_pp": [
+        -4.922693452380953,
+        -0.8333333333333339
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/RIGHT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "RIGHT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -14.74404761904762,
+      "interval_pp": [
+        -19.39583333333333,
+        -10.36599702380954
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/eegnet/RIGHT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "eegnet",
+      "condition": "RIGHT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -31.729166666666664,
+      "interval_pp": [
+        -37.77380952380952,
+        -25.690476190476193
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-spline0/eegnet",
+      "role": "secondary",
+      "family": "S5-spline0",
+      "decoder": "eegnet",
+      "condition": "SPL-0",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-loo/eegnet",
+      "role": "secondary",
+      "family": "S5-loo",
+      "decoder": "eegnet",
+      "condition": "SPL-LOO",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -14.511904761904763,
+      "interval_pp": [
+        -18.327380952380953,
+        -10.836309523809526
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/eegnet/FORWARD",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "eegnet",
+      "condition": "FORWARD",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.7261904761904764,
+      "interval_pp": [
+        -0.19047619047619013,
+        1.625
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-step-vs-nb/eegnet/LEFT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "eegnet",
+      "condition": "LEFT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 3.0267857142857135,
+      "interval_pp": [
+        1.0773065476190478,
+        5.0892857142857135
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/eegnet/RIGHT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "eegnet",
+      "condition": "RIGHT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.05357142857142886,
+      "interval_pp": [
+        -1.4166666666666665,
+        1.2857142857142854
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S4-spline/cbramod/FORWARD-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "FORWARD-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -1.6607142857142854,
+      "interval_pp": [
+        -2.7142857142857144,
+        -0.5625000000000002
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/FORWARD-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "FORWARD-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -3.5267857142857144,
+      "interval_pp": [
+        -5.544642857142857,
+        -1.4553571428571426
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/FORWARD-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "FORWARD-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -8.276785714285714,
+      "interval_pp": [
+        -11.25,
+        -5.258928571428571
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/LEFT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "LEFT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -2.544642857142857,
+      "interval_pp": [
+        -3.669642857142857,
+        -1.4375000000000004
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/LEFT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "LEFT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -8.669642857142858,
+      "interval_pp": [
+        -10.75,
+        -6.607142857142857
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/LEFT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "LEFT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -15.044642857142858,
+      "interval_pp": [
+        -17.857142857142858,
+        -12.294642857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/RIGHT-1cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "RIGHT-1cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -2.3125,
+      "interval_pp": [
+        -3.4285714285714284,
+        -1.2232142857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/RIGHT-2cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "RIGHT-2cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -8.669642857142858,
+      "interval_pp": [
+        -11.053571428571429,
+        -6.428571428571429
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S4-spline/cbramod/RIGHT-3cm",
+      "role": "secondary",
+      "family": "S4-spline",
+      "decoder": "cbramod",
+      "condition": "RIGHT-3cm",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -16.589285714285715,
+      "interval_pp": [
+        -20.035714285714285,
+        -13.3125
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-spline0/cbramod",
+      "role": "secondary",
+      "family": "S5-spline0",
+      "decoder": "cbramod",
+      "condition": "SPL-0",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 0.0,
+      "interval_pp": [
+        0.0,
+        0.0
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-loo/cbramod",
+      "role": "secondary",
+      "family": "S5-loo",
+      "decoder": "cbramod",
+      "condition": "SPL-LOO",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -11.741071428571429,
+      "interval_pp": [
+        -13.625,
+        -9.857142857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/cbramod/FORWARD",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "cbramod",
+      "condition": "FORWARD",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -0.883928571428572,
+      "interval_pp": [
+        -1.758928571428572,
+        -0.008928571428572384
+      ],
+      "direction": "lower",
+      "within_practical_band": true
+    },
+    {
+      "id": "S5-step-vs-nb/cbramod/LEFT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "cbramod",
+      "condition": "LEFT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 1.7767857142857144,
+      "interval_pp": [
+        0.8928571428571431,
+        2.6875000000000004
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S5-step-vs-nb/cbramod/RIGHT",
+      "role": "secondary",
+      "family": "S5-step-vs-nb",
+      "decoder": "cbramod",
+      "condition": "RIGHT",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 1.7678571428571428,
+      "interval_pp": [
+        0.7321428571428571,
+        2.794642857142857
+      ],
+      "direction": "higher",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/cca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "cca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -8.857142857142858,
+      "interval_pp": [
+        -11.080357142857142,
+        -6.803571428571429
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/fbcca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "fbcca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -15.223214285714286,
+      "interval_pp": [
+        -18.116071428571427,
+        -12.375
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/etrca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "etrca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -31.875,
+      "interval_pp": [
+        -37.11607142857143,
+        -26.991071428571427
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-mismatch/etrca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S6-1s-mismatch",
+      "decoder": "etrca",
+      "condition": "NB-FORWARD-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -22.660714285714285,
+      "interval_pp": [
+        -28.259151785714284,
+        -17.410714285714285
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/cca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "cca",
+      "condition": "NB-LEFT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -3.0357142857142856,
+      "interval_pp": [
+        -4.357142857142857,
+        -1.7232142857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/fbcca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "fbcca",
+      "condition": "NB-LEFT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -7.071428571428571,
+      "interval_pp": [
+        -8.544642857142858,
+        -5.625
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/etrca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "etrca",
+      "condition": "NB-LEFT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -38.660714285714285,
+      "interval_pp": [
+        -43.94642857142857,
+        -33.598214285714285
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-mismatch/etrca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S6-1s-mismatch",
+      "decoder": "etrca",
+      "condition": "NB-LEFT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -32.99107142857143,
+      "interval_pp": [
+        -38.151785714285715,
+        -28.098214285714285
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/cca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "cca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -0.25,
+      "interval_pp": [
+        -1.4464285714285716,
+        0.9375000000000002
+      ],
+      "direction": "unresolved",
+      "within_practical_band": true
+    },
+    {
+      "id": "S6-1s-drop/fbcca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "fbcca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -1.2232142857142854,
+      "interval_pp": [
+        -2.651785714285714,
+        0.23214285714285784
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-drop/etrca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S6-1s-drop",
+      "decoder": "etrca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -44.49107142857143,
+      "interval_pp": [
+        -49.80357142857143,
+        -39.276785714285715
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S6-1s-mismatch/etrca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S6-1s-mismatch",
+      "decoder": "etrca",
+      "condition": "NB-RIGHT-1",
+      "window_s": 1,
+      "interval_level": 0.95,
+      "mean_pp": -43.00892857142857,
+      "interval_pp": [
+        -48.42857142857143,
+        -37.74107142857143
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S7-did/etrca-vs-fbcca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S7-did",
+      "pair": [
+        "etrca",
+        "fbcca"
+      ],
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -13.866071428571429,
+      "interval_pp": [
+        -20.982142857142858,
+        -7.089285714285716
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S7-did/eegnet-vs-cca/NB-FORWARD-1",
+      "role": "secondary",
+      "family": "S7-did",
+      "pair": [
+        "eegnet",
+        "cca"
+      ],
+      "condition": "NB-FORWARD-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": 2.580357142857142,
+      "interval_pp": [
+        -0.9970238095238096,
+        6.223288690476174
+      ],
+      "direction": "unresolved",
+      "within_practical_band": false
+    },
+    {
+      "id": "S7-did/etrca-vs-fbcca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S7-did",
+      "pair": [
+        "etrca",
+        "fbcca"
+      ],
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -32.598214285714285,
+      "interval_pp": [
+        -38.44642857142857,
+        -27.044642857142858
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S7-did/eegnet-vs-cca/NB-LEFT-1",
+      "role": "secondary",
+      "family": "S7-did",
+      "pair": [
+        "eegnet",
+        "cca"
+      ],
+      "condition": "NB-LEFT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -19.726190476190478,
+      "interval_pp": [
+        -24.592336309523812,
+        -14.993973214285727
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S7-did/etrca-vs-fbcca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S7-did",
+      "pair": [
+        "etrca",
+        "fbcca"
+      ],
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -41.07142857142857,
+      "interval_pp": [
+        -46.839285714285715,
+        -35.535714285714285
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    },
+    {
+      "id": "S7-did/eegnet-vs-cca/NB-RIGHT-1",
+      "role": "secondary",
+      "family": "S7-did",
+      "pair": [
+        "eegnet",
+        "cca"
+      ],
+      "condition": "NB-RIGHT-1",
+      "window_s": 2,
+      "interval_level": 0.95,
+      "mean_pp": -26.345238095238095,
+      "interval_pp": [
+        -32.139880952380956,
+        -20.562500000000004
+      ],
+      "direction": "lower",
+      "within_practical_band": false
+    }
+  ],
+  "people_counts": {
+    "of": 70,
+    "descriptive": true,
+    "prespecified": true,
+    "audited_by": "person-count audit",
+    "rule": "decided in whole trials: a change of exactly 10 points (16 of 160 trials; 48 of 480 for EEGNet) counts",
+    "threshold_pp": 10,
+    "threshold_trials": 16,
+    "trials_per_person": 160,
+    "eegnet_threshold_trials": 48,
+    "eegnet_trials_per_person": 480,
+    "primary": {
+      "P/cca/NB-FORWARD-1": {
+        "losing_10pp_or_more_exact": 49,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/fbcca/NB-FORWARD-1": {
+        "losing_10pp_or_more_exact": 38,
+        "gaining_10pp_or_more_exact": 1
+      },
+      "P/etrca/NB-FORWARD-1": {
+        "losing_10pp_or_more_exact": 54,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/eegnet/NB-FORWARD-1": {
+        "losing_10pp_or_more_exact": 36,
+        "gaining_10pp_or_more_exact": 5
+      },
+      "P/cca/NB-LEFT-1": {
+        "losing_10pp_or_more_exact": 19,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/fbcca/NB-LEFT-1": {
+        "losing_10pp_or_more_exact": 12,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/etrca/NB-LEFT-1": {
+        "losing_10pp_or_more_exact": 58,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/eegnet/NB-LEFT-1": {
+        "losing_10pp_or_more_exact": 50,
+        "gaining_10pp_or_more_exact": 3
+      },
+      "P/cca/NB-RIGHT-1": {
+        "losing_10pp_or_more_exact": 4,
+        "gaining_10pp_or_more_exact": 2
+      },
+      "P/fbcca/NB-RIGHT-1": {
+        "losing_10pp_or_more_exact": 2,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/etrca/NB-RIGHT-1": {
+        "losing_10pp_or_more_exact": 64,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "P/eegnet/NB-RIGHT-1": {
+        "losing_10pp_or_more_exact": 49,
+        "gaining_10pp_or_more_exact": 4
+      }
+    },
+    "secondary_descriptive": {
+      "S1-drop/ridge/NB-FORWARD-1": {
+        "losing_10pp_or_more_exact": 42,
+        "gaining_10pp_or_more_exact": 3
+      },
+      "S1-drop/cbramod/NB-FORWARD-1": {
+        "losing_10pp_or_more_exact": 34,
+        "gaining_10pp_or_more_exact": 4
+      },
+      "S1-drop/ridge/NB-LEFT-1": {
+        "losing_10pp_or_more_exact": 37,
+        "gaining_10pp_or_more_exact": 3
+      },
+      "S1-drop/cbramod/NB-LEFT-1": {
+        "losing_10pp_or_more_exact": 44,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S1-drop/ridge/NB-RIGHT-1": {
+        "losing_10pp_or_more_exact": 35,
+        "gaining_10pp_or_more_exact": 2
+      },
+      "S1-drop/cbramod/NB-RIGHT-1": {
+        "losing_10pp_or_more_exact": 43,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/cca/FORWARD-1cm": {
+        "losing_10pp_or_more_exact": 1,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/cca/LEFT-1cm": {
+        "losing_10pp_or_more_exact": 0,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/cca/RIGHT-1cm": {
+        "losing_10pp_or_more_exact": 0,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/fbcca/FORWARD-1cm": {
+        "losing_10pp_or_more_exact": 0,
+        "gaining_10pp_or_more_exact": 1
+      },
+      "S4-spline/fbcca/LEFT-1cm": {
+        "losing_10pp_or_more_exact": 0,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/fbcca/RIGHT-1cm": {
+        "losing_10pp_or_more_exact": 0,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/etrca/FORWARD-1cm": {
+        "losing_10pp_or_more_exact": 7,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/etrca/LEFT-1cm": {
+        "losing_10pp_or_more_exact": 13,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/etrca/RIGHT-1cm": {
+        "losing_10pp_or_more_exact": 9,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/ridge/FORWARD-1cm": {
+        "losing_10pp_or_more_exact": 4,
+        "gaining_10pp_or_more_exact": 2
+      },
+      "S4-spline/ridge/LEFT-1cm": {
+        "losing_10pp_or_more_exact": 1,
+        "gaining_10pp_or_more_exact": 2
+      },
+      "S4-spline/ridge/RIGHT-1cm": {
+        "losing_10pp_or_more_exact": 1,
+        "gaining_10pp_or_more_exact": 1
+      },
+      "S4-spline/eegnet/FORWARD-1cm": {
+        "losing_10pp_or_more_exact": 6,
+        "gaining_10pp_or_more_exact": 3
+      },
+      "S4-spline/eegnet/LEFT-1cm": {
+        "losing_10pp_or_more_exact": 15,
+        "gaining_10pp_or_more_exact": 2
+      },
+      "S4-spline/eegnet/RIGHT-1cm": {
+        "losing_10pp_or_more_exact": 14,
+        "gaining_10pp_or_more_exact": 5
+      },
+      "S4-spline/cbramod/FORWARD-1cm": {
+        "losing_10pp_or_more_exact": 2,
+        "gaining_10pp_or_more_exact": 1
+      },
+      "S4-spline/cbramod/LEFT-1cm": {
+        "losing_10pp_or_more_exact": 7,
+        "gaining_10pp_or_more_exact": 0
+      },
+      "S4-spline/cbramod/RIGHT-1cm": {
+        "losing_10pp_or_more_exact": 7,
+        "gaining_10pp_or_more_exact": 0
+      }
+    }
+  },
+  "sensitivity": {
+    "rule": "label-free channel check before decoding: any of the 60 cap sites above eight times the person’s median channel SD",
+    "people_flagged": 3,
+    "people": 67,
+    "max_abs_shift_of_primary_means_pp": 1.122601279317692,
+    "primary_means_keep_sign": true
+  },
+  "bridges": {
+    "cca": {
+      "original_pct": 63.11607142857143,
+      "published_pct": 63.11607142857143,
+      "equal": true
+    },
+    "ridge": {
+      "original_pct": 50.705357142857146,
+      "published_pct": 50.705357142857146,
+      "equal": true
+    },
+    "cbramod": {
+      "original_pct": 33.66964285714286,
+      "published_pct": 33.66964285714286,
+      "equal": true
+    },
+    "eegnet": {
+      "three_seed_mean_pct": 55.98511904761906,
+      "published_one_seed_pct": 55.75892857142857,
+      "published_device": "another device"
+    },
+    "fbcca_original_pct": 79.08928571428571
+  },
+  "rights": {
+    "dataset": {
+      "name": "BETA",
+      "attribution": "Bingchuan Liu et al. · BETA: A Large Benchmark Database Toward SSVEP-BCI Application (2020), doi:10.3389/fnins.2020.00627. Figshare 12264401 v3; mirror Bingchuan/BETA.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "consent_use": "participant consent described non-commercial scientific research",
+      "repository": "Bingchuan/BETA",
+      "revision": "d4290c0200db8a104e0f557349dc49f90ba79506",
+      "reused_record": "the released BETA rights record"
+    },
+    "cbramod": {
+      "code": "MIT",
+      "weights": "Apache-2.0 (official model card)",
+      "distributed": false
+    },
+    "methods": [
+      "Nakanishi et al. 2018 (ensemble TRCA)",
+      "Chen et al. 2015, doi:10.1088/1741-2560/12/4/046008 (filter-bank CCA)"
+    ]
+  },
+  "caveats": [
+    {
+      "id": "rigid-shift",
+      "text": "The simulation moves the whole cap as one piece with the reference fixed; a real slip can be partial, change contact and impedance, and move the reference too. Backward slips and slides toward one ear are not simulated."
+    },
+    {
+      "id": "template-positions",
+      "text": "BETA gives template positions, so each person’s true displacement is unknown. The neighbour maps move the read sites a mean of 3.48 cm forward and 2.82 cm sideways and keep 3 and 6 of the eight original sites, so the directions are not compared with each other."
+    },
+    {
+      "id": "conditional-intervals",
+      "text": "Intervals resample people with the fitted models held fixed; the variance of training is not included."
+    },
+    {
+      "id": "one-dataset",
+      "text": "One dataset and offline 40-target classification, with no latency or online ITR measured; nothing follows about any headset."
+    },
+    {
+      "id": "baselines",
+      "text": "The decoders start from very different accuracies, so a change in points is read beside its baseline."
+    },
+    {
+      "id": "interpolation",
+      "text": "An interpolated site is a weighted mix of recorded sites, so for decoders fitted to positions the spline doses mix displacement with interpolation and are indicative only."
+    },
+    {
+      "id": "recalibration-known-shift",
+      "text": "Recalibration uses the person’s own shifted trials (eTRCA) or other people recorded with the same shift (ridge, EEGNet, CBraMod); both assume the shift is known in advance, so they show what was lost, not a practical fix."
+    }
+  ],
+  "how_checked": [
+    {
+      "id": "prespecified",
+      "state": "pass",
+      "text": "The decoders, shifts, windows and contrasts were prespecified and independently reviewed before any shifted score existed."
+    },
+    {
+      "id": "freeze",
+      "state": "pass",
+      "text": "The protocol, the spatial operators and every code file were frozen by SHA-256 before the shifted runs, and the bridges to the published cells passed first."
+    },
+    {
+      "id": "audit",
+      "state": "pass",
+      "text": "A read-only independent audit recomputed from the sealed predictions every person’s accuracy, the twelve primary intervals and the counts of people losing or gaining 10 points or more (in whole trials), and repeated the channel check.",
+      "max_abs_interval_difference_pp": 3.552713678800501e-15,
+      "checks_passed": 263,
+      "checks": 263
+    },
+    {
+      "id": "interpretation",
+      "state": "pass",
+      "text": "An independent reader who had no part in the study checked the interpretation of the results against the records before publication."
+    }
+  ],
+  "not_published": [
+    "Per-person, per-fold, per-window and per-seed values, including EEGNet’s per-seed means and any spread across seeds.",
+    "Participant identifiers, and which channel was flagged for whom.",
+    "Predictions, scores, fitted models and the sealed files.",
+    "Counts of people for a 5-point change, and medians.",
+    "Intervals for the analysis without the three flagged people.",
+    "The 1-s spline results.",
+    "Accuracies of the interpolated (spline) arms and of the shifted 1-s arms as levels; they enter only through contrasts: minus the original cap, minus the neighbour map at the same angle (the spline steps), or deployed minus recalibrated (1-s eTRCA).",
+    "Storage locations, hosts, compute times and the research records themselves (pinned by SHA-256 in the manifest)."
+  ],
+  "release_record": {
+    "date": "2026-11-06",
+    "decision": "D38",
+    "rights": "BETA keeps its released record: CC BY 4.0, cohort aggregates only, with participant consent described for noncommercial scientific research. CBraMod: code MIT, weights Apache-2.0 as its official model card states; no weights are distributed. Ensemble TRCA is credited to Nakanishi et al. 2018 and filter-bank CCA to Chen et al. 2015."
+  },
+  "rounding": {
+    "rule": "exact value rounded half away from zero at the printed precision",
+    "helper_sha256": "1aaf37e466d56c55d5737233f6f989276119e4f9da351110251bb026cb8f4c9b",
+    "ties": [
+      {
+        "leaf": "arm cca deployed ORIG 2s interval95_pct upper",
+        "value": 68.875,
+        "fmt": "pct2raw",
+        "prints": "68.88%"
+      },
+      {
+        "leaf": "arm fbcca deployed NB-FORWARD-1 2s interval95_pct lower",
+        "value": 59.375,
+        "fmt": "pct2raw",
+        "prints": "59.38%"
+      },
+      {
+        "leaf": "arm etrca deployed NB-FORWARD-1 2s accuracy_pct",
+        "value": 55.25,
+        "fmt": "pct1raw",
+        "prints": "55.3%",
+        "unsnapped": 55.25000000000001
+      },
+      {
+        "leaf": "arm ridge deployed ORIG 2s interval95_pct lower",
+        "value": 45.625,
+        "fmt": "pct2raw",
+        "prints": "45.63%",
+        "unsnapped": 45.62500000000001
+      },
+      {
+        "leaf": "arm ridge deployed NB-RIGHT-1 2s accuracy_pct",
+        "value": 40.375,
+        "fmt": "pct2raw",
+        "prints": "40.38%",
+        "unsnapped": 40.37499999999999
+      },
+      {
+        "leaf": "arm cbramod deployed NB-FORWARD-1 2s interval95_pct upper",
+        "value": 27.75,
+        "fmt": "pct1raw",
+        "prints": "27.8%",
+        "unsnapped": 27.749999999999996
+      },
+      {
+        "leaf": "arm etrca recalibrated NB-LEFT-1 2s accuracy_pct",
+        "value": 79.25,
+        "fmt": "pct1raw",
+        "prints": "79.3%",
+        "unsnapped": 79.25000000000001
+      },
+      {
+        "leaf": "arm ridge recalibrated NB-RIGHT-1 2s interval95_pct lower",
+        "value": 44.75,
+        "fmt": "pct1raw",
+        "prints": "44.8%"
+      },
+      {
+        "leaf": "arm cbramod recalibrated NB-FORWARD-1 2s accuracy_pct",
+        "value": 28.875,
+        "fmt": "pct2raw",
+        "prints": "28.88%"
+      },
+      {
+        "leaf": "P/cca/NB-FORWARD-1 mean_pp",
+        "value": -17.625,
+        "fmt": "sgr2",
+        "prints": "−17.63"
+      },
+      {
+        "leaf": "P/cca/NB-RIGHT-1 interval_pp lower",
+        "value": -2.875,
+        "fmt": "sgr2",
+        "prints": "−2.88",
+        "unsnapped": -2.8749999999999996
+      },
+      {
+        "leaf": "S1-drop/ridge/NB-FORWARD-1 interval_pp lower",
+        "value": -16.75,
+        "fmt": "sgr1",
+        "prints": "−16.8"
+      },
+      {
+        "leaf": "S3-refit-loss/etrca/NB-FORWARD-1 mean_pp",
+        "value": -5.75,
+        "fmt": "ppr1",
+        "prints": "−5.8 pp",
+        "unsnapped": -5.749999999999999
+      },
+      {
+        "leaf": "S3-refit-loss/etrca/NB-FORWARD-1 interval_pp lower",
+        "value": -8.25,
+        "fmt": "sgr1",
+        "prints": "−8.3"
+      },
+      {
+        "leaf": "S3-refit-loss/ridge/NB-FORWARD-1 mean_pp",
+        "value": -5.125,
+        "fmt": "sgr2",
+        "prints": "−5.13"
+      },
+      {
+        "leaf": "S2-mismatch/eegnet/NB-FORWARD-1 interval_pp upper",
+        "value": 1.375,
+        "fmt": "sgr2",
+        "prints": "+1.38"
+      },
+      {
+        "leaf": "S1-drop/cbramod/NB-LEFT-1 interval_pp lower",
+        "value": -17.75,
+        "fmt": "sgr1",
+        "prints": "−17.8"
+      },
+      {
+        "leaf": "S1-drop/cbramod/NB-LEFT-1 interval_pp upper",
+        "value": -12.75,
+        "fmt": "ppr1",
+        "prints": "−12.8 pp"
+      },
+      {
+        "leaf": "S3-refit-loss/etrca/NB-RIGHT-1 interval_pp upper",
+        "value": -0.125,
+        "fmt": "sgr2",
+        "prints": "−0.13",
+        "unsnapped": -0.1249999999999986
+      },
+      {
+        "leaf": "S4-spline/cca/FORWARD-3cm mean_pp",
+        "value": -14.875,
+        "fmt": "sgr2",
+        "prints": "−14.88"
+      },
+      {
+        "leaf": "S4-spline/cca/LEFT-1cm interval_pp upper",
+        "value": -0.375,
+        "fmt": "sgr2",
+        "prints": "−0.38",
+        "unsnapped": -0.3749999999999985
+      },
+      {
+        "leaf": "S5-step-vs-nb/cca/RIGHT interval_pp lower",
+        "value": -1.375,
+        "fmt": "sgr2",
+        "prints": "−1.38"
+      },
+      {
+        "leaf": "S5-step-vs-nb/cca/RIGHT interval_pp upper",
+        "value": 0.625,
+        "fmt": "sgr2",
+        "prints": "+0.63",
+        "unsnapped": 0.6250000000000008
+      },
+      {
+        "leaf": "S4-spline/fbcca/LEFT-1cm interval_pp upper",
+        "value": -0.25,
+        "fmt": "ppr1",
+        "prints": "−0.3 pp",
+        "unsnapped": -0.2499999999999995
+      },
+      {
+        "leaf": "S4-spline/fbcca/RIGHT-2cm interval_pp upper",
+        "value": 0.375,
+        "fmt": "sgr2",
+        "prints": "+0.38",
+        "unsnapped": 0.3750000000000004
+      },
+      {
+        "leaf": "S4-spline/etrca/FORWARD-1cm interval_pp lower",
+        "value": -7.75,
+        "fmt": "sgr1",
+        "prints": "−7.8"
+      },
+      {
+        "leaf": "S4-spline/etrca/LEFT-1cm mean_pp",
+        "value": -5.75,
+        "fmt": "ppr1",
+        "prints": "−5.8 pp"
+      },
+      {
+        "leaf": "S5-loo/etrca interval_pp upper",
+        "value": -17.375,
+        "fmt": "sgr2",
+        "prints": "−17.38"
+      },
+      {
+        "leaf": "S5-step-vs-nb/etrca/LEFT interval_pp lower",
+        "value": 0.25,
+        "fmt": "sgr1",
+        "prints": "+0.3",
+        "unsnapped": 0.24999999999999867
+      },
+      {
+        "leaf": "S5-step-vs-nb/ridge/FORWARD interval_pp upper",
+        "value": 3.75,
+        "fmt": "ppr1",
+        "prints": "+3.8 pp",
+        "unsnapped": 3.750000000000001
+      },
+      {
+        "leaf": "S5-step-vs-nb/ridge/RIGHT interval_pp lower",
+        "value": -0.125,
+        "fmt": "sgr2",
+        "prints": "−0.13",
+        "unsnapped": -0.12499999999999933
+      },
+      {
+        "leaf": "S5-step-vs-nb/eegnet/FORWARD interval_pp upper",
+        "value": 1.625,
+        "fmt": "sgr2",
+        "prints": "+1.63",
+        "unsnapped": 1.6250000000000002
+      },
+      {
+        "leaf": "S4-spline/cbramod/FORWARD-3cm interval_pp lower",
+        "value": -11.25,
+        "fmt": "sgr1",
+        "prints": "−11.3"
+      },
+      {
+        "leaf": "S4-spline/cbramod/LEFT-2cm interval_pp lower",
+        "value": -10.75,
+        "fmt": "sgr1",
+        "prints": "−10.8"
+      },
+      {
+        "leaf": "S5-loo/cbramod interval_pp lower",
+        "value": -13.625,
+        "fmt": "sgr2",
+        "prints": "−13.63"
+      },
+      {
+        "leaf": "S6-1s-drop/fbcca/NB-FORWARD-1 interval_pp upper",
+        "value": -12.375,
+        "fmt": "sgr2",
+        "prints": "−12.38"
+      },
+      {
+        "leaf": "S6-1s-drop/etrca/NB-FORWARD-1 mean_pp",
+        "value": -31.875,
+        "fmt": "sgr2",
+        "prints": "−31.88"
+      },
+      {
+        "leaf": "S6-1s-drop/fbcca/NB-LEFT-1 interval_pp upper",
+        "value": -5.625,
+        "fmt": "sgr2",
+        "prints": "−5.63",
+        "unsnapped": -5.624999999999999
+      },
+      {
+        "leaf": "S6-1s-drop/cca/NB-RIGHT-1 mean_pp",
+        "value": -0.25,
+        "fmt": "ppr1",
+        "prints": "−0.3 pp",
+        "unsnapped": -0.24999999999999994
+      }
+    ]
+  },
+  "provenance": {
+    "manifest_sha256": "6e7e1348fccbd75940d246464ea85b570f2dd9a6a6e294e01865a62c1b1ed312",
+    "sources": {
+      "aggregate": "cf8336ecdf4a376e4922d8df7878e5652c95877ae5c197f55b3894a828a9af70",
+      "audit_receipt": "b45886fbb6f5d62813c9746ebc85923a1ac019855a089af668976b072b6b9d95",
+      "person_count_audit": "ae5c54ba1f5d94b48eaca774a210f3b9b2fbff9f1fe2aa01633c94a2292af63c",
+      "interpretation_check": "82c19db6fc717534757fcc3f6a27a8cbc05c3973f1de39275256a02b74333cd2",
+      "protocol_prose": "5ba205f4d099c58e24f32d98a7eadf565ba77a5f4a4762629741c152f555e1e0",
+      "execution_freeze": "be0ddbd6d365911c5ba68906d4c030afc9091b8a4b93600d52936ca90f2f2eb7",
+      "core_protocol_fbcca": "bc4b9fc61e7dfa98b728de71b7ec5696351e0066ad21b54ace5c024e8aaf9f6d"
+    },
+    "protocol_sha256": "447c4f777c3ada5c830266b1eb050f06c27629ebcc0b008e3b3c7ce592be38b4",
+    "released_files_unchanged": [
+      "mvp.json"
+    ]
+  }
+}

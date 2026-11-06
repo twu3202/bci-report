@@ -39,6 +39,15 @@
  * them with no figure. EEGMAT's shared facts (rest recorded before arithmetic, the prior ICA cleaning, a known
  * development cohort, and its credit, licence and consent) are the NeuroLM panel's, stated once beside its evidence; the
  * two later panels point to them, keeping what their own exports add and the licence link.
+ *
+ * Then a panel of its own after the counted pilots (owner decisions D36, D41 and D63, 2026-11-05), #nsp-components: a local
+ * test of the components of Neural State Prediction, from its own export behind its release switch
+ * (nsp-components-update.json, through src/data/nsp-components.ts; nspReleased in pilot-switch.ts), in three blocks — the
+ * components in a small local model, the trained model against the same model never trained, and channels zeroed on two
+ * published eeg-fm-masking encoders and a log band-power ridge. The paper is cited as its arXiv v1 record only and its
+ * reference code is credited without a link. The count, the short answer, description, dek and card keep their words, as
+ * for the panels above; EEGMAT's shared facts point to the NeuroLM panel and ds003810's credit to the NeuroRVQ credits.
+ * Three pages point to a block with no figure. Held, nothing of it renders.
  */
 import pilot from '../../../data/pilot-studies-update.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
@@ -58,6 +67,8 @@ import { NEURORVQ_ANCHOR, NEURORVQ_JSON, NEURORVQ_PAIRED_DOMAIN, carriesNeurorvq
          neurorvqFacts, neurorvqModelLimits, neurorvqNotPublished, neurorvqNotRun, neurorvqPanelLimits, neurorvqRelease } from '../../../data/neurorvq';
 import { TEN_SECOND_ANCHOR, TEN_SECOND_JSON, carriesTenSecond, tenSecondCopy, tenSecondEncoders, tenSecondFacts, tenSecondLimits, tenSecondNotPublished,
          tenSecondRelease, tenSecondText } from '../../../data/eegmat-ten-second';
+import { NSP_ANCHOR, NSP_BLOCKS, NSP_COMPARATOR_PATH, NSP_JSON, NSP_METHOD_PATH, carriesNsp, nspBlockA, nspBlockC, nspCopy, nspFacts, nspNotPublished, nspNotRun,
+         nspRelease, nspReleased, nspShared, nspSupplement, nspWeights } from '../../../data/nsp-components';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -813,6 +824,16 @@ const TD = TF.rights.dataset, TC = TF.captioner.identity, TA = TF.axon.identity;
 const stop = zh ? '。' : '.';
 // The English of a sentence printed in Chinese, beside it.
 const originals = (...xs: { original?: string }[]) => xs.map(x => x.original).filter(Boolean).join(' ');
+
+// --- The NSP component study: a panel of its own after the counted pilots (owner decisions D36, D63, 2026-11-05) ------
+// The count, the summarising sentences and the card name none of it, as for the panels above.
+if (nspReleased) for (const [what, text] of [['short answer', copy.answer], ['description', copy.description], ['dek', copy.dek], ['card', Object.values(card).join(' ')]] as const)
+  need(!carriesNsp(text), `the ${what} without NSP or any of its figures`);
+const nsc = nspCopy[locale];
+const nC = nspReleased ? nspBlockC(locale) : null, nS = nspReleased ? nspSupplement(locale) : null, nA = nspReleased ? nspBlockA(locale) : null;
+const nShared = nspReleased ? nspShared(locale) : [], nNotRun = nspReleased ? nspNotRun(locale) : [], nspNotPub = nspReleased ? nspNotPublished(locale) : [];
+const NFS = nspFacts, NMASK = NFS.rights?.models?.['eeg-fm-masking'];
+const neurorvqCreditsHref = `${hrefFor(PILOT_PATH, locale)}#neurorvq-credits`;
 ---
 <TopicLayout
   locale={locale}
@@ -1322,6 +1343,140 @@ const originals = (...xs: { original?: string }[]) => xs.map(x => x.original).fi
     <p class="citation-note">{t2.endorse}</p>
     <p class="citation-note" data-ts-note="data-source">{t2.dataSource} <a href={`/data/${TEN_SECOND_JSON}`} download>{TEN_SECOND_JSON}</a> · {t2.schema} {TF.schema}{tc.period}</p>
   </section>
+
+  {nspReleased && nC && nS && nA && <section class="topic-section" id={NSP_ANCHOR} aria-labelledby="nsp-components-heading" data-panel="nsp-components" data-counted="false" data-release={nspRelease.id}>
+    <div class="topic-heading"><div><p class="eyebrow">{nsc.eyebrow}</p><h2 id="nsp-components-heading">{nsc.h2}</h2><p class="topic-subtitle" data-subtitle="nsp-components">{nsc.label}</p></div><p><Parts p={nsc.lede()}/></p></div>
+    <div class="nsp-block" id={NSP_BLOCKS.c} data-nsp-block="c">
+      <h3 class="roadmap-h3">{nsc.cH3}</h3>
+      <p class="roadmap-p" data-nsp-note="model"><Parts p={nsc.model()}/></p>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.cellsRegion}>
+        <table data-nsp-table="c-cells">
+          <caption><Parts p={nsc.cellsCaption()}/></caption>
+          <thead><tr>{nsc.cellsCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{nC.cells.map(r => <tr data-nsp-row={r.id}><th scope="row"><span lang="en">{r.label}</span></th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div class="finding" data-finding="nsp-components-c">
+        <div class="finding-number"><strong><Parts p={nC.contrasts[0].parts.slice(0, 1)}/></strong><span><Parts p={nsc.cFindingLabel()}/></span></div>
+        <div class="finding-copy"><h3>{nsc.cFindingH3}</h3><p><Parts p={nsc.cFinding()}/></p></div>
+      </div>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.probesRegion}>
+        <table data-nsp-table="c-probes">
+          <caption><Parts p={nsc.probesCaption()}/></caption>
+          <thead><tr>{nsc.probesCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{nC.probes.map(r => <tr data-nsp-row={r.id}><th scope="row"><span lang="en">{r.label}</span></th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="roadmap-p" data-nsp-note="probes"><Parts p={nsc.probes()}/></p>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.dropsRegion}>
+        <table data-nsp-table="c-drops">
+          <caption>{nsc.dropsCaption}{nC.weighting}</caption>
+          <thead><tr>{nsc.dropsCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{nC.drops.map(r => <tr data-nsp-row={r.id}><th scope="row"><span lang="en">{r.label}</span></th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="roadmap-p" data-nsp-note="drops">{nsc.drops}</p>
+      <h3 class="roadmap-h3">{nsc.limitsH3}</h3>
+      <ul class="rd-rules" data-nsp-limits="c">{nC.limits.map(l => <li data-nsp-limit={l.id}>{l.text}</li>)}</ul>
+      <p class="citation-note" data-nsp-audit="c">{nC.audit}</p>
+    </div>
+    <div class="nsp-block" id={NSP_BLOCKS.supplement} data-nsp-block="supplement">
+      <h3 class="roadmap-h3">{nsc.sH3}</h3>
+      <p class="roadmap-p" data-nsp-note="supplement-intro">{nS.definition}{sp}<Parts p={nsc.sIntro()}/></p>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.curvesRegion}>
+        <table data-nsp-table="supplement-curves">
+          <caption><Parts p={nsc.curvesCaption()}/></caption>
+          <thead><tr><th scope="col">{nsc.colModel}</th>{nS.budgets.map(b => <th scope="col"><Parts p={nsc.colBudget(b)}/></th>)}</tr></thead>
+          <tbody>{nS.curves.map(r => <tr data-nsp-row={r.id}><th scope="row">{r.labelLang ? <span lang="en">{r.label}</span> : r.label}</th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.trainedRegion}>
+        <table data-nsp-table="supplement-trained">
+          <caption>{nsc.trainedCaption}</caption>
+          <thead><tr><th scope="col">{nsc.colModel}</th>{nS.budgets.map(b => <th scope="col"><Parts p={nsc.colBudget(b)}/></th>)}</tr></thead>
+          <tbody>{nS.trained.map(r => <tr data-nsp-row={r.id}><th scope="row"><span lang="en">{r.label}</span></th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div class="finding" data-finding="nsp-components-supplement">
+        <div class="finding-copy"><h3>{nsc.sFindingH3}</h3><p><Parts p={nsc.sFinding()}/></p></div>
+      </div>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.mechRegion}>
+        <table data-nsp-table="supplement-mechanism">
+          <caption><Parts p={nsc.mechCaption()}/></caption>
+          <thead><tr><th scope="col">{nsc.colContrast}</th>{nS.budgets.slice(0, 2).map(b => <th scope="col"><Parts p={nsc.colBudget(b)}/></th>)}<th scope="col">{nsc.colEvery}</th></tr></thead>
+          <tbody>{nS.mechanism.map(r => <tr data-nsp-row={r.id}><th scope="row">{r.label}</th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="roadmap-p" data-nsp-note="mechanism">{nsc.mech}</p>
+      <h3 class="roadmap-h3">{nsc.limitsH3}</h3>
+      <ul class="rd-rules" data-nsp-limits="supplement">{nS.limits.map(l => <li data-nsp-limit={l.id}>{l.text}</li>)}</ul>
+      <p class="citation-note" data-nsp-audit="supplement"><Parts p={nsc.sAudit()}/></p>
+    </div>
+    <div class="nsp-block" id={NSP_BLOCKS.a} data-nsp-block="a">
+      <h3 class="roadmap-h3">{nsc.aH3}</h3>
+      <p class="roadmap-p" data-nsp-note="a-intro"><Parts p={nsc.aIntro(nA.definition)}/></p>
+      <ul class="rd-rules" data-nsp-note="heads"><li><strong>{nsc.headKept}</strong>{sp}{nA.heads.fixed}</li><li><strong>{nsc.headRefit}</strong>{sp}{nA.heads.matched}</li></ul>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.aRegion}>
+        <table data-nsp-table="a-cells">
+          <caption><Parts p={nsc.aCaption()}/></caption>
+          <thead><tr>{nsc.aCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{nA.rows.map(r => <tr data-nsp-row={r.id}><th scope="row">{r.label}</th>{r.cells.map(c => <td><Parts p={c}/></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div class="finding" data-finding="nsp-components-a">
+        <div class="finding-copy"><h3>{nsc.aFindingH3}</h3><p><Parts p={nsc.aFinding()}/></p></div>
+      </div>
+      <details class="nsp-others">
+        <summary>{nsc.others}</summary>
+        <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={nsc.othersRegion}>
+          <table data-nsp-table="a-others">
+            <caption>{nsc.others}</caption>
+            <thead><tr>{nsc.othersCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+            <tbody>{nA.others.map(o => <tr><td>{o.task}</td><td>{o.model}</td><td>{o.head}</td><td>{o.contrast}</td><td><Parts p={o.parts}/></td></tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+      <h3 class="roadmap-h3">{nsc.limitsH3}</h3>
+      <ul class="rd-rules" data-nsp-limits="a">{nA.limits.map(l => <li data-nsp-limit={l.id}>{l.text}{l.id === 'comparator-recipe'
+        ? <>{sp}<a href={hrefFor(NSP_COMPARATOR_PATH, locale)} data-nsp-comparator="true">{nsc.comparatorLink}</a></>
+        : l.id === 'not-nsp-weights' ? <>{sp}<a href={hrefFor(NSP_METHOD_PATH, locale)}>{nsc.methodLink}</a></> : null}</li>)}</ul>
+      <p class="citation-note" data-nsp-audit="a"><Parts p={nsc.aAudit()}/></p>
+    </div>
+    <h3 class="roadmap-h3">{nsc.otherH3}</h3>
+    <ul class="rd-rules" data-nsp-note="shared">
+      <li data-nsp-limit="eegmat-order">{nsc.sharedRef.lead}<a href={neurolmHref}>{nsc.sharedRef.link}</a>{nsc.sharedRef.rest}</li>
+      {nShared.map(l => <li data-nsp-limit={l.id}>{l.text}</li>)}
+    </ul>
+    <h3 class="roadmap-h3">{nsc.notRunH3}</h3>
+    <ul class="rd-rules" data-nsp-note="not-run">{nNotRun.map(l => <li data-nsp-not-run={l.id}>{l.text}</li>)}</ul>
+    <h3 class="roadmap-h3">{nsc.notPubH3}</h3>
+    <ul class="rd-rules" data-nsp-note="not-published">{nspNotPub.map(x => <li>{x}</li>)}</ul>
+    <p class="roadmap-p"><a href="/data-use/#sources-nsp-components">{nsc.dataUse}</a></p>
+    <h3 class="roadmap-h3">{nsc.creditsH3}</h3>
+    <div class="citation-list" id="nsp-components-credits">
+      <article data-credit="nsp-paper">
+        <h3>{nsc.paperH}</h3>
+        <p><a href={NFS.paper.url} target="_blank" rel="noreferrer"><span lang="en">{NFS.paper.title}</span>, arXiv:{NFS.paper.arxiv_id}{NFS.paper.version} ↗</a> · <a href={NFS.paper.licence_url} target="_blank" rel="noreferrer">{NFS.paper.licence} ↗</a>{nsc.paperNote}</p>
+        <p data-nsp-credit="reference-code">{nsc.referenceCode}</p>
+      </article>
+      <article data-credit="nsp-eeg-fm-masking">
+        <h3>{nsc.maskingH}</h3>
+        <p><a href={NMASK.paper} target="_blank" rel="noreferrer">arXiv:{NMASK.arxiv_id} ↗</a>{tc.period}{sp}{nsc.asRun}{sp}{Object.entries(NFS.checkpoints).map(([k, v]: [string, any], i) => <>{i > 0 && (zh ? '；' : '; ')}<span lang="en">{k.replace('eeg-fm-masking/', '')}</span>{sp || ' '}{nsc.at}{' '}<code>{v.revision}</code>{zh ? '，' : ', '}{nsc.sha}{' '}<code>{v.weights_sha256}</code></>)}{tc.period}</p>
+        <p data-nsp-credit="eeg-fm-masking-terms">{nsc.maskingTerms(NMASK.weights_licence, NMASK.weights_note, NMASK.code_licence)}{' '}<a href={NMASK.code_repository} target="_blank" rel="noreferrer">↗</a>{' '}{nsc.at}{' '}<code>{NMASK.code_revision}</code>{tc.period}{sp}<a href={hrefFor(NSP_METHOD_PATH, locale)}>{nsc.methodLink}</a></p>
+      </article>
+      <article data-credit="nsp-eegmat" data-credit-ref="neurolm-credits">
+        <h3>{nsc.eegmatH}</h3>
+        <p><a href={neurolmCreditsHref}>{nsc.eegmatCreditRef}</a> · <a href={NFS.rights.datasets.eegmat.licenseUrl} target="_blank" rel="noreferrer">{NFS.rights.datasets.eegmat.license}</a> · <a href={dataset('eegmat')}>{nsc.datasetPage}</a></p>
+      </article>
+      <article data-credit="nsp-ds003810" data-credit-ref="neurorvq-credits">
+        <h3>{nsc.ds003810H}</h3>
+        <p><a href={neurorvqCreditsHref}>{nsc.ds003810CreditRef}</a> · <a href={NFS.rights.datasets.ds003810.licenseUrl} target="_blank" rel="noreferrer">{NFS.rights.datasets.ds003810.license}</a> · <a href={dataset('ds003810')}>{nsc.datasetPage}</a></p>
+      </article>
+    </div>
+    <p class="citation-note" data-nsp-note="weights">{nspWeights(locale)}</p>
+    <p class="citation-note">{nsc.endorse}</p>
+    <p class="citation-note" data-nsp-note="data-source">{nsc.dataSource} <a href={`/data/${NSP_JSON}`} download>{NSP_JSON}</a> · {nsc.schema} {NFS.schema}{tc.period}</p>
+  </section>}
 
   <section class="topic-section" id="related" aria-labelledby="related-heading">
     <div class="topic-heading"><div><h2 id="related-heading">{copy.relatedH2}</h2></div></div>

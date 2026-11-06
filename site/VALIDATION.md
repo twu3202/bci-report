@@ -1145,6 +1145,122 @@ manifest (both versions ship), and `test_hf_card.py` pins the card's five paragr
 Apache-2.0: a sentence naming both says "source code only"; NeuroRVQ's exposure stated for its three datasets; Damm's
 CC0 with its missing LICENSE file, printed only while the payload states the file absent).
 
+### The 2026-11-06 round (owner decisions D36–D64)
+
+Ten releases on one day, recorded on the archive in this order with the register release first, the headline the
+version `CITATION.cff` cites: `open-register-update-20261106`, `core-matrix-update-20261106`,
+`logpower-ridge-update-20261106`, `signal-jepa-eegsimpleconv-update-20261106`, `foundation-checkpoints-update-20261106`,
+`random-init-controls-update-20261106`, `nsp-components-update-20261106`, `electrode-shift-update-20261106`,
+`eldbeta-cohort-update-20261106` and `clinical-aseeg-update-20261106`. Three of them sit behind a switch read from the
+served files (`src/data/release-switches.ts`): Signal-JEPA and EEGSimpleConv, the component panel of Neural State
+Prediction and REVE Small inside the checkpoint file. Each switched item's absence is checked as well as its presence:
+off, no page, Markdown copy, llms file, feed or served file names it beyond the facts its area prints. E2's cells, the
+Quark-G step and the random-initialization controls are asserted present, with no absent branch.
+
+`check-workbench.mjs` refuses a register whose status is `provisional`, always, with no switch on the command line, as
+do `checks/open-register.mjs` and `checks/model-register.mjs`. Its block "2026-11-06: ten releases on one day", before
+the module loop, reads: `/data-use/`'s eight sections of the day in release order between `#sources-dataset-checks`
+and `#register`, each linking its release, printing its rights sentence and every item of its not-published list, every
+table with a `<thead>`, no inline style or handler, the reworded register rule (S8) present and the earlier sentence
+gone; every release of the day on the archive with its review manifest, in both languages; exactly the pages of the
+round dated 2026-11-06 in the sitemap, the two new method pages among them; eldBETA's hold resolved on 2026-11-06 and
+linked from no page, Markdown copy, llms file or feed; the day's two corrections (EEGMAT's recording order, and
+Signal-JEPA's directory note while its file is served) before the holds, each landing on a built anchor; the two article
+lines (S7), one each, last in their sections, linking the address `site.ts` lists and printing no digit; the four
+`/datasets/` rows of datasets whose results sit in a section of a question page (S6), each linking a built anchor and
+printing no figure; Quark-G's eight cells on the topic page and one row on each protocol page, seven C4 rows under a
+group row that states the probe's width, the C4 average once with the width clause after its figures, no not-run
+sentence anywhere, and every sentence that prints a Quark-G minus Quark-H figure, on pages, release entries, the feed
+and the llms files, carrying "800 to 1600" (从 800 增至 1600) and no Quark-L or Quark-H step average; `#reve-small` and
+REVE Small's text exactly while the file carries it; the one-seed EEGNet label once in every table against an EEGNet
+cell (the protocol pages, `#vs-eegnet` on the Riemannian and xDAWN pages, the Signal-JEPA section, the idle difference
+table); the new idle rows with the cohort of four as a protocol fact and the abstain count left empty (D58); G2 (no
+interval of the original filter-bank CCA arm in `#cap-shift`, E1's interval recipe named on both BETA pages) and G4
+(no figure of `foundation-models-update.json` in either log band-power section, each fixed-readout pretrained value of
+the random-initialization controls printed from that file's served leaf); the released EEGPT link where it was; the
+register release's step-3 clause and no checkpoint claim in any entry of the day (M24). The earlier pins this round
+moved are reconciled where the plan moved them: the snapshot note now says the rows sit outside the matrix, a table
+against EEGNet is one per experiment and table, the fewer-electrodes card ends on the simulated cap shift, the
+random-initialization section is a region the copy checks read, Wearable-102's page joins the round's sitemap set (its
+filter-bank CCA rows print their recipe note), the Chinese home double counts the core rows before the first
+further-encoder group, and the export of the component panel joins the attributes the six-person descriptor scan sets
+aside.
+
+One rounding rule: a printed figure is its exact value rounded half away from zero at the printed precision.
+`pipeline/publication/site_rounding.py` is the only implementation the exporters use; each payload of the round carries
+`rounding {rule, helper_sha256, ties}`. On the site every figure prints through `entities.ts formatFig`, and
+`scripts/lib/half-away.mjs` holds the same rule for the checks.
+
+Each new module in `scripts/checks/`:
+
+- `core-matrix.mjs`: the home matrix's 69 filled, 26 not-applicable (each naming its reason) and 17 not-run cells with
+  no lead mark; each protocol page's added rows with recipe, role and backend, the not-applicable and not-run lines
+  apart, `#core-rows`, `#paired-differences` (one table per experiment and table value, the one-seed label once per
+  EEGNet table), the record and the downloads; the Riemannian and xDAWN method panels; every figure a leaf of the served
+  payload, English and Chinese alike.
+- `logpower-ridge.mjs`: `#logpower-ridge` on the seven protocol pages the export names, after the core sections and
+  before the further-encoder rows, every figure a leaf of its file, the methods entry on `/methods/` and the figure-free
+  pointer.
+- `signal-jepa-eegsimpleconv.mjs`: both branches of its switch; served, the section on motor imagery & rest and
+  arithmetic & rest alone, its rows grouped by family, the EEGNet comparator's label, the terms and the directory
+  overrides; not served, no section, figure, correction row or directory entry of either model.
+- `beside-notes.mjs`: the recording-order limit on arithmetic & rest alone (S10) and `/methods/#scored-beside`, one
+  figure-free entry per model, LaBraM at Scale's among them.
+- `foundation-checkpoints.mjs`: every figure of the checkpoint file a leaf of it in its own sections only, English and
+  Chinese the same figures, the Quark ladder's averages before its per-protocol table, the Quark-G step and every C4
+  sentence from the file's own templates with the probe's width, REVE Small's flag and early-checkpoint strings.
+- `random-init-controls.mjs`: `#random-init-further` between the scores and the training-seed sections, the fifteen
+  fixed-readout rows with their readings, the sensitivity table, limits, exposure and terms; each pretrained value
+  equal to the served leaf of the v9 export.
+- `nsp-components.mjs`: the component panel of Neural State Prediction after `#eegmat-ten-second`, outside the pilot
+  count, in three blocks in the payload's order; every figure a leaf of `nsp-components-update.json`; the credit to the
+  paper's MIT-licensed reference code with no link; the three figure-free pointers; the reproduction line beside the log
+  band-power ridge; the NSP plain-word list absent from every string of the panel.
+- `nsp-guard.mjs`: a hashed-token guard for identity terms an owner decision excludes from the NSP panel. Its twin is
+  `pipeline/publication/nsp_guard.py`; both hold SHA-256 digests of lower-case tokens, never the tokens. Sitewide digests
+  are absent from every built file; the scoped digests, the checkpoint claim and the NSP plain-word list are absent from
+  the panel, its pointers, the reproduction lines, its `/data-use/` section, the register row `r-model-nsp`, the two
+  release entries that name it, their feed text and the llms passages that copy them, string by string; the released
+  EEGPT link stays byte for byte on the pilot-studies page.
+- `electrode-shift.mjs`: `#cap-shift` on fewer-electrodes after `#v9-montage`, its reading's figures in order, both
+  tables, the maps, the secondary tables inside `<details>`, the bridges clause linking the core cell, and the data-use
+  section.
+- `clinical-aseeg.mjs`: `#aseeg` after `#iesseeg`, its three blocks each re-read from the served export, the limits and
+  the method line; the Parkinson's comparison unchanged and citing its own file.
+- `round-ties.mjs`: every tie a payload of the round lists prints the rule's string through `formatFig`, and every
+  `data-fig` of those payloads prints the exact value rounded half away from zero.
+
+Edited modules: `release-log.mjs` pins the day's entries, refuses "undefined", the machine word and the checkpoint
+claims (M24) over them, checks the probe-width clause in each Quark-G sentence and holds `releases.ts`'s local figure
+formatter to `formatFig` case by case; `open-register.mjs` and `model-register.mjs` read the frozen register (550 rows:
+488 datasets and 62 models; 52 site dataset rows), ASEEG at step 4 linking its section, eldBETA published with no hold,
+LaBraM at Scale at step 4, the Riemannian and xDAWN baselines at step 5, the core file as further step-5 evidence of
+ShallowFBCSPNet, Deep4Net and CSP+LDA, and the ten captured model rows at step 2 with their terms as captured;
+`data-quality.mjs` reads eldBETA's cohort case and its closed hold; `clinical-iesseeg.mjs` the dek's ASEEG clause and
+the three clinical releases; `new-ssvep-frequencies.mjs` and `ssvep-followups.mjs` the margin spans of cards 8 and 9
+(S2: the margins are a site constant tied to both frozen protocols by hash) and the article line.
+
+The register row of the component panel, `r-model-nsp`, is at step 3: its code terms are stated as "MIT (reference
+code, not linked)", no weights were found in the sources checked, and its paper is cited by its arXiv v1 record,
+2609.31167, alone.
+
+`check_site_artifact.py` holds each served file of the day to its own export audit and manifest in
+`research/publication_review_20261106/` (the core file's eight CSVs to its audit's hashes; the switched files only while
+served), keeps the released core and v9 files and both 20261028 register files to the bytes the audits name, refuses a
+register that is not frozen, finds every anchor and pointer the placements name in both languages with their Markdown
+copies, and runs the hashed-token guard with the same scope (a Markdown table counts row by row). `build_hf_dataset.py`
+adds four configurations, nine in all: `eegpt_core`, `core_matrix_rows`, `core_matrix_contrasts` (the one-seed label in
+`comparator_label` on every contrast against EEGNet) and `register` on the newest CSV; `results.csv` keeps its rows;
+the card's paragraphs for the day are computed from the files, the checkpoint paragraph's Quark-G sentence filled from
+its own template with the probe's width, and `test_hf_card.py` pins them.
+
+`pipeline/publication/check_public_repo.py` is the commit gate: given the staged paths and the commit message, it reads
+values and prose, not code, for private path roots (with web addresses blanked first), host words (web addresses
+included), the sitewide digests and conference-year references, with carried strings of the 20261028 register files
+set aside, a BIDS-label rule for new files under `research/publication_review_20261106/` and the plain-word list on each
+string that names the panel; only the lines of this file added since `39ebb1e` are read. Its report names rule ids,
+never the matched text. `test_public_repo.py` holds one fixture per rule and per exemption.
+
 ## What is NOT checked
 
 - The automated checks are not a browser visual review or an accessibility audit; the manual browser coverage is recorded below.
@@ -1155,6 +1271,12 @@ CC0 with its missing LICENSE file, printed only while the payload states the fil
   shapes; it cannot recognise participant-level data published under an innocuous
   key name, nor reason about reconstruction from small denominators.
 - Nothing here checks `site/.git`, only `site/dist`.
+- A survey row's terms in the register are as captured on its capture date; a later change at the source is not
+  checked until the row is captured again.
+- A switched item's absence is checked (no page, copy, feed or served file names it); that it does not exist elsewhere
+  is not.
+- The commit gate matches known shapes in the staged files and the message; it cannot judge a new private word it does
+  not list.
 
 ## Known state at 2026-09-20
 

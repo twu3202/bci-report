@@ -1,0 +1,33 @@
+---
+/**
+ * /data-use/#sources-foundation-checkpoints (English only; areas/fm.md §9.5): LaBraM at Scale's terms, Quark-G's weights
+ * beside the other five encoders', REVE Small's terms only while the payload carries it (M26), and the random-
+ * initialization controls' paragraph (p#random-init-further). After #sources-dataset-checks, before #register. Every
+ * fact is read from foundation-checkpoints-update.json and random-init-controls-update.json.
+ */
+import { FC_JSON, arxivId, fcModels, fcReveSmall, fcRights, lasModels, fcRelease } from '../../data/foundation-checkpoints';
+import { RI_JSON, riRelease, riRights } from '../../data/random-init';
+import fc from '../../data/foundation-checkpoints-update.json';
+import ri from '../../data/random-init-controls-update.json';
+
+const rights = (fc as any).rights;
+const datasets = (rights.datasets as { protocol: string; dataset: string; licence: string }[])
+  .filter((d, i, xs) => xs.findIndex(x => x.dataset === d.dataset) === i);
+const giant = fcModels.find(m => m.giant)!;
+const others = lasModels.filter(m => !m.giant);
+const list = (xs: string[]) => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+const rs = fcRights.reveSmall;
+// Not-published items lower-case their first letter in the running sentence, except model names (Quark-G).
+const listed = (xs: string[]) => xs.map(x => { const t = x.replace(/\.$/, ''); return /^(?:Quark|REVE|LaBraM)\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }).join('; ');
+const fcRecordRights = (fc as any).release_record.rights as string;
+const fcNotPublished = (fc as any).not_published as string[];
+const riNotPublished = (ri as any).not_published as string[];
+---
+<section id="sources-foundation-checkpoints" class="data-use-source" data-release={fcRelease.id}>
+  <h2>LaBraM at Scale{fcReveSmall ? ' and REVE Small' : ''}</h2>
+  <p>The frozen-probe cells of {list(lasModels.map(m => m.short))}{fcReveSmall ? ' and REVE Small' : ''} reuse the eight core protocols’ reviewed records unchanged; no other dataset is involved. The datasets keep their released terms: {datasets.map(d => `${d.dataset} ${d.licence}`).join('; ')}. Only aggregates are published (<a href={`/data/${FC_JSON}`} download>{FC_JSON}</a>, release <a href={`/releases/#${fcRelease.id}`}><code>{fcRelease.id}</code></a>).</p>
+  <p><strong>LaBraM at Scale.</strong> Code and weights under {fcRights.las.code}, {fcRights.las.access}: weights <code>{fcRights.las.weightsRepo}</code> for {list(others.map(m => m.short))}, and for {giant.short} (<code>{giant.checkpoint.file}</code>, {giant.backend}); code <code>{fcRights.las.codeRepo}</code>. Cite <a href={fcRights.las.paper} target="_blank" rel="noreferrer">arXiv {arxivId(fcRights.las.paper)}</a> and, for the architecture, LaBraM (<a href={fcRights.las.citeAlso} target="_blank" rel="noreferrer">arXiv {arxivId(fcRights.las.citeAlso)}</a>).</p>
+  {fcReveSmall && rs && <p><strong>REVE Small.</strong> <code>{rs.version}</code> under the {rs.licence}, accepted by the owner as for REVE Large above, with its conditions: {rs.conditions.join('; ')}. Cite <a href={rs.paper} target="_blank" rel="noreferrer">arXiv {arxivId(rs.paper)}</a>.</p>}
+  <p>{fcRecordRights} Not published: {listed(fcNotPublished)}.</p>
+  <p id="random-init-further"><strong>Random-initialization controls</strong> (<a href={`/data/${RI_JSON}`} download>{RI_JSON}</a>, release <a href={`/releases/#${riRelease.id}`}><code>{riRelease.id}</code></a>): no other dataset and no other model. The random initializations are built from each model’s own constructor and are never distributed. {riRights} Not published: {listed(riNotPublished)}.</p>
+</section>

@@ -61,6 +61,11 @@ export const elsewhere = {
     // The later-sessions write-up (WBCIC-SHU, longitudinal RSVP and Forenzo). Not decision research: no /jev-style/ line.
     { id: 'train-once-reuse-later', page: '/topics/later-sessions/', published: '2026-10-17',
       url: 'https://pub.towardsai.net/train-once-reuse-later-three-tests-of-skipping-bci-calibration-59641e38b4ae' },
+    // Two write-ups of the 2026-10-28 round (round plan S7), linked low-key from the page each one reads.
+    { id: 'can-ai-improve-a-20-year-old-brain-decoder', page: '/topics/new-ssvep-frequencies/', published: '2026-10-30',
+      url: 'https://pub.towardsai.net/can-ai-improve-a-20-year-old-brain-decoder-a-little-and-not-everywhere-88397b8a69b7' },
+    { id: 'what-we-found-listing-the-eeg-datasets-on-hugging-face', page: '/datasets/register/', published: '2026-10-28',
+      url: 'https://huggingface.co/blog/Twu31/what-we-found-listing-the-eeg-datasets-on-hugging' },
   ],
 } as const;
 

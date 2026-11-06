@@ -29,12 +29,13 @@
  * fragment inside the `version` text is printed as its fields (`versionText`).
  */
 import data from './mvp.json';
+import { matrixTracks, matrixMethodOrder, cellStatus, coreCsvOf, CORE_MATRIX_JSON, type AddedIdle, type MatrixTrack } from './core-matrix';
 import { corrections, requestedCitations, type Correction } from './releases';
-import { datasetSlugOf, methodSlugOf, type Fig, type Fmt, type MethodSlug } from './entities';
+import { datasetSlugOf, methodSlugOf, type Fig, type Fmt, type L, type MethodSlug } from './entities';
 import { coreExposure, exposureOf, fmFileOf, fmRowsByProtocol, type FmRow } from './foundation-models';
 import { trackTitle, type Locale } from './i18n';
 
-type Track = typeof data.tracks[number];
+type Track = MatrixTrack;
 
 export interface ProtocolRow {
   id: string;
@@ -48,7 +49,8 @@ export interface ProtocolRow {
   primary: Fig;
   interval?: [Fig, Fig];
   secondary: Fig;
-  seconds: Fig;
+  /** Absent on the rows of core-matrix-update-20261106: their scoring time is not recorded (D61). */
+  seconds?: Fig;
   /** Tradeoff protocol only: people whose calibrated threshold always abstains. */
   abstain?: Fig;
   primaryDetail: string;
@@ -59,6 +61,8 @@ export interface ProtocolRow {
   seedRank: 'highest' | 'lowest' | 'middle' | null;
   note: string;
   modelRights: string;
+  /** A row of core-matrix-update-20261106 rather than of the released results CSV. */
+  added?: { release: string; experiment: string; recipe: L; role: L | null; backend: string; label: L; note: L | null; idle?: AddedIdle };
 }
 
 export interface Protocol {
@@ -100,9 +104,12 @@ export interface Protocol {
   reviewBasis: string[];
   source: string;
   rows: ProtocolRow[];
-  /** Matrix methods with no result under this protocol: blank cells, not failures. */
+  /** Matrix methods with no result under this protocol, in matrix order: a method that does not apply is told apart from one not run. */
+  blank: { notApplicable: { name: string; methodSlug?: MethodSlug; reason: L }[]; notRun: { name: string; methodSlug?: MethodSlug }[] };
+  /** The not-run methods only; kept until the protocol page reads `blank` (p-core-protocol). */
   notRun: { name: string; methodSlug?: MethodSlug }[];
-  files: { results: string; protocol: string; fm: string };
+  /** `added` is this protocol's CSV of core-matrix-update-20261106, `json` its payload. */
+  files: { results: string; protocol: string; fm: string; added?: string; json: string };
   requested?: { text: string; url: string; basis: string };
   corrections: Correction[];
   /**
@@ -119,8 +126,7 @@ export interface Protocol {
 const fig = (raw: number, fmt: Fmt, src: string): Fig => ({ raw, fmt, src });
 
 /** Every method in the matrix, in the order the matrix first meets it, with its page. */
-const matrixMethods = [...new Map(data.tracks.flatMap(t => t.rows.map(r => [r.name, methodSlugOf(r.id)] as const))).entries()]
-  .map(([name, methodSlug]) => ({ name, methodSlug }));
+const matrixMethods = matrixMethodOrder.map(m => ({ name: m.name, methodSlug: methodSlugOf(m.id) }));
 
 function build(t: Track): Protocol {
   const results = `${t.id}-results.csv`, protocol = `${t.id}-protocol.json`;
@@ -133,6 +139,7 @@ function build(t: Track): Protocol {
     return v[0] >= hi ? 'highest' : v[0] <= lo ? 'lowest' : 'middle';
   };
   const rows: ProtocolRow[] = t.rows.map(r => {
+    const results = r.src;
     const iv = (r as { interval?: number[] | null }).interval ?? null;
     const flag: ProtocolRow['chanceFlag'] = chance === null || tradeoff ? null
       : r.y <= chance ? 'at-or-below' : iv && iv[0] <= chance ? 'interval-reaches' : null;
@@ -142,14 +149,25 @@ function build(t: Track): Protocol {
       primary: fig(r.y, 'pct1raw', results),
       interval: iv ? [fig(iv[0], 'pct1raw', results), fig(iv[1], 'pct1raw', results)] : undefined,
       secondary: fig(r.x, tradeoff ? 'pct1raw' : 'num3', results),
-      seconds: fig(r.seconds, 's1', results),
+      seconds: r.seconds != null ? fig(r.seconds, 's1', results) : undefined,
       abstain: tradeoff && r.abstain != null ? fig(r.abstain, 'count', results) : undefined,
-      primaryDetail: r.yDetail, secondaryDetail: r.xDetail,
+      // An added row's detail lines are worded by the page from its figures; an accuracy row reads as the released ones do.
+      primaryDetail: r.yDetail, secondaryDetail: r.added && tradeoff ? '' : r.added ? 'Mean across held-out participants' : r.xDetail,
       chanceFlag: flag, seedRank: ss && ss.model === r.name ? rank() : null,
       note: r.note, modelRights: r.modelRights,
+      added: r.added ? { release: r.added.release, experiment: r.added.experiment, recipe: r.added.recipe, role: r.added.role,
+                         backend: r.added.backend, label: r.added.label, note: r.added.note, idle: r.added.idle } : undefined,
     };
   });
   const names = new Set(t.rows.map(r => r.name));
+  const blank: Protocol['blank'] = { notApplicable: [], notRun: [] };
+  for (const m of matrixMethods) {
+    if (names.has(m.name)) continue;
+    const c = cellStatus(t.id, m.name);
+    if (c.status === 'not_applicable') blank.notApplicable.push({ ...m, reason: c.reason! });
+    else if (c.status === 'not_run') blank.notRun.push(m);
+    else throw new Error(`protocols: ${t.id}/${m.name} is ${c.status} but has no row`);
+  }
   const datasetSlug = datasetSlugOf(t.dataset);
   return {
     id: t.id, title: t.title, short: t.short, subtitle: t.subtitle, dataset: t.dataset, datasetSlug,
@@ -168,8 +186,8 @@ function build(t: Track): Protocol {
     license: t.license, licenseUrl: t.licenseUrl, attribution: t.attribution, privacyReview: t.privacyReview,
     registerNote: data.datasets.find(d => d.name === t.dataset)?.detail,
     rightsScope: t.rightsScope, reviewedAt: t.reviewedAt, reviewBasis: t.reviewBasis, source: t.source,
-    rows, notRun: matrixMethods.filter(m => !names.has(m.name)),
-    files: { results, protocol, fm: fmFileOf(t.id) },
+    rows, blank, notRun: blank.notRun,
+    files: { results, protocol, fm: fmFileOf(t.id), added: t.rows.some(r => r.added) ? coreCsvOf(t.id) : undefined, json: CORE_MATRIX_JSON },
     requested: datasetSlug ? requestedCitations[datasetSlug] : undefined,
     fm: { matrix: fmRowsByProtocol[t.id].filter(r => r.model.panel === 'matrix'),
           ablation: fmRowsByProtocol[t.id].filter(r => r.model.panel !== 'matrix') },
@@ -200,7 +218,7 @@ export function versionText(version: string): string {
   });
 }
 
-export const protocols: Protocol[] = data.tracks.map(build);
+export const protocols: Protocol[] = matrixTracks.map(build);
 export const protocolById = Object.fromEntries(protocols.map(p => [p.id, p])) as Record<string, Protocol>;
 
 export const protocolPaths = ['/protocols/', ...protocols.map(p => `/protocols/${p.id}/`)];

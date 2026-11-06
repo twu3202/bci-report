@@ -1,0 +1,115 @@
+{
+  "release_id": "random-init-controls-update-20261106",
+  "checked_at": "2026-11-06",
+  "checked_by": "independent export audit: its own code, importing nothing from the exporter or the rounding helper",
+  "payload": {
+    "file": "random-init-controls-update.json",
+    "sha256": "3a1eb6fa139daea44070bcdb1246164bf4ea987ad0f23e0ae53bcf81a1db75fc",
+    "copies_identical": true
+  },
+  "manifest_sha256": "7a08ecf864f7926d9d27acc4c3fcf3229bfc3de29eff4b36aa77225d03e94ff4",
+  "checks": [
+    {
+      "id": "A01",
+      "what": "every record pin equals its original; each record read has a read-only copy inside the inputs directory with the same hash; pinned-only records are hashed in place",
+      "result": "pass"
+    },
+    {
+      "id": "A02",
+      "what": "the two served copies are byte-identical, carry the contract fields and the release ids",
+      "result": "pass"
+    },
+    {
+      "id": "A03",
+      "what": "provenance names the manifest, the record pins, the C5 receipt and the comparator by hash",
+      "result": "pass"
+    },
+    {
+      "id": "A04",
+      "what": "numeric audit 48 of 48, the interpretation record a pass with no holds, the aggregate complete and every gate passed",
+      "result": "pass"
+    },
+    {
+      "id": "A05",
+      "what": "thirty rows in the fixed protocol and family order equal the aggregate; fixed-readout pretrained values equal the served frozen-probe leaves and the CSV cells; differences equal pretrained minus random and lie inside their intervals; percent blocks are 100 times the value",
+      "result": "pass"
+    },
+    {
+      "id": "A06",
+      "what": "the three comparator cells (SingLEM motor imagery, REVE Large arithmetic, ST-EEGFormer Large sleep) equal the served foundation-models-update.json leaves exactly",
+      "result": "pass"
+    },
+    {
+      "id": "A07",
+      "what": "each reading follows its exact interval (the audited zero bound included), equals the interpretation record and the results handoff; fixed readout 10 / 1 / 4, train-selected 9 / 1 / 5; three readout-dependent cells",
+      "result": "pass"
+    },
+    {
+      "id": "A08",
+      "what": "roles equal the protocol (7 primary, 8 secondary) and the rule drops the clause about encoders that already carry random-initialization evidence",
+      "result": "pass"
+    },
+    {
+      "id": "A09",
+      "what": "all 303 printed figures print their exact value rounded half away from zero under formatFig; the tie list is exactly the 4 leaves that sit on a half; the helper hash is the file’s",
+      "result": "pass"
+    },
+    {
+      "id": "A10",
+      "what": "every row’s difference and interval at two decimals, and the fixed-readout scores in percent at two decimals, equal the results handoff’s tables",
+      "result": "pass"
+    },
+    {
+      "id": "A11",
+      "what": "no private path, host or user name, conference wording, Han characters, update marker, ranking word, release label, excluded checkpoint, mechanical reading, dropped role clause or thread-rule text in any string; a machine only in the approved methods wording",
+      "result": "pass"
+    },
+    {
+      "id": "A12",
+      "what": "no per-seed, per-person, per-fold, per-window, prediction, feature, timing or selected-alpha key; cohort sizes 10, 36 and 20 only; no initialization seed, only the bootstrap seed",
+      "result": "pass",
+      "detail": "20260920"
+    },
+    {
+      "id": "A13",
+      "what": "the C5 receipt matched, binds the pinned freeze, seal and script, and its sample is the one the methods note states",
+      "result": "pass"
+    },
+    {
+      "id": "A14",
+      "what": "the quoted owner decisions D37, D45 and D46 equal the neutral copy; the local round file is listed as informational only",
+      "result": "pass"
+    },
+    {
+      "id": "A15",
+      "what": "every released file the manifest lists keeps its bytes",
+      "result": "pass"
+    },
+    {
+      "id": "A16",
+      "what": "the manifest holds no private path, host, machine or user token, no conference word and no word of the plain-word list outside the original record paths",
+      "result": "pass"
+    },
+    {
+      "id": "A17",
+      "what": "the five display names are the published rows’; SingLEM’s downstream-excluded checkpoint is named in a methods line",
+      "result": "pass"
+    },
+    {
+      "id": "A18",
+      "what": "all fifteen cells are not exposed in the published exposure table",
+      "result": "pass"
+    },
+    {
+      "id": "A19",
+      "what": "row caveats sit on their rows: SingLEM arithmetic (published interval includes chance), the five sleep train-selected rows (five-class extension), the audited zero bound",
+      "result": "pass"
+    }
+  ],
+  "counts": {
+    "checks": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "pass": true
+}

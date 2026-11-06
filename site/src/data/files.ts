@@ -10,6 +10,11 @@ import data from './mvp.json';
 import ssvepCards from './ssvep-followups-update.json';
 import { openRegister, releases } from './releases';
 import { bingoReleased, handwritingReleased } from './pilot-switch';
+import { fcReveSmall, nspReleased, sjescReleased } from './release-switches';
+import fcPayload from './foundation-checkpoints-update.json';
+import riPayload from './random-init-controls-update.json';
+import esPayload from './electrode-shift-update.json';
+import eldPayload from './eldbeta-cohort-update.json';
 import type { Locale } from './i18n';
 
 type Text = Record<Locale, string>;
@@ -128,6 +133,66 @@ const named: Record<string, Text> = {
   },
 };
 
+// --- 2026-11-06. The figures a description repeats are guarded against their payload, so a file cannot be described with
+// a count it does not hold. Names that depend on the payload (the Quark ladder's giant step, REVE Small) are read from it.
+const need = (ok: boolean, what: string) => { if (!ok) throw new Error(`files.ts: ${what}`); };
+const fcModels = (fcPayload as unknown as { models: { id: string; name: string }[] }).models;
+const fcGiantName = (fcPayload as unknown as { quark_giant?: { model: { name: string } } }).quark_giant?.model.name;
+const atScale = (n: string) => n.replace(/^LaBraM at Scale /, '');
+const fcScale = [...fcModels.filter(m => /^LaBraM at Scale /.test(m.name)).map(m => atScale(m.name)), ...(fcGiantName ? [atScale(fcGiantName)] : [])];
+const listEn = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+const listZh = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('、')}与 ${xs[xs.length - 1]}`;
+need(fcScale.length >= 3 && (fcPayload as unknown as { protocols: unknown[] }).protocols.length === 8, 'the checkpoints payload should hold the Quark ladder on eight protocols');
+need((riPayload as unknown as { encoders: unknown[] }).encoders.length === 5 && (riPayload as unknown as { protocols: unknown[] }).protocols.length === 3, 'the random-initialization controls should hold five encoders on three protocols');
+need((esPayload as unknown as { cohort: { people: number } }).cohort.people === 70 && (esPayload as unknown as { decoders: unknown[] }).decoders.length === 6
+  && (esPayload as unknown as { contrasts: unknown[] }).contrasts.length === 144
+  && (esPayload as unknown as { contrasts: { role: string }[] }).contrasts.filter(c => c.role === 'primary').length === 12, 'the electrode-shift payload should hold 70 people, six decoders and 144 contrasts, twelve of them primary');
+need((eldPayload as unknown as { cohort: { participants_published: number } }).cohort.participants_published === 100, 'the eldBETA payload should hold 100 participants');
+
+const newNamed: Record<string, Text> = {
+  'core-matrix-20261106.json': {
+    en: 'Rows of the core matrix run under its exact protocols (filter-bank CCA on both BETA protocols; TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR on their core protocols and idle; ShallowFBCSPNet, Deep4Net and CSP+LDA in cells the matrix left empty): full-precision values, recipes, roles, backends, the paired differences shown on the protocol and method pages, and every matrix cell marked released, in this file, not applicable or not run.',
+    zh: '在核心矩阵的原有协议下运行的各行（两个 BETA 协议上的滤波器组 CCA；TS+LR、MDM、xDAWN+LDA 与 XDAWNCov+TS+LR 在各自的核心协议与空闲协议上；ShallowFBCSPNet、Deep4Net 与 CSP+LDA 填入矩阵中空着的单元格）：全精度数值、配方、角色、运行后端、协议页与方法页上给出的配对差值，以及矩阵中每个单元格的状态（已发布、在本文件中、不适用或未运行）。',
+  },
+  'logpower-ridge-update.json': {
+    en: 'BCI Report’s log band-power ridge (5 bands, visible channels) beside the Spectral ridge row on seven core protocols: per protocol, balanced accuracy with its participant-bootstrap interval, macro F1, people, channels and chance level; its paired differences from the Spectral ridge row and from one named frozen-encoder row with their intervals and readings; the recipe and how it differs from the Spectral ridge row; two summary lines on its head and input scaling; rights; and what is not published.',
+    zh: 'BCI Report 的对数频带功率岭回归（5 个频带，可见通道），列在七个核心协议的 Spectral ridge 一行旁边：每个协议的平衡准确率及其被试 bootstrap 区间、宏平均 F1、被试数、通道数与随机水平；它与 Spectral ridge 一行、与一行指名的冻结编码器的配对差值及区间与判读；做法及其与 Spectral ridge 一行的不同；关于分类头与输入缩放的两行摘要；权利；以及不发布的内容。',
+  },
+  ...(sjescReleased ? { 'signal-jepa-eegsimpleconv-update.json': {
+    en: 'Signal-JEPA (frozen encoder with a ridge head, its own 0.5–40 Hz, 128 Hz input) and EEGSimpleConv (trained from scratch, mean of three seeds) on motor imagery & rest and arithmetic & rest, beside the core matrix: balanced accuracy, macro F1, Signal-JEPA’s participant-bootstrap interval, each model’s difference from EEGNet on the same people, identities and licences by part, the directory correction, and what is not published.',
+    zh: 'Signal-JEPA（冻结编码器加岭回归分类头，使用它自己的 0.5–40 Hz、128 Hz 输入）与 EEGSimpleConv（从零训练，三个随机种子的均值）在运动想象与静息、心算与静息上的结果，列在核心矩阵旁边：平衡准确率、宏平均 F1、Signal-JEPA 的被试 bootstrap 区间、每个模型在同一批被试上与 EEGNet 的差值、按部分列出的身份与许可、模型目录的更正，以及不发布的内容。',
+  } } : {}),
+  'foundation-checkpoints-update.json': {
+    en: `LaBraM at Scale’s ${listEn(fcScale)}${fcReveSmall ? ', with REVE Small,' : ''} as frozen probes on the eight core protocols: each cell’s balanced accuracy with its participant-bootstrap interval, macro F1 and chance level (idle: trial counts and window metrics), the Quark ladder’s paired differences, pretraining exposure per cell, terms and limitations.`,
+    zh: `LaBraM at Scale 的 ${listZh(fcScale)}${fcReveSmall ? '，以及 REVE Small' : ''}，作为冻结探针用于 8 个核心协议：每个单元格的平衡准确率及其被试 bootstrap 区间、宏平均 F1 与随机水平（空闲协议为试次计数与窗口指标），Quark 序列的配对差值，各单元格是否出现在预训练数据中，以及条款与局限。`,
+  },
+  'random-init-controls-update.json': {
+    en: 'Random-initialization controls for REVE Large, ST-EEGFormer Base and Large, SingLEM and EEGMamba on motor imagery and rest, arithmetic and rest, and sleep staging: pretrained and random-mean balanced accuracy and their paired difference with its interval, under the fixed and the train-selected readout.',
+    zh: 'REVE Large、ST-EEGFormer Base 与 Large、SingLEM 和 EEGMamba 在运动想象与静息、心算与静息、睡眠分期上的随机初始化对照：预训练与随机初始化均值的平衡准确率，以及两者的配对差值及其区间，分固定分类头与训练集内选定分类头两种读出。',
+  },
+  ...(nspReleased ? { 'nsp-components-update.json': {
+    en: 'A local test of the components of Neural State Prediction (arXiv:2609.31167v1, cited only), in a panel of its own after the counted pilots on the pilot-studies page, in three blocks: a small model trained on EEGMAT with the residualised target on or off and the context geometry topological or random, with the contrasts fixed in advance, position-probe means and within-model content-dependence drops; the same model never trained against the trained cells at three fitting-label budgets, analysed after the main results, with a sampled replay; and the published eeg-fm-masking encoders and a log band-power ridge with channels zeroed on EEGMAT and ds003810, with the head kept or refitted. Equal-person means and paired differences with descriptive participant-bootstrap intervals; methods, audit scope, the first incomplete audit, what was not run, credits and what is not published.',
+    zh: '对 Neural State Prediction（arXiv:2609.31167v1，只作引用）各组件的本地检验，在试点研究页面上、计数的试点之后单独成一栏，分三块：在 EEGMAT 上训练的小模型，目标残差化开或关、上下文几何为拓扑分离或随机，附事先设定的对比、位置探针均值与模型内的内容依赖下降；从未训练的同一模型与训练后各设置在三种拟合标签预算下的比较（主要结果之后的分析），附抽样重放；以及已发布的 eeg-fm-masking 编码器与一个对数频带功率岭回归在 EEGMAT 与 ds003810 上通道置零、分类头保持或重新拟合的结果。按被试等权的均值与配对差值及其描述性被试 bootstrap 区间；方法、审计范围、第一次未完成的审计、没有运行的部分、署名与不发布的内容。',
+  } } : {}),
+  'electrode-shift-update.json': {
+    en: 'What if the cap sits one electrode off? A simulation on BETA’s 70 people: six decoders fitted at the original eight posterior sites and tested with every electrode read one position over (forward one row, left or right one column), deployed and recalibrated; the twelve prespecified contrasts with Bonferroni intervals and audited counts of people losing or gaining 10 points or more; all 144 contrasts, the neighbour maps, the spline doses and the bridges to the published cells.',
+    zh: '如果电极帽偏了一个电极会怎样？在 BETA 的 70 名被试上的模拟：6 种解码器在原来的 8 个后部位点拟合，再把每个电极都读成相邻一个位置的信号（向前一排、向左或向右一列）来测试，分直接部署与重新校准两种；12 个预先设定的对比及其 Bonferroni 区间，以及经核对的下降或上升 10 pp 及以上的人数；全部 144 个对比、邻近电极图、样条偏移量，以及与已发布单元格的衔接。',
+  },
+  'eldbeta-cohort-update.json': {
+    en: 'eldBETA checked end to end on all 100 published participants: training-free CCA and filter-bank CCA mean participant accuracy with paired participant-bootstrap intervals and chance, the paired difference, the audited counts at the one-person binomial threshold, the file checks and the located non-finite values, and the rights record.',
+    zh: 'eldBETA 在全部 100 名已发布被试上从头到尾核了一遍：不需要训练的 CCA 与滤波器组 CCA 的被试平均准确率及配对的被试 bootstrap 区间与随机水平、两者的配对差值、按单人二项阈值经核对的人数、文件检查与已定位的非有限值，以及权利记录。',
+  },
+  'clinical-aseeg-update.json': {
+    en: 'ASEEG, schizophrenia and controls from resting EEG: age-and-sex comparators beside EEG spectra, EEG with age and sex, age-and-sex-residualised EEG and frozen CBraMod (balanced accuracy and AUROC with paired participant-bootstrap intervals, macro F1), in eyes-closed and eyes-open recordings of the same people; the primary and secondary contrasts; the claim boundary and the rights record.',
+    zh: 'ASEEG：静息态 EEG 上的精神分裂症与对照，只用年龄和性别的对照基线并排放在 EEG 频谱、EEG 加年龄与性别、回归掉年龄与性别后的 EEG 以及冻结 CBraMod 旁边（平衡准确率与 AUROC 及配对的被试 bootstrap 区间、宏平均 F1），分闭眼与睁眼两种记录，同一批被试；主要与次要对比；声明边界与权利记录。',
+  },
+};
+Object.assign(named, newNamed);
+for (const [f, t] of Object.entries(newNamed))
+  for (const l of ['en', 'zh'] as const) {
+    need(!/work\s*station|review|审查|复核|评审/i.test(t[l]), `${f} (${l}) carries a word the descriptions do not use`);
+  }
+
 /**
  * The open register's files (releases.ts `openRegister`). Each register version is a new dated file, and earlier ones
  * stay served and listed, so the names are matched by shape: open-register-<YYYYMMDD>.json and .csv.
@@ -145,6 +210,16 @@ const registerFile: Record<'json' | 'csv', Text> = {
 
 export function describeFile(file: string): Text {
   if (named[file]) return named[file];
+  // The core matrix update's per-protocol CSVs (core-matrix.ts coreCsvOf).
+  const core = file.match(/^core-matrix-(\d{8})-(.+)\.csv$/);
+  if (core) {
+    const t = track(core[2]);
+    if (!t) throw new Error(`files.ts: no protocol for ${file}`);
+    return {
+      en: `${t.title}: this file’s rows in the core results CSV’s columns and units, then release, recipe, role, backend and protocol line.`,
+      zh: `${zhTrack[core[2]]}：本文件的各行，列与单位同核心结果 CSV，其后为发布、配方、角色、后端与协议说明。`,
+    };
+  }
   const register = file.match(/^open-register-\d{8}\.(json|csv)$/);
   if (register) return registerFile[register[1] as 'json' | 'csv'];
   // The v9 batch's per-protocol CSVs (releases.ts foundationModelFiles).

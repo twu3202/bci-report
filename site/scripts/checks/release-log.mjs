@@ -23,6 +23,10 @@
 //      their /releases/#<id> ids and link their archive entries;
 //  (h) every /releases/archive/#<id> link on /api/ lands on an archive entry, /api/ links the archive for the hashes and
 //      no longer links /releases/#<id>;
+//  (i) the 2026-11-06 entries (archive and index, both languages, and the feed) print no "undefined" (an unknown format),
+//      no "workstation" and none of the checkpoint claims the register's NSP row refuses (plan M24); every sentence that
+//      holds a Quark-G minus Quark-H figure carries the probe-width clause, and none holds that and a Quark-L or Quark-H
+//      step figure (plan M27); releases.ts's `fig` repeats entities.ts formatFig case for case (G1);
 //  and on both pages: a <thead> on every table, four or more columns for a table in <details>, no inline script, style
 //  attribute or handler, reciprocal hreflang, the Markdown copy carrying every change and id, and no private path, host
 //  label, "55%" or the thread commenter's name (blocks_cca.REFUSED_TEXT, read from its source).
@@ -96,6 +100,57 @@ export function checkReleaseLog(distDir) {
     '2026-10-13': [{ words: [], digits: [] }, { words: [w(ch('beta-4ch')), w(ch('sleep-scalp'))], digits: [] }, { words: [], digits: [] }],
   };
   ok(PINS['2026-10-20'][1].words[0].en === 'two', 'the 2026-10-20 questions pin');
+  // 2026-11-06 (plan M10): the core matrix's methods (no figure); what sits beside it, counted from the served payloads
+  // (the random-initialization encoders, Signal-JEPA's protocols while its file is served, the log band-power ridge's
+  // protocols); and eldBETA's cohort.
+  const served = f => existsSync(fileURLToPath(new URL(`../../src/data/${f}`, import.meta.url)));
+  const ri6 = served('random-init-controls-update.json') ? srcJson('random-init-controls-update.json') : null;
+  const sj6 = served('signal-jepa-eegsimpleconv-update.json') ? srcJson('signal-jepa-eegsimpleconv-update.json') : null;
+  const lp6 = srcJson('logpower-ridge-update.json'), eb6 = srcJson('eldbeta-cohort-update.json');
+  PINS['2026-11-06'] = [
+    { words: [], digits: [] },
+    { words: [...(ri6 ? [w(ri6.encoders.length)] : []), ...(sj6 ? [w(sj6.protocols.length)] : []), w(lp6.protocols.length)], digits: [] },
+    { words: [], digits: [eb6.cohort.participants_scored.toLocaleString('en-US')] },
+  ];
+  ok(PINS['2026-11-06'][2].digits[0] === '100', 'the 2026-11-06 eldBETA pin');
+
+  // (i) releases.ts prints the round's figures with `fig`, which repeats entities.ts formatFig: each of its cases is one of
+  // formatFig's, byte for byte.
+  const casesOf = (file, fn) => {
+    const src = readFileSync(fileURLToPath(new URL(`../../src/data/${file}`, import.meta.url)), 'utf8');
+    const at = src.indexOf(`function ${fn}(`);
+    assert.ok(at >= 0, `${file}: function ${fn}`);
+    const body = src.slice(at, src.indexOf('\n}\n', at));
+    return [...body.matchAll(/^\s*(case '[a-z0-9]+': return .*;)$/gm)].map(m => m[1]);
+  };
+  const formatCases = new Set(casesOf('entities.ts', 'formatFig')), figCases = casesOf('releases.ts', 'fig');
+  ok(figCases.length >= 8, `releases.ts fig: its cases (${figCases.length})`);
+  for (const c of figCases) ok(formatCases.has(c), `releases.ts fig: "${c}" is not entities.ts formatFig's case`);
+  // The Quark-G step's figures and the Quark-L and Quark-H steps' (foundation-checkpoints-update.json), as the entries
+  // print them: differences pp2, bounds sgn2 (formatFig).
+  const fcj = srcJson('foundation-checkpoints-update.json'), q = fcj.quark_giant;
+  const pp2 = v => `${v === 0 ? '' : v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)} pp`;
+  const sgn2 = v => `${v === 0 ? '' : v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}`;
+  const stepFigs = c => [pp2(c.difference), sgn2(c.difference), ...c.interval_95.map(sgn2), ...c.interval_95.map(pp2)];
+  const C4_FIGS = new Set([...stepFigs(q.step), ...q.per_protocol.flatMap(stepFigs), pp2(q.device_note.beta4ch_step), pp2(q.device_note.beta4ch_against_displayed)]);
+  const C12_FIGS = new Set(fcj.ladder.primary.filter(c => ['C1-avg', 'C2-avg'].includes(c.id)).flatMap(stepFigs));
+  eq(fcj.ladder.primary.filter(c => ['C1-avg', 'C2-avg'].includes(c.id)).length, 2, 'the ladder averages C1-avg and C2-avg');
+  const holdsFig = (t, figs) => [...figs].some(f => new RegExp(`(?<![\\d.])${f.replace(/[.+]/g, '\\$&')}(?![\\d])`).test(t));
+  const CLAIM = /no released checkpoint|never released|没有发布的检查点|从未发布/i;
+  const WIDTH = { en: '800 to 1600', zh: '从 800 增至 1600' };
+  const roundText = (t, where, lang) => {
+    ok(!/\bundefined\b/.test(t), `${where}: "undefined" (a figure with no format)`);
+    ok(!/workstation/i.test(t), `${where}: "workstation"`);
+    ok(!CLAIM.test(t), `${where}: a checkpoint claim the register refuses (${t.match(CLAIM)?.[0]})`);
+    if (!lang) return;
+    for (const s of t.split(lang === 'zh' ? /(?<=。)/ : /(?<=\.)\s+/)) {
+      // A figure of the Quark ladder sits in a sentence that names it (another study's figure can print the same digits).
+      if (!/Quark/.test(s) || !holdsFig(s, C4_FIGS)) continue;
+      ok(s.includes(WIDTH[lang]), `${where}: a sentence with a Quark-G minus Quark-H figure needs the probe-width clause: “${s.slice(0, 60)}…”`);
+      ok(!holdsFig(s, C12_FIGS), `${where}: a Quark-G figure shares a sentence with a Quark-L or Quark-H step: “${s.slice(0, 60)}…”`);
+    }
+  };
+  let roundEntries = 0;
 
   const archives = {}, indexes = {}, changeFigs = {};
   let archiveEntries = null;
@@ -118,6 +173,15 @@ export function checkReleaseLog(distDir) {
     if (archiveEntries) eq(entries.map(e => [e.id, e.date, e.files]), archiveEntries.map(e => [e.id, e.date, e.files]), `${AW}: the same entries in both languages`);
     else archiveEntries = entries;
     ok(vis(el(amain, /<h1\b/, AW)) === (lang === 'zh' ? '发布归档' : 'Release archive'), `${AW}: the h1`);
+    // (i) The 2026-11-06 entries: each summary and note, as printed.
+    for (const e of entries.filter(x => x.date === '2026-11-06')) {
+      // The summary, and each note after its label (archive.astro prints "Notes" / "说明" before every note).
+      const paras = all(e.html, /<p class="release-summary"|<p class="release-meta"><strong>(?:Notes|说明)<\/strong>/g).map(h => text(h.replace(/^<p class="release-meta"><strong>[^<]*<\/strong>/, '')));
+      ok(paras.length >= 2, `${AW}${e.id}: its summary and notes`);
+      for (const t of paras) roundText(t, `${AW}#${e.id}`, lang);
+      roundText(text(e.html), `${AW}#${e.id}`, null);
+      roundEntries++;
+    }
 
     // (g) The archive: no holds or corrections table, a link to each; every served file once, with its served hash.
     for (const bad of ['id="holds"', 'id="corrections"', '<tr id="hold-', 'hold-open', 'hold-resolved'])
@@ -158,6 +222,7 @@ export function checkReleaseLog(distDir) {
         ok(li.includes(`<a href="${lp}/releases/archive/#${id}"><code>${id}</code></a>`), `${where}: ${id} links its archive entry`);
         eq([...li.matchAll(/<a href="\/data\/([^"]+)" download>/g)].map(m => m[1]), byId.get(id).files, `${where}: ${id}'s downloads`);
       }
+      if (day.date === '2026-11-06') roundText(text(art), where, null);
       const changes = all(el(art, /<ul class="release-changes"/, where), /<li\b/g);
       ok(changes.length >= 1 && changes.length <= 3, `${where}: one to three changes (${changes.length})`);
       const pins = PINS[day.date];
@@ -277,6 +342,18 @@ export function checkReleaseLog(distDir) {
   eq(fe.map(m => m[1]), archiveEntries.map(e => e.id), 'releases.xml: one entry per release, its id unchanged');
   ok(fe.every(m => m[1] === m[2]), 'releases.xml: each entry links its archive entry');
   ok(!REFUSED.test(feed), 'releases.xml: nothing refused');
+  // (i) The feed's 2026-11-06 entries.
+  const round = new Set(archiveEntries.filter(e => e.date === '2026-11-06').map(e => e.id));
+  for (const m of feed.matchAll(/<entry>[\s\S]*?<\/entry>/g)) {
+    const id = m[0].match(/<id>https:\/\/bci\.report\/releases\/#([^<]+)<\/id>/)?.[1];
+    if (round.has(id)) roundText(decode(m[0].replace(/<[^>]+>/g, ' ')), `releases.xml ${id}`, null);
+  }
+  for (const f of readdirSync(DIST).filter(f => /^llms.*\.txt$/.test(f))) {
+    const t = read(f);
+    ok(!CLAIM.test(t), `${f}: a checkpoint claim the register refuses`);
+    for (const id of round) for (const m of t.matchAll(new RegExp(`^.*${id}.*$`, 'gm'))) roundText(m[0], `${f} ${id}`, null);
+  }
+  ok(roundEntries === 2 * round.size && round.size >= 8, `the 2026-11-06 entries were read (${round.size})`);
 
   return { checks, releases: archiveEntries.length, links };
 }

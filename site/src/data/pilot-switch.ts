@@ -10,8 +10,14 @@
  *
  * Released: the result, the dataset record and a dataset page, no hold. Held: no result, no dataset page, and the
  * export's own hold record, which the holds register (releases.ts) and the pilot-studies page print.
+ *
+ * The NSP component study (owner decisions D36 and D63, 2026-11-05) has its own switch, nspReleased, read from its export
+ * in release-switches.ts and re-exported here with its anchors: released, a panel of its own after the counted pilots, its
+ * three pointers and its data-use section; held, none of them and no hold record.
  */
 import pilot from './pilot-studies-update.json';
+
+export { NSP_ANCHOR, NSP_BLOCKS, NSP_JSON, nspReleased } from './release-switches';
 
 export const BINGO_DATASET = 'bingo-imagined-speech';
 export const BINGO_RESULT = 'bingo-cross-language';

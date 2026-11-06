@@ -89,7 +89,9 @@ const PART_STATE = {
   en: { not_found: 'not found', per_source: 'per source', not_applicable: 'not applicable', application_required: 'on application' },
   zh: { not_found: '未找到', per_source: '按各来源', not_applicable: '不适用', application_required: '需申请' },
 };
-const EXPOSURE = { en: { unknown: 'Pretraining exposure: unknown' }, zh: { unknown: '是否出现在预训练数据中：未知' } };
+// LEAF's (20261106, D47): its instruction-tuned checkpoint uses EEGMAT's labels.
+const EXPOSURE = { en: { unknown: 'Pretraining exposure: unknown', eegmat_labels: 'Pretraining exposure: label-level on Arithmetic & rest (its instruction-tuned checkpoint uses EEGMAT’s labels)' },
+                   zh: { unknown: '是否出现在预训练数据中：未知', eegmat_labels: '是否出现在预训练数据中：标签层面，涉及心算与静息（其指令微调检查点使用了 EEGMAT 的标签）' } };
 // The rules that apply to every row; the other three are the dataset ladder's and stay on the dataset register.
 const RULES = ['rows_state_facts', 'correction_route'];
 // Rows the plan names (§2.7).
@@ -103,6 +105,18 @@ const SCORED = { 'r-model-neurorvq': '/topics/pilot-studies/#neurorvq', 'r-model
                  'r-model-axon': '/topics/pilot-studies/#eegmat-ten-second' };
 const IDENTIFIED = { 'r-model-fame': 'no_release_found', 'r-model-eeg-prime': 'code_not_reachable', 'r-model-stst-jepa': 'no_release_found',
                      'r-model-bandvq': 'no_release_found', 'r-model-use-fm': 'no_release_found' };
+// The 20261106 round (owner decisions D36-D64): rows scored beside the matrix, each linking its sections (Signal-JEPA and
+// EEGSimpleConv while their file is served); FBCCA and the Riemannian and xDAWN baselines in the core matrix (step 5),
+// and ShallowFBCSPNet, Deep4Net and CSP+LDA with the core file as further step-5 evidence (M30); NSP at step 3 (M7, D63);
+// the model-row capture's rows at step 2 (D47); eeg-fm-masking as the 20261028 file holds it (D40).
+const SJ_CASES = ['/protocols/mi-rest/#signal-jepa-eegsimpleconv', '/protocols/arithmetic-rest/#signal-jepa-eegsimpleconv'];
+const SCORED_1106 = { 'r-model-labram-at-scale': ['/topics/does-pretraining-help/#more-checkpoints', '/methods/labram/#labram-at-scale'],
+                      'r-model-signal-jepa': SJ_CASES, 'r-model-eegsimpleconv': SJ_CASES };
+const STEP5_1106 = ['r-model-fbcca', 'r-model-riemannian', 'r-model-xdawn'];
+const CORE_FILE_1106 = ['r-model-shallowfbcspnet', 'r-model-deep4net', 'r-model-csp-lda'];
+const NSP_ROW = { id: 'r-model-nsp', paper: 'https://arxiv.org/abs/2609.31167v1', case: '/topics/pilot-studies/#nsp-components',
+                  code: { state: 'stated', value: 'MIT (reference code, not linked)', by: 'site_release' } };
+const SURVEY_1106 = ['manas-2', 'nomad-eeg-large', 'brain-of', 'mendr', 'legend', 'brainpro', 'leaf', 's-cerebro', 'lumamba', 'panluna'].map(k => `r-model-${k}`);
 const MAIL = 'contact@bci.report';
 // Owner decision D4: what it keeps off the rows and the page, put together here so that this file does not spell it out.
 const D4_RE = new RegExp(['IC' + 'LR 20' + '27', 'open' + 'review', 'sub' + 'mission', 'forum\\?id='].join('|'), 'i');
@@ -188,6 +202,8 @@ export function checkModelRegister(distDir) {
   const text = read(`data/${FILE}`);
   assert.equal(text, readFileSync(fileURLToPath(new URL(`../../public/data/${FILE}`, import.meta.url)), 'utf8'), `${FILE}: the served copy is public/data's`);
   const R = JSON.parse(text);
+  // The committed check always refuses a provisional register (plan M37).
+  assert.notEqual(R.status, 'provisional', `${FILE} is provisional; freeze the register before checking it`);
   // The release that ships the newest file is named by its date.
   const RELEASE = `open-register-update-${FILE.match(/(\d{8})/)[1]}`;
   assert.equal(R.release_id, RELEASE, 'the release');
@@ -420,8 +436,34 @@ export function checkModelRegister(distDir) {
         ok(t.includes(EXPOSURE[lang].unknown), `${w}: prints its pretraining exposure`);
         if (id === 'r-model-axon') ok(!e.urls.paper && !cells[0][2].includes(zh ? '>论文' : '>Paper'), `${w}: no paper cited until it is checked`);
       }
-      // A terms value is licence codes only: words about it come from the page's own vocabulary, in each language.
-      ok(!Object.values(e.terms_by_part ?? {}).some(p => /[()]/.test(p.value ?? '')), `${w}: its terms are licence codes, with no words of their own in parentheses`);
+      // A terms value is licence codes only: words about it come from the page's own vocabulary, in each language. The one
+      // exception is NSP's code, whose value is the owner's wording (D63).
+      ok(!Object.entries(e.terms_by_part ?? {}).some(([k, p]) => /[()]/.test(p.value ?? '') && !(id === NSP_ROW.id && k === 'code' && p.value === NSP_ROW.code.value)),
+        `${w}: its terms are licence codes, with no words of their own in parentheses`);
+      // The 20261106 round's rows.
+      if (SCORED_1106[id]) {
+        ok(e.level === 4 && e.kind === 'model' && !e.venue && JSON.stringify(e.links.cases) === JSON.stringify(SCORED_1106[id]),
+          `${w}: at step 4, linking ${SCORED_1106[id].join(' and ')}, with no venue`);
+        for (const c of SCORED_1106[id]) ok(tr.includes(`href="${loc(c)}"`), `${w}: links ${c}`);
+      }
+      if (id === 'r-model-labram-at-scale') {
+        ok(e.aliases.some(a => a.kind === 'name' && a.value === 'LaBraM at Scale Quark-G') && !e.exposure, `${w}: Quark-G among its names, and no exposure field`);
+        ok(Object.values(e.step_evidence).flatMap(x => x.items ?? []).some(i => i.source === 'site/src/data/foundation-checkpoints-update.json#quark_giant.model.checkpoint.file'),
+          `${w}: Quark-G's weights file among its file listing`);
+      }
+      if (id === NSP_ROW.id) {
+        ok(e.level === 3 && e.kind === 'model' && !e.venue && !e.exposure && !e.links.page && JSON.stringify(e.links.cases) === JSON.stringify([NSP_ROW.case]),
+          `${w}: at step 3, linking ${NSP_ROW.case}, no method page, venue or exposure`);
+        ok(JSON.stringify(e.urls) === JSON.stringify({ paper: NSP_ROW.paper }), `${w}: only its arXiv v1 record linked`);
+        ok(JSON.stringify(e.terms_by_part.code) === JSON.stringify(NSP_ROW.code) && e.terms_by_part.weights.state === 'not_found'
+          && e.terms_by_part.data.state === 'per_source' && e.terms_by_part.data.by === 'paper', `${w}: its terms by part as D63 states them`);
+        ok(JSON.stringify(e.findings) === JSON.stringify([{ code: 'hold', params: { reason_code: 'no_checkpoint_found' } }]) && holds === 1,
+          `${w}: one hold, no checkpoint found, printed`);
+      }
+      if (SURVEY_1106.includes(id)) {
+        ok(e.level === 2 && e.status === 'listed' && !e.venue && !e.findings.length && e.terms_by_part.code.state === 'stated' && e.terms_by_part.weights.state === 'stated',
+          `${w}: at step 2 with its code and weights terms, no venue and no hold`);
+      }
       if (IDENTIFIED[id]) {
         ok(e.level === 1 && !e.venue && JSON.stringify(e.findings) === JSON.stringify([{ code: 'hold', params: { reason_code: IDENTIFIED[id] } }]),
           `${w}: at step 1, held (${IDENTIFIED[id]}), no venue`);
@@ -431,6 +473,20 @@ export function checkModelRegister(distDir) {
     }
     ok(fullRows === rendered.length, `${where}: every row parsed (${fullRows})`);
     for (const id of [NEUROLM, ...Object.keys(PAGED_NO_VENUE), ...HELD]) ok(rendered.includes(id), `${where}: the row ${id}`);
+    if (R.release_id >= 'open-register-update-20261106') {
+      const served = f => existsSync(join(DIST, 'data', f));
+      const nspOn = served('nsp-components-update.json') && JSON.parse(read('data/nsp-components-update.json')).publication === 'released';
+      ok(byId.has(NSP_ROW.id) === nspOn, `${where}: the NSP row exactly while its study is released`);
+      for (const id of Object.keys(SCORED_1106).filter(i => i === 'r-model-labram-at-scale' || served('signal-jepa-eegsimpleconv-update.json')))
+        owed(rendered.includes(id), 'the 20261106 rows', id, `${where}: the row ${id}`);
+      for (const id of SURVEY_1106) ok(rendered.includes(id), `${where}: the row ${id}`);
+      for (const id of STEP5_1106) ok(byId.get(id)?.level === 5, `${where}: ${id} at step 5`);
+      const core = i => Object.values(byId.get(i)?.step_evidence ?? {}).flatMap(x => x.items ?? []).some(x => /^site\/src\/data\/core-matrix-20261106\.json#/.test(x.source ?? ''));
+      for (const id of [...STEP5_1106, ...CORE_FILE_1106]) owed(core(id), 'the core file as step-5 evidence (M30)', id, `${where}: ${id} rests on core-matrix-20261106.json at step 5`);
+      const prev = JSON.parse(read('data/open-register-20261028.json')).entries.find(x => x.id === 'r-model-eeg-fm-masking');
+      owed(JSON.stringify(byId.get('r-model-eeg-fm-masking')) === JSON.stringify(prev), 'eeg-fm-masking unchanged (D40)', 'r-model-eeg-fm-masking',
+        `${where}: r-model-eeg-fm-masking differs from its 20261028 row`);
+    }
     if (R.release_id >= 'open-register-update-20261028') {
       for (const id of [...Object.keys(SCORED), ...Object.keys(IDENTIFIED)]) ok(rendered.includes(id), `${where}: the row ${id}`);
       const fame = byId.get('r-model-fame'), lfame = byId.get('r-site-lfame');

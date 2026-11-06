@@ -1,0 +1,1668 @@
+{
+ "schema_version": "bci-report-site-step-evidence-v1",
+ "package": "register",
+ "release_freeze": "20261106",
+ "generated_at": "2026-11-06T08:34:32+00:00",
+ "purpose": "Step evidence for the dataset rows the 20261106 round adds or publishes (ASEEG, eldBETA), for the model rows it scores or records, and for the core dataset rows the further checkpoints' pretraining lists name, for the open register. Read-only census in the shape of the 20261020 census (A5) and the 20261028 census (A3), which it extends: every item is pass, gap or not-applicable with the file and field it rests on. Its eldBETA entry supersedes A5's.",
+ "extends": [
+  {
+   "file": "research/publication_review_20261020/notes/site-step-evidence.json",
+   "sha256": "f16b0f4e80e238090a7405cb4a7c204186f4da7fc1f288a047712124c8447223"
+  },
+  {
+   "file": "research/publication_review_20261028/register/site-step-evidence-20261028.json",
+   "sha256": "a66f3fa8cc108131094a17fe7e9fd9103b4cf56faf8bfa8a4fae485755c310d0"
+  }
+ ],
+ "how_to_read": {
+  "states": {
+   "pass": "Evidence for the item is on file.",
+   "gap": "The item applies and its evidence is missing.",
+   "not-applicable": "The item does not apply to this source (for example no human participant, a regression outcome, or one participant for a share)."
+  },
+  "level": "The furthest step whose anchor item passes (plan section 2.6: \"the furthest step whose own evidence is on file\").",
+  "anchors": {
+   "1": "host_record",
+   "2": "files_opened",
+   "3": "original_terms",
+   "4": "fixed_protocol_baseline",
+   "5": "comparable_on_protocol_page"
+  },
+  "gaps": "Items in a gap state at or below the level (plan: \"gaps[] lists any earlier items that are missing\"). Each gap carries a short EN and ZH label for the badge.",
+  "level_contiguous": "The highest step k with every anchor 1..k passing. Where it is lower than level, an earlier anchor is a gap; the plan rule keeps level and lists the gap.",
+  "level_recommended": "This census's recommendation where the two differ: the plan rule, except that a row whose files were never opened (step-2 anchor a gap) takes its contiguous level. Four rows differ; see summary.level_not_contiguous. B8a/B8b decide.",
+  "next_step_gaps": "Gap items at the step above the level: what stops the row moving up.",
+  "open_above_level": "Every gap item above the level, by name.",
+  "at_freeze": "Present only where a package of this release changes an item before the freeze (a page, a section or a hold). B8b re-reads the live files at freeze; these are the expected states, with the package and the owner decision behind each.",
+  "served": "true where the source file is a served site file (site/src/data); false for research and review records. The register JSON becomes the served file for any fact it carries.",
+  "sources": "Repo-relative file plus a selector: dotted keys, [key=value] filters, [n] indices. TS and Markdown sources give the text matched. The builder resolved every selector and needle against the file hashed in inputs[].",
+  "ids": "Census ids (site-<slug>). They are not the register's opaque row ids; B8a assigns those through register-ids.json."
+ },
+ "step_definitions": {
+  "1": {
+   "en": "Listed",
+   "zh": "已列出",
+   "anchor": "host_record",
+   "needs": "Host record read: host, licence as stated and by whom, size, whether access is gated",
+   "items": [
+    "host_record",
+    "licence_as_stated"
+   ]
+  },
+  "2": {
+   "en": "Read",
+   "zh": "已读取",
+   "anchor": "files_opened",
+   "needs": "Files opened; a specification sheet from the files, compared with the card",
+   "items": [
+    "files_opened"
+   ]
+  },
+  "3": {
+   "en": "Traced",
+   "zh": "已追溯",
+   "anchor": "original_terms",
+   "needs": "Derivation, original terms against declared terms, consent or ethics statement, pinned revision",
+   "items": [
+    "rights_reviewed",
+    "derivation",
+    "original_terms",
+    "consent_ethics",
+    "pinned_version"
+   ]
+  },
+  "4": {
+   "en": "Run",
+   "zh": "已运行",
+   "anchor": "fixed_protocol_baseline",
+   "needs": "Fixed-protocol baseline here, chance from trial counts, share of participants above chance (D12), result or hold on a page",
+   "items": [
+    "fixed_protocol_baseline",
+    "chance_stated",
+    "share_above_chance",
+    "result_or_hold_on_page"
+   ]
+  },
+  "5": {
+   "en": "In the matrix",
+   "zh": "已进入核心矩阵",
+   "anchor": "comparable_on_protocol_page",
+   "needs": "Comparable on a protocol page",
+   "items": [
+    "comparable_on_protocol_page"
+   ]
+  }
+ },
+ "item_definitions": {
+  "host_record": {
+   "step": 1,
+   "label_en": "host record",
+   "label_zh": "托管记录",
+   "rule": "pass: the host record was read in a rights or intake review (URL recorded; size and gating noted where the source states them)."
+  },
+  "licence_as_stated": {
+   "step": 1,
+   "label_en": "licence as stated",
+   "label_zh": "声明的许可",
+   "rule": "pass: the licence statement as the host gives it is recorded, including \"no licence stated\"; gap: not yet read."
+  },
+  "files_opened": {
+   "step": 2,
+   "label_en": "files opened",
+   "label_zh": "文件读取",
+   "rule": "pass: files were opened and described (a scored or audited result computed from them, or an intake, QC or acquisition record); gap: no record of reading the files."
+  },
+  "rights_reviewed": {
+   "step": 3,
+   "label_en": "rights review",
+   "label_zh": "权利审查",
+   "rule": "pass: a rights review records a decision on publishing aggregates (publish, status only, withhold); gap: terms recorded without a decision, or the review is open."
+  },
+  "derivation": {
+   "step": 3,
+   "label_en": "derivation",
+   "label_zh": "来源链",
+   "rule": "pass: where the analysed copy comes from is recorded (original deposit, or the mirror or conversion and its source); gap: the relation to the creators' release is not recorded."
+  },
+  "original_terms": {
+   "step": 3,
+   "label_en": "original terms",
+   "label_zh": "原始条款",
+   "rule": "pass: the terms of the original release were read and recorded against any declared terms of the copy used; gap: only a copy's declaration is on file, or the original's terms are unverified. Anchor of step 3."
+  },
+  "consent_ethics": {
+   "step": 3,
+   "label_en": "consent or ethics statement",
+   "label_zh": "知情同意或伦理声明",
+   "rule": "Two parts, consent and ethics, each pass, gap or not-applicable; the item is a gap when either part is."
+  },
+  "pinned_version": {
+   "step": 3,
+   "label_en": "pinned version",
+   "label_zh": "固定版本",
+   "rule": "pass: the analysed release is fixed by a version, DOI, revision or commit; gap: an unversioned page or mirror."
+  },
+  "fixed_protocol_baseline": {
+   "step": 4,
+   "label_en": "fixed-protocol baseline",
+   "label_zh": "固定协议基线",
+   "rule": "pass: a fixed-protocol baseline was run here and audited, whether its result is published or held. Anchor of step 4."
+  },
+  "chance_stated": {
+   "step": 4,
+   "label_en": "chance level",
+   "label_zh": "随机水平",
+   "rule": "pass: a chance-level value is stored in the export (chance_level, chanceLevel, chance); gap: none is stored, even where a prior or random reference arm is published; not-applicable: regression, coverage or trade-off outcomes."
+  },
+  "share_above_chance": {
+   "step": 4,
+   "label_en": "share above chance",
+   "label_zh": "高于随机水平的被试比例",
+   "rule": "Gap everywhere it applies: no export carries a count of participants above chance (D12, \"not computed\"); not-applicable for one participant or no chance level."
+  },
+  "result_or_hold_on_page": {
+   "step": 4,
+   "label_en": "result or hold on a page",
+   "label_zh": "页面上的结果或暂缓说明",
+   "rule": "pass: a result, a status entry or a hold is printed on a site page or in the releases register."
+  },
+  "comparable_on_protocol_page": {
+   "step": 5,
+   "label_en": "protocol page",
+   "label_zh": "协议页",
+   "rule": "pass: the dataset is a core-matrix protocol page (/protocols/<id>/). Anchor of step 5."
+  }
+ },
+ "census_groups": [
+  {
+   "id": "clinical_sections",
+   "description": "A clinical-groups section with a register row and no dataset page (IESSEEG's pattern)",
+   "count": 1
+  },
+  {
+   "id": "eldbeta",
+   "description": "eldBETA, published by its cohort result",
+   "count": 1
+  }
+ ],
+ "consent_record": {
+  "file": "research/publication_review_20261106/evidence/consent-statements.json",
+  "sha256": "8ebc2d38fde6da0a9616c5f6700622f13759bc313e2f6357cc9b3e7298e0fcf2",
+  "affects": [
+   "site-aseeg"
+  ]
+ },
+ "summary": {
+  "sources": 2,
+  "models": 4,
+  "corpus_mentions": 5,
+  "by_level": {
+   "4": 2
+  },
+  "gaps_by_item": {
+   "share_above_chance": 1
+  },
+  "model_levels": {
+   "r-model-labram-at-scale": 4,
+   "r-model-signal-jepa": 4,
+   "r-model-eegsimpleconv": 4,
+   "r-model-nsp": 3
+  }
+ },
+ "sources": [
+  {
+   "id": "site-aseeg",
+   "name": "ASEEG · Atieh Schizophrenia EEG",
+   "census_group": "clinical_sections",
+   "site": {
+    "page": null,
+    "status": "published at freeze",
+    "register_status": "published",
+    "section_at_freeze": "/topics/clinical-groups/#aseeg",
+    "no_dataset_page": "Owner decision D52: a section on clinical-groups, no dataset page and no count growth."
+   },
+   "identity": {
+    "record": "https://doi.org/10.5281/zenodo.18029536"
+   },
+   "steps": {
+    "1": [
+     {
+      "item": "host_record",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "dataset.url",
+        "served": true,
+        "value": "https://doi.org/10.5281/zenodo.18029536"
+       },
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "dataset.record",
+        "served": true,
+        "value": "Zenodo 18029536"
+       },
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.licence.data.capture_sha256",
+        "served": false,
+        "value": "e04508bf4fd38251f4357d2114a15147413125f0fbf427b9656d3c197e57c741"
+       }
+      ]
+     },
+     {
+      "item": "licence_as_stated",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "rights.license",
+        "served": true,
+        "value": "CC BY 4.0"
+       },
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.licence.data.record_field",
+        "served": false,
+        "value": "cc-by-4.0"
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "item": "files_opened",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "dataset.files",
+        "served": true,
+        "value": [
+         {
+          "name": "EC.rar",
+          "sha256": "3d4a25132c703c51b1286213083e3ccd15b22d07c59428964a0f36715184f09f"
+         },
+         {
+          "name": "EO.rar",
+          "sha256": "536dcbdbf8c0ed6bfb4ecfd6155b99156448baafa0d7629ac82c6ae981f7a566"
+         }
+        ]
+       },
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "audit.status",
+        "served": true,
+        "value": "pass"
+       }
+      ],
+      "note": "Both released archives matched their hashes and were read; an independent program re-derived every feature from the raw files."
+     }
+    ],
+    "3": [
+     {
+      "item": "rights_reviewed",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/publication_review_20261106/owner-decisions.json",
+        "field": "decisions.D52",
+        "served": false,
+        "value": "ASEEG gets a section #aseeg on the clinical-groups topic page after #iesseeg and a register row, as IESSEEG did: outside every leaderboard, with no dataset page, and with the page’s pinned question unchanged."
+       },
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "rights.reviewedAt",
+        "served": true,
+        "value": "2026-11-06"
+       }
+      ]
+     },
+     {
+      "item": "derivation",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "rights.version",
+        "served": true,
+        "value": "Zenodo 18029536, First version, 2025-12-23, record revision 6"
+       },
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "dataset.redistributed",
+        "served": true,
+        "value": false
+       }
+      ],
+      "note": "The authors' Zenodo deposit, read as released; nothing is redistributed."
+     },
+     {
+      "item": "original_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.licence.data.value",
+        "served": false,
+        "value": "CC BY 4.0"
+       },
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.licence.data.quote",
+        "served": false,
+        "value": "Files are released under a Creative Commons Attribution 4.0 International (CC-BY) license."
+       }
+      ],
+      "note": "The Zenodo record's licence field and the data descriptor's data-availability statement agree."
+     },
+     {
+      "item": "consent_ethics",
+      "state": "pass",
+      "parts": {
+       "consent": "pass",
+       "ethics": "pass"
+      },
+      "sources": [
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.consent_quote",
+        "served": false,
+        "value": "specific informed consent was obtained for the EEG recording procedure and for the subsequent sharing of de-identified data."
+       },
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.ethics_quote",
+        "served": false,
+        "value": "All studies and activities are conducted under the ethics code number IR.SBMU.MSP.REC.1404.441 and adhere to the principles of ethical research."
+       },
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.capture_sha256",
+        "served": false,
+        "value": "b0c6984515894d7b3a4fe400d1d1c041bba4198abb60898df5da30bc8d76841e"
+       }
+      ],
+      "note": "Informed consent for the recording and for sharing de-identified data, and an ethics code, quoted from the data descriptor."
+     },
+     {
+      "item": "pinned_version",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "dataset.version",
+        "served": true,
+        "value": "First version, 2025-12-23, record revision 6"
+       },
+       {
+        "file": "research/publication_review_20261106/evidence/consent-statements.json",
+        "field": "sources.aseeg.pinned_version",
+        "served": false,
+        "value": "First version / 2025-12-23 / record revision 6 (only version listed on 2026-11-05)"
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "item": "fixed_protocol_baseline",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "provenance.manifest_sha256",
+        "served": true,
+        "value": "0e244c2c30a799dcfdf9a4429e0f6311a2a1a6f52fe663f6f25da439740f809e"
+       },
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "split",
+        "served": true,
+        "value": {
+         "folds": 5,
+         "kind": "stratified participant folds",
+         "split_seeds": 10,
+         "values": "mean over the ten split seeds"
+        }
+       }
+      ],
+      "note": "Fixed arms on stratified participant folds, averaged over ten split seeds, independently audited."
+     },
+     {
+      "item": "chance_stated",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/clinical-aseeg-update.json",
+        "field": "chance_level",
+        "served": true,
+        "value": 0.5
+       }
+      ]
+     },
+     {
+      "item": "share_above_chance",
+      "state": "gap",
+      "sources": [],
+      "note": "Not computed: no export carries a count of participants above chance (owner default D12)."
+     },
+     {
+      "item": "result_or_hold_on_page",
+      "state": "gap",
+      "sources": [],
+      "note": "The section is read from the live site at the freeze."
+     }
+    ],
+    "5": [
+     {
+      "item": "comparable_on_protocol_page",
+      "state": "gap",
+      "sources": [],
+      "note": "A section outside the core matrix and every leaderboard."
+     }
+    ]
+   },
+   "level": 4,
+   "level_name": {
+    "en": "Run",
+    "zh": "已运行"
+   },
+   "level_contiguous": 4,
+   "level_recommended": 4,
+   "gaps": [
+    {
+     "step": 4,
+     "item": "share_above_chance",
+     "label_en": "share above chance",
+     "label_zh": "高于随机水平的被试比例",
+     "note": "Not computed: no export carries a count of participants above chance (owner default D12)."
+    },
+    {
+     "step": 4,
+     "item": "result_or_hold_on_page",
+     "label_en": "result or hold on a page",
+     "label_zh": "页面上的结果或暂缓说明",
+     "note": "The section is read from the live site at the freeze."
+    }
+   ],
+   "next_step_gaps": [
+    {
+     "step": 5,
+     "item": "comparable_on_protocol_page",
+     "label_en": "protocol page",
+     "label_zh": "协议页",
+     "note": "A section outside the core matrix and every leaderboard."
+    }
+   ],
+   "open_above_level": [
+    "comparable_on_protocol_page"
+   ],
+   "at_freeze": {
+    "level": 4,
+    "level_contiguous": 4,
+    "gaps": [
+     {
+      "step": 4,
+      "item": "share_above_chance",
+      "label_en": "share above chance",
+      "label_zh": "高于随机水平的被试比例",
+      "note": "Not computed: no export carries a count of participants above chance (owner default D12)."
+     }
+    ],
+    "basis": "items whose at_freeze state the page packages of this release change"
+   }
+  },
+  {
+   "id": "site-eldbeta",
+   "name": "eldBETA · eldercare-oriented SSVEP benchmark database",
+   "census_group": "eldbeta",
+   "supersedes": {
+    "file": "research/publication_review_20261020/notes/site-step-evidence.json",
+    "id": "site-eldbeta"
+   },
+   "site": {
+    "page": null,
+    "status": "published at freeze",
+    "register_status": "published",
+    "case": "/topics/data-quality/#eldbeta"
+   },
+   "identity": {
+    "record": "https://doi.org/10.6084/m9.figshare.18032669.v3",
+    "moabb_loader": "Liu2022EldBETA",
+    "alias_caution": "A different database from BETA."
+   },
+   "corpus_mentions": [
+    {
+     "models": [
+      "SingLEM"
+     ],
+     "text": "eldBETA (Liu 2022) is listed in SingLEM's Table I; release resolved by name and reference",
+     "source": {
+      "file": "site/src/data/foundation-models-update.json",
+      "field": "results.foundation-models-v9.pretraining_exposure.cells[61].evidence",
+      "served": true
+     }
+    }
+   ],
+   "steps": {
+    "1": [
+     {
+      "item": "host_record",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].source_url",
+        "served": false,
+        "value": "https://doi.org/10.6084/m9.figshare.18032669.v3"
+       },
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].access",
+        "served": false,
+        "value": "public/unembargoed per repository metadata; payload transfer untested"
+       },
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].repository_manifest_total_bytes",
+        "served": false,
+        "value": 18627921529
+       },
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].repository_manifest_file_count",
+        "served": false,
+        "value": 101
+       }
+      ]
+     },
+     {
+      "item": "licence_as_stated",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].license_record",
+        "served": false,
+        "value": {
+         "value": 1,
+         "name": "CC BY 4.0",
+         "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "item": "files_opened",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "intake.archives",
+        "served": true,
+        "value": {
+         "expected": 100,
+         "verified": 100,
+         "readable": 100
+        }
+       },
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "intake.trials_64ch",
+        "served": true,
+        "value": {
+         "checked": 6300,
+         "passing": 6300
+        }
+       },
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "cohort.participants_scored",
+        "served": true,
+        "value": 100
+       }
+      ],
+      "note": "Every participant's archive matched its MD5 and was read in its original format; every trial passed the file checks."
+     }
+    ],
+    "3": [
+     {
+      "item": "rights_reviewed",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].publication_rights",
+        "served": false
+       },
+       {
+        "file": "research/publication_review_20261020/owner-decisions.json",
+        "field": "decisions.D2.answer",
+        "served": false,
+        "value": "Status and counts only; the score is held, keeping the one-person rule (Stieger, FALCON H2)"
+       }
+      ]
+     },
+     {
+      "item": "derivation",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/moabb_expansion_20261019/exports/eldbeta-raw-cca-single-participant-v1.json",
+        "field": "preprocessing",
+        "served": false,
+        "value": "Original header calibration; per-column centering and population standardization; no offline filtering, resampling or re-reference"
+       }
+      ],
+      "note": "The authors' Figshare deposit, read in its original format; the derived MATLAB epochs were not used."
+     },
+     {
+      "item": "original_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].version_doi",
+        "served": false,
+        "value": "10.6084/m9.figshare.18032669.v3"
+       },
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].license_record",
+        "served": false,
+        "value": {
+         "value": 1,
+         "name": "CC BY 4.0",
+         "url": "https://creativecommons.org/licenses/by/4.0/"
+        }
+       }
+      ]
+     },
+     {
+      "item": "consent_ethics",
+      "state": "pass",
+      "parts": {
+       "consent": "pass",
+       "ethics": "pass"
+      },
+      "sources": [
+       {
+        "file": "research/publication_review_20261020/evidence/consent-statements.json",
+        "field": "sources.eldbeta.consent.statement",
+        "served": false,
+        "value": "The participants were familiarised with the protocol and gave full written consent before the experiment."
+       },
+       {
+        "file": "research/publication_review_20261020/evidence/consent-statements.json",
+        "field": "sources.eldbeta.ethics.statement",
+        "served": false,
+        "value": "The protocol followed the Declaration of Helsinki and was approved by the institutional review board of Tsinghua University, approval number 20210032."
+       },
+       {
+        "file": "research/publication_review_20261020/evidence/consent-statements.json",
+        "field": "sources.eldbeta.capture_sha256",
+        "served": false,
+        "value": "be6ee193ed347217cb3c50d88add275093bde9367780c97fdb2376b253549435"
+       }
+      ],
+      "note": "Recorded by package A3 from the data descriptor: full written consent; Tsinghua University IRB approval 20210032."
+     },
+     {
+      "item": "pinned_version",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+        "field": "entries[adapter=Liu2022EldBETA].version_doi",
+        "served": false,
+        "value": "10.6084/m9.figshare.18032669.v3"
+       }
+      ]
+     }
+    ],
+    "4": [
+     {
+      "item": "fixed_protocol_baseline",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "provenance.manifest_sha256",
+        "served": true,
+        "value": "61283e87459dccfb72b5d2118e693044664e3096786cccd4a50c4ab1fb15f5bc"
+       },
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "method.training_free",
+        "served": true,
+        "value": true
+       }
+      ],
+      "note": "Training-free CCA and filter-bank CCA on every participant, independently audited."
+     },
+     {
+      "item": "chance_stated",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "result.chance_pct",
+        "served": true,
+        "value": 11.11111111111111
+       },
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "result.chance_basis",
+        "served": true,
+        "value": "one in nine balanced targets"
+       }
+      ]
+     },
+     {
+      "item": "share_above_chance",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "secondary.people_at_or_above_threshold",
+        "served": true,
+        "value": {
+         "cca": 98,
+         "fbcca": 100,
+         "of": 100
+        }
+       },
+       {
+        "file": "site/src/data/eldbeta-cohort-update.json",
+        "field": "secondary.audited",
+        "served": true,
+        "value": true
+       }
+      ],
+      "note": "Both person counts print for the cohort of 100, recounted by the independent audit (owner decision D53)."
+     },
+     {
+      "item": "result_or_hold_on_page",
+      "state": "gap",
+      "sources": [],
+      "note": "The section and the closed hold are read from the live site at the freeze."
+     }
+    ],
+    "5": [
+     {
+      "item": "comparable_on_protocol_page",
+      "state": "gap",
+      "sources": [],
+      "note": "Different cohort, candidate set and windows from BETA; no protocol page."
+     }
+    ]
+   },
+   "level": 4,
+   "level_name": {
+    "en": "Run",
+    "zh": "已运行"
+   },
+   "level_contiguous": 4,
+   "level_recommended": 4,
+   "gaps": [
+    {
+     "step": 4,
+     "item": "result_or_hold_on_page",
+     "label_en": "result or hold on a page",
+     "label_zh": "页面上的结果或暂缓说明",
+     "note": "The section and the closed hold are read from the live site at the freeze."
+    }
+   ],
+   "next_step_gaps": [
+    {
+     "step": 5,
+     "item": "comparable_on_protocol_page",
+     "label_en": "protocol page",
+     "label_zh": "协议页",
+     "note": "Different cohort, candidate set and windows from BETA; no protocol page."
+    }
+   ],
+   "open_above_level": [
+    "comparable_on_protocol_page"
+   ],
+   "at_freeze": {
+    "level": 4,
+    "level_contiguous": 4,
+    "gaps": [],
+    "basis": "items whose at_freeze state the page packages of this release change"
+   }
+  }
+ ],
+ "models": [
+  {
+   "key": "labram-at-scale",
+   "row": "r-model-labram-at-scale",
+   "name": "LaBraM at Scale",
+   "cases": [
+    "/topics/does-pretraining-help/#more-checkpoints",
+    "/methods/labram/#labram-at-scale"
+   ],
+   "steps": {
+    "1": [
+     {
+      "item": "official_record",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "rights.labram_at_scale.paper",
+        "served": true,
+        "value": "https://arxiv.org/abs/2611.03165"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "rights.labram_at_scale.weights_repository",
+        "served": true,
+        "value": "Pan-Junyu/LaBraM-at-Scale @ a0b0ce27"
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "item": "code_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "rights.labram_at_scale.code",
+        "served": true,
+        "value": "MIT"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "rights.labram_at_scale.licence_sha256",
+        "served": true,
+        "value": "d5a942b3c81cd683fbf6a3ad41576fa5a946811954a0b2f6edc7d44ff942a5e7"
+       }
+      ]
+     },
+     {
+      "item": "weights_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "rights.labram_at_scale.weights",
+        "served": true,
+        "value": "MIT"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "rights.labram_at_scale.access",
+        "served": true,
+        "value": "ungated"
+       }
+      ]
+     },
+     {
+      "item": "data_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "exposure.source",
+        "served": true,
+        "value": {
+         "file": "data_manifests/pretraining/datasets.csv",
+         "repository": "AlbertMentat/LaBraM-at-Scale",
+         "revision": "faa387d9",
+         "paper_table": "Table 5"
+        }
+       }
+      ],
+      "note": "The pretraining lists of the three collections, as the authors' manifest gives them; each source has its own terms."
+     },
+     {
+      "item": "file_listing",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=quark-base].checkpoint.file",
+        "served": true,
+        "value": "quark/quark-base.safetensors"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=quark-large].checkpoint.file",
+        "served": true,
+        "value": "quark/quark-large.safetensors"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=quark-huge].checkpoint.file",
+        "served": true,
+        "value": "quark/quark-huge.safetensors"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=atom-large].checkpoint.file",
+        "served": true,
+        "value": "atom/atom-large.safetensors"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=molecule-large].checkpoint.file",
+        "served": true,
+        "value": "molecule/molecule-large.safetensors"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "quark_giant.model.checkpoint.file",
+        "served": true,
+        "value": "quark/quark-giant.safetensors"
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "item": "files_checked",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=quark-base].checkpoint.sha256",
+        "served": true,
+        "value": "3ffd4ca8fc7acf63dd89a8fc4be8c5d79666818e62bc61b10693767f0925648e"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=quark-large].checkpoint.sha256",
+        "served": true,
+        "value": "8729eea4bb16567b11ce1d86d9e23b485324f4b5e8ad1122964003f7c89cd339"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=quark-huge].checkpoint.sha256",
+        "served": true,
+        "value": "246b875445b156d54e6ebb0b97f90dbd6890e848e8255290e7d9c7c48a2728c5"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=atom-large].checkpoint.sha256",
+        "served": true,
+        "value": "a28e97f7bd73bd7ff55f3b5d680f48807c335cf3134d1281228a061056aaf52b"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "models[id=molecule-large].checkpoint.sha256",
+        "served": true,
+        "value": "aa590160283a5ba5a081ee89f1535f1ade584ffc27455d409ab277be3b4ac8d0"
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "quark_giant.model.checkpoint.sha256",
+        "served": true,
+        "value": "fe75959108ba07f0b435898dc43ceefca1de6b92b4f77c0486a6bec670ed835e"
+       },
+       {
+        "file": "research/site_round_20261105/experiments/e4-new-checkpoints/inputs.json",
+        "field": "experiment",
+        "served": false
+       }
+      ],
+      "note": "Every checkpoint matched its SHA-256 before it was loaded."
+     }
+    ],
+    "4": [
+     {
+      "item": "scored_here",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "cells",
+        "served": true
+       },
+       {
+        "file": "site/src/data/foundation-checkpoints-update.json",
+        "field": "quark_giant.cells",
+        "served": true
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "item": "in_matrix",
+      "state": "gap",
+      "sources": [],
+      "note": "Beside the core matrix, outside it."
+     }
+    ]
+   },
+   "level": 4,
+   "level_contiguous": 4,
+   "gaps": [],
+   "next_step_gaps": [
+    {
+     "step": 5,
+     "item": "in_matrix",
+     "label_en": "core matrix",
+     "label_zh": "核心矩阵",
+     "note": "Beside the core matrix, outside it."
+    }
+   ]
+  },
+  {
+   "key": "signal-jepa",
+   "row": "r-model-signal-jepa",
+   "name": "Signal-JEPA",
+   "cases": [
+    "/protocols/mi-rest/#signal-jepa-eegsimpleconv",
+    "/protocols/arithmetic-rest/#signal-jepa-eegsimpleconv"
+   ],
+   "steps": {
+    "1": [
+     {
+      "item": "official_record",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.paper",
+        "served": true,
+        "value": "https://arxiv.org/abs/2403.11772"
+       },
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.model_card",
+        "served": true,
+        "value": "https://huggingface.co/braindecode/signal-jepa"
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "item": "code_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.code_licence",
+        "served": true,
+        "value": "BSD-3-Clause"
+       },
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.code_basis",
+        "served": true,
+        "value": "braindecode 1.5.1, SignalJEPA"
+       }
+      ]
+     },
+     {
+      "item": "weights_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.weights_licence",
+        "served": true,
+        "value": "MIT"
+       },
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.weights_licence_basis",
+        "served": true,
+        "value": "model-card metadata at the pinned revision"
+       }
+      ]
+     },
+     {
+      "item": "data_terms",
+      "state": "gap",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.pretraining_data_terms",
+        "served": true,
+        "value": "not checked"
+       }
+      ],
+      "note": "The pretraining dataset is named; its terms were not checked."
+     },
+     {
+      "item": "file_listing",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.checkpoint.file",
+        "served": true,
+        "value": "model.safetensors"
+       },
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.checkpoint.revision",
+        "served": true,
+        "value": "51232ee0795a60e4378c17befe1e2ea5e94450c4"
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "item": "files_checked",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.signal_jepa.checkpoint.sha256",
+        "served": true,
+        "value": "7d30b0dd781f08de72bfbd59ac93100da6615b36f2d9d522dd4a3220078c34c2"
+       },
+       {
+        "file": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/audit.json",
+        "field": "verdict",
+        "served": false,
+        "value": "PASS"
+       }
+      ],
+      "note": "The checkpoint matched its SHA-256; the run was independently audited."
+     }
+    ],
+    "4": [
+     {
+      "item": "scored_here",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "protocols",
+        "served": true
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "item": "in_matrix",
+      "state": "gap",
+      "sources": [],
+      "note": "Beside the core matrix on two protocol pages, outside it."
+     }
+    ]
+   },
+   "level": 4,
+   "level_contiguous": 4,
+   "gaps": [
+    {
+     "step": 2,
+     "item": "data_terms",
+     "label_en": "data terms",
+     "label_zh": "数据条款",
+     "note": "The pretraining dataset is named; its terms were not checked."
+    }
+   ],
+   "next_step_gaps": [
+    {
+     "step": 5,
+     "item": "in_matrix",
+     "label_en": "core matrix",
+     "label_zh": "核心矩阵",
+     "note": "Beside the core matrix on two protocol pages, outside it."
+    }
+   ]
+  },
+  {
+   "key": "eegsimpleconv",
+   "row": "r-model-eegsimpleconv",
+   "name": "EEGSimpleConv",
+   "cases": [
+    "/protocols/mi-rest/#signal-jepa-eegsimpleconv",
+    "/protocols/arithmetic-rest/#signal-jepa-eegsimpleconv"
+   ],
+   "steps": {
+    "1": [
+     {
+      "item": "official_record",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.eegsimpleconv.paper",
+        "served": true,
+        "value": "https://arxiv.org/abs/2309.07159"
+       },
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.eegsimpleconv.docs",
+        "served": true,
+        "value": "https://braindecode.org/stable/generated/braindecode.models.EEGSimpleConv.html"
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "item": "code_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.eegsimpleconv.code_licence",
+        "served": true,
+        "value": "BSD-3-Clause"
+       },
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.eegsimpleconv.code_basis",
+        "served": true,
+        "value": "braindecode 1.5.1, EEGSimpleConv"
+       }
+      ]
+     },
+     {
+      "item": "weights_terms",
+      "state": "not-applicable",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "models.eegsimpleconv.weights_distributed",
+        "served": true,
+        "value": false
+       }
+      ],
+      "note": "Trained from scratch on each protocol; no pretrained weights."
+     },
+     {
+      "item": "data_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "rights",
+        "served": true
+       }
+      ],
+      "note": "Trained on each protocol's own dataset, whose terms are on its row."
+     },
+     {
+      "item": "file_listing",
+      "state": "not-applicable",
+      "sources": [],
+      "note": "No pretrained weights."
+     }
+    ],
+    "3": [
+     {
+      "item": "files_checked",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/audit.json",
+        "field": "verdict",
+        "served": false,
+        "value": "PASS"
+       }
+      ],
+      "note": "Trained from scratch: the independently audited run is the file check."
+     }
+    ],
+    "4": [
+     {
+      "item": "scored_here",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+        "field": "protocols",
+        "served": true
+       }
+      ]
+     }
+    ],
+    "5": [
+     {
+      "item": "in_matrix",
+      "state": "gap",
+      "sources": [],
+      "note": "Beside the core matrix on two protocol pages, outside it."
+     }
+    ]
+   },
+   "level": 4,
+   "level_contiguous": 1,
+   "gaps": [],
+   "next_step_gaps": [
+    {
+     "step": 5,
+     "item": "in_matrix",
+     "label_en": "core matrix",
+     "label_zh": "核心矩阵",
+     "note": "Beside the core matrix on two protocol pages, outside it."
+    }
+   ]
+  },
+  {
+   "key": "nsp",
+   "row": "r-model-nsp",
+   "name": "NSP",
+   "cases": [
+    "/topics/pilot-studies/#nsp-components"
+   ],
+   "steps": {
+    "1": [
+     {
+      "item": "official_record",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/nsp-components-update.json",
+        "field": "paper.url",
+        "served": true,
+        "value": "https://arxiv.org/abs/2609.31167v1"
+       },
+       {
+        "file": "site/src/data/nsp-components-update.json",
+        "field": "paper.arxiv_id",
+        "served": true,
+        "value": "2609.31167"
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "item": "code_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/nsp-components-update.json",
+        "field": "rights.terms.code",
+        "served": true,
+        "value": "MIT (reference code, not linked)"
+       },
+       {
+        "file": "site/src/data/nsp-components-update.json",
+        "field": "paper.reference_code",
+        "served": true,
+        "value": {
+         "licence": "MIT",
+         "linked": false
+        }
+       }
+      ]
+     },
+     {
+      "item": "weights_terms",
+      "state": "gap",
+      "sources": [
+       {
+        "file": "site/src/data/nsp-components-update.json",
+        "field": "rights.terms.weights",
+        "served": true,
+        "value": "none found in the sources checked"
+       }
+      ],
+      "note": "No checkpoint was found in the sources checked."
+     },
+     {
+      "item": "data_terms",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "site/src/data/nsp-components-update.json",
+        "field": "paper.setting_as_stated.pretraining_corpus",
+        "served": true,
+        "value": "TUEG"
+       }
+      ]
+     },
+     {
+      "item": "file_listing",
+      "state": "gap",
+      "sources": [],
+      "note": "No checkpoint was found in the sources checked."
+     }
+    ],
+    "3": [
+     {
+      "item": "files_checked",
+      "state": "pass",
+      "sources": [
+       {
+        "file": "research/nsp_mechanism_20261026/evidence/NSP代码资源清单.json",
+        "field": "source.receipt_sha256",
+        "served": false,
+        "value": "1f74d0c9fd79566b0995125e3445b1013b19a5943d09195c4306ccb04346cf1e"
+       },
+       {
+        "file": "research/nsp_mechanism_20261026/evidence/NSP代码资源清单.json",
+        "field": "source.all_listing_sizes_match",
+        "served": false,
+        "value": true
+       }
+      ],
+      "note": "The reference code's files were pinned by SHA-256 and their sizes matched the listing."
+     }
+    ],
+    "4": [
+     {
+      "item": "scored_here",
+      "state": "gap",
+      "sources": [],
+      "note": "The paper's own encoder was not run: no checkpoint was found."
+     }
+    ],
+    "5": [
+     {
+      "item": "in_matrix",
+      "state": "gap",
+      "sources": [],
+      "note": "A panel of its own after the counted pilots, outside the core matrix."
+     }
+    ]
+   },
+   "level": 3,
+   "level_contiguous": 1,
+   "gaps": [
+    {
+     "step": 2,
+     "item": "weights_terms",
+     "label_en": "weights licence",
+     "label_zh": "权重许可",
+     "note": "No checkpoint was found in the sources checked."
+    },
+    {
+     "step": 2,
+     "item": "file_listing",
+     "label_en": "file listing",
+     "label_zh": "文件列表",
+     "note": "No checkpoint was found in the sources checked."
+    }
+   ],
+   "next_step_gaps": [
+    {
+     "step": 4,
+     "item": "scored_here",
+     "label_en": "scored here",
+     "label_zh": "本站评分",
+     "note": "The paper's own encoder was not run: no checkpoint was found."
+    }
+   ]
+  }
+ ],
+ "corpus_mentions": [
+  {
+   "source_id": "site-ds003810",
+   "models": [
+    "LaBraM at Scale Atom-L",
+    "LaBraM at Scale Molecule-L"
+   ],
+   "text": "The dataset is in the pretraining list of these checkpoints, as the authors' manifest names it.",
+   "source": {
+    "file": "site/src/data/foundation-checkpoints-update.json",
+    "field": "exposure.flagged",
+    "served": true
+   }
+  },
+  {
+   "source_id": "site-ds005342",
+   "models": [
+    "LaBraM at Scale Atom-L",
+    "LaBraM at Scale Molecule-L"
+   ],
+   "text": "The dataset is in the pretraining list of these checkpoints, as the authors' manifest names it.",
+   "source": {
+    "file": "site/src/data/foundation-checkpoints-update.json",
+    "field": "exposure.flagged",
+    "served": true
+   }
+  },
+  {
+   "source_id": "site-ds006593",
+   "models": [
+    "LaBraM at Scale Atom-L",
+    "LaBraM at Scale Molecule-L"
+   ],
+   "text": "The dataset is in the pretraining list of these checkpoints, as the authors' manifest names it.",
+   "source": {
+    "file": "site/src/data/foundation-checkpoints-update.json",
+    "field": "exposure.flagged",
+    "served": true
+   }
+  },
+  {
+   "source_id": "site-eegmat",
+   "models": [
+    "LaBraM at Scale Atom-L",
+    "LaBraM at Scale Molecule-L"
+   ],
+   "text": "The dataset is in the pretraining list of these checkpoints, as the authors' manifest names it.",
+   "source": {
+    "file": "site/src/data/foundation-checkpoints-update.json",
+    "field": "exposure.flagged",
+    "served": true
+   }
+  },
+  {
+   "source_id": "site-tmnred",
+   "models": [
+    "LaBraM at Scale Atom-L",
+    "LaBraM at Scale Molecule-L"
+   ],
+   "text": "The dataset is in the pretraining list of these checkpoints, as the authors' manifest names it.",
+   "source": {
+    "file": "site/src/data/foundation-checkpoints-update.json",
+    "field": "exposure.flagged",
+    "served": true
+   }
+  }
+ ],
+ "inputs": [
+  {
+   "file": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+   "sha256": "097be6143d8ddf4113588acd95a67f7cad0cd1e76631c008c961fd1b93bdf609",
+   "bytes": 64057,
+   "served": false
+  },
+  {
+   "file": "research/moabb_expansion_20261019/exports/eldbeta-raw-cca-single-participant-v1.json",
+   "sha256": "01badee2179110badcb4689a65a1272c540ed1a4fac5a665def93ac4a0cbbe42",
+   "bytes": 2945,
+   "served": false
+  },
+  {
+   "file": "research/nsp_mechanism_20261026/evidence/NSP代码资源清单.json",
+   "sha256": "2bcf7ce141499a394795f25e736682a6660e5211d477586b89c93ae915fb4b4c",
+   "bytes": 6810,
+   "served": false
+  },
+  {
+   "file": "research/publication_review_20261020/evidence/consent-statements.json",
+   "sha256": "911250efcdcf4da22cfc3a351ea85e34c3ed553595fe6899a17830ffff8b3c69",
+   "bytes": 31811,
+   "served": false
+  },
+  {
+   "file": "research/publication_review_20261020/notes/site-step-evidence.json",
+   "sha256": "f16b0f4e80e238090a7405cb4a7c204186f4da7fc1f288a047712124c8447223",
+   "bytes": 395136,
+   "served": false
+  },
+  {
+   "file": "research/publication_review_20261020/owner-decisions.json",
+   "sha256": "3661cb4d54f2daa8512e994865cab20a93c6a6d2ba0e9b31b81092b1bd9ff3b7",
+   "bytes": 2318,
+   "served": false
+  },
+  {
+   "file": "research/publication_review_20261028/register/site-step-evidence-20261028.json",
+   "sha256": "a66f3fa8cc108131094a17fe7e9fd9103b4cf56faf8bfa8a4fae485755c310d0",
+   "bytes": 61992,
+   "served": false
+  },
+  {
+   "file": "research/publication_review_20261106/evidence/consent-statements.json",
+   "sha256": "8ebc2d38fde6da0a9616c5f6700622f13759bc313e2f6357cc9b3e7298e0fcf2",
+   "bytes": 2487,
+   "served": false
+  },
+  {
+   "file": "research/publication_review_20261106/owner-decisions.json",
+   "sha256": "8b9c29dd72ca9720aa5622432db8ea975d745ac49b247266092ac2a831b7837e",
+   "bytes": 5245,
+   "served": false
+  },
+  {
+   "file": "research/site_round_20261105/experiments/e4-new-checkpoints/inputs.json",
+   "sha256": "75bc70774a42d493877e6883bf787e7ad859b4f852563ae1a8139947a203653f",
+   "bytes": 19370,
+   "served": false
+  },
+  {
+   "file": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/audit.json",
+   "sha256": "8c6af288b30bef32fa7803132de8d3fdd088354328567ae7c2ec9ea3cfb07789",
+   "bytes": 18584,
+   "served": false
+  },
+  {
+   "file": "site/src/data/clinical-aseeg-update.json",
+   "sha256": "f0dacf3df3ac2391e043bb9d2a17907a92f93b73b208d36272257d941362c5ea",
+   "bytes": 23915,
+   "served": true
+  },
+  {
+   "file": "site/src/data/eldbeta-cohort-update.json",
+   "sha256": "2d5669fe56e8005b0d7a200cfdda8a7acfd4982db33d44ff712ee146ef41ae45",
+   "bytes": 16247,
+   "served": true
+  },
+  {
+   "file": "site/src/data/foundation-checkpoints-update.json",
+   "sha256": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04",
+   "bytes": 81286,
+   "served": true
+  },
+  {
+   "file": "site/src/data/nsp-components-update.json",
+   "sha256": "8cacdeda2642721661443f246dd4cabdcdb3083b9591340e65340332d1c295da",
+   "bytes": 51771,
+   "served": true
+  },
+  {
+   "file": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+   "sha256": "55d25a9335d29fd1ab957cc5e3d803faf03d091ced630996758dc365af67ea00",
+   "bytes": 20044,
+   "served": true
+  }
+ ],
+ "boundaries": [
+  "Read-only: no site file or research folder of another session was changed; no network.",
+  "No participant-level rows, identifiers, demographics or signal values are carried; values are licence strings, versions, counts the served files already print, quotes of consent and ethics statements, and hashes.",
+  "No private absolute paths: every path is repo-relative. Research files reach a served file by record hash only."
+ ]
+}

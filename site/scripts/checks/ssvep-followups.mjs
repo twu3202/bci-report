@@ -16,6 +16,7 @@
 // thread's bet on card 4 only; "not external replication" once; nothing refused (blocks_cca.REFUSED_TEXT, read from its
 // source, so this file adds no literal of what it refuses). Exit code 1 on any failure. No network, no writes.
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -495,6 +496,58 @@ check('markup: plain tables with a header row, four or more columns inside <deta
 check('every table figure survives into the Markdown copy', () => {
   for (const l of L) { ok(md[l], `${l}: no Markdown copy`);
     for (const { card, sec } of cardSections(l)) for (const [, v] of sec.matchAll(/class="metric">([^<]+)</g)) ok(md[l].includes(decode(v)), `${l}: card ${card} ${v}`); }
+});
+
+check('cards 8 and 9: the prespecified margins (S2) are the site constant, once per language, the same in English and Chinese, tied to the frozen protocols', () => {
+  // The constant, read from the module source, so this file repeats none of it.
+  const src = readFileSync(join(SITE, 'src/data/ssvep-followups.ts'), 'utf8');
+  const at = src.indexOf('export const PRESPECIFIED_MARGINS'), block = src.slice(at, src.indexOf('} as const;', at));
+  ok(at > 0, 'ssvep-followups.ts has no PRESPECIFIED_MARGINS');
+  const consts = {};
+  for (const m of block.matchAll(/(\w+): \{ protocol_sha256: '([0-9a-f]{64})',\s*flags: \{(.*?\})\s*\} \}/gs))
+    consts[m[1]] = { sha: m[2], flags: Object.fromEntries([...m[3].matchAll(/(\w+): \{ pp: (\d+), test: '([\w-]+)' \}/g)].map(f => [f[1], { pp: Number(f[2]), test: f[3] }])) };
+  eq(Object.keys(consts), ['xspec', 'coherence_eigen'], 'the two studies whose margins the constant records');
+  const text1 = (id, flag) => { const f = consts[id].flags[flag]; ok(f, `${id}.${flag} is in the constant`); return f.test === 'equivalence' ? `±${f.pp} pp` : `−${f.pp} pp`; };
+  // The served export pins the same protocols, and the contrasts carry the flags.
+  for (const [id, c] of Object.entries(consts)) {
+    eq(S[id].protocol_sha256, c.sha, `${id}: the export's protocol hash`);
+    for (const f of Object.keys(c.flags)) ok(Object.values(S[id].contrasts).some(x => f in (x.flags ?? {})), `${id}: no contrast carries ${f}`);
+  }
+  // Card 8 prints the two xspec margins in its own line; card 9 prints the coherence_eigen equivalence margin; nothing else.
+  const WANT = { 8: ['xspec|strict_equivalence_2pp', 'xspec|prespecified_noninferiority_to_CCA'], 9: ['coherence_eigen|strict_5pp_equivalence'] };
+  const per = {};
+  for (const l of L) {
+    per[l] = [...html[l].matchAll(/<span data-margin="([^"]+)">([^<]*)<\/span>/g)].map(m => ({ key: m[1], text: decode(m[2]) }));
+    eq(per[l].map(x => x.key), [...WANT[8], ...WANT[9]], `${l}: each margin span once, in card order`);
+    for (const x of per[l]) { const [id, flag] = x.key.split('|'); eq(x.text, text1(id, flag), `${l}: the ${x.key} margin`); }
+    for (const card of [8, 9]) {
+      const sec = cardSections(l).find(c => c.card === card).sec;
+      eq([...sec.matchAll(/<span data-margin="([^"]+)"/g)].map(m => m[1]), WANT[card], `${l}: card ${card}'s margin spans`);
+      ok(!/<span data-margin="[^"]*" data-fig=|data-fig="[^"]*" data-margin=/.test(sec), `${l}: a margin is no data-fig figure`);
+    }
+    const c8 = cardSections(l).find(c => c.card === 8).sec;
+    ok(/<p class="ssvep-note protocol-note" data-ssvep-note="margins-8">/.test(c8) && c8.indexOf('data-ssvep-note="margins-8"') > c8.indexOf('data-ssvep-table="c8-contrasts"'), `${l}: card 8's margins line under its contrast table`);
+    if (md[l]) for (const x of per[l]) ok(md[l].includes(x.text), `${l}: the Markdown copy carries ${x.text}`);
+  }
+  eq(per.zh, per.en, 'the margins are the same in English and Chinese');
+  // The frozen protocols, when they exist locally (untracked research records): their hash, and the rule text each margin states.
+  const root = join(SITE, '../research');
+  const PROTO = { xspec: 'decision_route3_xspec_20261019/protocol.json', coherence_eigen: 'decision_route3_coherence_eigen_20261020/protocol.json' };
+  let seen = 0;
+  for (const [id, rel] of Object.entries(PROTO)) {
+    const f = join(root, rel);
+    if (!existsSync(f)) continue;
+    seen++;
+    const raw = readFileSync(f);
+    eq(createHash('sha256').update(raw).digest('hex'), consts[id].sha, `${id}: the local protocol hashes to the constant`);
+    const j = JSON.parse(raw), json = JSON.stringify(j), fl = consts[id].flags;
+    const eqv = fl[Object.keys(fl).find(k => fl[k].test === 'equivalence')].pp, non = fl[Object.keys(fl).find(k => fl[k].test === 'non-inferiority')].pp;
+    if (id === 'xspec') {
+      eq(j.statistics.rules_pp.equivalence, `lower>-${eqv} and upper<${eqv}`, 'xspec: the equivalence rule');
+      ok(j.statistics.rules_pp.noninferiority_to_CCA.startsWith(`lower>-${non} for prespecified`), 'xspec: the non-inferiority rule, for the MLP only');
+    } else ok(json.includes(`inside(-.0${eqv},+.0${eqv})`) && json.includes(`noninferiority lower>-.0${non}`), 'coherence_eigen: the equivalence and non-inferiority rules');
+  }
+  return `${seen} of 2 local protocols re-hashed`;
 });
 
 // --- Report --------------------------------------------------------------------------------------------------------

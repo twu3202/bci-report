@@ -1,0 +1,22 @@
+---
+/**
+ * `<section id="sources-eldbeta-cohort">` on /data-use/ (English only), after #sources-dataset-checks and before #register: the
+ * source terms behind the eldBETA cohort result on /topics/data-quality/#eldbeta (areas/topics.md 5.8). No props: it reads
+ * eldbeta-cohort-update.json itself. eldBETA keeps its released rights record (the cohort file repeats it, and the build
+ * stops if the two differ); what this entry adds is the modifications line, the method credits and the converter lineage.
+ */
+import eldCohort from '../../data/eldbeta-cohort-update.json';
+import dataQuality from '../../data/data-quality-update.json';
+
+const X = eldCohort as any, R = X.rights, T = R.terms, CE = X.consent_and_ethics;
+const released = (dataQuality as any).eldbeta;
+if (R.license !== 'CC BY 4.0' || !T.data_licence.pinned_version_is_latest || R.source !== released.rights.source || R.terms.data_licence.capture_sha256 !== released.rights.terms.data_licence.capture_sha256
+  || JSON.stringify(CE) !== JSON.stringify(released.consent_and_ethics) || R.method_credits.code_distributed !== false || !X.not_published.includes('No eldBETA data are redistributed.')
+  || !R.attribution.includes('Modifications: decoding of the original recording format with the header calibration'))
+  throw new Error('data-use/Eldbeta: eldBETA’s record, licence, consent and modifications as the cohort file states them');
+const curly = (s: string) => s.replace(/(\w)'(?=\w)/g, '$1’');
+const lower1 = (s: string) => s.replace(/^./, c => c.toLowerCase());
+const mods = R.attribution.slice(R.attribution.indexOf('Modifications:') + 'Modifications: '.length, R.attribution.indexOf('Derived analysis')).trim();
+const hostOf = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+<section id="sources-eldbeta-cohort"><h2>Data quality: eldBETA, all participants</h2><p>The eldBETA record on the data-quality page, read for all {X.cohort.participants_published} of its participants and published as cohort aggregates: training-free CCA and filter-bank CCA, with their file checks. The record keeps the licence it was read under; the page prints no participant-level value and no signal. Not published: {X.not_published.map((x: string) => lower1(x.replace(/\.$/, ''))).join('; ')}. Release <a href={`/releases/#${X.release_id}`}><code>{X.release_id}</code></a>.</p><div class="scroll" tabindex="0" role="region" aria-label="eldBETA, all participants, scrolls horizontally"><table data-eld-sources="true"><thead><tr><th>Dataset</th><th>Source terms</th><th>What is published</th></tr></thead><tbody><tr data-eld-source="eldbeta"><td><a href={R.source} target="_blank" rel="noreferrer">{R.name} ↗</a><small>{curly(R.version)}</small></td><td><a href={R.licenseUrl} target="_blank" rel="noreferrer">{R.license} ↗</a><small>As the {T.data_licence.stated_by.replace(/^Figshare record [^,]+, /, '')} of the Figshare record states it, version {T.data_licence.pinned_version} of {T.data_licence.versions_listed}, the latest; the capture’s SHA-256 is recorded in the export. The data descriptor’s own licence, {T.paper_licence.value}, covers {curly(T.paper_licence.covers)}.</small></td><td><strong>Cohort aggregates</strong><small>{R.privacyReview}</small></td></tr></tbody></table></div><p id="eldbeta-cohort-consent"><strong>Ethics and consent, as the data descriptor states them.</strong> Ethics approval: “{CE.ethics_approval.quote}” Informed consent: “{CE.informed_consent.quote}” Read from <a href={CE.read_from} target="_blank" rel="noreferrer">{hostOf(CE.read_from)} ↗</a>. The descriptor also states: {T.other_terms_stated.map((t: any) => <>“{t.quote}” ({t.stated_by}) </>)}</p><p id="eldbeta-cohort-modifications"><strong>Modifications made here.</strong> {mods} Filter-bank CCA is credited to {R.method_credits.fbcca}; its filter design {R.method_credits.filter_design}. No code is distributed.</p><p id="eldbeta-cohort-converter"><strong>The converter code.</strong> The converter behind the descriptor’s MATLAB epochs, {R.converter_code.record} ({R.converter_code.licence}), was {R.converter_code.use}.</p></section>

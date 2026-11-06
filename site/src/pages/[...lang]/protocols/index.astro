@@ -12,6 +12,7 @@ import { hrefFor, localeOf, localeParams, trackShort, trackTitle } from '../../.
 import { protocolCatalog } from '../../../data/structured';
 import { FM_ANCHOR, fmScored } from '../../../data/foundation-models';
 import { EEGPT_ANCHOR } from '../../../data/eegpt-core';
+import { CORE_MATRIX_JSON, coreMatrixRelease, coreTitle } from '../../../data/core-matrix';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -49,6 +50,6 @@ const structured = protocolCatalog(protocolCopy.en.protocolsDocTitle,
       </table>
     </div>
     <p class="protocol-note">{c.indexCaveat}</p>
-    <p class="citation-note"><a href={hrefFor('/#overview', locale)}>{c.matrixLink}</a> · <a href="/data/experiments.json" download>{c.dlAll}</a> · <a href={hrefFor('/datasets/', locale)}>{c.allDatasets}</a> · <a href={hrefFor('/methods/', locale)}>{c.allMethods}</a></p>
+    <p class="citation-note"><a href={hrefFor('/#overview', locale)}>{c.matrixLink}</a> · <a href="/data/experiments.json" download>{c.dlAll}</a> · <a href={`/data/${CORE_MATRIX_JSON}`} download data-release={coreMatrixRelease.id}>{locale === 'zh' ? coreTitle.zh ?? coreTitle.en : coreTitle.en} · JSON ↓</a> · <a href={hrefFor('/datasets/', locale)}>{c.allDatasets}</a> · <a href={hrefFor('/methods/', locale)}>{c.allMethods}</a></p>
   </section>
 </EntityLayout>

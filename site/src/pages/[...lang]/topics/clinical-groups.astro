@@ -4,7 +4,9 @@
  * spectral model beside an age-and-sex comparator), whose question, short answer, description and card this page
  * keeps. Since owner decision D13 it also carries IESSEEG as a section with its own question (#iesseeg): an infant
  * case-control pilot with age and recording-setting controls and frozen NeuroLM probes, from its own release
- * (src/data/clinical-iesseeg.ts, which guards every sentence of that section against clinical-iesseeg-update.json).
+ * (src/data/clinical-iesseeg.ts, which guards every sentence of that section against clinical-iesseeg-update.json). Since
+ * owner decision D52 it carries ASEEG after it as a section with its own question (#aseeg): a schizophrenia case-control
+ * comparison on resting EEG beside age and sex, from its own release (src/data/clinical-aseeg.ts, with the same guard).
  */
 import clinical from '../../../data/clinical-update.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
@@ -15,6 +17,7 @@ import Parts from '../../../components/Parts.astro';
 import { intervalPct, pct, pp } from '../../../data/topics';
 import { localeOf, localeParams, topicCards, topicChrome } from '../../../data/i18n';
 import { IES_ANCHORS, IES_DEK, IES_PATH, guardParkinsonsOnly, iesseegCopy } from '../../../data/clinical-iesseeg';
+import { AS_ANCHORS, AS_PATH, ASEEG_DEK, aseegCopy } from '../../../data/clinical-aseeg';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -50,7 +53,7 @@ const copy = {
     plotRows: { eeg: 'Relative-spectrum logistic regression', demo: 'Age-and-sex comparator' },
     plotNotes: { eeg: 'resting-state EEG', demo: 'no EEG input' },
     eyebrow: 'Clinical research · resting-state EEG',
-    dek: `Parkinson's disease against controls, person by person: a spectral model on resting-state EEG, and a comparator given only age and sex; ${IES_DEK.en}.`,
+    dek: `Parkinson's disease against controls, person by person: a spectral model on resting-state EEG, and a comparator given only age and sex; ${IES_DEK.en}; and ${ASEEG_DEK.en}.`,
     findingLabel: `EEG minus the age-and-sex comparator, same ${c.cohort.people} people`,
     findingH3: overlap ? 'A higher mean, with overlapping intervals' : 'The EEG model scores above a model with no EEG',
     findingP: `The EEG model's interval starts at ${pct(eegCi[0])}; the comparator's ends at ${pct(demoCi[1])}.`,
@@ -94,7 +97,7 @@ const copy = {
     plotRows: { eeg: '相对频谱逻辑回归', demo: '年龄性别对照基线' },
     plotNotes: { eeg: '静息态 EEG', demo: '不用 EEG' },
     eyebrow: '临床研究 · 静息态 EEG',
-    dek: `逐名被试区分帕金森病与对照：一个基于静息态 EEG 的频谱模型，以及一个只用年龄和性别的对照基线；${IES_DEK.zh}。`,
+    dek: `逐名被试区分帕金森病与对照：一个基于静息态 EEG 的频谱模型，以及一个只用年龄和性别的对照基线；${IES_DEK.zh}；${ASEEG_DEK.zh}。`,
     findingLabel: `EEG 减去年龄性别基线，同一批 ${c.cohort.people} 名被试（pp 为百分点）`,
     findingH3: overlap ? '均值更高，但区间有重叠' : 'EEG 模型高于完全不用 EEG 的模型',
     findingP: `EEG 模型的区间从 ${pct(eegCi[0])} 起，对照基线的区间到 ${pct(demoCi[1])} 止。`,
@@ -144,6 +147,9 @@ guardParkinsonsOnly([copy.answer, copy.description, card.title, card.summary, ca
 // IESSEEG's section, every figure a leaf of its own release.
 const ic = iesseegCopy(locale);
 const ia = IES_ANCHORS;
+// ASEEG's section, every figure a leaf of its own release.
+const ac = aseegCopy(locale);
+const aa = AS_ANCHORS;
 const rows = [
   { m: eeg, note: copy.eegNote, tone: 'rust' as const },
   { m: demo, note: copy.comparatorNote, tone: 'ink' as const },
@@ -157,7 +163,7 @@ const rows = [
   eyebrow={copy.eyebrow}
   dek={copy.dek}
   activeSlug="clinical-groups"
-  dataFiles={['/data/clinical-update.json', IES_PATH]}
+  dataFiles={['/data/clinical-update.json', IES_PATH, AS_PATH]}
   answer={copy.answer}
 >
   <IntervalPlot
@@ -247,5 +253,81 @@ const rows = [
       <article data-iesseeg-credits="true"><h3 lang="en">{ic.rightsName}</h3><p lang="en">{ic.attribution}</p><p>{ic.consent}{sp}{ic.protocolLine}</p><p>{ic.crosswalk}</p><p><a href={ic.links.dataset.href} target="_blank" rel="noreferrer">{ic.links.dataset.text}</a> · <a href={ic.links.card.href} target="_blank" rel="noreferrer">{ic.links.card.text}</a> · <a href={ic.links.licenceFile.href} target="_blank" rel="noreferrer">{ic.links.licenceFile.text}</a> · <a href={ic.links.licence.href} target="_blank" rel="noreferrer">{ic.links.licence.text}</a> · <a href={ic.links.dataUse.href}>{ic.links.dataUse.text}</a></p></article>
     </div>
     <p class="citation-note">{tc.dataSource} <a href={IES_PATH} download>{tc.reviewedAggregate}</a> · {tc.schema} {ic.schema}{tc.period}</p>
+  </section>
+
+  <section class="topic-section" id={aa.section} aria-labelledby="aseeg-heading" data-aseeg="section">
+    <div class="topic-heading"><div><p class="eyebrow">{ac.eyebrow}</p><h2 id="aseeg-heading">{ac.h2}</h2></div><p><Parts p={ac.lede}/></p></div>
+    <p class="roadmap-p" data-aseeg-note="reading"><Parts p={ac.reading}/></p>
+    <p class="protocol-note" data-aseeg-note="caption"><Parts p={ac.caption}/></p>
+    <div id={aa.ec} data-aseeg-block="eyes-closed">
+      <h3 class="roadmap-h3"><Parts p={ac.ecH3}/></h3>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={ac.ecRegion}>
+        <table data-aseeg-table="eyes-closed">
+          <caption>{ac.ecCaption}</caption>
+          <thead><tr><th scope="col">{ac.colArm}</th><th scope="col">{ac.colBa}</th><th scope="col">{ac.colAuroc}</th></tr></thead>
+          <tbody>{([[false, ac.groupNoEeg], [true, ac.groupEeg]] as const).map(([eeg, group]) => <>
+            <tr class="subhead"><th scope="colgroup" colspan="3">{group}</th></tr>
+            {ac.ecRows.filter(r => r.eeg === eeg).map(r => <tr data-aseeg-arm={r.id}><th scope="row">{r.label}<small><Parts p={r.inputs}/></small></th><td data-cell="ba"><Fig f={r.ba} cls="metric"/><span class="interval">{tc.interval95} <Fig f={r.lo}/>–<Fig f={r.hi}/></span></td><td data-cell="auroc"><Fig f={r.auroc} cls="metric"/></td></tr>)}
+          </>)}</tbody>
+        </table>
+      </div>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={ac.contrastsRegion}>
+        <table data-aseeg-table="contrasts-eyes-closed">
+          <caption>{ac.contrastsCaption}</caption>
+          <thead><tr>{ac.contrastCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{ac.ecContrasts.map(c => <tr data-aseeg-contrast={c.id}><th scope="row">{c.name}<small>{c.reading}</small></th><td data-cell="role">{c.role}</td><td data-cell="difference"><Fig f={c.diff} cls="metric"/><span class="interval">{tc.interval95} <Fig f={c.lo}/>{ac.to}<Fig f={c.hi}/></span></td><td data-cell="excludes">{c.excludes ? ac.yes : ac.no}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+    <div id={aa.cb} data-aseeg-block="cbramod">
+      <h3 class="roadmap-h3">{ac.cbH3}</h3>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={ac.cbRegion}>
+        <table data-aseeg-table="cbramod">
+          <caption>{ac.cbCaption}</caption>
+          <thead><tr><th scope="col">{ac.colArm}</th><th scope="col">{ac.colBa}</th><th scope="col">{ac.colAuroc}</th></tr></thead>
+          <tbody>{ac.cbRows.map(r => <tr data-aseeg-arm={r.id}><th scope="row">{r.label}<small><Parts p={r.inputs}/></small></th><td data-cell="ba"><Fig f={r.ba} cls="metric"/><span class="interval">{tc.interval95} <Fig f={r.lo}/>–<Fig f={r.hi}/></span></td><td data-cell="auroc"><Fig f={r.auroc} cls="metric"/></td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={ac.contrastsRegion}>
+        <table data-aseeg-table="contrasts-cbramod">
+          <caption>{ac.contrastsCaption}</caption>
+          <thead><tr>{ac.contrastCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{ac.cbContrasts.map(c => <tr data-aseeg-contrast={c.id}><th scope="row">{c.name}<small>{c.reading}</small></th><td data-cell="role">{c.role}</td><td data-cell="difference"><Fig f={c.diff} cls="metric"/><span class="interval">{tc.interval95} <Fig f={c.lo}/>{ac.to}<Fig f={c.hi}/></span></td><td data-cell="excludes">{c.excludes ? ac.yes : ac.no}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="protocol-note" data-aseeg-note="frozen-encoder" data-caveat="frozen-encoder">{ac.frozen}</p>
+    </div>
+    <div id={aa.eo} data-aseeg-block="eyes-open">
+      <h3 class="roadmap-h3"><Parts p={ac.eoH3}/></h3>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={ac.eoRegion}>
+        <table data-aseeg-table="eyes-open">
+          <caption>{ac.eoCaption}</caption>
+          <thead><tr><th scope="col">{ac.colArm}</th><th scope="col">{ac.colBa}</th><th scope="col">{ac.colAuroc}</th></tr></thead>
+          <tbody>{ac.eoRows.map(r => <tr data-aseeg-arm={r.id}><th scope="row">{r.label}<small><Parts p={r.inputs}/></small></th><td data-cell="ba"><Fig f={r.ba} cls="metric"/><span class="interval">{tc.interval95} <Fig f={r.lo}/>–<Fig f={r.hi}/></span></td><td data-cell="auroc"><Fig f={r.auroc} cls="metric"/></td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={ac.contrastsRegion}>
+        <table data-aseeg-table="contrasts-eyes-open">
+          <caption>{ac.contrastsCaption}</caption>
+          <thead><tr>{ac.contrastCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{ac.eoContrasts.map(c => <tr data-aseeg-contrast={c.id}><th scope="row">{c.name}<small>{c.reading}</small></th><td data-cell="role">{c.role}</td><td data-cell="difference"><Fig f={c.diff} cls="metric"/><span class="interval">{tc.interval95} <Fig f={c.lo}/>{ac.to}<Fig f={c.hi}/></span></td><td data-cell="excludes">{c.excludes ? ac.yes : ac.no}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="protocol-note" data-aseeg-note="eyes-open">{ac.eoNote}</p>
+    </div>
+    <p class="protocol-note" data-aseeg-note="disclaimer">{copy.disclaimer ? <>{copy.disclaimer}<span class="protocol-note-original">{copy.disclaimerOriginal}<span lang="en">{clinical.medical_disclaimer}</span></span></> : clinical.medical_disclaimer}</p>
+    <p class="eyebrow" id="aseeg-limits">{ac.limitsH3}</p>
+    <div class="method-grid-wide" data-aseeg-limits="true">{ac.limits.map(l => <article data-caveat={l.id}><p>{l.text}</p></article>)}</div>
+    <h3 class="roadmap-h3" id="aseeg-method">{ac.methodH3}</h3>
+    <ul class="rd-rules" data-aseeg-list="method-differences">{ac.methodDifferences.map(m => <li data-method-difference={m.id}>{m.text}</li>)}</ul>
+    <div class="citation-list">
+      <article data-aseeg-audit="true"><h3>{ac.auditH3}</h3><ol class="rd-rules" data-aseeg-list="how-checked">{ac.checks.map(h => <li data-state={h.state}><strong>{ac.pass}</strong>{zh ? '：' : ': '}{h.text}</li>)}</ol></article>
+      <article data-aseeg-credits="true"><h3 lang="en">{ac.rightsName}</h3><p lang="en">{ac.attribution}</p>
+        <p>{ac.consent.split(ac.consentBody).flatMap((t, i) => i === 0 ? [t] : [<span lang="en">{ac.consentBody}</span>, t])}</p>
+        <p><strong>{ac.quotesH}</strong>{sp}{ac.quotes.map(q => <>“{zh ? q.zh : q.en}”{zh && <span class="note-original" lang="en">“{q.en}”</span>}{sp}</>)}</p>
+        <p>{ac.descriptorLicence}</p><p>{ac.cbramodLine}</p>
+        <p><a href={ac.links.record.href} target="_blank" rel="noreferrer">{ac.links.record.text}</a> · <a href={ac.links.descriptor.href} target="_blank" rel="noreferrer">{ac.links.descriptor.text}</a> · <a href={ac.links.paper.href} target="_blank" rel="noreferrer">{ac.links.paper.text}</a> · <a href={ac.links.licence.href} target="_blank" rel="noreferrer">{ac.links.licence.text}</a> · <a href={ac.links.dataUse.href}>{ac.links.dataUse.text}</a></p></article>
+    </div>
+    <p class="citation-note">{tc.dataSource} <a href={AS_PATH} download>{tc.reviewedAggregate}</a> · {tc.schema} {ac.schema}{tc.period}</p>
   </section>
 </TopicLayout>

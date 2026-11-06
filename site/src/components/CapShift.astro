@@ -1,0 +1,135 @@
+---
+/**
+ * fewer-electrodes, #cap-shift (owner decision D38): a simulation on BETA's 70 people in which six decoders fitted at the
+ * original eight posterior electrodes are tested with the whole cap read one electrode spacing over. Every sentence and
+ * figure comes from src/data/electrode-shift.ts, which reads electrode-shift-update.json and guards the copy against it.
+ * One section, no nested section: reading, the prespecified line, the twelve contrasts (Table 1), the accuracies
+ * (Table 2), the neighbour maps, the sensitivity and bridges lines, the secondary results in a <details>, the limits and
+ * the credits. The arm intervals stay in the export.
+ */
+import Fig from './Fig.astro';
+import { hrefFor, topicChrome, type Locale } from '../data/i18n';
+import { ES_ANCHOR, ES_PATH, capShiftCopy, type Change, type Part } from '../data/electrode-shift';
+import type { Fig as FigValue } from '../data/entities';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = capShiftCopy(locale);
+const tc = topicChrome[locale];
+const link = (h: string) => hrefFor(h, locale);
+const isFig = (x: Part): x is FigValue => typeof x === 'object' && 'raw' in x;
+const sp = ' ';
+// A change with its interval: the mean, then "(lo to hi)" with the unit once on the upper bound.
+const to = locale === 'zh' ? ' 至 ' : ' to ';
+---
+<section class="topic-section" id={ES_ANCHOR} aria-labelledby="cap-shift-heading" data-cap-shift="section">
+  <div class="topic-heading"><div><p class="eyebrow">{c.eyebrow}</p><h2 id="cap-shift-heading">{c.h2}</h2></div><p>{c.lede.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : <a href={link(x.href)}>{x.text}</a>)}</p></div>
+  <p class="roadmap-p" data-cap-shift-note="reading">{c.reading.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : <a href={link(x.href)}>{x.text}</a>)}</p>
+  <p class="protocol-note" data-cap-shift-note="prespecified">{c.prespecified}</p>
+
+  <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.t1}>
+    <table data-cap-shift-table="primary">
+      <caption>{c.t1.caption.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</caption>
+      <thead><tr>{c.t1.cols.map(col => <th scope="col">{col.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</th>)}</tr></thead>
+      <tbody>{c.t1.groups.map(g => <>
+        <tr class="subhead"><th scope="colgroup" colspan="6">{g.label}</th></tr>
+        {g.rows.map(r => <tr data-cap-shift-row={r.id} data-direction={r.change.direction}>
+          <th scope="row">{r.href ? <a href={link(r.href)}>{r.decoder}</a> : r.decoder}</th>
+          <td data-cell="original"><Fig f={r.orig} cls="metric"/></td>
+          <td data-cell="shifted"><Fig f={r.shifted} cls="metric"/></td>
+          <td data-cell="change"><Fig f={r.change.mean} cls="metric"/><small>(<Fig f={r.change.lo}/>{to}<Fig f={r.change.hi}/>)</small></td>
+          <td data-cell="reading">{r.change.word}</td>
+          <td data-cell="losing"><Fig f={r.losing} cls="metric"/></td>
+        </tr>)}
+      </>)}</tbody>
+    </table>
+  </div>
+  <p class="protocol-note" data-cap-shift-note="counts">{c.countsNote.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</p>
+
+  <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.t2}>
+    <table data-cap-shift-table="accuracy">
+      <caption>{c.t2.caption.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</caption>
+      <thead><tr>{c.t2.cols.map(col => <th scope="col">{col}</th>)}</tr></thead>
+      <tbody>{[['deployed', c.t2.deployed], ['recalibrated', c.t2.recalibrated]].map(([key, g]) => <>
+        <tr class="subhead"><th scope="colgroup" colspan="6">{g.label}</th></tr>
+        {g.rows.map(r => <tr data-cap-shift-row={r.id} data-variant={key}>
+          <th scope="row">{r.href ? <a href={link(r.href)}>{r.decoder}</a> : r.decoder}</th>
+          <td>{r.training}</td>
+          <td data-cell="original">{r.orig ? <Fig f={r.orig} cls="metric"/> : '—'}</td>
+          {r.cells.map((f, i) => <td data-cell={['forward', 'left', 'right'][i]}><Fig f={f} cls="metric"/></td>)}
+        </tr>)}
+      </>)}</tbody>
+    </table>
+  </div>
+
+  <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.maps}>
+    <table data-cap-shift-table="maps">
+      <caption>{c.maps.caption}</caption>
+      <thead><tr>{c.maps.cols.map(col => <th scope="col">{col}</th>)}</tr></thead>
+      <tbody>{c.maps.rows.map(r => <tr data-cap-shift-map={r.id}><th scope="row">{r.shift}</th><td><span class="channel-list">{r.reads}</span></td><td data-cell="kept"><Fig f={r.kept} cls="metric"/></td><td data-cell="displacement"><Fig f={r.displacement} cls="metric"/></td></tr>)}</tbody>
+    </table>
+  </div>
+  <p class="protocol-note" data-cap-shift-note="sensitivity">{c.sensitivity.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</p>
+  <p class="protocol-note" data-cap-shift-note="bridges">{c.bridges.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : <a href={link(x.href)}>{x.text}</a>)}</p>
+
+  <details data-cap-shift="secondary">
+    <summary>{c.sec.summary.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</summary>
+    <p class="protocol-note">{c.sec.intro}</p>
+    {[
+      { key: 'drops', h3: c.sec.dropsH3, rows: c.sec.drops },
+      { key: 'mismatch', h3: c.sec.mismatchH3, rows: c.sec.mismatch, note: c.sec.recalNote },
+      { key: 'refit', h3: c.sec.refitH3, rows: c.sec.refit },
+    ].map(t => <>
+      <h3 class="roadmap-h3">{t.h3}</h3>
+      <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.sec}>
+        <table data-cap-shift-table={t.key}>
+          <thead><tr>{c.sec.cols.map(col => <th scope="col">{col}</th>)}</tr></thead>
+          <tbody>{t.rows.map(r => <tr data-cap-shift-row={r.id}><th scope="row">{r.href ? <a href={link(r.href)}>{r.decoder}</a> : r.decoder}</th>{r.cells.map((ch: Change) => <td><Fig f={ch.mean} cls="metric"/><small>(<Fig f={ch.lo}/>{to}<Fig f={ch.hi}/>)</small></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      {t.note && <p class="protocol-note" data-cap-shift-note="recalibration-known-shift">{t.note}</p>}
+    </>)}
+
+    <h3 class="roadmap-h3">{c.sec.splineH3}</h3>
+    <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.sec}>
+      <table data-cap-shift-table="spline">
+        <thead><tr>{c.sec.doseCols.map(col => <th scope="col">{col.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</th>)}</tr></thead>
+        <tbody>{c.sec.splineDirs.map(d => <>
+          <tr class="subhead"><th scope="colgroup" colspan="4">{d.label}</th></tr>
+          {d.rows.map(r => <tr data-cap-shift-row={r.id}><th scope="row">{r.href ? <a href={link(r.href)}>{r.decoder}</a> : r.decoder}</th>{r.cells.map((ch: Change) => <td><Fig f={ch.mean} cls="metric"/><small>(<Fig f={ch.lo}/>{to}<Fig f={ch.hi}/>)</small></td>)}</tr>)}
+        </>)}</tbody>
+      </table>
+    </div>
+    <p class="protocol-note" data-cap-shift-note="interpolation">{c.sec.interpolationNote}</p>
+    <p class="protocol-note" data-cap-shift-note="leave-one-out">{c.sec.looText.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</p>
+
+    <h3 class="roadmap-h3">{c.sec.oneSecondH3.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</h3>
+    <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.sec}>
+      <table data-cap-shift-table="one-second">
+        <thead><tr>{c.sec.cols.map(col => <th scope="col">{col}</th>)}</tr></thead>
+        <tbody>{c.sec.oneSecond.map(r => <tr data-cap-shift-row={r.id}><th scope="row">{r.href ? <a href={link(r.href)}>{r.decoder}</a> : r.decoder}</th>{r.cells.map((ch: Change) => <td><Fig f={ch.mean} cls="metric"/><small>(<Fig f={ch.lo}/>{to}<Fig f={ch.hi}/>)</small></td>)}</tr>)}</tbody>
+      </table>
+    </div>
+
+    <h3 class="roadmap-h3">{c.sec.didH3}</h3>
+    <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={c.regions.sec}>
+      <table data-cap-shift-table="difference-in-drop">
+        <thead><tr>{c.sec.cols.map(col => <th scope="col">{col}</th>)}</tr></thead>
+        <tbody>{c.sec.did.map(r => <tr data-cap-shift-row={r.id}><th scope="row">{r.decoder}</th>{r.cells.map((ch: Change) => <td><Fig f={ch.mean} cls="metric"/><small>(<Fig f={ch.lo}/>{to}<Fig f={ch.hi}/>)</small></td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+
+  <p class="eyebrow limits-label" id="cap-shift-limits">{c.limitsH3}</p>
+  <div class="method-grid-wide" data-cap-shift-limits="true">{c.limits.map(l => <article data-caveat={l.id}><p>{l.parts.map(x => typeof x === 'string' ? x : isFig(x) ? <Fig f={x}/> : x.text)}</p></article>)}</div>
+  <div class="citation-list">
+    <article data-cap-shift-credits="true">
+      <h3>{c.credits.creditsH3}</h3>
+      <p lang="en">{c.credits.datasetName} · {c.credits.attribution}</p>
+      <p><a href={c.credits.license.href} target="_blank" rel="noreferrer">{c.credits.license.text} ↗</a> · {c.credits.consent} · <a href={`https://huggingface.co/datasets/${c.credits.repo.text}`} target="_blank" rel="noreferrer">{c.credits.repo.text} ↗</a></p>
+      <p data-cap-shift-note="cbramod-terms">{c.credits.cbramod} <a href={link(c.credits.cbramodHref)}>{c.method.label}</a></p>
+      <p lang="en">{c.credits.methods.join(' · ')}</p>
+    </article>
+  </div>
+  <p class="citation-note">{tc.dataSource} <a href={ES_PATH} download>{tc.reviewedAggregate}</a> · {tc.schema} {c.schema}{tc.period}</p>
+</section>

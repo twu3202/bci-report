@@ -34,6 +34,13 @@ import ssvepCards from './ssvep-followups-update.json';
 import neurorvq from './neurorvq-update.json';
 import eegmatTen from './eegmat-ten-second-update.json';
 import datasetChecks from './dataset-checks-update.json';
+import coreMatrix from './core-matrix-20261106.json';
+import logpowerRidge from './logpower-ridge-update.json';
+import foundationCheckpoints from './foundation-checkpoints-update.json';
+import electrodeShift from './electrode-shift-update.json';
+import eldbetaCohort from './eldbeta-cohort-update.json';
+import clinicalAseeg from './clinical-aseeg-update.json';
+import { NSP_PAYLOAD, nspReleased, riPayload, sjescPayload } from './release-switches';
 import { LATEST_DAYS, highlights, releaseDays, releases, type Change, type Release } from './releases';
 import { registerCopy, topicCards, translatedPaths, type Locale } from './i18n';
 import { modelRegisterPageBuilt, registerPageBuilt, releaseArchiveBuilt } from './files';
@@ -74,6 +81,17 @@ const payloads: Record<string, PayloadRecord> = {
   neurorvq: { id: neurorvq.release_id, manifest: neurorvq.provenance.manifest_sha256 },
   eegmatTenSecond: { id: eegmatTen.release_id, manifest: eegmatTen.provenance.manifest_sha256 },
   datasetChecks: { id: datasetChecks.release_id, manifest: datasetChecks.provenance.manifest_sha256 },
+  // 2026-11-06. Signal-JEPA and EEGSimpleConv are present only while their export is served, and the NSP study only
+  // while it is released (release-switches.ts); the others are present by construction.
+  coreMatrix: { id: coreMatrix.release_id, manifest: coreMatrix.provenance.manifest_sha256 },
+  logpowerRidge: { id: logpowerRidge.release_id, manifest: logpowerRidge.provenance.manifest_sha256 },
+  ...(sjescPayload ? { signalJepaEegsimpleconv: { id: sjescPayload.release_id as string, manifest: sjescPayload.provenance.manifest_sha256 as string } } : {}),
+  foundationCheckpoints: { id: foundationCheckpoints.release_id, manifest: foundationCheckpoints.provenance.manifest_sha256 },
+  randomInitControls: { id: riPayload.release_id, manifest: riPayload.provenance.manifest_sha256 },
+  ...(nspReleased ? { nspComponents: { id: NSP_PAYLOAD.release_id, manifest: NSP_PAYLOAD.provenance.manifest_sha256 } } : {}),
+  electrodeShift: { id: electrodeShift.release_id, manifest: electrodeShift.provenance.manifest_sha256 },
+  eldbetaCohort: { id: eldbetaCohort.release_id, manifest: eldbetaCohort.provenance.manifest_sha256 },
+  clinicalAseeg: { id: clinicalAseeg.release_id, manifest: clinicalAseeg.provenance.manifest_sha256 },
 };
 // The open register's releases: each ships one dated register file, read as served.
 const REGISTER_FILE = /^open-register-\d{8}\.json$/;

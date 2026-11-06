@@ -1,11 +1,12 @@
-// The open register's site rows at the freeze (package B8b of the 20261020 release; package R5 of the 20261028 round): one
-// row for each dataset source this site lists, and one for each model or method it names, built from what the site itself
-// serves (entities.ts, read through Vite as the build reads it) and from the step-evidence census, re-read against the
-// live files. The census is the 20261020 A5 census and the 20261028 A3 census that extends it (the four dataset checks
-// this round promotes from MOABB catalog rows: Kim beta-range, MIND, Damm finger imagery and NeBULA).
+// The open register's site rows at the freeze (package B8b of the 20261020 release; package R5 of the 20261028 round; the
+// register package of the 20261106 round): one row for each dataset source this site lists, and one for each model or
+// method it names, built from what the site itself serves (entities.ts, read through Vite as the build reads it) and from
+// the step-evidence censuses, re-read against the live files: the 20261020 A5 census, the 20261028 A3 census that extends
+// it (Kim beta-range, MIND, Damm finger imagery and NeBULA), and the 20261106 census that extends both (ASEEG, and
+// eldBETA's entry, which supersedes A5's now that its cohort result is published).
 //
-//   node scripts/export-site-register-rows.mjs            write research/publication_review_20261028/register/
-//                                                          site-register-rows-20261028.json
+//   node scripts/export-site-register-rows.mjs            write research/publication_review_20261106/register/
+//                                                          site-register-rows-20261106.json
 //   node scripts/export-site-register-rows.mjs --check    build the rows and compare with that file and with the site
 //                                                          rows of the served register; write nothing (exit 1 on drift)
 //
@@ -13,20 +14,21 @@
 // the external rows (B8a): it assigns nothing here but opaque ids, aliases from merged rows and public source labels.
 //
 // What "re-read at the freeze" means here:
-//  1. every input the census hashed is hashed again, and a file that changed is listed (drift is reported, not fatal:
+//  1. every input the censuses hashed is hashed again, and a file that changed is listed (drift is reported, not fatal:
 //     served files change between packages);
 //  2. every census evidence item that carries a value is resolved again in the live file (JSON selectors: dotted
 //     keys, [key=value] filters, [n] indices; Markdown and TypeScript sources by their quoted text; entities.ts and
 //     releases.ts sources through the modules themselves), and a value that no longer matches stops the build;
-//  3. the items the page and hold packages of this release change before the freeze (census `at_freeze`) are read from
-//     the live site: Shin2022's page, IESSEEG's section, the eldBETA and ZuCo 2.0 holds; the gaps that result must be
-//     the census's expected gaps;
+//  3. the items the page and hold packages of a release change before the freeze (census `at_freeze`) are read from
+//     the live site: Shin2022's page, IESSEEG's and ASEEG's sections, eldBETA's cohort section and its closed hold, the
+//     ZuCo 2.0 hold; the gaps that result must be the census's expected gaps;
 //  4. a row's level is the furthest step whose anchor item is on file (plan section 2.6, as the dataset register states
 //     it), with every earlier missing item a gap; it must equal the census's level, and its gaps the census's gaps;
 //  5. every model and method fact (terms by part, records, checkpoints) is read from the file and field this script
-//     names for it, and stops the build if that field no longer says what the row says;
-//  6. the holds opened on this site's rows are findings (code `hold` with a reason code), sourced to the hold in releases.ts
-//     and in the payload that opens it (eldBETA and ZuCo 2.0: data-quality-update.json; Kim beta-range, Damm and NeBULA:
+//     names for it, and stops the build if that field no longer says what the row says; step 5 is mvp.json's tracks or
+//     the rows core-matrix-20261106.json adds under the matrix's exact protocols;
+//  6. the holds open on this site's rows are findings (code `hold` with a reason code), sourced to the hold in releases.ts
+//     and in the payload that opens it (ZuCo 2.0: data-quality-update.json; Kim beta-range, Damm and NeBULA:
 //     dataset-checks-update.json); the exporter serves each once the page words its code.
 //
 // Nothing here is free text from a source: rows carry names, licence identifiers, tokens, paths with selectors and
@@ -39,17 +41,25 @@ import { fileURLToPath } from 'node:url';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PROJECT = resolve(SITE, '..');
-const D = '20261028';
+const D = '20261106';
 const FREEZE_DAY = `${D.slice(0, 4)}-${D.slice(4, 6)}-${D.slice(6)}`;
 const REVIEW = `research/publication_review_${D}`;
 const OUT = `${REVIEW}/register/site-register-rows-${D}.json`;
-// The 20261020 census (A5) and the consent record it read; the 20261028 census (A3) extends it, with its own consent record.
+// The 20261020 census (A5) and the consent record it read; the 20261028 census (A3) extends it, with its own consent
+// record; the 20261106 census extends both, with this round's consent record, and its eldBETA entry supersedes A5's.
 const PREV = '20261020';
 const A5_PATH = `research/publication_review_${PREV}/notes/site-step-evidence.json`;
 const A3_PATH = `research/publication_review_${PREV}/evidence/consent-statements.json`;
+const SUPP_1028 = 'research/publication_review_20261028/register/site-step-evidence-20261028.json';
+const A3_1028 = 'research/publication_review_20261028/evidence/consent-statements.json';
 const SUPP_PATH = `${REVIEW}/register/site-step-evidence-${D}.json`;
 const A3_NOW_PATH = `${REVIEW}/evidence/consent-statements.json`;
 const DQ = 'site/src/data/data-quality-update.json', DC = 'site/src/data/dataset-checks-update.json';
+// The 20261106 round's payloads the rows rest on: ASEEG, eldBETA's cohort, the core matrix's added rows, the further
+// checkpoints (REVE Small's official weights) and, while served, Signal-JEPA and EEGSimpleConv.
+const ASG = 'site/src/data/clinical-aseeg-update.json', EBC = 'site/src/data/eldbeta-cohort-update.json';
+const CMX = 'site/src/data/core-matrix-20261106.json', FC = 'site/src/data/foundation-checkpoints-update.json';
+const SJX = 'site/src/data/signal-jepa-eegsimpleconv-update.json';
 const SCHEMA = 'bci-report-site-register-rows-v1';
 
 const fail = msg => { throw new Error(`export-site-register-rows: ${msg}`); };
@@ -151,12 +161,17 @@ function rereadCensus(a5, mods) {
            a3: { file: rec.file, census_sha256: rec.sha256, freeze_sha256: a3Now, unchanged: a3Now === rec.sha256 } };
 }
 
-/** The two censuses re-read as one: their counts added, each consent record kept (the 20261020 one under `a3`). */
-function rereadBoth(a5, supp, mods) {
-  const a = rereadCensus(a5, mods), b = rereadCensus(supp, mods);
-  return { inputs_hashed: a.inputs_hashed + b.inputs_hashed, drift: [...a.drift, ...b.drift], values_checked: a.values_checked + b.values_checked,
-           fields_present: a.fields_present + b.fields_present, mismatches: [...a.mismatches, ...b.mismatches],
-           unresolved: [...a.unresolved, ...b.unresolved], a3: a.a3, a3_20261028: b.a3 };
+/**
+ * The three censuses re-read as one: their counts added, each consent record kept (the 20261020 one under `a3`). A source
+ * a later census supersedes (eldBETA, by the 20261106 census) is re-read from the later one only.
+ */
+function rereadAll(a5, s1028, s1106, mods) {
+  const later = new Set(s1106.sources.map(s => s.id));
+  const a = rereadCensus({ ...a5, sources: a5.sources.filter(s => !later.has(s.id)) }, mods), b = rereadCensus(s1028, mods), c = rereadCensus(s1106, mods);
+  return { inputs_hashed: a.inputs_hashed + b.inputs_hashed + c.inputs_hashed, drift: [...a.drift, ...b.drift, ...c.drift],
+           values_checked: a.values_checked + b.values_checked + c.values_checked,
+           fields_present: a.fields_present + b.fields_present + c.fields_present, mismatches: [...a.mismatches, ...b.mismatches, ...c.mismatches],
+           unresolved: [...a.unresolved, ...b.unresolved, ...c.unresolved], a3: a.a3, a3_20261028: b.a3, a3_20261106: c.a3 };
 }
 
 /* --- Dataset rows ----------------------------------------------------------------------------------------------- */
@@ -221,7 +236,6 @@ function gapsOf(steps, level, defs) {
  * (open-register.ts holdReason). Kim beta-range's replaces the catalog's onset-timing hold on its MOABB row.
  */
 const SITE_HOLD = {
-  eldbeta: { id: 'eldbeta-one-participant-score', reason_code: 'one_person_score', file: DQ },
   zuco2: { id: 'zuco2-converted-run-timing', reason_code: 'converted_run_timing', file: DQ },
   'kim2025-beta-range': { id: 'kim-amplitude-dependent-models', reason_code: 'amplitude_units_unresolved', file: DC },
   'damm-finger-imagery': { id: 'damm-one-participant-score', reason_code: 'one_person_score', file: DC },
@@ -235,12 +249,16 @@ const SITE_HOLD = {
 const licenceName = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && v.every(x => typeof x === 'string') ? v.join(', ')
   : v && typeof v === 'object' && typeof v.name === 'string' ? v.name : null);
 
-function datasetRows(a5, supp, mods, notes) {
+function datasetRows(a5, s1028, s1106, mods, notes) {
   const E = mods.entities;
   const profiles = readJson('site/src/data/entity-profiles.json').datasets;
   const dq = readJson(DQ), dc = readJson(DC);
   const payloadHolds = { [DQ]: dq.holds, [DC]: dc.holds };
   const ies = readJson('site/src/data/clinical-iesseeg-update.json');
+  const asg = readJson(ASG), ebc = readJson(EBC);
+  // The 20261106 census's corpus mentions, by the census source they belong to (the further checkpoints' pretraining lists).
+  const mentions1106 = new Map();
+  for (const m of s1106.corpus_mentions ?? []) mentions1106.set(m.source_id, [...(mentions1106.get(m.source_id) ?? []), m]);
   const shortlist = readJson('research/moabb_expansion_20261019/evidence/moabb-shortlist-verified.json');
   const holdsById = new Map(mods.releases.holds.map(h => [h.id, h]));
   const defs = a5.item_definitions;
@@ -253,7 +271,9 @@ function datasetRows(a5, supp, mods, notes) {
   };
   // The data-quality page's three cases (data-quality-update.json `cases`).
   const dqCases = new Map(dq.cases.map(c => [c.id ?? c.case ?? c, c]));
-  for (const src of [...a5.sources, ...supp.sources]) {
+  // A source a later census supersedes is read from the later census only.
+  const later = new Set(s1106.sources.map(s => s.id));
+  for (const src of [...a5.sources.filter(s => !later.has(s.id)), ...s1028.sources, ...s1106.sources]) {
     if (src.census_group === 'adjacent_moabb') continue;
     const slug = siteSlug(src);
     // A dataset page that waits on the register version carrying its row (entities.ts pendingDatasets: Kim beta-range
@@ -278,6 +298,16 @@ function datasetRows(a5, supp, mods, notes) {
       } else if (slug === 'iesseeg') {
         need(ies.placement?.section === 'iesseeg' && existsSync(join(SITE, 'public/data/clinical-iesseeg-update.json')), 'IESSEEG: no served section');
         setItem('4', 'result_or_hold_on_page', [['site/src/data/clinical-iesseeg-update.json', 'placement.section']]);
+      } else if (slug === 'aseeg') {
+        // ASEEG (owner decision D52): its section on clinical-groups, IESSEEG's pattern.
+        need(asg.placement?.section === 'aseeg' && existsSync(join(SITE, 'public/data/clinical-aseeg-update.json')), 'ASEEG: no served section');
+        setItem('4', 'result_or_hold_on_page', [[ASG, 'placement.section']]);
+      } else if (slug === 'eldbeta') {
+        // eldBETA (owner decisions D38, D53): its cohort result on data-quality, and the one-person hold closed by it.
+        const h = holdsById.get(ebc.supersedes.hold_closed);
+        need(ebc.placement?.section === 'eldbeta' && existsSync(join(SITE, 'public/data/eldbeta-cohort-update.json')) && h?.closed,
+          'eldBETA: no served cohort section, or its one-person hold is still open');
+        setItem('4', 'result_or_hold_on_page', [[EBC, 'placement.section'], ['site/src/data/releases.ts', `holds[id=${h.id}]`]]);
       } else if (SITE_HOLD[slug]) {
         const { id, file } = SITE_HOLD[slug];
         need(payloadHolds[file].some(h => h.id === id) && holdsById.get(id) && !holdsById.get(id).closed, `${slug}: the hold ${id} is not open on the site`);
@@ -303,6 +333,8 @@ function datasetRows(a5, supp, mods, notes) {
     const licSrc = (licItem?.sources ?? []).find(s => licenceName(s.value));
     let terms;
     if (entity) terms = { value: entity.license, by: 'site_release' };
+    // ASEEG: the licence its rights record states, in the form IESSEEG's row gives it (M19).
+    else if (slug === 'aseeg' && licSrc) terms = { value: licenceName(licSrc.value).replace(/\s+/g, '-'), by: 'site_release' };
     else if (licSrc) terms = { value: licenceName(licSrc.value), by: /\.json$/.test(licSrc.file) && /license_record|deposit_license/.test(licSrc.field) ? 'deposit_record' : 'site_release' };
     else terms = { value: null, by: 'none' };
     if (entity && licSrc && typeof licSrc.value === 'string' && licSrc.value !== entity.license)
@@ -320,10 +352,12 @@ function datasetRows(a5, supp, mods, notes) {
     if (src.identity.alias) addAlias(src.identity.alias, 'name');
     if (src.identity.moabb_loader) addAlias(src.identity.moabb_loader, 'moabb_loader');
     if (src.identity.hf_repo) addAlias(src.identity.hf_repo, 'hf_repo');
+    if (slug === 'aseeg') addAlias(asg.dataset.doi, 'doi');
 
     const rec = Array.isArray(src.identity.record) ? src.identity.record[0] : src.identity.record;
     const page = entity ? `/datasets/${slug}/` : null;
-    const section = slug === 'iesseeg' ? `/topics/clinical-groups/#${ies.placement.section}` : null;
+    const section = slug === 'iesseeg' ? `/topics/clinical-groups/#${ies.placement.section}`
+      : slug === 'aseeg' ? `${asg.placement.page}#${asg.placement.section}` : null;
     const status = STATUS[src.site.register_status];
     need(status, `${where}: an unknown status ${src.site.register_status}`);
 
@@ -338,7 +372,7 @@ function datasetRows(a5, supp, mods, notes) {
       } else if (f.code === 'policy_note') findings.push({ code: f.code, params: { source: f.params.source }, sources: [...new Set(sources)] });
       else fail(`${where}: a census finding ${f.code} this script does not know`);
     }
-    for (const cm of src.corpus_mentions ?? []) {
+    for (const cm of [...(src.corpus_mentions ?? []), ...(mentions1106.get(src.id) ?? [])]) {
       if (/held-out evaluation/i.test(cm.text)) continue;
       const models = [...new Set(cm.models.map(x => x.replace(/\s*\(.*\)$/, '')))].sort();
       findings.push({ code: 'named_in_corpus', params: { models, release_resolved: /release resolved|resolved by name/.test(cm.text) },
@@ -425,6 +459,14 @@ const fmTerms = (id, key, code, codeField, codeHolds, weights, weightsHolds) => 
 const SITE_TERMS = {
   eegnet: scratchTerms('EEGNet'), shallowfbcspnet: scratchTerms('ShallowFBCSPNet'), deep4net: scratchTerms('Deep4Net'),
   'csp-lda': scratchTerms('CSP+LDA'), cca: scratchTerms('Standard CCA'),
+  // The Riemannian and xDAWN baselines (core-matrix-20261106.json, E5): pyRiemann 0.12's terms as the payload states them;
+  // deterministic fits, no weights; each dataset's terms on its row.
+  riemannian: { code: part('stated', 'BSD-3-Clause', 'site_release', CMX, 'methods[id=ts-lr].code_licence', 'BSD-3-Clause'),
+                weights: part('not_applicable', null, 'site_release', CMX, 'tracks[id=mi-rest].rows[method=ts-lr].model_rights', 'no weights'),
+                data: part('per_source', null, 'none', MVP, 'datasets', null) },
+  xdawn: { code: part('stated', 'BSD-3-Clause', 'site_release', CMX, 'methods[id=xdawn-lda].code_licence', 'BSD-3-Clause'),
+           weights: part('not_applicable', null, 'site_release', CMX, 'tracks[id=p300-target].rows[method=xdawn-lda].model_rights', 'no weights'),
+           data: part('per_source', null, 'none', MVP, 'datasets', null) },
   // FBCCA and ensemble TRCA run in the deployment topics; the TRCA reference code is pinned there, its licence is not.
   fbcca: deploymentTerms(), etrca: deploymentTerms(),
   labram: { code: part('stated', 'MIT', 'site_release', MVP, 'models[name=LaBraM].license', 'Code/repository: MIT'),
@@ -491,9 +533,13 @@ const DIRECTORY_FILES = {
 };
 const KIND = { foundation: 'foundation_model', small: 'trained_from_scratch', classical: 'classical_method' };
 
-function modelRows(mods, notes) {
+function modelRows(mods, s1106, notes) {
   const E = mods.entities;
   const mvp = readJson(MVP), prof = readJson(PROF).methods, fmu = readJson(FMU), egp = readJson(EGP);
+  const cmx = readJson(CMX), fc = readJson(FC);
+  // The core matrix's added rows (core-matrix-20261106.json), by the method page their methods sit on (entities.ts METHOD_OF).
+  const cmxTrack = slug => cmx.tracks.find(tr => tr.rows.some(r => r.method === slug || E.methodSlugOf?.(r.method) === slug));
+  const cmxRow = (tr, slug) => tr.rows.find(r => r.method === slug || E.methodSlugOf?.(r.method) === slug);
   const holdsAt = (at, where) => {
     if (!at) return;
     const v = select(readJson(at.file), at.field);
@@ -535,8 +581,12 @@ function modelRows(mods, notes) {
     need(scoredFile && existsSync(abs(scoredFile)), `${where}: no served result file (${scoredFile})`);
     const mvpModel = mvp.models.find(x => x.name === m.name || (slug === 'cca' && x.name === 'Standard CCA'));
     const track = mvp.tracks.find(tr => tr.rows.some(r => (r.id ?? '') === slug || r.name === m.name || (slug === 'cca' && r.name === 'Standard CCA')));
-    // Step 5 is the core matrix (mvp.json tracks); encoders shown beside it on the protocol pages stay at step 4.
-    const inMatrix = !!track;
+    // Step 5 is the core matrix: mvp.json's tracks, or the rows core-matrix-20261106.json adds under its exact protocols
+    // (FBCCA, the Riemannian and xDAWN baselines; for ShallowFBCSPNet, Deep4Net and CSP+LDA the file is further step-5
+    // evidence, M30). Encoders shown beside it on the protocol pages stay at step 4.
+    const ctrack = cmxTrack(slug), crow = ctrack ? cmxRow(ctrack, slug) : null;
+    const inMatrix = !!track || !!ctrack;
+    const cmxSel = ctrack ? `${CMX}#tracks[id=${ctrack.id}].rows[method=${crow.method}]` : null;
     // Step items, each with its source.
     const ev = {
       official_record: ['pass', `${PROF}#methods.${slug}.reference_url`],
@@ -544,9 +594,12 @@ function modelRows(mods, notes) {
       file_listing: ck ? ['pass', `${FMU}#${FM_SEL(ck)}.revision`] : slug === 'eegpt' ? ['pass', `${EGP}#model.checkpoint.file`]
         : slug === 'cbramod' || slug === 'labram' ? ['pass', `${MVP}#models[name=${m.name}].license`] : ['not-applicable', null],
       files_checked: ck ? ['pass', `${FMU}#${FM_SEL(ck)}.checkpoint_sha256`] : slug === 'eegpt' ? ['pass', `${EGP}#model.checkpoint.sha256`]
-        : track ? ['pass', `${MVP}#tracks[id=${track.id}].auditSha`] : ['pass', 'site/src/data/deployment-topics.json#provenance.independent_auditor_sha256'],
+        : track ? ['pass', `${MVP}#tracks[id=${track.id}].auditSha`]
+        : ctrack ? ['pass', `${CMX}#provenance.source_sha256.${crow.experiment}.audit`]
+        : ['pass', 'site/src/data/deployment-topics.json#provenance.independent_auditor_sha256'],
       scored_here: ['pass', scoredFile],
-      in_matrix: inMatrix ? ['pass', `${MVP}#tracks[id=${track.id}].rows`] : ['gap', null],
+      in_matrix: track && ctrack ? ['pass', [`${MVP}#tracks[id=${track.id}].rows`, cmxSel]]
+        : track ? ['pass', `${MVP}#tracks[id=${track.id}].rows`] : ctrack ? ['pass', cmxSel] : ['gap', null],
     };
     if (slug === 'eegpt') need(egp.model.weights_licence_status.startsWith('unresolved'), 'EEGPT: its weights licence is no longer unresolved');
     if (slug === 'fbcca' || slug === 'etrca') need(!mvpModel, `${where}: mvp.json now has a directory entry; record its terms`);
@@ -555,6 +608,8 @@ function modelRows(mods, notes) {
     const add = (value, kind) => { if (value && value !== m.name && !aliases.some(a => a.value.toLowerCase() === value.toLowerCase())) aliases.push({ value, kind }); };
     const official = new Set(fmu.results['foundation-models-v9'].models.filter(x => E.methodSlugOf?.(x.id) === slug)
       .map(x => (x.revision ?? '').match(/^([\w.-]+\/[\w.-]+) @/)?.[1]).filter(Boolean));
+    // REVE Small (foundation-checkpoints-update.json), an early checkpoint of the REVE family, while the payload carries it.
+    if (slug === 'reve') for (const x of fc.models.filter(y => y.family === 'reve')) official.add(x.checkpoint.repository);
     for (const a of p.aliases) add(a, official.has(a) ? 'official_weights' : 'name');
     for (const o of official) add(o, 'official_weights');
     const paper = p.reference_url && !/openreview/i.test(p.reference_url) ? p.reference_url : null;
@@ -591,7 +646,10 @@ function modelRows(mods, notes) {
     rows.push(modelRow({ key: slugify(x.name), kind: 'model', name: x.name, aliases: [], urls: { code: x.url }, model_kind: KIND[x.family],
       terms, ev, page: '/methods/#other-evaluated', status: 'published', where }));
   }
-  for (const x of E.unmeasuredModels.filter(u => !paged.has(u.name))) {
+  // Signal-JEPA and EEGSimpleConv, while their study is served, are scored beside the matrix (below), not directory cards.
+  const SCORED_BESIDE = existsSync(abs(SJX)) ? [['signal-jepa', 'Signal-JEPA', 'signal_jepa'], ['eegsimpleconv', 'EEGSimpleConv', 'eegsimpleconv']] : [];
+  const beside = new Set(SCORED_BESIDE.map(x => x[1]));
+  for (const x of E.unmeasuredModels.filter(u => !paged.has(u.name) && !beside.has(u.name))) {
     const where = `directory ${x.name}`;
     const t = DIRECTORY_TERMS[x.name];
     need(t, `${where}: no terms record (DIRECTORY_TERMS)`);
@@ -614,6 +672,32 @@ function modelRows(mods, notes) {
       urls: rec ? (onHf ? { weights: rec } : /github\.com|braindecode\.org/.test(rec) ? { code: rec } : { paper: rec }) : {},
       model_kind: KIND[x.family], terms, ev, page: `/methods/#${anchor}`, status: 'listed', where }));
   }
+  // Scored beside the matrix (signal-jepa-eegsimpleconv-update.json): the 20261106 census's step evidence, each value
+  // re-read at the freeze with the census (rereadAll); terms as the payload states them (M19: code by the site's release);
+  // the directory's entry on /methods/ and the two protocol sections as cases.
+  if (SCORED_BESIDE.length) {
+    const sj = readJson(SJX), cen = new Map(s1106.models.map(x => [x.key, x]));
+    for (const [key, name, mk] of SCORED_BESIDE) {
+      const where = `beside ${name}`, c = cen.get(key), m = sj.models[mk];
+      need(c && m && m.name === name, `${where}: no census entry or payload model`);
+      const ev = {};
+      for (const its of Object.values(c.steps)) for (const it of its)
+        ev[it.item] = [it.state, it.sources.length ? it.sources.map(x => `${x.file}#${x.field}`) : null];
+      const st = i => ev[i][0];
+      const terms = {
+        code: st('code_terms') === 'pass' ? { state: 'stated', value: m.code_licence, by: 'site_release' } : { state: 'not_found', value: null, by: 'none' },
+        weights: st('weights_terms') === 'not-applicable' ? { state: 'not_applicable', value: null, by: 'site_release' }
+          : st('weights_terms') === 'pass' ? { state: 'stated', value: m.weights_licence, by: 'model_card_metadata' } : { state: 'not_found', value: null, by: 'none' },
+        data: st('data_terms') === 'pass' ? { state: 'per_source', value: null, by: 'site_release' } : { state: 'not_found', value: null, by: 'none' },
+      };
+      const anchor = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const row = modelRow({ key, kind: 'model', name, aliases: [],
+        urls: { paper: m.paper, code: m.docs ?? null, weights: m.model_card ?? null }, model_kind: KIND[m.family], terms, ev,
+        page: `/methods/#${anchor}`, cases: c.cases, status: 'published', where });
+      need(row.level === c.level, `${where}: level ${row.level} from the evidence, ${c.level} in the census`);
+      rows.push(row);
+    }
+  }
   return rows;
 }
 
@@ -630,7 +714,7 @@ const MODEL_LABEL = {
 const GATED_WEIGHTS = { reve: { file: MVP, field: 'models[name=REVE Base].note', holds: 'require accepting the official access agreement' } };
 
 /** A model row: step evidence per item, level by the plan rule (furthest step whose anchor item is on file), gaps. */
-function modelRow({ key, kind, name, aliases, urls, model_kind, terms, ev, page, status, where }) {
+function modelRow({ key, kind, name, aliases, urls, model_kind, terms, ev, page, cases, status, where }) {
   // How the weights are reached: open where they are released with stated terms or there are none; behind an
   // agreement where a record says so; unknown where their terms were not found.
   let access = terms.weights.state === 'not_found' ? 'unknown' : 'open';
@@ -641,7 +725,9 @@ function modelRow({ key, kind, name, aliases, urls, model_kind, terms, ev, page,
   }
   const se = {};
   for (const [k, list] of Object.entries(MODEL_STEPS)) {
-    const its = list.map(i => { need(ev[i], `${where}: no evidence state for ${i}`); return { item: i, state: ev[i][0], source: ev[i][1] }; });
+    // An item with several sources appears once per source; `source` is always one string or null.
+    const its = list.flatMap(i => { need(ev[i], `${where}: no evidence state for ${i}`);
+      return (Array.isArray(ev[i][1]) ? ev[i][1] : [ev[i][1]]).map(src => ({ item: i, state: ev[i][0], source: src })); });
     const states = new Set(its.map(x => x.state));
     se[k] = { state: [...states].every(x => x === 'pass' || x === 'not-applicable') ? 'pass' : states.size === 1 && states.has('gap') ? 'gap' : 'partial', items: its };
   }
@@ -656,29 +742,37 @@ function modelRow({ key, kind, name, aliases, urls, model_kind, terms, ev, page,
   }
   return { key, kind, name, aliases, urls: Object.fromEntries(Object.entries(urls).filter(([, v]) => v)), model_kind,
            signal: ['human_scalp_eeg'], terms_by_part: terms, access, level, step_evidence: se, gaps, next_step_gaps: next,
-           status, links: { page }, checked: FREEZE_DAY };
+           status, links: { page, ...(cases?.length ? { cases } : {}) }, checked: FREEZE_DAY };
 }
 
 /* --- The file --------------------------------------------------------------------------------------------------- */
 
 async function main() {
   const check = process.argv.includes('--check');
-  const a5 = readJson(A5_PATH), supp = readJson(SUPP_PATH);
+  const a5 = readJson(A5_PATH), s1028 = readJson(SUPP_1028), supp = readJson(SUPP_PATH);
   need(a5.release_freeze === PREV, `the census is for ${a5.release_freeze}, not ${PREV}`);
-  need(supp.release_freeze === D && supp.extends?.file === A5_PATH && supp.extends.sha256 === sha(readFileSync(abs(A5_PATH))),
-    `${SUPP_PATH} is not the ${D} census extending ${A5_PATH} as it stands`);
+  need(s1028.release_freeze === '20261028' && s1028.extends?.file === A5_PATH && s1028.extends.sha256 === sha(readFileSync(abs(A5_PATH))),
+    `${SUPP_1028} is not the 20261028 census extending ${A5_PATH} as it stands`);
+  need(s1028.consent_record?.file === A3_1028, `${SUPP_1028} names another consent record than ${A3_1028}`);
+  const ext = supp.extends ?? [];
+  need(supp.release_freeze === D && ext.length === 2 && ext.every(x => existsSync(abs(x.file)) && x.sha256 === sha(readFileSync(abs(x.file))))
+    && ext.map(x => x.file).join() === [A5_PATH, SUPP_1028].join(), `${SUPP_PATH} is not the ${D} census extending ${A5_PATH} and ${SUPP_1028} as they stand`);
   need(supp.consent_record?.file === A3_NOW_PATH, `${SUPP_PATH} names another consent record than ${A3_NOW_PATH}`);
   const ids = new Set(a5.sources.map(s => s.id));
-  for (const s of supp.sources) need(!ids.has(s.id) && s.census_group === 'dataset_checks', `${s.id}: already in the A5 census, or not a dataset check`);
+  for (const s of s1028.sources) need(!ids.has(s.id) && s.census_group === 'dataset_checks', `${s.id}: already in the A5 census, or not a dataset check`);
+  // The 20261106 census: ASEEG new, eldBETA superseding A5's entry, nothing else.
+  for (const s of supp.sources) need(s.id === 'site-aseeg' ? !ids.has(s.id) : s.id === 'site-eldbeta' && ids.has(s.id) && s.supersedes?.id === s.id,
+    `${s.id}: the 20261106 census adds ASEEG and supersedes eldBETA only`);
   const mods = await siteModules();
-  const reread = rereadBoth(a5, supp, mods);
+  const reread = rereadAll(a5, s1028, supp, mods);
   if (reread.mismatches.length) fail(`the census no longer matches the live files:\n${reread.mismatches.map(m => JSON.stringify(m)).join('\n')}`);
   const notes = [];
-  const datasets = datasetRows(a5, supp, mods, notes);
-  const models = modelRows(mods, notes);
+  const datasets = datasetRows(a5, s1028, supp, mods, notes);
+  const models = modelRows(mods, supp, notes);
   // The ladders and rules as the pages print them (i18n.ts), which the frozen file must state word for word.
   const ladder = l => l.map(s => ({ step: s.step, en: s.name.en, zh: s.name.zh, needs_en: s.needs.en, needs_zh: s.needs.zh }));
-  const inputs = [A5_PATH, A3_PATH, SUPP_PATH, A3_NOW_PATH, DC, 'site/src/data/entities.ts', 'site/src/data/entity-profiles.json', 'site/src/data/i18n.ts',
+  const inputs = [A5_PATH, A3_PATH, SUPP_1028, A3_1028, SUPP_PATH, A3_NOW_PATH, DC, ASG, EBC, CMX, FC,
+    ...(existsSync(abs(SJX)) ? [SJX] : []), 'site/src/data/entities.ts', 'site/src/data/entity-profiles.json', 'site/src/data/i18n.ts',
     'site/src/data/releases.ts', MVP, FMU, EGP, 'site/src/data/data-quality-update.json', 'site/src/data/clinical-iesseeg-update.json',
     'research/moabb_expansion_20261019/evidence/moabb-shortlist-verified.json',
     ...['luna', 'brainomni', 'codebrain', 'eegmamba', 'steegformer', 'eeg-fm-masking', 'erp-fm', 'singlem', 'zuna', 'mirepnet', 'eeg-dino']
@@ -687,7 +781,8 @@ async function main() {
   const doc = {
     schema_version: SCHEMA, freeze: D, freeze_day: FREEZE_DAY, producer: 'site/scripts/export-site-register-rows.mjs',
     census: { file: A5_PATH, generated_at: a5.generated_at, sha256: sha(readFileSync(abs(A5_PATH))) },
-    census_supplement: { file: SUPP_PATH, generated_at: supp.generated_at, sha256: sha(readFileSync(abs(SUPP_PATH))) },
+    census_supplement: [{ file: SUPP_1028, generated_at: s1028.generated_at, sha256: sha(readFileSync(abs(SUPP_1028))) },
+                        { file: SUPP_PATH, generated_at: supp.generated_at, sha256: sha(readFileSync(abs(SUPP_PATH))) }],
     reread, notes, inputs,
     ladders: { dataset: ladder(mods.i18n.datasetLadder), model: ladder(mods.i18n.modelLadder) },
     rules: { en: mods.i18n.registerCopy.en.rules, zh: mods.i18n.registerCopy.zh.rules },

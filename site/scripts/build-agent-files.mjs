@@ -51,7 +51,15 @@ function inline(nodes) {
     if (n.type !== ELEMENT_NODE || skipped(n)) continue;
     // In-page jump links ("Methods & limits ↓") are navigation, not content —
     // outside a table (see tableLabel).
-    if (n.name === 'a' && (n.attributes?.href ?? '').startsWith('#') && !tableLabel(n)) continue;
+    if (n.name === 'a' && (n.attributes?.href ?? '').startsWith('#') && !tableLabel(n)) {
+      // An in-page link inside running text (a row's name, "(above)") keeps its words; a jump link ends in an arrow.
+      const words = inline(kids(n));
+      if (!words.trim() || /[↓↑→←]\s*$/.test(words)) continue;
+      if (prevElement && out && !/\s$/.test(out)) out += ' ';
+      prevElement = true;
+      out += words;
+      continue;
+    }
     // Two elements side by side (a figure and its label, two links) are two
     // words, even when CSS alone puts the space between them.
     if (prevElement && out && !/\s$/.test(out)) out += ' ';
@@ -89,7 +97,7 @@ function inline(nodes) {
       case 'li': out += inTable > 0 ? `${out.trim() ? '; ' : ''}${inner.trim()}` : ` ${inner} `; break;
       case 'img': out += n.attributes?.alt ?? ''; break;
       case 'small': out += inner.trim() ? ` — ${inner.trim()}` : ''; break;
-      case 'span': out += has(n, 'interval') ? ` (${inner.trim()})` : inner; break;
+      case 'span': { const s = inner.trim(); out += !has(n, 'interval') ? inner : /^[(（].*[)）]$/.test(s) ? ` ${s}` : ` (${s})`; break; }
       default: out += BLOCK.has(n.name) ? ` ${inner} ` : inner;
     }
   }
@@ -304,7 +312,7 @@ ${apiFiles.join('\n')}
 ## Mirrors
 
 - [Code on GitHub](${repository}): the site, the publication boundary and the review evidence. Code MIT.
-- [Dataset mirror on Hugging Face](${mirror}): the same files, with the per-protocol tables merged into loadable configurations.
+- [Dataset mirror on Hugging Face](${mirror}): the same files, with the per-protocol tables merged into loadable configurations, the open register's dataset ladder among them.
 - [Release feed](${origin}/releases.xml): Atom, one entry per reviewed release, with every file's SHA-256.
 - [BCI Report Explorer](${explorer}): a Hugging Face Space that reads one pinned release of the mirror, shows its results and serves them as MCP tools; every answer names the release.
 

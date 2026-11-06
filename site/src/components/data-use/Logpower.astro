@@ -1,0 +1,17 @@
+---
+/**
+ * `<section id="sources-logpower-ridge">` on /data-use/ (English only), after #sources-dataset-checks and before #register
+ * (areas/beside.md 4.8): the log band-power ridge reuses each protocol's released data record unchanged, cites the
+ * comparison rows by their published values, runs the project's own code and no third-party weights. No figure prints here.
+ */
+import { LOGPOWER_METHODS_ANCHOR, logpowerNotPublished, logpowerProtocols, logpowerRecord, logpowerRelease, logpowerRights } from '../../data/logpower-ridge';
+
+if (logpowerRights.third_party_weights_run !== false) throw new Error('data-use/Logpower: no third-party weights were run');
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const listed = (xs: string[]) => xs.map(x => lowerFirst(x.replace(/\.$/, ''))).join('; ');
+const rows = logpowerRights.data.map(d => ({ ...d, files: d.record.split(' and ') }));
+if (rows.some(r => r.files.some(f => !/^[a-z0-9-]+-protocol\.json$/.test(f) || !logpowerProtocols.includes(f.replace(/-protocol\.json$/, '')))))
+  throw new Error('data-use/Logpower: each dataset keeps the released protocol record of one of the seven protocols');
+if (new Set(rows.flatMap(r => r.files)).size !== logpowerProtocols.length) throw new Error('data-use/Logpower: one released record per protocol');
+---
+<section id="sources-logpower-ridge" class="data-use-source"><h2>Log band-power ridge beside the Spectral ridge row</h2><p>BCI Report’s own comparator, a log band-power ridge (5 bands, visible channels), published as aggregate scores beside the Spectral ridge row of seven core protocols: one section on each of those protocol pages and <a href={`/methods/#${LOGPOWER_METHODS_ANCHOR}`}>a section on the methods page</a>, outside the core matrix, the home matrix, every leaderboard and the register. No new dataset: each protocol’s released record is reused unchanged, in the table below. {logpowerRecord.rights} Not published: {listed(logpowerNotPublished)}. Release <a href={`/releases/#${logpowerRelease.id}`}><code>{logpowerRelease.id}</code></a>.</p><div class="scroll" tabindex="0" role="region" aria-label="Log band-power ridge, data records, scrolls horizontally"><table data-logpower-source="true"><thead><tr><th>Dataset</th><th>Source terms</th><th>Released record, reused unchanged</th></tr></thead><tbody>{rows.map(r => <tr data-logpower-dataset={r.dataset}><td>{r.dataset}</td><td>{r.licence}</td><td>{r.files.map((f, i) => <>{i > 0 && ' · '}<a href={`/data/${f}`} download><code>{f}</code></a></>)}</td></tr>)}</tbody></table></div></section>

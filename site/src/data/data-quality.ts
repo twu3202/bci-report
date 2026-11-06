@@ -1,12 +1,15 @@
 /**
- * What /topics/data-quality/ reads from its two exports. data-quality-update.json (owner decisions D1 and D2): Shin2022
+ * What /topics/data-quality/ reads from its three exports. data-quality-update.json (owner decisions D1 and D2): Shin2022
  * as the worked case, with its three arms and the coverage chain from the runs in the release to the windows it is
- * scored on, and eldBETA and ZuCo 2.0 as status cases with no score. dataset-checks-update.json (owner decisions D15,
+ * scored on, and eldBETA and ZuCo 2.0 as status cases with no score. eldbeta-cohort-update.json (D38, D53) makes
+ * eldBETA a worked case too: training-free CCA and filter-bank CCA on all its participants, its file checks, caveats
+ * and holds kept; data-quality-update.json keeps its bytes, and the page prints from the cohort file what it supersedes. dataset-checks-update.json (owner decisions D15,
  * D16, D18, D21): Kim beta-range as a second worked case (training-free CCA on all its participants), MIND as a
- * conditional case on record IDs, and Damm and NeBULA as one-person status cases beside eldBETA, with no score. The
- * page's section order is the one the dataset-checks file sets (placement.page_order), and the one-person sentence is
- * printed once, before eldBETA, Damm and NeBULA (placement.one_person_lead_before); data-quality-update.json keeps its
- * bytes, so eldBETA's own repeat of that sentence is dropped from the page, not from the file.
+ * conditional case on record IDs, and Damm and NeBULA as one-person status cases, with no score. The page's section
+ * order is the one the dataset-checks file sets (placement.page_order), and the one-person sentence is printed once,
+ * after eldBETA and before Damm and NeBULA, in the words the cohort file gives (dqReworded: "these two cases"); the
+ * released files keep their bytes, so the sentence's old wording and eldBETA's own repeat of it are dropped from the
+ * page, not from the files.
  *
  * Every figure the page prints is a leaf of one of those files (a `Fig`, printed with data-fig and re-read by the
  * checks). What this module adds is words: the step names of the coverage chains, the arms' names in Chinese, and the
@@ -24,8 +27,9 @@
  * row there carries them; ZuCo 2.0's finding drops the marker clause so the case paragraph matches the plan's
  * wording, and its consent gap is not tied to a release. The facts under each are asserted below.
  *
- * The rules the page lives under: eldBETA prints counts and no score (D2), and "header calibration applied", never
- * "units verified"; the ZuCo 2.0 case paragraph carries no figure; the duration control is labelled retrospective; the
+ * The rules the page lives under: eldBETA's cohort result prints with its file checks, both D53 counts and the ceiling
+ * caveat beside them, and "header calibration applied", never "units verified"; no eldBETA figure is set beside
+ * another dataset's filter-bank CCA figure, and the one-person hold on eldBETA is closed with no line and no link; the ZuCo 2.0 case paragraph carries no figure; the duration control is labelled retrospective; the
  * coverage chain is printed once; Shin2022's consent and ethics are the A3 record's; each attribution ends "Derived
  * analysis by BCI Report; not endorsed by the authors."; links to the open register exist only while its file is
  * served and its page built, and the page says MOABB's counts are on Shin2022's row only while that row carries them.
@@ -43,6 +47,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import dq from './data-quality-update.json';
 import dcJson from './dataset-checks-update.json';
+import ecJson from './eldbeta-cohort-update.json';
 import fm from './foundation-models-update.json';
 import { registerPageBuilt, registerServed } from './files';
 import { holds, openRegister } from './releases';
@@ -51,6 +56,7 @@ import type { Fig, Fmt } from './entities';
 
 export const DQ = 'data-quality-update.json';
 export const DC = 'dataset-checks-update.json';
+export const ELD = 'eldbeta-cohort-update.json';
 export const DQ_PATH = '/topics/data-quality/';
 export const DQ_ANCHOR = { shin: 'shin2022', kim: 'kim2025-beta-range', mind: 'mind2026', onePerson: 'one-person', eldbeta: 'eldbeta', damm: 'damm',
                            nebula: 'nebula', zuco: 'zuco2', zucoSource: 'zuco2-source', register: 'register-rows', methods: 'methods-and-limits' } as const;
@@ -68,6 +74,8 @@ export const ENDORSEMENT = 'Derived analysis by BCI Report; not endorsed by the 
 export type Part = string | Fig;
 export const dqFig = (raw: number, fmt: Fmt = 'count'): Fig => ({ raw, fmt, src: DQ });
 export const dcFig = (raw: number, fmt: Fmt = 'count'): Fig => ({ raw, fmt, src: DC });
+/** A figure of the eldBETA cohort export (named eldFig: EC is taken by the released counts below and on the page). */
+export const eldFig = (raw: number, fmt: Fmt = 'count'): Fig => ({ raw, fmt, src: ELD });
 /** A small count as a word, for the page's prose (five fingers, eight variants); outside one to ten the build stops. */
 const WORDS: Record<Locale, string[]> = {
   en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
@@ -104,6 +112,8 @@ export interface ChainStep {
 }
 
 const S = dq.shin2022, E = dq.eldbeta, Z = dq.zuco2;
+/** The eldBETA cohort export, read as data (its leaves are Figs of ELD). */
+export const eldCohort: any = ecJson;
 export const shin = S, eld = E, zuco = Z, dqRelease = dq.release_id, dqSchema = dq.schema_version, dqNotPublished = dq.not_published;
 export const shinArms: ShinArm[] = S.arms.map(a => ({
   arm: a.arm as ShinArm['arm'], role: a.role as ShinArm['role'], name: a.name, input: a.input,
@@ -119,6 +129,9 @@ export const step = (id: string) => { const c = shinChain.find(x => x.id === id)
 
 need(dq.release_id === 'data-quality-update-20261020' && dq.schema_version === 'bci-report-data-quality-update-v1', 'this release and schema');
 need(dc.release_id === 'dataset-checks-update-20261028' && dc.schema_version === 'bci-report-dataset-checks-update-v1', 'the dataset checks’ release and schema');
+need(eldCohort.release_id === 'eldbeta-cohort-update-20261106' && eldCohort.schema_version === 'bci-report-eldbeta-cohort-update-v1', 'the eldBETA cohort release and schema');
+need(eldCohort.placement.page === DQ_PATH && eldCohort.placement.leaderboard === false && eldCohort.placement.core_matrix === false
+  && eldCohort.placement.page_order.join() === (dc.placement.page_order as string[]).join(), 'the cohort file places eldBETA on this page, in the same order, outside every leaderboard and the core matrix');
 // One page for both files, outside every leaderboard and the core matrix. Its sections are both files' cases, each once,
 // in the order the dataset-checks file sets; the earlier file's three keep their relative order.
 export const dqSections = dc.placement.page_order as DqSection[];
@@ -134,16 +147,22 @@ need([DQ_ANCHOR.shin, DQ_ANCHOR.kim, DQ_ANCHOR.mind, DQ_ANCHOR.eldbeta, DQ_ANCHO
 export const dqCases: { id: DqSection; status: string; kind: 'worked' | 'conditional' | 'status' }[] = [...dq.cases, ...dc.cases].map(c => ({
   id: c.id as DqSection, status: c.status,
   kind: c.status === 'released' ? 'worked' : c.status === 'released_conditional' ? 'conditional' : 'status',
-})).sort((a, b) => dqSections.indexOf(a.id) - dqSections.indexOf(b.id));
+})).map(c => c.id === 'eldbeta' ? { id: c.id, status: eldCohort.status as string, kind: 'worked' as const } : c)
+  .sort((a, b) => dqSections.indexOf(a.id) - dqSections.indexOf(b.id));
 need(dqCases.map(c => `${c.id}:${c.status}`).join() === 'shin2022:released,kim2025-beta-range:released,mind2026:released_conditional,'
-  + 'eldbeta:score_held,damm:score_held,nebula:score_held,zuco2:no_score', 'two worked cases, one conditional case and four status cases, in page order');
+  + 'eldbeta:released,damm:score_held,nebula:score_held,zuco2:no_score', 'three worked cases, one conditional case and three status cases, in page order');
+need(eldCohort.kind === 'worked_case' && eldCohort.section === 'eldbeta' && eldCohort.id === 'eldbeta', 'eldBETA: a worked case in its own section');
 need(dc.cases.every(c => (dc as any)[c.id]?.section === c.id && (dc as any)[c.id]?.status === c.status && (dc as any)[c.id]?.kind === c.kind),
   'each dataset check’s own record matches its case');
-// The one-person sentence: once, before the cases it covers, which are the three held scores.
+// The one-person sentence: once, before the cases it covers. The dataset-checks file's bytes name three (eldBETA, Damm,
+// NeBULA); the cohort file releases eldBETA's score, so the page covers Damm and NeBULA, led before Damm.
 export const onePerson = dc.one_person;
-need(onePerson.cases.join() === dqCases.filter(c => c.status === 'score_held').map(c => c.id).join()
-  && dc.placement.one_person_lead_before === onePerson.cases[0] && dqSections.indexOf(onePerson.cases[0] as DqSection) === dqSections.indexOf(DQ_ANCHOR.mind) + 1,
-  'the one-person sentence covers the three held scores and leads them, after MIND');
+export const onePersonCases = eldCohort.placement.one_person_cases as DqSection[];      // ['damm', 'nebula']
+export const onePersonLeadBefore = eldCohort.placement.one_person_lead_before as DqSection;   // 'damm'
+need(JSON.stringify(onePersonCases) === JSON.stringify(onePerson.cases.filter((c: string) => c !== 'eldbeta'))
+  && onePersonCases.join() === dqCases.filter(c => c.status === 'score_held').map(c => c.id).join()
+  && onePersonLeadBefore === onePersonCases[0] && dqSections.indexOf(onePersonLeadBefore) === dqSections.indexOf(DQ_ANCHOR.eldbeta) + 1,
+  'the one-person sentence covers Damm and NeBULA and leads them, after eldBETA');
 need(onePerson.sentence.startsWith('With one person every score is that person’s') && onePerson.sentence.includes(`these ${word(onePerson.cases.length, 'en')} cases`),
   'the one-person sentence names its cases’ number');
 // Shin2022: the question, the task and the design.
@@ -206,7 +225,8 @@ need(S.rights.license === 'CC BY 4.0' && S.rights.terms.data_licence.pinned_vers
 need(SC.ethics_approval.stated && SC.ethics_approval.approval_number === null && SC.ethics_approval.statement.endsWith('the paper gives no approval number.')
   && SC.gaps.length === 1 && SC.gaps[0].field === 'ethics.approval_number', 'Shin2022: board named, no approval number, the one gap');
 need(SC.informed_consent.stated && SC.informed_consent.kind === 'written informed consent', 'Shin2022: written informed consent');
-// eldBETA (D2): counts only, the score held; header calibration applied; the derived epochs unused.
+// eldBETA's released one-person record (D2), whose bytes are kept; the page prints the cohort case below. Header calibration
+// applied; the derived epochs unused.
 const EC = E.counts;
 need(E.status === 'score_held' && E.flags.score_published === false && E.flags.header_calibration_applied === true
   && E.flags.derived_matlab_epochs_used === false && E.flags.recordings_repaired === false, 'eldBETA: counts only, the score held');
@@ -224,6 +244,47 @@ need(E.consent_and_ethics.ethics_approval.approval_number === '20210032' && E.co
   walk(E);
   need(!keys.some(k => /accuracy|^score$|residual|comparator/.test(k)), 'eldBETA carries no score');
 }
+// eldBETA's cohort (eldbeta-cohort-update.json, D38 and D53): the facts the section's sentences rest on.
+{
+  const X = eldCohort, c = X.cohort, r = X.result, i = X.intake, m = X.method, sec = X.secondary, nf = i.non_finite;
+  need(c.participants_published === 100 && c.participants_run === c.participants_published && c.participants_scored === c.participants_published
+    && c.participants_excluded === 0 && c.complete_cohort, 'eldBETA: all 100 published participants scored, none excluded');
+  need(c.blocks === c.participants_scored * c.blocks_each && c.trials === c.blocks * c.targets && c.trials === c.participants_scored * c.trials_each
+    && c.trials_each === c.targets * c.trials_per_target_each, 'eldBETA: blocks, targets and trials add up');
+  need(i.trials_64ch.checked === c.trials && i.trials_64ch.passing === c.trials && i.trials_9ch.checked === c.trials && i.trials_9ch.passing === c.trials
+    && i.trials_dropped === 0 && i.blocks_read === c.blocks && i.archives.expected === c.participants_published && i.archives.verified === i.archives.expected
+    && i.archives.readable === i.archives.expected && i.channels_analysed === m.channels.length, 'eldBETA: every archive verified, every trial passing on 64 and on the analysed channels, none dropped');
+  need(nf.in_analysed_windows === 0 && nf.runs === nf.blocks_with_a_run && nf.blocks_with_a_run <= nf.blocks && nf.blocks === c.blocks && nf.values > 0
+    && nf.runs_per_affected_block === 1 && nf.all_64_channels && nf.after_last_window && nf.ends_at_recording_end_in_final_record
+    && /^consistent with padding of the last data record/.test(nf.reading) && i.channels_recorded === 64, 'eldBETA: the non-finite values lie outside the analysed windows');
+  need(near(r.chance_pct * c.targets, 100) && near(r.chance_pct, 100 / c.targets), 'eldBETA: chance one in the targets');
+  for (const [k, lo, hi] of [[r.cca_pct, ...r.cca_interval_95_pct], [r.fbcca_pct, ...r.fbcca_interval_95_pct], [r.fbcca_minus_cca_pp, ...r.fbcca_minus_cca_interval_95_pp]] as number[][])
+    need(lo <= k && k <= hi, 'eldBETA: each interval holds its mean');
+  need(near(r.fbcca_minus_cca_pp, r.fbcca_pct - r.cca_pct) && r.interval_excludes_zero === (r.fbcca_minus_cca_interval_95_pp[0] > 0), 'eldBETA: the paired difference is the two means’ difference, its interval clear of zero');
+  need(X.interval.unit === 'participant' && X.interval.descriptive && X.interval.test === false && X.interval.level === 0.95 && X.interval.resamples === 10000
+    && X.interval.kind === 'paired participant bootstrap percentile interval', 'eldBETA: a descriptive paired participant-bootstrap interval, no test');
+  need(m.training_free && m.tuning === false && m.trials_dropped === 0 && m.sampling_hz === 1000 && m.window_s === 3 && m.fbcca.sub_bands === m.fbcca.band_low_hz.length
+    && m.cca.harmonics === 3 && m.fbcca.harmonics === 5, 'eldBETA: no training, no tuning, no trial dropped; the two recipes');
+  need(sec.descriptive && sec.threshold.correct === 12 && sec.threshold.of === 63 && sec.threshold.one_sided_alpha_pct === 5 && sec.threshold.corrected_across_people === false,
+    'eldBETA: the 12-of-63 threshold, one-sided 5%, no correction');
+  need(sec.people_at_or_above_threshold && sec.people_at_or_above_threshold.of === c.participants_scored && sec.people_at_or_above_threshold.cca <= sec.people_at_or_above_threshold.of
+    && sec.people_at_or_above_threshold.fbcca <= sec.people_at_or_above_threshold.of, 'eldBETA: the people at or above the threshold (both counts are always printed)');
+  const v = sec.people_fbcca_vs_cca;
+  need(v && v.equal_all_at_63_of_63_both === true && v.higher + v.equal + v.lower === v.of && v.of === c.participants_scored, 'eldBETA: higher, equal and lower add up, the equal group all at 63 of 63 under both decoders');
+  need(JSON.stringify(X.holds_kept) === JSON.stringify(E.holds.slice(0, 2)), 'eldBETA: the two kept holds are the released record’s, verbatim');
+  need(X.rights.attribution.endsWith(ENDORSEMENT) && X.rights.attribution.includes('Modifications: decoding of the original recording format with the header calibration')
+    && X.rights.license === 'CC BY 4.0' && JSON.stringify(X.consent_and_ethics) === JSON.stringify(E.consent_and_ethics), 'eldBETA: CC BY 4.0, the attribution naming the modifications, the consent and ethics as released');
+  need(X.supersedes.hold_closed === 'eldbeta-one-participant-score' && X.supersedes.one_person.cases_now.join() === onePersonCases.join(), 'eldBETA: the cohort file closes the one-person hold');
+  need(X.how_checked.length === 6 && X.how_checked.every((h: any) => h.state === 'pass') && X.caveats.map((x: any) => x.id).join()
+    === 'recipe,native-rate,mains,window,scale,own-pipeline,other-datasets,threshold,ceiling', 'eldBETA: six checks, each passed; nine caveats');
+  need(X.caveats.find((x: any) => x.id === 'threshold').text.includes('12-of-63') && X.caveats.find((x: any) => x.id === 'ceiling').text.startsWith(`The ${v.equal} participants counted as equal`),
+    'eldBETA: the threshold and ceiling caveats say what the fields say');
+  need(X.related.file === DQ && X.related.field === 'eldbeta.related', 'eldBETA: the SingLEM fact line is the released file’s');
+  const keys: string[] = [];
+  const walk = (y: unknown) => { if (y && typeof y === 'object') for (const [k, x] of Object.entries(y)) { keys.push(k); walk(x); } };
+  walk(X);
+  need(!keys.some(k => /^per_(participant|person|trial|target)|participant_id|^(ids|age|gender|bciq|snr)$/.test(k)), 'eldBETA: no per-person key (trials_per_target_each is a design count)');
+}
 // The SingLEM fact line: the released exposure row on BETA reads "not in the list", and its evidence names eldBETA,
 // a separate database, as in Table I of the paper the row links.
 export const singlemSource: string = (() => {
@@ -240,10 +301,10 @@ need(Z.finding.startsWith('In one converted run on NEMAR, some fixation times fa
   && curly(Z.hold) === 'No EEG–text score is computed until the converter’s timing rules and a source-checksummed fixture are available.',
   'ZuCo 2.0: the case paragraph as the plan words it');
 need(Z.clears_when.length === 3 && Z.source.repository === 'NEMAR' && Z.source.name === 'ZuCo 2.0', 'ZuCo 2.0: three conditions, its NEMAR record');
-// The holds register: both holds open, each linked to its section here.
+// The holds register: eldBETA's hold closed by the cohort release, ZuCo 2.0's open, each linked to its section here.
 export const eldHold = holds.find(h => h.id === 'eldbeta-one-participant-score');
 export const zucoHold = holds.find(h => h.id === 'zuco2-converted-run-timing');
-need(eldHold && !eldHold.closed && eldHold.href === `${DQ_PATH}#${DQ_ANCHOR.eldbeta}`, 'the eldBETA hold, open, linked here');
+need(eldHold && eldHold.closed === eldCohort.release_record.date && eldHold.href === `${DQ_PATH}#${DQ_ANCHOR.eldbeta}`, 'the eldBETA hold, closed by the cohort release, linked here');
 need(zucoHold && !zucoHold.closed && zucoHold.href === `${DQ_PATH}#${DQ_ANCHOR.zuco}`, 'the ZuCo 2.0 hold, open, linked here');
 need(dq.holds.map(h => h.id).join() === 'eldbeta-one-participant-score,zuco2-converted-run-timing', 'the export’s two holds');
 
@@ -492,7 +553,10 @@ export const dqReworded: Record<string, string> = {
   // paradigm field (open-register-20261020.json, the MOABB row it folds in), checked below.
   'The source describes executed reaching with an upper-limb exoskeleton; the open register keeps MOABB’s imagery label as MOABB lists it.':
     'The source describes executed reaching with an upper-limb exoskeleton; MOABB’s catalog lists the dataset under motor imagery.',
-  // The one-person rule is stated once, before eldBETA, Damm and NeBULA; the list names what is held.
+  // The cohort file releases eldBETA's score: the one-person sentence now covers Damm and NeBULA (eldbeta-cohort-update.json).
+  'With one person every score is that person’s, so these three cases publish counts and file facts and hold every score.':
+    'With one person every score is that person’s, so these two cases publish counts and file facts and hold every score.',
+  // The one-person rule is stated once, before Damm and NeBULA; the list names what is held.
   'Every Damm and NeBULA score: accuracies, balanced accuracies, control values, differences, paired correctness counts and diagnostic fractions, held by the owner’s decision under the one-person rule; and any comparison of NeBULA’s order diagnostic with its EEG or EMG arms.':
     'Every Damm and NeBULA score: accuracies, balanced accuracies, control values, differences, paired correctness counts and diagnostic fractions; and any comparison of NeBULA’s order diagnostic with its EEG or EMG arms.',
 };
@@ -573,6 +637,61 @@ export const dqZh: Record<string, string> = {
   'Nine-target SSVEP selection by older adults, recorded in seven blocks per person.': '老年人在九个目标中做 SSVEP 选择，每人记录七个组块。',
   'eldBETA is in SingLEM’s published pretraining list, Table I of the SingLEM paper; BETA, a separate database, is absent from it, as SingLEM’s exposure row on BETA shows.':
     'eldBETA 在 SingLEM 公开的预训练数据清单中，即 SingLEM 论文的表 I；BETA 是另一个数据库，不在这份清单里，SingLEM 在 BETA 上“是否出现在预训练数据中”的那一行写明了这一点。',
+  // eldBETA, all participants (eldbeta-cohort-update.json).
+  'What do training-free CCA and filter-bank CCA give across all of eldBETA?':
+    '不需要训练的 CCA 与滤波器组 CCA 在全部 eldBETA 被试上能达到多少？',
+  'Which of nine flickering targets a participant attends, from a 3-second window, with no training data.':
+    '被试注视的是九个闪烁目标中的哪一个，用 3 秒时间窗判断，不用任何训练数据。',
+  'One GDF 2.11 recording per block, read with the header calibration applied; every archive was checked against its MD5, one of them against the value its depositor supplied; the derived MATLAB epochs were only checked for agreement and never analysed.':
+    '每个组块一份 GDF 2.11 记录，读取时应用文件头中的定标；每个压缩包都按其 MD5 核对，其中一个按存放者提供的值核对；派生的 MATLAB 分段只核对是否一致，从未用于分析。',
+  'Every participant file was read and checked, with no score, before the protocol was frozen.':
+    '在协议冻结之前，每名被试的文件都已读取并检查，没有计算任何分数。',
+  'An independent review passed the frozen protocol before any score.':
+    '在计算任何分数之前，冻结的协议通过了一次独立审核。',
+  'A bridge reproduced this page’s one-participant file counts and the earlier one-participant CCA count exactly.':
+    '一次衔接核对完全复现了本页此前一名被试的文件计数，以及先前单人 CCA 的计数。',
+  'Predictions were sealed without reading labels, then scored.':
+    '预测在不读取标签的情况下封存，然后才计分。',
+  'An independent audit re-cut all 6,300 windows from the raw archives, recomputed every prediction with its own code and reproduced the bootstrap exactly.':
+    '一次独立审计从原始压缩包重新切出全部 6,300 个时间窗，用自己的代码重算了每一个预测，并完全复现了 bootstrap。',
+  'Filter-bank CCA minus CCA compares two fixed recipes, seven sub-bands with five harmonics against unfiltered CCA with three, so it does not isolate the filter bank.':
+    '滤波器组 CCA 减 CCA 比较的是两个固定方案：七个子带加五个谐波，对比不滤波、三个谐波的 CCA，所以它并不单独反映滤波器组的作用。',
+  'Filter-bank CCA ran with the code behind the filter-bank CCA method page, its filters designed at the recordings’ native 1,000 Hz; the lowest sub-band rings for about 3.5 seconds, longer than the 3-second window, so the value is not comparable with filter-bank CCA values on BETA.':
+    '滤波器组 CCA 用的是滤波器组 CCA 方法页背后的代码，滤波器按记录的原始 1,000 Hz 设计；最低子带的振铃约 3.5 秒，比 3 秒时间窗还长，所以这个数值不能与 BETA 上的滤波器组 CCA 数值比较。',
+  'The fifth harmonic of 10 Hz is 50 Hz, the mains frequency the amplifier notch-filters, and candidate harmonics coincide at 24 Hz for both decoders and at 36 and 40 Hz for filter-bank CCA; the references were left unchanged.':
+    '10 Hz 的第五个谐波是 50 Hz，正是放大器陷波滤除的工频；候选频率的谐波在 24 Hz 处重合（两种解码器都是），在 36 与 40 Hz 处也重合（滤波器组 CCA）；参考信号没有因此改动。',
+  'The window is 3 seconds from 140 samples after each event marker, an analysis convention rather than a measured latency; the filtering runs forward and backward inside each window, so the pipeline is offline and gives no response-time or information-transfer-rate figure.':
+    '时间窗为每个事件标记之后第 140 个采样点起的 3 秒，这是一个分析约定，不是测得的延迟；滤波在每个时间窗内正反向各做一次，所以整条流程是离线的，不给出响应时间或信息传输率。',
+  'Neither decoder depends on a per-channel amplitude scale.':
+    '两种解码器都不依赖逐通道的幅值尺度。',
+  'The pipeline is BCI Report’s fixed recipe and does not reproduce the data descriptor’s processing.':
+    '这条流程是 BCI Report 的固定方案，并不复现数据描述论文中的处理方式。',
+  'Targets, people, window length, sampling rate and preprocessing differ from BETA and the other SSVEP cases, so absolute accuracies across datasets are not comparable.':
+    '目标、被试、时间窗长度、采样率与预处理都与 BETA 及其他 SSVEP 案例不同，所以不同数据集之间的绝对准确率不可比较。',
+  'The 12-of-63 threshold is a per-person one-sided 5% binomial with no correction across the 100 people.':
+    '“63 个中至少对 12 个”的门槛是针对单个人的单侧 5% 二项检验，没有对 100 名被试做多重校正。',
+  'The 11 participants counted as equal are at 63 of 63 under both decoders.':
+    '计为持平的 11 名被试，在两种解码器下都是 63 个试次中答对 63 个。',
+  'Per-participant accuracies and correct counts, and any ordering of participants.':
+    '逐被试的准确率与判对计数，以及对被试的任何排序。',
+  'Participant identifiers of scored or excluded people.':
+    '已评分或被排除者的被试标识。',
+  'The earlier one-participant score, which stays unrestated.':
+    '此前那一名被试的分数，不再重述。',
+  'Per-trial predictions, correlations, sub-band values, per-block or per-trial file-check values, windows and signals.':
+    '逐试次的预测、相关系数、子带数值、逐组块或逐试次的文件检查数值、时间窗与信号。',
+  'Age, gender, BCIQ and SNR, which were never read.':
+    '年龄、性别、BCIQ 与 SNR，这些从未被读取。',
+  'Per-target accuracies, confusions and ceiling counts beyond the equal group.':
+    '逐目标的准确率、混淆矩阵，以及持平组之外的满分计数。',
+  'Compute times, storage sizes, hosts and locations.':
+    '计算时间、存储大小、主机与位置。',
+  'The research records, pinned by SHA-256.':
+    '研究记录，以 SHA-256 固定。',
+  'No eldBETA data are redistributed.':
+    '不转发任何 eldBETA 数据。',
+  'mean participant accuracy; with seven trials per target for every participant it equals balanced accuracy in this cohort':
+    '按被试平均的准确率；每名被试每个目标都有七个试次，所以在这个队列中它等于平衡准确率',
   // ZuCo 2.0.
   'The hold covers that one converted run; no timing was corrected and no row removed.': '暂缓只涉及那一个转换后的记录；没有修正任何时间，也没有删除任何数据行。',
   'the exact converter revision, configuration and environment, with its rules for casts, time origin and boundaries':
@@ -600,9 +719,9 @@ export const dqZh: Record<string, string> = {
     '研究导出文件、审计、审核、协议与交接文件本身：每一份都在发布清单中以 SHA-256 固定、由导出程序核对，但不发布，因为其中几份含有私有存储路径。',
 
   /* dataset-checks-update.json */
-  // The one-person sentence, once.
-  'With one person every score is that person’s, so these three cases publish counts and file facts and hold every score.':
-    '只有一个人时，任何分数都是这个人的分数，所以这三个案例只发布计数与文件事实，所有分数暂缓。',
+  // The one-person sentence, once, as reworded above.
+  'With one person every score is that person’s, so these two cases publish counts and file facts and hold every score.':
+    '只有一个人时，任何分数都是这个人的分数，所以这两个案例只发布计数与文件事实，所有分数暂缓。',
   // Kim beta-range.
   'What does training-free CCA give on 40 frequencies in the beta range?': '不需要训练的 CCA，在 beta 频段的 40 个频率上能做到多少？',
   'Which of 40 flickering targets from 14.0 to 21.8 Hz a participant attends, from a 2-second window, with no training data.':
@@ -783,7 +902,7 @@ export const dqZh: Record<string, string> = {
 {
   const strings = new Set<string>();
   const walk = (v: unknown) => { if (typeof v === 'string') strings.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-  walk(dq); walk(dc);
+  walk(dq); walk(dc); walk(eldCohort);
   for (const [from, to] of Object.entries(dqReworded)) need(strings.has(from) && !strings.has(to), `a reworded sentence: "${from.slice(0, 60)}"`);
   const reworded = new Set(Object.values(dqReworded));
   const digits = (s: string) => [...s.matchAll(/\d+(?:\.\d+)?/g)].map(m => m[0]).sort().join(' ');
@@ -816,14 +935,8 @@ const moabbWithheld: Record<Locale, string> = { en: 'MOABB’s catalog trial and
 export const dqNotPublishedShown = (locale: Locale): string[] =>
   dq.not_published.map(x => x === MOABB_NOT_PUBLISHED && !dqCatalogFinding ? moabbWithheld[locale] : dqSay(x, locale));
 
-/** eldBETA's holds, the last with the record's participant count as a figure (the export writes "the other 99"). */
-export function eldHolds(locale: Locale): Part[][] {
-  const last: Record<Locale, Part[]> = {
-    en: ['The record lists ', dqFig(EC.published_participants), ' participants; the other published participants are neither acquired nor evaluated.'],
-    zh: ['该记录列出 ', dqFig(EC.published_participants), ' 名被试；其余已发布的被试既没有获取，也没有评测。'],
-  };
-  return [...E.holds.slice(0, 3).map(h => [dqSay(h, locale)]), last[locale]];
-}
+/** eldBETA's two kept holds, verbatim from the cohort file: the other published participants are scored now, and the hold on them is closed. */
+export const eldKeptHolds = (locale: Locale): Part[][] => eldCohort.holds_kept.map((h: string) => [dqSay(h, locale)]);
 
 /** ZuCo 2.0's case paragraph: the plan's two sentences, no figure (the export's finding without its marker clause). */
 export const zucoCase: Record<Locale, string> = {
@@ -834,7 +947,7 @@ export const zucoCase: Record<Locale, string> = {
 /** What the dataset checks do not publish, as the page prints it (the one-person reason stays with the lead line). */
 export const dcNotPublishedShown = (locale: Locale): string[] => dc.not_published.map((x: string) => dqSay(x, locale));
 
-/** Damm's holds, the last with the record's participant count as a figure (the export writes "the other 19"), as eldBETA's. */
+/** Damm's holds, the last with the record's participant count as a figure (the export writes "the other 19"). */
 export function dammHolds(locale: Locale): Part[][] {
   const last: Record<Locale, Part[]> = {
     en: ['The record lists ', dcFig(damm.design.published_participants), ' participants; the others are neither acquired nor evaluated.'],

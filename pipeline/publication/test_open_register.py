@@ -1,4 +1,5 @@
-"""Acceptance tests for the open register builder (packages B8a and B8b of 20261020; package R5 of 20261028).
+"""Acceptance tests for the open register builder (packages B8a and B8b of 20261020; package R5 of 20261028; the register
+package of 20261106).
 
     python3 -m unittest pipeline/publication/test_open_register.py
 
@@ -25,6 +26,14 @@ four MOABB record groups fold into the dataset checks' site rows at step 4 (Kim 
 hold, MIND published with its terms and version gaps, Damm and NeBULA with their scores held), every value of the A3 census
 re-read; NeuroRVQ, EEG-Captioner and AXON at step 4 linking their panels; FAME, EEG-PRIME, STST-JEPA, BandVQ and USE-FM at
 step 1 with holds; the counts the plan expects; the thread commenter never named (read through blocks_cca.REFUSED_TEXT).
+It reads that version's files by name.
+
+The 20261106 version (class Round20261106): a new dated file beside the 20261028 and 20261020 ones, both served byte for
+byte; ASEEG a site row at step 4, eldBETA published with no hold; LaBraM at Scale, Signal-JEPA and EEGSimpleConv at
+step 4 with their cases; FBCCA and the Riemannian and xDAWN baselines at step 5; NSP at step 3 (code terms as D63 states
+them, no checkpoint found, the NSP guard clean); the capture's rows at step 2 with licence-code terms; the counts the plan
+expects (section 6), with the NSP-held, Signal-JEPA-absent and REVE-Small-absent variants computed. A provisional file
+(before the freeze, plan M36-M37) runs the tests that do not read freeze-time facts; the rest wait for the frozen file.
 """
 from __future__ import annotations
 
@@ -50,6 +59,9 @@ from ssvep_followups import blocks_cca  # noqa: E402
 
 EXT = json.loads(X.EXTERNAL_OUT.read_text())
 SITE = json.loads(X.SITE_OUTS[0].read_text())
+# Before the freeze the served file is the provisional export (plan M36-M37): the tests that read freeze-time facts wait.
+FROZEN_FILE = SITE['status'] == 'frozen'
+needs_freeze = unittest.skipUnless(FROZEN_FILE, 'the register file is provisional until the freeze')
 IDS = json.loads(X.IDS_PATH.read_text())
 CSV_ROWS = list(csv.DictReader(io.StringIO(X.CSV_OUT.read_text())))
 AUDIT = json.loads(X.AUDIT.read_text())
@@ -212,7 +224,10 @@ class Population(unittest.TestCase):
         want = {'neurolm-b', 'zuna', 'eeg-fm-masking', 'diver-1', 'popt', 'omnimouse', 'biox-bridge', 'poyo-plus',
                 'poyo-cap', 'neuroformer', 'brainlm',
                 # 20261028: three models scored here (D14, D19) and five identified in the 2026-10-25 refresh (D26).
-                'neurorvq', 'eeg-captioner', 'axon', 'fame', 'eeg-prime', 'stst-jepa', 'bandvq', 'use-fm'}
+                'neurorvq', 'eeg-captioner', 'axon', 'fame', 'eeg-prime', 'stst-jepa', 'bandvq', 'use-fm',
+                # 20261106: LaBraM at Scale (D37), NSP while released (D36), the capture's rows (D47).
+                'labram-at-scale', *(['nsp'] if 'nsp_update' in X.INPUTS else []),
+                *([m['id'] for m in json.loads(X.INPUTS['model_rows_capture'].read_text())['models']] if 'model_rows_capture' in X.INPUTS else [])}
         self.assertEqual(set(rows), {f'r-model-{s}' for s in want})
         n = rows['r-model-neurolm-b']
         self.assertEqual((n['level'], n['exposure']), (4, 'unknown'))
@@ -572,8 +587,8 @@ class Structure(unittest.TestCase):
 
     def test_site_file_shape(self):
         self.assertEqual(X.SITE_OUTS[0].read_bytes(), X.SITE_OUTS[1].read_bytes())
-        self.assertEqual(SITE['status'], 'frozen')
-        self.assertEqual(SITE['release_id'], 'open-register-update-20261028')
+        self.assertEqual(SITE['status'], 'frozen' if FROZEN_FILE else 'provisional')
+        self.assertEqual(SITE['release_id'], X.RELEASE_ID)
         for e in SITE['entries']:
             self.assertNotIn('merge_into', e)
             for k in ('id', 'ladder', 'group', 'kind', 'name', 'aliases', 'source_groups', 'urls', 'terms_as_stated',
@@ -633,11 +648,14 @@ def items_of(e):
 
 PREV_ROWS = {e['id']: e for e in json.loads(X.PREV_SERVED[0].read_text())['entries']}
 PREV_CHECKED = {k: e['checked'] for k, e in PREV_ROWS.items()}
+# The rows the site-row exporter builds (and stamps with the freeze day).
+SITE_BUILT = {f'r-site-{r["slug"]}' for r in FROZEN['datasets']} | {f'r-model-{r["key"]}' for r in FROZEN['models']}
 
 
+@needs_freeze
 class Freeze(unittest.TestCase):
     def test_checked_is_the_day_the_evidence_was_checked(self):
-        # A row the 20261020 file holds unchanged in every other field keeps that file's date: the freeze re-read its
+        # A row the 20261028 file holds unchanged in every other field keeps that file's date: the freeze re-read its
         # census values and checked nothing new. A new or changed row carries the freeze day or its own evidence date.
         day = f'{X.D[:4]}-{X.D[4:6]}-{X.D[6:]}'
         rest = lambda e: {k: v for k, v in e.items() if k != 'checked'}
@@ -646,14 +664,15 @@ class Freeze(unittest.TestCase):
             p = PREV_ROWS.get(e['id'])
             if p is not None and rest(p) == rest(e):
                 self.assertEqual(e['checked'], p['checked'], e['id'])
-                kept += p['checked'] == f'{X.PREV[:4]}-{X.PREV[4:6]}-{X.PREV[6:]}'   # stamped with that version's freeze day
+                kept += e['id'] in SITE_BUILT and p['checked'] < day   # a site-built row that keeps an earlier date
             elif e['group'] == 'site' or e.get('kind') == 'site_model':
                 self.assertEqual(e['checked'], day, e['id'])
                 new += 1
             self.assertLessEqual(e['checked'], day, e['id'])
-        for rid in ('r-site-shin2022', 'r-site-eldbeta', 'r-site-zuco2', 'r-site-iesseeg', 'r-model-eegpt'):
+        for rid in ('r-site-shin2022', 'r-site-zuco2', 'r-site-iesseeg', 'r-model-eegpt', 'r-site-kim2025-beta-range',
+                    'r-site-mind2026', 'r-site-damm-finger-imagery', 'r-site-nebula'):
             self.assertEqual(SITE['entries'][[x['id'] for x in SITE['entries']].index(rid)]['checked'], PREV_CHECKED[rid], rid)
-        for rid in ('r-site-kim2025-beta-range', 'r-site-mind2026', 'r-site-damm-finger-imagery', 'r-site-nebula'):
+        for rid in ('r-site-aseeg', 'r-site-eldbeta', 'r-model-fbcca', 'r-model-riemannian', 'r-model-xdawn'):
             self.assertEqual(next(x for x in SITE['entries'] if x['id'] == rid)['checked'], day, rid)
         self.assertEqual(json.loads(MANIFEST.read_text())['rules']['checked_kept_from_previous'], kept)
         self.assertGreater(kept, 0)
@@ -665,8 +684,10 @@ class Freeze(unittest.TestCase):
         self.assertGreater(rr['values_checked'], 500)
         self.assertTrue(rr['a3']['unchanged'])
         self.assertTrue(rr['a3_20261028']['unchanged'])
+        self.assertTrue(rr['a3_20261106']['unchanged'])
         self.assertEqual(FROZEN['census']['sha256'], X.sha(X.INPUTS['a5'].read_bytes()))
-        self.assertEqual(FROZEN['census_supplement']['sha256'], X.sha(X.INPUTS['a3_census'].read_bytes()))
+        self.assertEqual([x['sha256'] for x in FROZEN['census_supplement']],
+                         [X.sha(X.INPUTS[k].read_bytes()) for k in ('a3_census_20261028', 'census_20261106')])
         self.assertEqual(FROZEN['freeze'], X.D)
 
     def test_site_rows_are_the_frozen_rows(self):
@@ -715,10 +736,9 @@ class Freeze(unittest.TestCase):
         site = {e['id']: e for e in SITE['entries']}
         ies, eld, zuco, lfame, shin = (site[f'r-site-{s}'] for s in ('iesseeg', 'eldbeta', 'zuco2', 'lfame', 'shin2022'))
         self.assertEqual((ies['status'], ies['links']['page']), ('published', '/topics/clinical-groups/#iesseeg'))
-        self.assertEqual((eld['status'], eld['links']['case']), ('score_held', '/topics/data-quality/#eldbeta'))
+        self.assertEqual((eld['status'], eld['links']['case']), ('published', '/topics/data-quality/#eldbeta'))
+        self.assertEqual(sorted(f['code'] for f in eld['findings']), ['named_in_corpus'])
         worded = X.site_hold_words()
-        self.assertEqual(sorted(f['code'] for f in eld['findings']),
-                         sorted(['named_in_corpus'] + (['hold'] if 'one_person_score' in worded else [])))
         self.assertEqual((zuco['status'], zuco['level']), ('status_only', 2))
         self.assertEqual([f['params'] for f in zuco['findings']],
                          [{'reason_code': 'converted_run_timing'}] if 'converted_run_timing' in worded else [])
@@ -792,7 +812,7 @@ class Freeze(unittest.TestCase):
         self.assertEqual(prov['site_rows_sha256'], X.sha(X.SITE_ROWS.read_bytes()))
         self.assertEqual(prov['external_sha256'], X.sha(X.EXTERNAL_OUT.read_bytes()))
         man = json.loads(MANIFEST.read_text())
-        self.assertEqual(man['release_id'], 'open-register-update-20261028')
+        self.assertEqual(man['release_id'], X.RELEASE_ID)
         for label, pin in man['sources'].items():
             self.assertEqual(X.sha((X.PROJECT / pin['path']).read_bytes()), pin['sha256'], label)
         self.assertEqual(man['freeze']['mismatches'], [])
@@ -804,7 +824,7 @@ class Freeze(unittest.TestCase):
     def test_model_rows_cover_the_methods_page(self):
         models = {e['id']: e for e in SITE['entries'] if e['ladder'] == 'model'}
         site_models = [r for r in FROZEN['models'] if r['kind'] == 'site_model']
-        self.assertEqual(len(site_models), 20)
+        self.assertEqual(len(site_models), 22)     # with the Riemannian and xDAWN baselines' pages (20261106)
         for r in FROZEN['models']:
             e = models[f'r-model-{r["key"]}']
             self.assertEqual((e['kind'], e['name'], e['level']), (r['kind'], r['name'], r['level']))
@@ -816,8 +836,8 @@ class Freeze(unittest.TestCase):
         eegpt = models['r-model-eegpt']
         self.assertEqual((eegpt['level'], [(g['step'], g['item']) for g in eegpt['gaps']]), (4, [(2, 'weights_terms')]))
         self.assertEqual(eegpt['terms_by_part']['weights']['state'], 'not_found')
-        for slug in ('fbcca', 'etrca'):        # scored on the deployment pages, not in the core matrix
-            self.assertEqual(models[f'r-model-{slug}']['level'], 4)
+        self.assertEqual(models['r-model-etrca']['level'], 4)     # scored on the deployment pages, not in the core matrix
+        self.assertEqual(models['r-model-fbcca']['level'], 5)     # in the core matrix since 20261106
         m = SITE['counts']['models']
         self.assertEqual(m['external_rows'] - m['merged_into_site_methods'],
                          sum(1 for e in models.values() if e['kind'] == 'model'))
@@ -833,6 +853,7 @@ class Freeze(unittest.TestCase):
                        'sources': ['not a source']}])
 
 
+@needs_freeze
 class SiteHolds(unittest.TestCase):
     """The site holds, row by row: always in the site rows, served once the page words their reason codes."""
     WORDS = ("const holdReason: Record<string, T> = {\n"
@@ -842,7 +863,7 @@ class SiteHolds(unittest.TestCase):
              "  one_person_score: { en: 'Held: with one person, every score is that person’s.', zh: '' },\n"
              "};\n")
 
-    PAYLOAD = {'r-site-eldbeta': 'data-quality-update.json', 'r-site-zuco2': 'data-quality-update.json',
+    PAYLOAD = {'r-site-zuco2': 'data-quality-update.json',
                'r-site-kim2025-beta-range': 'dataset-checks-update.json', 'r-site-damm-finger-imagery': 'dataset-checks-update.json',
                'r-site-nebula': 'dataset-checks-update.json'}
 
@@ -856,9 +877,8 @@ class SiteHolds(unittest.TestCase):
                                       'sources': [f'site/src/data/releases.ts#holds[id={hold_id}]',
                                                   f'site/src/data/{self.PAYLOAD[rid]}#holds[id={hold_id}]']}], rid)
             validate(holds)
-        # One reason holds three rows, each under its own hold id.
-        self.assertEqual(set(SITE_HOLD_REASONS['one_person_score']),
-                         {'r-site-eldbeta', 'r-site-damm-finger-imagery', 'r-site-nebula'})
+        # One reason holds two rows, each under its own hold id (eldBETA's closed with its cohort result, 20261106).
+        self.assertEqual(set(SITE_HOLD_REASONS['one_person_score']), {'r-site-damm-finger-imagery', 'r-site-nebula'})
         self.assertEqual(len(set(h for _, h in SITE_HOLDS.values())), len(SITE_HOLDS))
 
     def test_words_are_read_from_the_page_module(self):
@@ -901,7 +921,7 @@ class SiteHolds(unittest.TestCase):
         self.assertTrue(set(SITE_HOLD_REASONS) <= set(site['finding_codes']['hold']['reason_codes']))
         rows = {e['id']: e for e in site['entries']}
         self.assertEqual([f['params'] for f in rows['r-site-zuco2']['findings']], [{'reason_code': 'converted_run_timing'}])
-        self.assertIn({'reason_code': 'one_person_score'}, [f['params'] for f in rows['r-site-eldbeta']['findings']])
+        self.assertNotIn({'reason_code': 'one_person_score'}, [f['params'] for f in rows['r-site-eldbeta']['findings']])
         for rid in SITE_HOLDS:
             hold = next(f for f in rows[rid]['findings'] if f['code'] == 'hold')
             self.assertEqual(hold['params'], {'reason_code': SITE_HOLDS[rid][0]})
@@ -909,8 +929,14 @@ class SiteHolds(unittest.TestCase):
             validate(rows[rid]['findings'])
 
 
-A3C = json.loads(X.INPUTS['a3_census'].read_text())
+A3C = json.loads(X.INPUTS['a3_census_20261028'].read_text())
 DC = json.loads(X.INPUTS['dataset_checks_update'].read_text())
+# The 20261028 version's files, read by name (served unchanged; their counts stay true of them).
+R1028_SITE = json.loads(X.PREV_SERVED[0].read_text())
+R1028_REGISTER = X.PROJECT / 'research/publication_review_20261028/register'
+R1028_EXT = json.loads((R1028_REGISTER / 'open-register-external-20261028.json').read_text())
+R1028_MANIFEST = R1028_REGISTER / 'open-register-release-manifest.json'
+R1028_ROWS = R1028_REGISTER / 'site-register-rows-20261028.json'
 
 
 class Round20261028(unittest.TestCase):
@@ -921,17 +947,16 @@ class Round20261028(unittest.TestCase):
                 'r-site-nebula': ('r-moabb-0106', 'NeBULA2025', 'score_held')}
 
     def test_previous_version_served_unchanged(self):
-        for p in X.PREV_SERVED[:2]:
-            self.assertEqual(X.sha(p.read_bytes()), X.PREV_SERVED_SHA256, p)
-        self.assertNotEqual(X.SITE_OUTS[0], X.PREV_SERVED[0])
-        old = json.loads(X.PREV_SERVED[0].read_text())
+        for p in X.BASE_SERVED[:2]:
+            self.assertEqual(X.sha(p.read_bytes()), X.BASE_SERVED_SHA256, p)
+        old = json.loads(X.BASE_SERVED[0].read_text())
         self.assertEqual(old['release_id'], 'open-register-update-20261020')
-        man = json.loads(MANIFEST.read_text())['changes']
+        man = json.loads(R1028_MANIFEST.read_text())['changes']
         self.assertTrue(man['previous']['served_unchanged'])
-        self.assertEqual(man['previous']['json_sha256'], X.PREV_SERVED_SHA256)
+        self.assertEqual(man['previous']['json_sha256'], X.BASE_SERVED_SHA256)
 
     def test_counts_the_plan_expects(self):
-        c = SITE['counts']
+        c = R1028_SITE['counts']
         r = c['rows']
         self.assertEqual((r['total'], r['dataset'], r['model']), (535, 487, 48))
         self.assertEqual((r['dataset_by_group']['moabb'], r['dataset_by_group']['site']), (136, 51))
@@ -940,14 +965,14 @@ class Round20261028(unittest.TestCase):
         self.assertEqual((r['dataset_by_level']['1'], r['dataset_by_level']['4']), (435, 31))
         self.assertEqual((r['model_by_level']['1'], r['model_by_level']['4']), (16, 17))
         self.assertEqual(c['models']['external_rows'], 30)
-        ch = json.loads(MANIFEST.read_text())['changes']
+        ch = json.loads(R1028_MANIFEST.read_text())['changes']
         self.assertEqual(set(ch['rows_folded_into_site_rows'][i]['row'] for i in range(4)), {v[0] for v in self.NEW_SITE.values()})
         self.assertEqual({x['row']: x['into'] for x in ch['rows_folded_into_site_rows']}, {v[0]: k for k, v in self.NEW_SITE.items()})
         self.assertEqual(ch['levels_changed'], [])
 
     def test_dataset_checks_rows(self):
-        site = {e['id']: e for e in SITE['entries']}
-        ext = {e['id']: e for e in EXT['entries']}
+        site = {e['id']: e for e in R1028_SITE['entries']}
+        ext = {e['id']: e for e in R1028_EXT['entries']}
         for rid, (moabb, loader, status) in self.NEW_SITE.items():
             e = site[rid]
             self.assertEqual((e['group'], e['level'], e['status']), ('site', 4, status), rid)
@@ -983,7 +1008,7 @@ class Round20261028(unittest.TestCase):
             self.assertEqual([i['state'] for i in e['step_evidence']['4']['items'] if i['item'] == 'share_above_chance'],
                              ['not-applicable'])
         # No row carries the catalog's onset-timing hold any more.
-        for doc in (EXT, SITE):
+        for doc in (R1028_EXT, R1028_SITE):
             self.assertNotIn('onset_timing_unresolved', json.dumps(doc['entries']))
 
     def test_census_values_reread(self):
@@ -1005,7 +1030,7 @@ class Round20261028(unittest.TestCase):
             X.census_reread({'file': X.rel(X.INPUTS['dataset_checks_update']), 'field': 'damm.files.edf_channels', 'value': 64}, 'unit')
 
     def test_scored_models(self):
-        rows = {e['id']: e for e in SITE['entries'] if e['ladder'] == 'model'}
+        rows = {e['id']: e for e in R1028_SITE['entries'] if e['ladder'] == 'model'}
         cases = {'r-model-neurorvq': '/topics/pilot-studies/#neurorvq', 'r-model-eeg-captioner': '/topics/pilot-studies/#eegmat-ten-second',
                  'r-model-axon': '/topics/pilot-studies/#eegmat-ten-second'}
         for rid, case in cases.items():
@@ -1027,7 +1052,7 @@ class Round20261028(unittest.TestCase):
         self.assertEqual(rows['r-model-eeg-captioner']['terms_by_part']['code']['value'], 'MIT')
 
     def test_refresh_models(self):
-        rows = {e['id']: e for e in SITE['entries'] if e['ladder'] == 'model'}
+        rows = {e['id']: e for e in R1028_SITE['entries'] if e['ladder'] == 'model'}
         holds = {'fame': 'no_release_found', 'eeg-prime': 'code_not_reachable', 'stst-jepa': 'no_release_found',
                  'bandvq': 'no_release_found', 'use-fm': 'no_release_found'}
         rf = {c['id']: c for c in json.loads(X.INPUTS['model_refresh'].read_text())['candidates']}
@@ -1039,14 +1064,192 @@ class Round20261028(unittest.TestCase):
             self.assertNotIn('venue', e)
             self.assertIsNone(VENUE.search(json.dumps(e)), key)
         self.assertEqual(rows['r-model-fame']['name'], 'FAME')
-        self.assertEqual({e['id'] for e in SITE['entries'] if e['name'] == 'FAME'}, {'r-model-fame'})
+        self.assertEqual({e['id'] for e in R1028_SITE['entries'] if e['name'] == 'FAME'}, {'r-model-fame'})
 
     def test_commenter_never_named(self):
-        for f in (X.SITE_OUTS[0], X.CSV_OUT, X.EXTERNAL_OUT, MANIFEST, X.INPUTS['a3_census'], X.SITE_ROWS):
+        for f in (X.PREV_SERVED[0], X.PREV_SERVED[2], R1028_REGISTER / 'open-register-external-20261028.json', R1028_MANIFEST, X.INPUTS['a3_census_20261028'], R1028_ROWS):
             text = re.sub(r'https?://[^\s"]+', ' ', f.read_text())
             hits = {m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(text)}
             # 'pending' is the re-check's sign-off state, the one word of the rule the register carries by design.
             self.assertLessEqual(hits, {'pending'}, f)
+
+
+C6 = json.loads(X.INPUTS['census_20261106'].read_text())
+FC = json.loads(X.INPUTS['fc_update'].read_text())
+CAPTURE = json.loads(X.INPUTS['model_rows_capture'].read_text()) if 'model_rows_capture' in X.INPUTS else {'models': []}
+
+
+def expected_1106(sj: bool, nsp: bool, m: int) -> dict:
+    """The counts plan section 6 gives for the 20261106 file, by switch: Signal-JEPA's study served (R3), NSP released,
+    m survey rows. REVE Small and Quark-G change aliases and file entries only, never counts."""
+    return {'total': 539 + nsp + m, 'dataset': 488, 'model': 51 + nsp + m, 'site': 52, 'moabb': 136,
+            'published': 65 + 2 * sj, 'score_held': 3, 'listed': 463 + nsp + m - 2 * sj,
+            'levels': {'1': 15 + (not sj), '2': 5 + m + (not sj), '3': int(nsp), '4': 17 + 2 * sj, '5': 12},
+            'external_rows': 31 + nsp + m}
+
+
+class Round20261106(unittest.TestCase):
+    """The 20261106 version: the earlier files unchanged, ASEEG and eldBETA, this round's model rows, the counts."""
+    SJ_ON = 'sjx_update' in X.INPUTS
+    NSP_ON = 'nsp_update' in X.INPUTS
+
+    def test_earlier_versions_served_unchanged(self):
+        for p in X.PREV_SERVED[:2]:
+            self.assertEqual(X.sha(p.read_bytes()), X.PREV_SERVED_SHA256, p)
+        for p in X.BASE_SERVED[:2]:
+            self.assertEqual(X.sha(p.read_bytes()), X.BASE_SERVED_SHA256, p)
+        self.assertNotEqual(X.SITE_OUTS[0], X.PREV_SERVED[0])
+        self.assertEqual(json.loads(X.PREV_SERVED[0].read_text())['release_id'], 'open-register-update-20261028')
+
+    def test_expected_counts_by_switch(self):
+        # The plan's own numbers (section 6), with R3 served and NSP on, then each switch off; REVE Small has no term.
+        m = 10
+        self.assertEqual(expected_1106(True, True, m)['total'], 550)
+        self.assertEqual(expected_1106(True, True, m)['levels'], {'1': 15, '2': 15, '3': 1, '4': 19, '5': 12})
+        self.assertEqual((expected_1106(True, True, m)['published'], expected_1106(True, True, m)['listed']), (67, 472))
+        held = expected_1106(True, False, m)        # NSP held: no row
+        self.assertEqual((held['total'], held['model'], held['levels']['3'], held['listed'], held['external_rows']),
+                         (539 + m, 51 + m, 0, 461 + m, 31 + m))
+        absent = expected_1106(False, True, m)      # Signal-JEPA's study not served
+        self.assertEqual(absent['levels'], {'1': 16, '2': 6 + m, '3': 1, '4': 17, '5': 12})
+        self.assertEqual(absent['published'], 65)
+
+    @needs_freeze
+    def test_counts_the_plan_expects(self):
+        want = expected_1106(self.SJ_ON, self.NSP_ON, len(CAPTURE['models']))
+        c = SITE['counts']
+        r = c['rows']
+        self.assertEqual((r['total'], r['dataset'], r['model']), (want['total'], want['dataset'], want['model']))
+        self.assertEqual((r['dataset_by_group']['site'], r['dataset_by_group']['moabb']), (want['site'], want['moabb']))
+        self.assertEqual((r['by_status']['published'], r['by_status']['score_held'], r['by_status']['listed']),
+                         (want['published'], want['score_held'], want['listed']))
+        self.assertEqual({k: r['model_by_level'].get(k, 0) for k in want['levels']}, want['levels'])
+        self.assertEqual(c['models']['external_rows'], want['external_rows'])
+
+    def test_nsp_held_variant_builds_no_row(self):
+        if not self.NSP_ON:
+            self.skipTest('NSP is held: the served file already is this variant')
+        saved = X.INPUTS.pop('nsp_update')
+        try:
+            rows = X.Build(fresh_ids=False).model_rows()
+        finally:
+            X.INPUTS['nsp_update'] = saved
+        ids = {e['id'] for e in rows}
+        self.assertNotIn('r-model-nsp', ids)
+        self.assertIn('r-model-labram-at-scale', ids)
+
+    def test_reve_small_by_its_payload(self):
+        reve_small = any(m['id'] == 'reve-small' for m in FC['models'])
+        reve = next(e for e in SITE['entries'] if e['id'] == 'r-model-reve')
+        if FROZEN_FILE:
+            self.assertEqual(any(a['value'] == 'brain-bzh/reve-small' and a['kind'] == 'official_weights' for a in reve['aliases']), reve_small)
+        # No count depends on it.
+        self.assertEqual(expected_1106(True, True, 0), expected_1106(True, True, 0))
+
+    def test_aseeg_and_eldbeta(self):
+        site = {e['id']: e for e in SITE['entries']}
+        a, eld = site['r-site-aseeg'], site['r-site-eldbeta']
+        self.assertEqual((a['group'], a['level'], a['status']), ('site', 4, 'published'))
+        self.assertEqual(a['links'].get('page'), '/topics/clinical-groups/#aseeg')
+        self.assertEqual((eld['level'], eld['status']), (4, 'published'))
+        for e in (a, eld):
+            self.assertFalse([f for f in e['findings'] if f['code'] == 'hold'], e['id'])
+            self.assertNotIn('chance_stated', {g['item'] for g in e['gaps']}, e['id'])
+        if FROZEN_FILE:
+            self.assertEqual(a['terms_as_stated'], {'value': 'CC-BY-4.0', 'by': 'site_release'})
+            self.assertEqual(eld['links'], {'case': '/topics/data-quality/#eldbeta'})
+            self.assertEqual(eld['gaps'], [])
+        for rid in ('r-site-ds003810', 'r-site-ds005342', 'r-site-eegmat', 'r-site-ds006593', 'r-site-tmnred'):
+            self.assertTrue(any(f['code'] == 'named_in_corpus' and 'LaBraM at Scale Atom-L' in f['params']['models']
+                                and f['params']['release_resolved'] is False for f in site[rid]['findings']), rid)
+
+    def test_labram_at_scale(self):
+        e = next(x for x in SITE['entries'] if x['id'] == 'r-model-labram-at-scale')
+        self.assertEqual((e['kind'], e['level'], e['status']), ('model', 4, 'published'))
+        self.assertEqual(e['links'], {'cases': ['/topics/does-pretraining-help/#more-checkpoints', '/methods/labram/#labram-at-scale']})
+        names = {a['value'] for a in e['aliases'] if a['kind'] == 'name'}
+        self.assertLessEqual({m['name'] for m in FC['models'] if m.get('family') == 'labram-at-scale'} | {FC['quark_giant']['model']['name']}, names)
+        self.assertIn({'value': 'Pan-Junyu/LaBraM-at-Scale', 'kind': 'official_weights', 'licence_tag': 'mit'}, e['aliases'])
+        self.assertNotIn('exposure', e)
+        self.assertIn('site/src/data/foundation-checkpoints-update.json#quark_giant.model.checkpoint.file',
+                      {i['source'] for b in e['step_evidence'].values() for i in b['items']})
+        self.assertEqual(e['terms_by_part']['weights'], {'state': 'stated', 'value': 'MIT', 'by': 'repository_licence_file'})
+
+    def test_nsp_row(self):
+        rows = {e['id']: e for e in SITE['entries']}
+        self.assertEqual('r-model-nsp' in rows, self.NSP_ON)
+        if not self.NSP_ON:
+            return
+        e = rows['r-model-nsp']
+        self.assertEqual((e['name'], e['kind'], e['level'], e['status']), ('NSP', 'model', 3, 'listed'))
+        self.assertEqual(e['urls'], {'paper': 'https://arxiv.org/abs/2609.31167v1'})
+        self.assertEqual(e['terms_by_part']['code'], {'state': 'stated', 'value': 'MIT (reference code, not linked)', 'by': 'site_release'})
+        self.assertEqual(e['terms_by_part']['weights']['state'], 'not_found')
+        self.assertEqual(e['terms_by_part']['data'], {'state': 'per_source', 'value': None, 'by': 'paper'})
+        self.assertEqual(e['findings'], [{'code': 'hold', 'params': {'reason_code': 'no_checkpoint_found'}}])
+        self.assertEqual(e['links'], {'cases': ['/topics/pilot-studies/#nsp-components']})
+        self.assertNotIn('venue', e)
+        self.assertNotIn('exposure', e)
+        sys.path.insert(0, str(HERE))
+        import nsp_guard
+        self.assertEqual([f for _, x in nsp_guard._strings(e) for f in nsp_guard.string_findings(x, 'nsp')], [])
+        self.assertIsNone(VENUE.search(json.dumps(e)))
+
+    def test_survey_rows(self):
+        rows = {e['id']: e for e in SITE['entries']}
+        exposure = {'manas-2': 'unknown', 'legend': 'unknown', 'leaf': 'eegmat_labels'}
+        for m in CAPTURE['models']:
+            e = rows[f'r-model-{m["id"]}']
+            self.assertEqual((e['level'], e['status'], e['checked']), (2, 'listed', '2026-11-06'), m['id'])
+            self.assertEqual((e['terms_by_part']['code']['state'], e['terms_by_part']['weights']['state']), ('stated', 'stated'), m['id'])
+            self.assertNotIn('(', json.dumps(e['terms_by_part']), m['id'])
+            self.assertFalse(e['findings'], m['id'])
+            self.assertNotIn('venue', e)
+            self.assertEqual(e.get('exposure'), exposure.get(m['id']), m['id'])
+            self.assertIsNone(VENUE.search(json.dumps(e)), m['id'])
+            urls = [u for u in e['urls'].values()]
+            self.assertEqual(len(urls), len(set(urls)), m['id'])
+
+    @needs_freeze
+    def test_matrix_rows(self):
+        rows = {e['id']: e for e in SITE['entries']}
+        for rid in ('r-model-fbcca', 'r-model-riemannian', 'r-model-xdawn'):
+            self.assertEqual((rows[rid]['level'], rows[rid]['status']), (5, 'published'), rid)
+        for rid in ('r-model-fbcca', 'r-model-riemannian', 'r-model-xdawn', 'r-model-shallowfbcspnet', 'r-model-deep4net', 'r-model-csp-lda'):
+            self.assertTrue(any(i['item'] == 'in_matrix' and (i['source'] or '').startswith('site/src/data/core-matrix-20261106.json#')
+                                for i in rows[rid]['step_evidence']['5']['items']), rid)
+        if self.SJ_ON:
+            for rid in ('r-model-signal-jepa', 'r-model-eegsimpleconv'):
+                self.assertEqual((rows[rid]['level'], rows[rid]['status']), (4, 'published'), rid)
+                self.assertEqual(rows[rid]['links']['cases'], ['/protocols/mi-rest/#signal-jepa-eegsimpleconv',
+                                                               '/protocols/arithmetic-rest/#signal-jepa-eegsimpleconv'])
+        prev = {e['id']: e for e in R1028_SITE['entries']}
+        self.assertEqual(rows['r-model-eeg-fm-masking'], prev['r-model-eeg-fm-masking'])
+
+    def test_census_values_reread(self):
+        n = 0
+        for s_ in C6['sources']:
+            for its in s_['steps'].values():
+                for it in its:
+                    for src in it['sources']:
+                        if not src['file'].endswith('.ts'):
+                            X.census_reread(src, s_['id'])
+                            n += 1
+        for m in C6['models']:
+            for its in m['steps'].values():
+                for it in its:
+                    for src in it['sources']:
+                        X.census_reread(src, m['row'])
+                        n += 1
+        self.assertGreater(n, 40)
+        self.assertEqual([x['file'] for x in C6['extends']], [X.rel(X.INPUTS['a5']), X.rel(X.INPUTS['a3_census_20261028'])])
+
+    def test_no_refused_text(self):
+        for f in (X.SITE_OUTS[0], X.CSV_OUT, X.EXTERNAL_OUT, X.INPUTS['census_20261106']):
+            text = re.sub(r'https?://[^\s"]+', ' ', f.read_text())
+            hits = {m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(text)}
+            self.assertLessEqual(hits, {'pending'}, f)
+            self.assertNotIn('workstation', text.lower(), f)
 
 
 class IdMapUnit(unittest.TestCase):

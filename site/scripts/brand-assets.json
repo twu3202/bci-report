@@ -9,7 +9,7 @@
     "sha256": "c8e39b13b3da909761d1008d15600b7cb3457da7c5605dab9c40b07e0cb80513"
   },
   "og.png": {
-    "sha256": "629a62129b738183b7902e09fa9a8f64d0c94e227c3aae6824217abc1d3ac28b",
+    "sha256": "c28bc7f8d1e542749c63b4d8be875f0f38f38a6bb1f196d914a7e8f4d5bcebab",
     "width": 1200,
     "height": 630,
     "text": [
@@ -20,15 +20,15 @@
       "shows how far every dataset has been checked.",
       "8 protocols",
       "7 datasets",
-      "39 comparisons",
-      "9 methods",
+      "69 comparisons",
+      "14 methods",
       "bci.report"
     ],
     "counts": {
       "protocols": 8,
       "datasets": 7,
-      "comparisons": 39,
-      "methods": 9
+      "comparisons": 69,
+      "methods": 14
     }
   }
 }

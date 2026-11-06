@@ -1,0 +1,19 @@
+---
+/**
+ * `<section id="sources-clinical-aseeg">` on /data-use/ (English only), after #sources-dataset-checks and before #register: the
+ * source terms behind the ASEEG section of /topics/clinical-groups/ (areas/topics.md 5.8; owner decision D52). No props: it
+ * reads clinical-aseeg-update.json itself, and stops the build unless the facts its sentences state hold.
+ */
+import aseeg from '../../data/clinical-aseeg-update.json';
+import clinical from '../../data/clinical-update.json';
+
+const X = aseeg as any, DS = X.dataset, RT = X.rights, ES = DS.ethics_as_stated, CB = X.cbramod;
+// The guard, as the IESSEEG entry has one: the consent quotes are present, nothing is redistributed, no internal arm.
+if (!/specific informed consent/.test(ES.consent_quote) || !ES.minors_quote || !ES.quote.includes(ES.code) || DS.redistributed !== false || CB.redistributed !== false
+  || DS.licence !== 'CC BY 4.0' || DS.descriptor.licence !== 'CC BY-NC-ND 4.0' || !DS.licence_stated_by.length || !RT.privacyReview.includes(ES.code)
+  || /C_SEX|\bD1\b|sex[- ]only|sex alone/.test(JSON.stringify(X)) || X.arms.length !== 7)
+  throw new Error('data-use: ASEEG\'s licence, consent, ethics code and non-redistribution as its export states them');
+const lowerFirst = (s: string) => s.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase());
+const quotes = [DS.source_quote, DS.retrospective_quote];
+---
+<section id="sources-clinical-aseeg"><h2>Clinical groups: ASEEG</h2><p>A schizophrenia case-control comparison on one public dataset, published as aggregate scores in its own section of the clinical-groups page beside age-and-sex comparators. ASEEG is a new source; it adds no dataset page and no count. The clinical bar above applies to it: <a href="#clinical-scope">{(clinical as any).medical_disclaimer}</a> Not published: {X.not_published.map((x: string) => lowerFirst(x.replace(/\.$/, ''))).join('; ')}. Release <a href={`/releases/#${X.release_id}`}><code>{X.release_id}</code></a>.</p><div class="scroll" tabindex="0" role="region" aria-label="Clinical groups, ASEEG, scrolls horizontally"><table data-aseeg-source="true"><thead><tr><th>Dataset</th><th>Source terms</th><th>What is published</th></tr></thead><tbody><tr data-aseeg-row="aseeg"><td><a href={RT.source} target="_blank" rel="noreferrer">{RT.name} ↗</a><small>{RT.version}</small><small>{RT.attribution}</small></td><td><a href={RT.licenseUrl} target="_blank" rel="noreferrer">{RT.license} ↗</a><small>As stated by {DS.licence_stated_by.join(' and the ')}. The data descriptor is {DS.descriptor.licence} ({DS.descriptor.citation}), so only short quotes appear on the site.</small></td><td><strong>Aggregate scores</strong><small>{RT.privacyReview}</small></td></tr></tbody></table></div><p id="aseeg-ethics"><strong>Ethics and consent, as the data descriptor states them.</strong> “{ES.quote}” “{ES.consent_quote}” “{ES.minors_quote}” Read from <a href={ES.source} target="_blank" rel="noreferrer">the data descriptor ↗</a>; the ethics review board it names is {ES.body}.</p><p id="aseeg-setting"><strong>Where the recordings come from.</strong> {quotes.map((q: string) => <>“{q}” </>)}Both are the descriptor’s words.</p><p id="aseeg-cbramod-terms"><strong>CBraMod in this section.</strong> {CB.name} is read frozen, as a feature extractor, by the section’s one probe ({CB.paper}); its code is {CB.code_licence} licensed and its weights {CB.weights_licence}, and no weights are distributed. The checkpoint is identified by its SHA-256 (<code>{CB.checkpoint_sha256}</code>).</p></section>

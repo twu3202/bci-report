@@ -35,7 +35,10 @@ abstract: >-
   small pilots outside every leaderboard (one cohort's injected orthosis errors,
   including a frozen EEGPT comparison; inner speech
   across people and languages; usable channels in a handwriting recording; and
-  a stored-clip emotion diagnostic). No raw recordings, no per-participant
+  a stored-clip emotion diagnostic). The core matrix also carries
+  training-free filter-bank CCA and Riemannian and xDAWN baselines under its
+  exact protocols, and an electrode-cap displacement simulated on SSVEP
+  recordings sits beside it. No raw recordings, no per-participant
   scores, no overall ranking.
 authors:
   - name: "BCI Report"
@@ -52,8 +55,8 @@ identifiers:
     value: "https://bci.report/releases/"
     description: "The release log, one line per release; every release's full record, with the SHA-256 of each file it ships, is at https://bci.report/releases/archive/"
 license: CC-BY-4.0
-version: "open-register-update-20261028"
-date-released: "2026-10-28"
+version: "open-register-update-20261106"
+date-released: "2026-11-06"
 keywords:
   - EEG
   - electroencephalography

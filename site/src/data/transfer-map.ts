@@ -36,6 +36,13 @@ import large from './large-source-update.json';
 import later from './later-sessions-update.json';
 import beyond from './beyond-scalp-update.json';
 import pilot from './pilot-studies-update.json';
+import dqu from './data-quality-update.json';
+import ies from './clinical-iesseeg-update.json';
+import nsf from './new-ssvep-frequencies-update.json';
+import nlm from './neurolm-eegmat-update.json';
+import nrv from './neurorvq-update.json';
+import cap from './electrode-shift-update.json';
+import asg from './clinical-aseeg-update.json';
 import { holds } from './releases';
 import { bingoReleased, handwritingReleased } from './pilot-switch';
 import { FM_JSON, fmAdaptation, fmAdaptationMeta, fmProtocols } from './foundation-models';
@@ -72,7 +79,9 @@ export interface MapRow {
 const DEP = 'deployment-topics.json', EVI = 'evidence-update.json', CLI = 'clinical-update.json',
       CTX = 'context-update.json', ADA = 'adaptation-update.json', EXT = 'extension-update.json',
       LSU = 'large-source-update.json', LTS = 'later-sessions-update.json', BSU = 'beyond-scalp-update.json',
-      PSU = 'pilot-studies-update.json';
+      PSU = 'pilot-studies-update.json', DQF = 'data-quality-update.json', IESF = 'clinical-iesseeg-update.json',
+      NSFF = 'new-ssvep-frequencies-update.json', NLMF = 'neurolm-eegmat-update.json', NRVF = 'neurorvq-update.json',
+      CAPF = 'electrode-shift-update.json', ASGF = 'clinical-aseeg-update.json';
 const count = (raw: number, src: string): Fig => ({ raw, fmt: 'count', src });
 
 /** The cohort sizes behind a deployment track (one regime, if given), largest first. */
@@ -136,6 +145,25 @@ if (bingoReleased && (!bingoX.task.includes('each source field is held out whole
     || !bingoX.directions.some((d: { kind: string }) => d.kind === 'cross-language')))
   throw new Error('transfer-map.ts: the BINGO entries hold a subject field out, count fields, and cross languages');
 
+// 2026-11-06 entries. Each guard names the entry it protects and reads the payload's own statement of the design.
+if (dqu.shin2022.method.evaluation !== 'leave-one-participant-out' || dqu.shin2022.method.folds !== dqu.shin2022.scope.participants)
+  throw new Error('transfer-map.ts: the Shin2022 entry holds each participant out once');
+if (!ies.cohort.split.includes('participant-disjoint') || ies.cohort.held_out_people * ies.cohort.folds !== ies.cohort.people)
+  throw new Error('transfer-map.ts: the IESSEEG entry holds each person out once in participant-disjoint folds');
+if (!nlm.cohort.split.startsWith('whole participants held out'))
+  throw new Error('transfer-map.ts: the NeuroLM EEGMAT entry holds whole participants out');
+if (!nrv.blocks.length || !nrv.blocks.every(b => b.split.startsWith('whole participants held out')))
+  throw new Error('transfer-map.ts: the NeuroRVQ entry holds whole participants out on every task');
+if (nsf.wearable.retraining !== false || nsf.wearable.source_dataset !== 'BETA')
+  throw new Error('transfer-map.ts: the Wearable-102 entry is BETA-trained models run without retraining');
+if (!(nsf.cohort.person_folds > 1 && nsf.cohort.held_out_frequencies > 0))
+  throw new Error('transfer-map.ts: the held-out-frequencies entry leaves out people and frequencies together');
+if (cap.placement.transfer_map.row !== 'sensor' || cap.placement.transfer_map.state !== 'measured' || cap.placement.transfer_map.comparison)
+  throw new Error('transfer-map.ts: the cap-shift entry is a measured sensor transfer, not a comparison');
+if (asg.split.folds !== 5)
+  throw new Error('transfer-map.ts: the ASEEG entry holds each person out once in five participant folds');
+const nrvPeople = nrv.blocks.map(b => b.cohort.people).sort((a, b) => b - a);
+
 // The core matrix's new-person protocols are the ones its payload labels so.
 if (!data.tracks.some(t => t.short === 'Transfer to a new person'))
   throw new Error('transfer-map.ts: the core matrix no longer labels any protocol "Transfer to a new person"');
@@ -169,12 +197,21 @@ export const mapRows: MapRow[] = [
         { key: 'person:clinical', label: { en: 'Parkinson’s disease vs. controls', zh: '帕金森病与对照' }, href: '/topics/clinical-groups/',
           n: [count(clinicalCohort, CLI)],
           note: { en: 'Every person held out once; one site.', zh: '每名被试各留出一次；单中心。' } },
+        { key: 'person:iesseeg', label: { en: 'Infantile spasms vs. controls · IESSEEG', zh: '婴儿癫痫性痉挛与对照 · IESSEEG' }, href: '/topics/clinical-groups/#iesseeg',
+          n: [count(ies.cohort.people, IESF)],
+          note: { en: 'The publisher’s participant-disjoint folds: each person held out once; one institution.', zh: '发布者给出的被试不重叠的折：每名被试各留出一次；单一机构。' } },
+        { key: 'person:aseeg', label: { en: 'Schizophrenia vs. controls · ASEEG', zh: '精神分裂症与对照 · ASEEG' }, href: '/topics/clinical-groups/#aseeg',
+          n: [count(asg.cohorts.eyes_closed.people, ASGF)],
+          note: { en: 'Each person held out once in stratified participant folds, averaged over split seeds; one clinic.', zh: '在分层的被试折中每名被试各留出一次，并对划分随机种子取平均；单一诊所。' } },
         { key: 'person:sleep-staging', label: { en: 'Sleep staging · Dreem, two cohorts', zh: '睡眠分期 · Dreem，两个队列' }, href: '/topics/sleep-staging/',
           n: dreemCohorts.map(n => count(n, LSU)),
           note: { en: 'Each night held out once and scored by a model fitted on other people’s nights of the same cohort; the two cohorts are separate experiments.', zh: '每一晚各留出一次，由同一队列中其他人的夜晚拟合的模型评分；两个队列是两项独立实验。' } },
         { key: 'person:bak-fnirs', label: { en: 'fNIRS, executed tapping · Bak et al.', zh: 'fNIRS，实际敲击动作 · Bak 等人' }, href: '/topics/beyond-scalp-eeg/#bak-fnirs',
           n: [count(bak.cohort.people, BSU)],
           note: { en: 'Human fNIRS: each person held out once and classified by a model fitted on everyone else.', zh: '人类 fNIRS：每名被试各留出一次，由用其余所有人拟合的模型分类。' } },
+        { key: 'person:shin2022', label: { en: 'Cursor control, dry electrodes · Shin2022', zh: '光标控制，干电极 · Shin2022' }, href: '/topics/data-quality/#shin2022',
+          n: [count(dqu.shin2022.scope.participants, DQF)],
+          note: { en: 'Each participant held out once and scored by a ridge fitted on the others.', zh: '每名被试各留出一次，由用其余被试拟合的岭回归评分。' } },
         { key: 'person:orthosis', label: { en: 'Orthosis device errors · EEG pilot', zh: '矫形器设备错误 · EEG 试点' }, href: '/topics/pilot-studies/#orthosis',
           n: [count(orthosis.cohort.people, PSU)],
           note: { en: 'Each person held out once, with a probe fitted on the other seven: classical features on two channel sets and frozen EEGPT, one cohort counted once.', zh: '每名被试各留出一次，分类头用其余七名被试拟合：两组通道上的经典特征与冻结的 EEGPT，同一个队列只计一次。' } },
@@ -183,6 +220,12 @@ export const mapRows: MapRow[] = [
         ...(handwritingReleased ? [{ key: 'person:handwriting', label: { en: 'Imagined handwriting, four coded labels · EEG pilot', zh: '想象书写，四个编码标签 · EEG 试点' }, href: '/topics/pilot-studies/#handwriting',
           n: [count(handX.cohort.people, PSU)],
           note: { en: 'Each person held out once, with a model fitted on the other four: a reused development cohort and a data-quality case study, just above chance.', zh: '每名被试各留出一次，模型用其余四名被试拟合：重复使用的开发队列，一项数据质量案例研究，结果仅略高于随机水平。' } }] : []),
+        { key: 'person:neurolm-eegmat', label: { en: 'Frozen NeuroLM, arithmetic and rest · EEGMAT', zh: '冻结的 NeuroLM，心算与静息 · EEGMAT' }, href: '/topics/pilot-studies/#neurolm-eegmat',
+          n: [count(nlm.cohort.people, NLMF)],
+          note: { en: 'Whole participants held out across folds; a separate pilot panel.', zh: '整名被试跨折留出；单独的试点一栏。' } },
+        { key: 'person:neurorvq', label: { en: 'Frozen NeuroRVQ on three tasks', zh: '冻结的 NeuroRVQ，三项任务' }, href: '/topics/pilot-studies/#neurorvq',
+          n: nrvPeople.map(n => count(n, NRVF)),
+          note: { en: 'Whole participants held out on each task; a separate pilot panel.', zh: '每项任务都整名被试留出；单独的试点一栏。' } },
       ],
       status: [],
       held: [
@@ -248,6 +291,9 @@ export const mapRows: MapRow[] = [
         { key: 'sensor:beta-montage', label: { en: 'BETA, eight vs. four electrodes', zh: 'BETA，八个与四个电极' }, href: '/topics/fewer-electrodes/#v9-montage',
           n: [count(betaPeople, FM_JSON)], comparison: true,
           note: { en: 'Two core protocols on the same people and folds, each trained and tested on its own.', zh: '同一批被试、同样的折上的两个核心协议，各自训练、各自测试。' } },
+        { key: 'sensor:cap-shift', label: { en: 'Cap shifted by one electrode spacing, BETA', zh: 'BETA，电极帽整体偏移一个电极间距' }, href: '/topics/fewer-electrodes/#cap-shift',
+          n: [count(cap.cohort.people, CAPF)],
+          note: { en: 'Simulated on the same recordings: decoders fitted at the original positions, tested with each electrode read one position over.', zh: '在同一批记录上模拟：在原位置拟合的解码器，用整体挪了一个位置的电极读数来测试。' } },
       ],
       status: [],
       held: [],
@@ -260,7 +306,7 @@ export const mapRows: MapRow[] = [
   {
     id: 'context',
     axis: { en: 'Context', zh: '场景' },
-    gloss: { en: 'Another display, movement, image rate or language', zh: '换显示设备、身体运动、图像速率或语言' },
+    gloss: { en: 'Another display, movement, image rate, language or stimulus frequency', zh: '换显示设备、身体运动、图像速率、语言或刺激频率' },
     cells: {
       measured: [
         { key: 'context:screen-to-vr', label: { en: 'Screen ⇄ VR, P300', zh: '屏幕 ⇄ VR，P300' }, href: '/topics/screen-to-vr/',
@@ -277,6 +323,9 @@ export const mapRows: MapRow[] = [
           note: { en: 'Trained on one recording at one rate, tested on a different recording: rate and recording change together.', zh: '在一种速率的一段记录上训练、在另一段记录上测试：速率与记录一起变化。' } },
         ...(bingoReleased ? [{ key: 'context:bingo-language', label: { en: 'Greek ⇄ English inner speech', zh: '希腊语 ⇄ 英语内部言语' }, href: '/topics/pilot-studies/#bingo', with: { en: 'person', zh: '被试' },
           note: { en: 'Trained in one language and tested in the other, on a subject field left out: the language and the person change together. A negative result near chance.', zh: '用一种语言训练、在另一种语言上测试，测试的是留出的被试字段：语言与被试一起变化。阴性结果，接近随机水平。' } }] : []),
+        { key: 'context:held-out-frequencies', label: { en: 'SSVEP frequencies left out of training · BETA', zh: '训练中留出的 SSVEP 频率 · BETA' }, href: '/topics/new-ssvep-frequencies/',
+          n: [count(nsf.cohort.people, NSFF)], with: { en: 'person', zh: '被试' },
+          note: { en: 'Tested on frequencies and people left out of training together.', zh: '在训练中同时留出的频率与被试上测试。' } },
       ],
       status: [],
       held: [],
@@ -288,13 +337,14 @@ export const mapRows: MapRow[] = [
     axis: { en: 'Dataset', zh: '数据集' },
     gloss: { en: 'Trained on one dataset, tested on another', zh: '在一个数据集上训练，在另一个上测试' },
     cells: {
-      measured: [],
+      measured: [
+        { key: 'dataset:beta-to-wearable', label: { en: 'BETA to Wearable-102, SSVEP', zh: '从 BETA 到 Wearable-102，SSVEP' }, href: '/topics/new-ssvep-frequencies/#wearable-transfer',
+          n: [count(nsf.wearable.people, NSFF)], with: { en: 'sensor', zh: '传感器' },
+          note: { en: 'Models trained on BETA, run unchanged on Wearable-102’s dry and wet headbands; the documentation cannot rule out that some people are in both.', zh: '在 BETA 上训练的模型原样用于 Wearable-102 的干、湿两种头带；数据文档无法排除有些人同时出现在两个数据集里。' } },
+      ],
       status: [],
       held: [],
-      absent: [
-        { key: 'dataset:cross-dataset', label: { en: 'Training on one dataset, testing on another', zh: '在一个数据集上训练、在另一个上测试' },
-          note: { en: 'Whether a dataset was in a model’s pretraining data is a different question.', zh: '某个数据集是否出现在预训练数据中，是另一个问题。' } },
-      ],
+      absent: [],
     },
   },
 ];
@@ -305,7 +355,7 @@ export const mapRows: MapRow[] = [
 {
   const openHolds = new Set(holds.filter(h => !h.closed).map(h => h.id));
   const keys = new Set<string>();
-  const digitFree = (s: string) => !/\d/.test(s.replace(/[A-Za-z]+\d+/g, ''));
+  const digitFree = (s: string) => !/\d/.test(s.replace(/[A-Za-z]+-?\d+/g, ''));
   for (const row of mapRows) for (const state of mapStates) for (const e of row.cells[state]) {
     if (keys.has(e.key) || !e.key.startsWith(`${row.id}:`)) throw new Error(`transfer-map.ts: bad or repeated key ${e.key}`);
     keys.add(e.key);

@@ -1,15 +1,15 @@
-// What do the files show once a public EEG dataset is checked end to end? (releases data-quality-update-20261020 and
-// dataset-checks-update-20261028; owner decisions D1, D2, D15, D16, D18, D21): /topics/data-quality/ and Kim
+// What do the files show once a public EEG dataset is checked end to end? (releases data-quality-update-20261020,
+// dataset-checks-update-20261028 and eldbeta-cohort-update-20261106; owner decisions D1, D2, D15, D16, D18, D21, D38, D53): /topics/data-quality/ and Kim
 // beta-range's dataset page in both languages, checked in a built site.
 //
 //   node scripts/checks/data-quality.mjs <build dir>        (or import { checkDataQuality } and pass the dir)
 //
 // What it holds, in both languages:
 //  1. the page: its question as the h1 and the <title>; its sections in the order the dataset-checks file sets
-//     (#shin2022, #kim2025-beta-range, #mind2026, the one-person lead, #eldbeta, #damm, #nebula, #zuco2), then the
+//     (#shin2022, #kim2025-beta-range, #mind2026, #eldbeta, the one-person lead, #damm, #nebula, #zuco2), then the
 //     register rows and #methods-and-limits; Shin2022's, Kim's and MIND's questions as their h2s; the short answer states
 //     Shin2022's three figures, which the page shows again below it; the description is one or two sentences;
-//  2. every figure is a leaf of data-quality-update.json or dataset-checks-update.json under that file's name, printed in
+//  2. every figure is a leaf of data-quality-update.json, dataset-checks-update.json or eldbeta-cohort-update.json under that file's name, printed in
 //     its format, and the page's figures, in order, are the named fields each sentence and table cell reads; English and
 //     Chinese print the same figures; the served files are the reviewed ones, byte for byte;
 //  3. Shin2022: the three arms in the export's order with mean, interval and pooled value; the duration control
@@ -26,9 +26,13 @@
 //     and never called confidence intervals; the schedule facts; the secondary panel in a table of its own with no
 //     interval; the coverage from the runs in the release to the two panels; the four licence statements side by side
 //     with ScienceDB's terms-of-use page stated as unread; no dataset page;
-//  6. the one-person sentence once, between MIND and eldBETA, and eldBETA's own repeat gone; eldBETA: counts only
-//     (blocks, targets, trials, non-finite values), no score and no percentage, no held figure anywhere; "header
-//     calibration", never "units verified"; the holds line; the SingLEM fact line; its hold linked;
+//  6. eldBETA, a worked case from eldbeta-cohort-update.json: its question as the h2, the lede with both decoders' mean
+//     participant accuracy, intervals, chance and the paired difference; both D53 counts (the 12-of-63 threshold and
+//     the higher, equal and lower sentence) with the threshold and ceiling caveats beside them; the intake, the file
+//     facts, six checks each passed, the other caveats once, the two kept holds, the SingLEM fact line, its attribution
+//     with the modifications; every figure of the section from the cohort file; the one-person hold closed with no hold
+//     line and no link to #hold-eldbeta-one-participant-score, and no held pilot figure; "header calibration", never
+//     "units verified"; then the one-person sentence once, for Damm and NeBULA, after #eldbeta and before #damm;
 //  7. Damm and NeBULA: whole counts only (no percentage, no score format, no comparison word), the design, file and
 //     timing facts, the arms run and their holds, each hold named and linked; NeBULA's participant counts exactly as the
 //     export states them, and its task line saying what MOABB's catalog lists (the register row prints no task label);
@@ -40,7 +44,7 @@
 //     page; the catalog line names Shin2022's register row, and the not-published list the register file, if and only if
 //     that row carries MOABB's counts; a frozen register without that finding fails;
 // 11. every table has a <thead>, a table inside <details> has four or more columns; no inline script, style attribute
-//     or handler; hreflang reciprocal; the cite block names exactly the two releases; both files are downloadable;
+//     or handler; hreflang reciprocal; the cite block names the three releases, the cohort release first; both files are downloadable;
 // 12. no private path or host label, no ICLR 2027, OpenReview or submission reference, no "55%", not the thread
 //     commenter's name (blocks_cca.REFUSED_TEXT, read from its source), no version label or update word, no ranking
 //     word, no ", not" hedge in the English beyond Kim's sealing sentence; no rejected Chinese rendering, no ASCII full
@@ -56,6 +60,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const FILE = 'data-quality-update.json';
 const DCF = 'dataset-checks-update.json';
+const ECF = 'eldbeta-cohort-update.json';
 const PATH = 'topics/data-quality/';
 const KIM_PATH = 'datasets/kim2025-beta-range/';
 const H1 = { en: 'What do the files show once a public EEG dataset is checked end to end?', zh: '把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？' };
@@ -65,8 +70,12 @@ const RETRO = { en: /Retrospective/, zh: /回溯/ };
 const SINGLEM = { en: '/methods/singlem/#pretraining-exposure', zh: '/zh/methods/singlem/#pretraining-exposure' };
 const CASE_ROWS = ['r-site-shin2022', 'r-site-kim2025-beta-range', 'r-site-mind2026', 'r-site-eldbeta', 'r-site-damm-finger-imagery', 'r-site-nebula', 'r-site-zuco2'];
 const REGISTER_NAMED = { en: /open register/, zh: /开放登记册/ };
-// The one-person sentence in Chinese (data-quality.ts dqZh), and eldBETA's repeat that the page no longer prints.
-const ONE_PERSON_ZH = '只有一个人时，任何分数都是这个人的分数，所以这三个案例只发布计数与文件事实，所有分数暂缓。';
+// The one-person sentence as the page words it (data-quality.ts dqReworded and dqZh): it covers Damm and NeBULA. eldBETA's own
+// repeat of it is never printed.
+const ONE_PERSON_EN = 'With one person every score is that person’s, so these two cases publish counts and file facts and hold every score.';
+const ONE_PERSON_ZH = '只有一个人时，任何分数都是这个人的分数，所以这两个案例只发布计数与文件事实，所有分数暂缓。';
+const ELD_H2 = { en: 'What do training-free CCA and filter-bank CCA give across all of eldBETA?', zh: '不需要训练的 CCA 与滤波器组 CCA 在全部 eldBETA 被试上能达到多少？' };
+const ELD_HOLD_ID = 'eldbeta-one-participant-score';
 const ELD_REPEAT = { en: 'every score is that person’s, so the accuracy is held', zh: '任何分数都是这个人的分数，所以准确率暂缓' };
 const PERSON_CORE = { en: 'every score is that person’s', zh: '任何分数都是这个人的分数' };
 // Kim's sealing sentence: process separation, not blinded labels.
@@ -93,6 +102,8 @@ const fmt = {
   pct2: r => (r * 100).toFixed(2) + '%',
   pct1raw: r => r.toFixed(1) + '%',
   pct2raw: r => r.toFixed(2) + '%',
+  ppr2: r => (r === 0 ? '' : r > 0 ? '+' : '−') + Math.abs(r).toFixed(2) + ' pp',
+  sgr2: r => (r === 0 ? '' : r > 0 ? '+' : '−') + Math.abs(r).toFixed(2),
   pp2: r => (r === 0 ? '' : r > 0 ? '+' : '−') + Math.abs(r * 100).toFixed(2) + ' pp',
   sgn2: r => (r === 0 ? '' : r > 0 ? '+' : '−') + Math.abs(r * 100).toFixed(2),
   count: r => r.toLocaleString('en-US'),
@@ -121,7 +132,9 @@ const curly = s => s.replace(/(\w)'(?=\w)/g, '$1’');
 const sorted = a => [...a].sort();
 // A page and its Markdown copy with every printed figure set aside (the data-fig elements, and their text in the copy).
 const unfig = (s, page) => [...page.matchAll(/data-fig="[^"]+"[^>]*>([^<]*)</g)].map(m => decode(m[1])).filter(Boolean)
-  .sort((a, b) => b.length - a.length).reduce((t, f) => t.split(f).join(' '), s.replace(/<span data-fig="[^"]+"[^>]*>[^<]*<\/span>/g, ' '));
+  .sort((a, b) => b.length - a.length)
+    // A printed figure is set aside as a token, not as the digits inside a word or a URL (the repository link carries "3202").
+    .reduce((t, f) => t.replace(new RegExp(`(?<![\\w./-])${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${/\w$/.test(f) ? '(?![\\w])' : ''}`, 'g'), ' '), s.replace(/<span data-fig="[^"]+"[^>]*>[^<]*<\/span>/g, ' '));
 
 // blocks_cca.REFUSED_TEXT, read from its source, so this file adds no literal of what it refuses.
 const refusedText = () => {
@@ -140,21 +153,27 @@ export function checkDataQuality(distDir) {
   const src = srcOf(FILE), dcSrc = srcOf(DCF);
   assert.equal(read(`data/${FILE}`), src, `${FILE}: the served copy is the reviewed one`);
   assert.equal(read(`data/${DCF}`), dcSrc, `${DCF}: the served copy is the reviewed one`);
+  const ecSrc = srcOf(ECF);
+  assert.equal(read(`data/${ECF}`), ecSrc, `${ECF}: the served copy is the reviewed one`);
   const D = JSON.parse(src), S = D.shin2022, E = D.eldbeta, Z = D.zuco2;
   const DC = JSON.parse(dcSrc), K = DC['kim2025-beta-range'], M = DC.mind2026, DM = DC.damm, NB = DC.nebula;
-  const RELEASES = [D.release_id, DC.release_id];
+  const EC = JSON.parse(ecSrc), ER = EC.result, ES = EC.secondary, EI = EC.intake, EM = EC.method, ECo = EC.cohort;
+  const RELEASES = [D.release_id, DC.release_id, EC.release_id];
+  assert.equal(EC.release_id, 'eldbeta-cohort-update-20261106', 'the eldBETA cohort release');
   assert.equal(D.release_id, 'data-quality-update-20261020', 'the earlier release');
   assert.equal(DC.release_id, 'dataset-checks-update-20261028', 'the dataset checks’ release');
   const leavesOf = j => { const s = new Set(); (function walk(v) { if (typeof v === 'number') s.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(j); return s; };
-  const leaves = { [FILE]: leavesOf(D), [DCF]: leavesOf(DC) };
+  const leaves = { [FILE]: leavesOf(D), [DCF]: leavesOf(DC), [ECF]: leavesOf(EC) };
   const arms = Object.fromEntries(S.arms.map(a => [a.arm, a]));
   const chain = Object.fromEntries(S.coverage_chain.map(c => [c.id, c]));
   // Chain counts that no other figure on the page shares: each may print once, in the chain table.
   const distinctive = [...new Set([...S.coverage_chain.map(c => c.count), chain.distinct_runs.closed_windows].filter(x => x >= 100 && x !== chain.recorded_runs.count && x !== E.counts.published_participants))];
   assert.ok(distinctive.length >= 6, 'the chain has its distinctive counts');
   // The page's sections, in order: the dataset-checks file's page order, the one-person lead before its first case.
-  const ORDER = DC.placement.page_order.flatMap(s => s === DC.placement.one_person_lead_before ? ['one-person', s] : [s]);
-  assert.deepEqual(DC.one_person.cases, ['eldbeta', 'damm', 'nebula'], 'the one-person cases');
+  const ORDER = DC.placement.page_order.flatMap(s => s === EC.placement.one_person_lead_before ? ['one-person', s] : [s]);
+  assert.deepEqual(DC.one_person.cases, ['eldbeta', 'damm', 'nebula'], 'the one-person cases in the released bytes');
+  assert.deepEqual(EC.placement.one_person_cases, ['damm', 'nebula'], 'the one-person cases now');
+  assert.deepEqual(ORDER, ['shin2022', 'kim2025-beta-range', 'mind2026', 'eldbeta', 'one-person', 'damm', 'nebula', 'zuco2'], 'the sections in order');
   const refused = refusedText();
 
   // The newest served register file, if any (open-register-<YYYYMMDD>.json), and whether Shin2022's row carries MOABB's
@@ -173,6 +192,7 @@ export function checkDataQuality(distDir) {
   // The page's figures, field by field and in order: what each sentence and cell reads.
   const A = (f, x, file = FILE) => `${file}|${f}|${x}`, N = x => A('count', x), P = x => A('pct2', x);
   const CN = x => A('count', x, DCF), CP = x => A('pct2', x, DCF);
+  const EN = x => A('count', x, ECF), EP = x => A('pct2raw', x, ECF), ED = x => A('ppr2', x, ECF), EB = x => A('sgr2', x, ECF);
   const withInterval = a => [P(a.participant_mean_balanced_accuracy), P(a.participant_bootstrap_percentile_95[0]), P(a.participant_bootstrap_percentile_95[1])];
   const chainFigs = c => [N(c.count),
     ...(c.by_target ? [N(c.by_target['1']), N(c.by_target['2'])] : c.windows_per_run_by_target ? [N(c.windows_per_run_by_target['1']), N(c.windows_per_run_by_target['2'])] : []),
@@ -196,8 +216,13 @@ export function checkDataQuality(distDir) {
     ['the MIND secondary lede', [CN(MS.record_ids), CN(MS.runs), CN(MS.trials)]],
     ...MS.pairs.map(p => [`the MIND secondary ${p.pair} row`, mindPair(p)]),
     ...M.coverage.map(s => [`the MIND ${s.id} step`, [CN(s.count), ...(s.record_ids !== undefined ? [CN(s.record_ids)] : []), ...(s.trials !== undefined ? [CN(s.trials)] : [])]]),
-    ['the eldBETA lede', [N(E.counts.blocks), N(E.counts.targets), N(E.counts.trials), N(E.counts.non_finite_values_outside_analysed_windows)]],
-    ['the eldBETA holds', [N(E.counts.published_participants)]],
+    ['the eldBETA lede', [EN(ECo.participants_published), EN(ECo.blocks), EN(ECo.trials), EP(ER.cca_pct), EP(ER.cca_interval_95_pct[0]), EP(ER.cca_interval_95_pct[1]),
+      EP(ER.fbcca_pct), EP(ER.fbcca_interval_95_pct[0]), EP(ER.fbcca_interval_95_pct[1]), EP(ER.chance_pct), ED(ER.fbcca_minus_cca_pp),
+      EB(ER.fbcca_minus_cca_interval_95_pp[0]), ED(ER.fbcca_minus_cca_interval_95_pp[1])]],
+    ['the eldBETA counts', [EN(ES.threshold.correct), EN(ES.threshold.of), EN(ES.threshold.one_sided_alpha_pct), EN(ES.people_at_or_above_threshold.cca),
+      EN(ES.people_at_or_above_threshold.of), EN(ES.people_at_or_above_threshold.fbcca), EN(ES.people_fbcca_vs_cca.higher), EN(ES.people_fbcca_vs_cca.equal), EN(ES.people_fbcca_vs_cca.lower)]],
+    ['the eldBETA files', [EN(EI.archives.verified), EN(EI.archives.expected), EN(EI.blocks_read), EN(EI.trials_64ch.passing), EN(EI.trials_64ch.checked), EN(EI.channels_recorded),
+      EN(EI.channels_analysed), EN(EI.non_finite.values), EN(EI.non_finite.runs), EN(EI.non_finite.blocks), EN(EI.channels_recorded)]],
     ['the Damm lede', [CN(DM.design.delivered_cues), CN(DM.design.trials_per_held_out_run), CN(DM.variant_directions_audited)]],
     ['the Damm holds', [CN(DM.design.published_participants)]],
     ['the NeBULA lede', [CN(ND.trials), ...ND.assistance_conditions.map(a => CN(ND.trials_by_condition[a])), CN(NB.eeg.channels), CN(NB.eeg.sampling_hz),
@@ -205,8 +230,11 @@ export function checkDataQuality(distDir) {
     ['the method', [N(S.method.folds), N(S.method.training_participants_each_fold), N(S.method.window_samples), N(S.scope.sampling_hz)]],
     ['the Kim method', [CN(K.method.channels), CN(K.method.window_samples), CN(K.method.sampling_hz), CN(K.method.band_hz[0]), CN(K.method.band_hz[1])]],
     ['the MIND method', [CN(MPR.channels), CN(MPR.sampling_hz), CN(MPR.band_hz[0]), CN(MPR.band_hz[1]), CN(MPR.resampled_hz), CN(MPR.window_samples), CN(MPR.csp_components)]],
+    ['the eldBETA method', [EN(EM.cca.harmonics), EN(EM.fbcca.sub_bands), EN(EM.fbcca.band_low_hz[0]), EN(EM.fbcca.band_low_hz.at(-1)), EN(EM.fbcca.band_high_hz), EN(EM.fbcca.harmonics),
+      EN(EI.channels_analysed), EN(EM.window_s), EN(EM.window_offset_samples), EN(EM.sampling_hz)]],
     ['the intervals', [N(S.scope.participants), N(S.interval.resamples)]],
     ['the Kim interval', [CN(K.cohort.participants), CN(K.interval.resamples)]],
+    ['the eldBETA interval', [EN(ECo.participants_scored), EN(EC.interval.resamples)]],
   ];
 
   let checks = 0;
@@ -230,18 +258,19 @@ export function checkDataQuality(distDir) {
     ok(vis(el(shin, /<h2\b/, where)) === SHIN_H2[lang], `${where}: Shin2022's question`);
     const answer = el(main, /<section class="short-answer"/, where);
     const answerFigs = [...answer.matchAll(/class="fig">([^<]+)</g)].map(m => m[1]);
-    ok(answerFigs.length === 3, `${where}: the short answer states the three arms`);
+    ok(answerFigs.length === 9, `${where}: the short answer states Shin2022's three arms, Kim's figure and chance, and eldBETA's cohort, both decoders and chance`);
     const rest = vis(main.replace(answer, ' '));
     for (const f of answerFigs) ok(rest.includes(f), `${where}: "${f}" of the short answer appears below it`);
     const desc = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
     ok(desc.length > 40 && desc.length <= 320, `${where}: a one- or two-sentence description (${desc.length})`);
     ok(desc.includes(fmt.pct2(KR.mean_participant_accuracy)) && desc.includes(fmt.pct2(KR.chance)), `${where}: the description gives Kim beta-range's figure and chance`);
-    for (const f of [FILE, DCF]) ok(main.includes(`href="/data/${f}"`), `${where}: ${f} is downloadable`);
+    ok(desc.includes(fmt.pct2raw(ER.cca_pct)) && desc.includes(fmt.pct2raw(ER.fbcca_pct)), `${where}: the description gives eldBETA's two decoders`);
+    for (const f of [FILE, DCF, ECF]) ok(main.includes(`href="/data/${f}"`), `${where}: ${f} is downloadable`);
 
     // 2. Every figure: a leaf of its export, in its format.
     let figs = 0;
     for (const [, file, f, raw, t] of main.matchAll(/data-fig="([^|"]+)\|(\w+)\|([^"]+)"[^>]*>([^<]*)</g)) {
-      ok(file === FILE || file === DCF, `${where}: a figure from ${file}`);
+      ok(file === FILE || file === DCF || file === ECF, `${where}: a figure from ${file}`);
       ok(leaves[file]?.has(Number(raw)), `${where}: ${raw} is not a value in ${file}`);
       ok(fmt[f] && t === fmt[f](Number(raw)), `${where}: ${raw} printed as "${t}" (${f})`);
       figs++;
@@ -378,23 +407,56 @@ export function checkDataQuality(distDir) {
     ok(!/href="[^"]*\/datasets\/mind/.test(main), `${where}: MIND has no dataset page`);
     ok(count(el(mind, /<ul class="rd-rules" data-dq-list="mind-caveats"/, where), '<li') === M.caveats.length - 2, `${where}: MIND's caveats, the terms and ethics ones in its source block`);
 
-    // 6. The one-person sentence once, before eldBETA; eldBETA: counts only.
-    const sentence = lang === 'en' ? DC.one_person.sentence : ONE_PERSON_ZH;
+    // 6a. The one-person sentence once, for Damm and NeBULA, after eldBETA and before Damm.
+    const sentence = lang === 'en' ? ONE_PERSON_EN : ONE_PERSON_ZH;
     ok(count(vis(main), sentence) === 1 && vis(lead).includes(sentence), `${where}: the one-person sentence once, in its lead`);
     ok(count(vis(main), PERSON_CORE[lang]) === 1 && !vis(main).includes(ELD_REPEAT[lang]), `${where}: eldBETA's own repeat of the one-person sentence is gone`);
-    ok(main.indexOf(lead) > main.indexOf(mind) && main.indexOf(lead) < main.indexOf(eld), `${where}: the lead between MIND and eldBETA`);
-    for (const x of [E.counts.blocks, E.counts.targets, E.counts.trials, E.counts.non_finite_values_outside_analysed_windows, E.counts.published_participants])
-      ok(eld.includes(attr('count', x)), `${where}: eldBETA prints ${x}`);
-    ok(!/\|pct\w*\|/.test(eld), `${where}: no percentage in the eldBETA section`);
-    for (const held of ['26/63', '7/63', '41.27', '41.3%', '0.4127', '11.11', '11.1%']) ok(!vis(main).includes(held), `${where}: no held eldBETA figure (${held})`);
+    ok(main.indexOf(lead) > main.indexOf(eld) && main.indexOf(lead) < main.indexOf(damm), `${where}: the lead between eldBETA and Damm`);
+
+    // 6b. eldBETA, a worked case from eldbeta-cohort-update.json: the cohort result, the file checks, the caveats, the kept holds.
+    const eldText = vis(eld);
+    ok(vis(el(eld, /<h2\b/, where)) === ELD_H2[lang], `${where}: eldBETA's question`);
+    ok(eld.indexOf('data-dq-note="eldbeta-lede"') > eld.indexOf('<h2'), `${where}: eldBETA's lede under its question`);
+    ok([...eld.matchAll(/data-fig="([^|"]+)\|/g)].every(m => m[1] === ECF) && figAttrs(eld).length > 0, `${where}: every figure of eldBETA's section is a leaf of ${ECF}`);
+    const eldLede = el(eld, /<p data-dq-note="eldbeta-lede"/, where);
+    for (const f of byField.find(([w]) => w === 'the eldBETA lede')[1]) ok(eldLede.includes(`data-fig="${f}"`), `${where}: the eldBETA lede prints ${f}`);
+    ok(figAttrs(eldLede).length === 13, `${where}: the eldBETA lede prints thirteen figures`);
+    if (lang === 'en') ok(text(eldLede).startsWith(EC.task) && text(eldLede).includes('with none excluded and none dropped') && text(eldLede).includes('filter-bank CCA minus CCA was'), `${where}: the eldBETA task, both decoders and the paired difference`);
+    // Both D53 counts, the threshold sentence and the higher, equal and lower sentence, with the caveats beside them.
+    const eldCounts = el(eld, /<p class="roadmap-p" data-dq-note="eldbeta-counts"/, where), eldCaveatNote = el(eld, /<p class="protocol-note" data-dq-note="eldbeta-count-caveats"/, where);
+    ok(figAttrs(eldCounts).length === 9, `${where}: the eldBETA counts print the threshold, both people counts and the higher, equal and lower counts`);
+    ok(eld.indexOf(eldCaveatNote) > eld.indexOf(eldCounts) && eld.indexOf(eldCaveatNote) - eld.indexOf(eldCounts) < eldCounts.length + 40, `${where}: the threshold and ceiling caveats directly beside the counts`);
+    ok(/data-caveat="threshold"/.test(eldCaveatNote) && /data-caveat="ceiling"/.test(eldCaveatNote), `${where}: the threshold caveat and the ceiling caveat`);
+    if (lang === 'en') {
+      ok(vis(eldCounts).includes('is the one-sided') && vis(eldCounts).includes('Filter-bank CCA is higher than CCA for') && vis(eldCounts).includes('equal for') && vis(eldCounts).includes('and lower for'), `${where}: both D53 sentences`);
+      ok(vis(el(eld, /<p class="roadmap-p" data-dq-note="eldbeta-intake"/, where)) === curly(EC.intake.text), `${where}: the eldBETA intake`);
+      for (const c of EC.caveats) ok(count(vis(main), curly(c.text)) === 1, `${where}: the eldBETA caveat ${c.id} once`);
+      for (const h of EC.how_checked) ok(eldText.includes(curly(h.text)), `${where}: the eldBETA check ${h.id}`);
+      for (const h of EC.holds_kept) ok(eldText.includes(curly(h)), `${where}: the kept hold "${h.slice(0, 40)}"`);
+      ok(text(el(eld, /<p class="roadmap-p" data-dq-note="eldbeta-files"/, where)).includes('The file checks cover every participant') && /consistent with padding of that last record/.test(eldText), `${where}: the eldBETA file facts`);
+    }
+    ok(count(el(eld, /<ol class="rd-rules" data-dq-list="eldbeta-how-checked"/, where), '<li data-state="pass"') === EC.how_checked.length, `${where}: eldBETA's six checks, each passed`);
+    ok(count(el(eld, /<ul class="rd-rules" data-dq-list="eldbeta-caveats"/, where), '<li') === EC.caveats.length - 2, `${where}: eldBETA's other caveats, the threshold and ceiling ones beside the counts`);
+    ok(count(el(eld, /<ul class="rd-rules" data-dq-list="eldbeta-holds"/, where), '<li') === EC.holds_kept.length, `${where}: eldBETA's two kept holds`);
+    if (lang === 'en') ok(/header calibration applied/.test(eldText) && /MATLAB epochs were not used/.test(eldText), `${where}: the kept holds line`);
+    else ok(/文件头中的定标/.test(eldText) && /MATLAB 分段/.test(eldText), `${where}: the kept holds line`);
+    ok(!/neither located nor explained|既没有定位|other published participants|其余已发布的被试/.test(eldText), `${where}: eldBETA's older holds are gone`);
+    // The one-person hold on eldBETA is closed: no hold line and no link to it, anywhere on the page.
+    ok(!main.includes(`#hold-${ELD_HOLD_ID}`) && !eld.includes('data-dq-hold') && !/closed by this result|由这项结果解除/.test(eldText), `${where}: no hold line and no link to the closed eldBETA hold`);
+    // Held pilot figures stay out; the cohort's chance (11.11%) is published.
+    for (const held of ['26/63', '7/63', '41.27', '41.3%', '0.4127']) ok(!vis(main).includes(held), `${where}: no held eldBETA figure (${held})`);
     ok(!/units? (?:were |are |is )?verified|verified units|单位已核实|单位经过核实/i.test(vis(main)), `${where}: units are never called verified`);
-    if (lang === 'en') ok(/header calibration applied/.test(vis(eld)) && /MATLAB epochs were not used/.test(vis(eld)), `${where}: the holds line`);
-    else ok(/文件头中的定标/.test(vis(eld)) && /MATLAB 分段/.test(vis(eld)), `${where}: the holds line`);
+    ok(!/\bE1\b|FBCCA-M3|Wearable-102/.test(eldText), `${where}: no eldBETA figure is set beside another recipe's filter-bank CCA`);
     const fact = el(eld, /<p class="roadmap-p" data-dq-note="singlem"/, where);
     ok(fact.includes(`href="${SINGLEM[lang]}"`) && /SingLEM/.test(vis(fact)), `${where}: the SingLEM fact line links the exposure rows`);
     ok(fact.includes(`href="${singlemCell.urls[0]}"`) && (lang === 'en' ? /Table I\b/ : /表 I/).test(vis(fact)), `${where}: the SingLEM fact line links the paper's list, Table I`);
-    ok(eld.includes(`href="/${pfx}releases/#hold-eldbeta-one-participant-score"`), `${where}: the eldBETA hold linked`);
-    ok(decode(vis(el(eld, /<p lang="en" data-dq-attribution="eldbeta"/, where))) === E.rights.attribution && E.rights.attribution.endsWith(ENDORSEMENT), `${where}: eldBETA's attribution`);
+    ok(eld.includes(`href="/${pfx}methods/cca/"`) && eld.includes(`href="/${pfx}methods/fbcca/"`), `${where}: the CCA and filter-bank CCA method pages linked`);
+    const eldCredit = el(eld, /<div class="citation-list" data-dq-credit="eldbeta"/, where);
+    ok(decode(vis(el(eldCredit, /<p lang="en" data-dq-attribution="eldbeta"/, where))) === EC.rights.attribution && EC.rights.attribution.endsWith(ENDORSEMENT)
+      && EC.rights.attribution.includes('Modifications: decoding of the original recording format with the header calibration'), `${where}: eldBETA's attribution, with its modifications`);
+    ok(eldCredit.includes(`href="${EC.rights.source}"`) && eldCredit.includes(`href="${EC.rights.licenseUrl}"`) && eldCredit.includes(`href="${EC.consent_and_ethics.read_from}"`), `${where}: eldBETA's record, licence and descriptor linked`);
+    ok(decode(vis(el(eldCredit, /<article data-dq-consent="eldbeta"/, where))).includes(EC.consent_and_ethics.ethics_approval.approval_number), `${where}: eldBETA's ethics approval number`);
+    ok(count(el(eld, /<ul class="rd-rules" data-dq-list="eldbeta-holds"/, where), '<li') === 2 && !eldCredit.includes('data-fig'), `${where}: no figure in eldBETA's source block`);
 
     // 7. Damm and NeBULA: whole counts, no score, no comparison.
     for (const [name, s, x] of [['Damm', damm, DM], ['NeBULA', neb, NB]]) {
@@ -454,7 +516,8 @@ export function checkDataQuality(distDir) {
         const row = register.entries.find(e => e.id === id);
         ok(row && row.ladder === 'dataset', `${served.at(-1)}: ${id} is a dataset row`);
         ok(new RegExp(`\\sid="${id}"`).test(regPage), `/${regPagePath}: the anchor #${id} exists`);
-        ok(main.includes(`id="${row.links.case.split('#')[1]}"`), `${where}: ${id}'s case link lands on a section here`);
+        // A provisional register's site rows are placeholders without a case link; the frozen file's rows carry it.
+        if (register.status !== 'provisional') ok(main.includes(`id="${row.links.case.split('#')[1]}"`), `${where}: ${id}'s case link lands on a section here`);
       }
       ok(regLinks.every(h => /^\/(?:zh\/)?datasets\/register\/(?:#r-[a-z0-9-]+)?$/.test(h)), `${where}: register links by opaque id only`);
     } else ok(regLinks.length === 0, `${where}: no register link while ${register ? 'the register page is not built' : 'no register file is served'}`);
@@ -478,7 +541,7 @@ export function checkDataQuality(distDir) {
     ok(!/\sstyle="|<style[\s>]|\son[a-z]+=/i.test(html), `${where}: no inline style or handler`);
     ok(html.includes(`hreflang="zh-Hans" href="https://bci.report/zh/${PATH}"`) && html.includes(`hreflang="en" href="https://bci.report/${PATH}"`), `${where}: reciprocal hreflang`);
     const named = el(main, /<section class="cite-page"/, where).match(/data-releases="([^"]+)"/)[1].split(' ');
-    ok(JSON.stringify(sorted(named)) === JSON.stringify(sorted(RELEASES)) && named[0] === DC.release_id, `${where}: the cite block names the two releases, the newest first (${named.join(' ')})`);
+    ok(JSON.stringify(sorted(named)) === JSON.stringify(sorted(RELEASES)) && named[0] === EC.release_id, `${where}: the cite block names the three releases, the newest first (${named.join(' ')})`);
 
     // 12. Words.
     const md = `${pfx}${PATH}index.md`;
@@ -569,5 +632,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const dir = process.argv[2];
   if (!dir) { console.error('usage: node scripts/checks/data-quality.mjs <build dir>'); process.exit(2); }
   const { checks, figures, kimFigs, kimBuilt, register } = checkDataQuality(dir);
-  console.log(`PASS: data quality — /topics/data-quality/ in both languages, ${checks} checks: ${figures} figures per page, every one a leaf of ${FILE} or ${DCF} in its format, held to its field and the same in English and Chinese; the seven sections in the dataset-checks file's order; Shin2022's three arms with the duration control set apart as retrospective, the caveat once beside them, the coverage chain once in its table, the catalog line, the checks, holds, consent and ethics; Kim beta-range's CCA baseline with its intake, five checks (sealing as process separation), eight caveats once, its hold and rights; MIND on record IDs with both controls, four contrasts with record-ID resampling ranges named as such, the schedule facts, the secondary panel apart with no interval, its coverage and four licence statements side by side; the one-person sentence once, before eldBETA, Damm and NeBULA, which carry whole counts, file facts and linked holds and no score; NeBULA's participant counts as stated, its Zenodo id never linked; ZuCo 2.0 with no figure; no hold reason printed; ${!register ? 'no register link (no register file served)' : register.page ? `each case linked to its row in ${register.file}` : `no register link (${register.file} served, the register page not built)`}; ${register?.finding ? 'MOABB’s counts named as findings on Shin2022’s register row, which carries them' : 'MOABB’s counts not said to be on Shin2022’s register row, which does not carry them'}; ${kimBuilt ? `/datasets/kim2025-beta-range/ with its names, cohort, pointer, ethics and consent and register row, no method link (${kimFigs} figures in both languages)` : 'Kim beta-range’s page not built'}; <thead> everywhere, CSP, hreflang, the cite block naming both releases, the Markdown copy, and no private path, commenter, submission reference, version label, update or ranking word.`);
+  console.log(`PASS: data quality — /topics/data-quality/ in both languages, ${checks} checks: ${figures} figures per page, every one a leaf of ${FILE}, ${DCF} or ${ECF} in its format, held to its field and the same in English and Chinese; the seven sections in the dataset-checks file's order; Shin2022's three arms with the duration control set apart as retrospective, the caveat once beside them, the coverage chain once in its table, the catalog line, the checks, holds, consent and ethics; Kim beta-range's CCA baseline with its intake, five checks (sealing as process separation), eight caveats once, its hold and rights; MIND on record IDs with both controls, four contrasts with record-ID resampling ranges named as such, the schedule facts, the secondary panel apart with no interval, its coverage and four licence statements side by side; eldBETA's cohort result with both D53 counts, the file checks, the caveats and the kept holds, its one-person hold closed with no line and no link; the one-person sentence once, before Damm and NeBULA, which carry whole counts, file facts and linked holds and no score; NeBULA's participant counts as stated, its Zenodo id never linked; ZuCo 2.0 with no figure; no hold reason printed; ${!register ? 'no register link (no register file served)' : register.page ? `each case linked to its row in ${register.file}` : `no register link (${register.file} served, the register page not built)`}; ${register?.finding ? 'MOABB’s counts named as findings on Shin2022’s register row, which carries them' : 'MOABB’s counts not said to be on Shin2022’s register row, which does not carry them'}; ${kimBuilt ? `/datasets/kim2025-beta-range/ with its names, cohort, pointer, ethics and consent and register row, no method link (${kimFigs} figures in both languages)` : 'Kim beta-range’s page not built'}; <thead> everywhere, CSP, hreflang, the cite block naming the three releases, the Markdown copy, and no private path, commenter, submission reference, version label, update or ranking word.`);
 }

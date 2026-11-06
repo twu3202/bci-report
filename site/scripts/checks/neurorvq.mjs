@@ -296,10 +296,21 @@ export function checkNeurorvq(distDir) {
   assert.deepEqual(typedAll(sections.zh), typedAll(sections.en), 'pilot-studies #neurorvq: the Chinese panel types the same numbers as the English outside its figures');
 
   // (1, 4) No figure of the file anywhere else in the site; the coincident one-decimal figures cite their own files.
+  const cohortPeople = X.blocks.map(b => b.cohort.people).sort((a, b) => b - a);
   let scanned = 0;
   for (const f of htmlFiles(DIST)) {
     const rel = relative(DIST, f), h = readFileSync(f, 'utf8');
     if (!h.includes(`data-fig="${FILE}|`)) continue;
+    // The transfer map on the home page and the Questions hub (topics §5.5) prints the three cohort sizes, as
+    // count figures, in its person:neurorvq entry; nothing else of the file appears outside the pilot studies page.
+    if (/^(?:zh\/)?(?:topics\/)?index\.html$/.test(rel)) {
+      const li = h.match(/<li\b[^>]*data-map="person:neurorvq"[^>]*>[\s\S]*?<\/li>/);
+      assert.ok(li, `${rel}: the NeuroRVQ figures sit in the transfer map's person:neurorvq entry`);
+      const counts = [...li[0].matchAll(new RegExp(`data-fig="${FILE.replace(/\./g, '\\.')}\\|count\\|(\\d+)"`, 'g'))].map(m => +m[1]);
+      assert.deepEqual(counts, cohortPeople, `${rel}: the transfer map prints the three cohort sizes, largest first`);
+      assert.ok(!h.replace(li[0], '').includes(`data-fig="${FILE}|`), `${rel}: a NeuroRVQ figure outside the transfer map entry`);
+      continue;
+    }
     assert.ok(/^(?:zh\/)?topics\/pilot-studies\/index\.html$/.test(rel), `${rel}: a NeuroRVQ figure outside the pilot studies page`);
     scanned++;
   }
@@ -341,5 +352,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const dir = process.argv[2];
   if (!dir) { console.error('usage: node scripts/checks/neurorvq.mjs <build dir>'); process.exit(2); }
   const { pinned, figures } = checkNeurorvq(dir);
-  console.log(`PASS: NeuroRVQ on three tasks — the separate panel #neurorvq on /topics/pilot-studies/ in both languages: ${figures} figures, every one a leaf of ${FILE} at two decimals and none elsewhere in the site, ${pinned} pinned to their cells by field; the same figures and typed numbers in English and Chinese; the three blocks with their arms, paired differences, readings, own limitations and audits; every limitation printed once, the leaderboard statement once and EEGMAT's shared facts once (the NeuroLM panel's: recording order, development cohort, credit and consent), pointed to from the EEGMAT block and credit; the model's identity and CC BY-NC 4.0 terms; the pilot count, short answer, description, dek and card carrying nothing of the panel; the cite block naming each panel's release; the Markdown copy in order; the pointers on /protocols/mi-rest/, /protocols/p300-target/ and /protocols/arithmetic-rest/ alone, in words.`);
+  console.log(`PASS: NeuroRVQ on three tasks — the separate panel #neurorvq on /topics/pilot-studies/ in both languages: ${figures} figures, every one a leaf of ${FILE} at two decimals, elsewhere only the three cohort sizes in the transfer map entry, ${pinned} pinned to their cells by field; the same figures and typed numbers in English and Chinese; the three blocks with their arms, paired differences, readings, own limitations and audits; every limitation printed once, the leaderboard statement once and EEGMAT's shared facts once (the NeuroLM panel's: recording order, development cohort, credit and consent), pointed to from the EEGMAT block and credit; the model's identity and CC BY-NC 4.0 terms; the pilot count, short answer, description, dek and card carrying nothing of the panel; the cite block naming each panel's release; the Markdown copy in order; the pointers on /protocols/mi-rest/, /protocols/p300-target/ and /protocols/arithmetic-rest/ alone, in words.`);
 }

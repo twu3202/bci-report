@@ -1,0 +1,69 @@
+---
+/**
+ * `#signal-jepa-eegsimpleconv` on motor imagery & rest and arithmetic & rest (areas/beside.md 6.2; plan M5): Signal-JEPA as
+ * a frozen encoder with a ridge head and EEGSimpleConv trained from scratch, beside the core matrix, the last section
+ * before #methods-and-limits. Rows carry data-sjesc-row, never data-row. Signal-JEPA's difference is paired against this
+ * page's one-seed EEGNet cell and carries the D57 label beside it; EEGSimpleConv's is the mean of three seeds against
+ * EEGNet's three-seed mean, with no interval and no label. Renders only while the export is served. The training modes are
+ * the export's English, marked lang="en" in both languages.
+ */
+import Fig from './Fig.astro';
+import { protocolCopy } from '../data/entity-copy';
+import { hrefFor, type Locale } from '../data/i18n';
+import { SJESC_ANCHOR, SJESC_JSON, sjescCells, sjescLabel, sjescModels, sjescNotes, sjescRelease, sjescReleased, sjescRule, sjescTerms,
+  sjescText } from '../data/signal-jepa-eegsimpleconv';
+
+interface Props { protocol: string; locale: Locale }
+const { protocol, locale } = Astro.props as Props;
+const cell = sjescReleased ? sjescCells[protocol] : undefined;
+const c = protocolCopy[locale];
+const zh = locale === 'zh';
+const SJ_MODE_ZH: Record<string, string> = { 'Frozen encoder + ridge head': '冻结编码器 + 岭回归分类头', 'Trained from scratch, 20 epochs': '从头训练 · 20 个轮次' };
+const sjMode = (m: string) => { if (!zh) return m; const z = SJ_MODE_ZH[m]; if (!z) throw new Error(`SjescSection: the training mode “${m}” has no Chinese`); return z; };
+const flagText = (f: string | null) => f === 'at-or-below' ? c.atOrBelow : f === 'interval-reaches' ? c.intervalReaches : null;
+let terms: ReturnType<typeof c.sjTerms> | undefined;
+let notes: { id: string; parts: string[] }[] = [];
+if (cell) {
+  // The page copy names the inputs as the export does, and the D57 label is the core pages' own.
+  if (protocolCopy.en.sjInputSj !== sjescModels!.sj.input_short || protocolCopy.en.sjInputEsc !== sjescModels!.esc.input_short)
+    throw new Error('SjescSection: the inputs are the export\'s');
+  if (c.oneSeedEegnetLabel !== sjescText(sjescLabel, locale)) throw new Error(`SjescSection: the comparator label is the core pages' (${locale})`);
+  terms = c.sjTerms(sjescTerms!.revision, sjescTerms!.braindecode);
+  notes = sjescNotes.map(n => ({ id: n.id, parts: n.slot ? sjescText(n.text, locale).split(`{${n.slot}}`) : [sjescText(n.text, locale)] }));
+}
+---
+{cell && sjescRelease && terms && <section class="topic-section fm-section sjesc-section" id={SJESC_ANCHOR} aria-labelledby="sjesc-heading" data-release={sjescRelease.id}>
+  <div class="topic-heading"><div><p class="eyebrow">{c.sjEyebrow}</p><h2 id="sjesc-heading">{c.sjH2}</h2></div><p>{c.sjLede}</p></div>
+  <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.sjRegion}>
+    <table class="fm-results sjesc-results">
+      <thead><tr>{c.sjCols.map(h => <th scope="col">{h}</th>)}</tr></thead>
+      <tbody>
+        <tr data-sjesc-row="signal-jepa">
+          <th scope="row"><span lang="en">Signal-JEPA</span><small>{c.sjKindSj} · <Fig f={cell.sj.params}/>{c.sjParams}</small></th>
+          <td>{sjMode(cell.sj.mode)}</td>
+          <td>{c.sjInputSj}</td>
+          <td><Fig f={cell.sj.primary} cls="metric"/><span class="interval"><Fig f={cell.sj.interval[0]}/>–<Fig f={cell.sj.interval[1]}/></span>{flagText(cell.sj.chanceFlag) && <span class="flag">{flagText(cell.sj.chanceFlag)}</span>}</td>
+          <td><Fig f={cell.sj.macroF1} cls="metric"/></td>
+          <td><Fig f={cell.sj.diff} cls="metric"/><span class="interval">{c.lpDiff.open.trim()}<Fig f={cell.sj.lo}/>{c.lpDiff.to}<Fig f={cell.sj.hi}/>{zh ? '）' : ')'}</span><small>{c.sjVsPage}{zh ? '：' : ': '}<Fig f={cell.sj.eegnetCell}/></small><small class="comparator-label" data-comparator-label="true">{c.oneSeedEegnetLabel}</small></td>
+        </tr>
+        <tr data-sjesc-row="eegsimpleconv">
+          <th scope="row"><span lang="en">EEGSimpleConv</span><small>{c.sjKindEsc} · <Fig f={cell.esc.params}/>{c.sjParams}</small></th>
+          <td>{sjMode(cell.esc.mode)}</td>
+          <td>{c.sjInputEsc}</td>
+          <td><Fig f={cell.esc.primary} cls="metric"/><small>{c.sjSeedMean}</small>{flagText(cell.esc.chanceFlag) && <span class="flag">{flagText(cell.esc.chanceFlag)}</span>}</td>
+          <td><Fig f={cell.esc.macroF1} cls="metric"/></td>
+          <td><Fig f={cell.esc.diff} cls="metric"/><small>{c.sjVsSeedMean}</small></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="protocol-note sjesc-rule">{sjescText(sjescRule, locale)}</p>
+  <h3 class="roadmap-h3">{c.sjNotesH3}</h3>
+  {notes.map(n => <p class="protocol-note sjesc-note" data-sjesc-note={n.id}>{n.parts.length === 2 ? <>{n.parts[0]}<Fig f={cell.sj.eegnetMean}/>{n.parts[1]}</> : n.parts[0]}</p>)}
+  <h3 class="roadmap-h3">{c.sjTermsH3}</h3>
+  <ul class="entity-links protocol-prose sjesc-terms">
+    <li data-sjesc-terms="signal-jepa">{terms.sj[0]}<a href={sjescTerms!.sjPaper} target="_blank" rel="noreferrer">{terms.sj[1]}</a>{terms.sj[2]}<a href={sjescTerms!.sjCard} target="_blank" rel="noreferrer">{terms.sj[3]}</a></li>
+    <li data-sjesc-terms="eegsimpleconv">{terms.esc[0]}<a href={sjescTerms!.escPaper} target="_blank" rel="noreferrer">{terms.esc[1]}</a></li>
+  </ul>
+  <div class="topic-actions"><a class="button" href={`/data/${SJESC_JSON}`} download>{c.sjDownload}</a><a class="button fm-release" href={hrefFor(`/releases/#${sjescRelease.id}`, locale)}>{c.fmRelease}{' '}<code>{sjescRelease.id}</code></a></div>
+</section>}

@@ -1,0 +1,98 @@
+{
+ "status": "pass",
+ "release_id": "foundation-checkpoints-update-20261106",
+ "export_sha256": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04",
+ "manifest_sha256": "b0fbab1d24e1c7effa198e921b3238932980ee4d296a9ad9f2379e1bbccdac36",
+ "auditor": "pipeline/publication/audit_foundation_checkpoints_export.py",
+ "independence": "A separate program from the export, importing nothing from it or from the rounding helper. It reads the served bytes, the release manifest and the pinned records from their read-only copies with its own readers of the two aggregates, recomputes every value, average and printed string with its own Fraction arithmetic and its own emulation of the site's number formatting, and checks the rounding helper only by its SHA-256.",
+ "reve_small": {
+  "included": true,
+  "receipt_sha256": "1f1c6bdd6d21b6d94bfb6bee6fd2f441810e422b223c546d890358449bd59cc6"
+ },
+ "quark_giant": {
+  "cells": 8,
+  "per_protocol": 7,
+  "step": "C4-avg",
+  "c4pp_lists": {
+   "lower": [
+    "arithmetic-rest",
+    "sleep-scalp"
+   ],
+   "higher": [
+    "beta-8ch"
+   ],
+   "include_zero": 4,
+   "largest_two": [
+    "sleep-scalp",
+    "arithmetic-rest"
+   ]
+  }
+ },
+ "figures_compared": 657,
+ "strings_recomputed": 606,
+ "ties": [
+  {
+   "path": "cells.30.percent.balanced_accuracy",
+   "value": 52.75,
+   "fmt": "pct1raw",
+   "prints": "52.8%"
+  },
+  {
+   "path": "cells.30.percent.interval_95.0",
+   "value": 51.25,
+   "fmt": "pct1raw",
+   "prints": "51.3%"
+  },
+  {
+   "path": "cells.40.percent.interval_95.0",
+   "value": 58.25,
+   "fmt": "pct1raw",
+   "prints": "58.3%"
+  },
+  {
+   "path": "quark_giant.cells.0.percent.interval_95.0",
+   "value": 57.25,
+   "fmt": "pct1raw",
+   "prints": "57.3%"
+  },
+  {
+   "path": "quark_giant.cells.6.percent.balanced_accuracy",
+   "value": 51.75,
+   "fmt": "pct1raw",
+   "prints": "51.8%"
+  }
+ ],
+ "withheld_values_checked_absent": 392,
+ "released_files_unchanged": {
+  "site/src/data/foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+  "site/public/data/foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+  "site/src/data/mvp.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+  "site/src/data/eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+  "site/public/data/eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26",
+  "site/src/data/deployment-topics.json": "708e6daad94bad3e32a4602af276e40d559e262741e92196a3590a74c6d9232f",
+  "site/public/data/deployment-topics.json": "708e6daad94bad3e32a4602af276e40d559e262741e92196a3590a74c6d9232f",
+  "site/public/data/foundation-models-mi-rest.csv": "29f29270ca80637936b3a54fe7f1d8b000516329b9584b90265f4c0d5a481775",
+  "site/public/data/foundation-models-idle.csv": "9c32e21661d602c8c7cb90ee08617c1ce34dc69afe60e03731c3566236d37464",
+  "site/public/data/foundation-models-beta-8ch.csv": "8ed510e75ec78e6db8f81c5b3d3c9c53bc92188ac59d27936f69b6fca01d88f9",
+  "site/public/data/foundation-models-beta-4ch.csv": "56e716518fe5383bcabe50977a588082d8ef780486569740cb80f62392bbf9be",
+  "site/public/data/foundation-models-arithmetic-rest.csv": "61cd05ee7bf418e759663632942e57da8a0b4ded6b2156aa3885fe0c2005db7c",
+  "site/public/data/foundation-models-p300-target.csv": "45e9bb5e87ed07e94d783078416171a1da05b6686a5653517f004f570f6d96c4",
+  "site/public/data/foundation-models-semantic-target.csv": "011e724ab480305b98cc8d910e0d83df7f65d94123bb8620ab0a88529c76b115",
+  "site/public/data/foundation-models-sleep-scalp.csv": "9128234574c9c49152db7b8a1c052b65ad42f5cb56afab57dc97f4e9ab2b5e7d"
+ },
+ "checks": [
+  "the two served copies are byte-identical",
+  "the served file names the manifest it was built from by SHA-256",
+  "E4 passes its numeric audit 38 of 38 and the follow-up 41 of 41; both interpretation records pass with no holds; the attention-kernel check passed on all eight protocols with every minimum cosine at or above 0.999",
+  "REVE Small is in with its pinned re-extraction receipt: 128 windows on CPU, result matched, against the pinned E4 aggregate",
+  "every model, cell and block has exactly the keys of its shape",
+  "56 cells equal the records field by field; each percent block is 100 times the exact value; the flag stands on exactly the ten exposed cells; the early-checkpoint label on every REVE Small record; idle cells give the cohort size four",
+  "C1-avg and C2-avg recomputed from the per-protocol rows with the 1/6 and 1/12 weights; every row equals its record and the difference of its two cells; the reading is computed from C1-avg and C2-avg only",
+  "the seven Quark-G minus Quark-H rows and C4-avg equal the recorded values exactly; C4-avg is recomputed from the rows with the same weights; the device note is the recorded beta-4ch step (+0.61 pp) and the Quark-G cell minus the CPU Quark-H cell (+0.60 pp)",
+  "392 withheld values are absent: re-run Quark-H values, bridge and re-run values, attention-kernel values, run facts, Quark-G minus Quark-B or Quark-L, sums of steps and the unweighted mean (2 of them equal, to 1e-15, a printed row of another contrast, which is held to its own record); the re-run beta-4ch value appears nowhere and no re-run Quark-H cell exists",
+  "606 printed figures: the string formatFig prints for the stored double equals the exact value rounded half away from zero; the 5 leaves on an exact half are the file's rounding.ties",
+  "every template holding a figure of the Quark-G step or a list of its rows carries \"800 to 1600\"; C4-avg is called dataset-weighted; the reading names Quark-B, Quark-L and Quark-H and holds no figure; the typed numbers (70 people, widths 200 to 1600, 2-, 5- and 40-class, six datasets, 10,000 draws, alpha 100) equal the records",
+  "no private path, host, machine or user token, no venue, ranking, trend, scaling, update or version word and no eeg-fm-masking anywhere in the file",
+  "the owner decisions are quoted from the neutral copy key by key; foundation-models-update.json, mvp.json, eegpt-core-update.json, deployment-topics.json and the eight foundation-model CSVs keep their bytes"
+ ]
+}

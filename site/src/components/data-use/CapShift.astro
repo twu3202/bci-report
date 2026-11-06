@@ -1,0 +1,16 @@
+---
+/**
+ * `<section id="sources-electrode-shift">` on /data-use/ (English only), after #sources-dataset-checks and before #register
+ * (areas/topics.md 5.8). Everything printed is a field of electrode-shift-update.json; the export's `not_published` and
+ * rights record are printed as released.
+ */
+import es from '../../data/electrode-shift-update.json';
+import { ES_ANCHOR, ES_PATH } from '../../data/electrode-shift';
+
+const X = es as any;
+const D = X.rights.dataset, CB = X.rights.cbramod;
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+if (CB.code !== 'MIT' || CB.weights !== 'Apache-2.0 (official model card)' || CB.distributed !== false)
+  throw new Error('data-use/CapShift.astro: CBraMod terms are code MIT, weights Apache-2.0 per its official model card, not distributed');
+---
+<section id="sources-electrode-shift" class="data-use-source" data-electrode-shift-source="true"><h2>Fewer electrodes: a simulated cap shift on BETA</h2><p>A simulation on one public dataset, published as aggregate scores in its own section of the <a href={`/topics/fewer-electrodes/#${ES_ANCHOR}`}>fewer-electrodes page</a>. It adds no dataset and no model: BETA keeps its released rights record, and the six decoders are the ones already described on their method pages. Not published: {X.not_published.map((x: string) => lowerFirst(x.replace(/\.$/, ''))).join('; ')}. Release <a href={`/releases/#${X.release_id}`}><code>{X.release_id}</code></a>, data <a href={ES_PATH} download><code>{ES_PATH.replace('/data/', '')}</code></a>.</p><div class="scroll" tabindex="0" role="region" aria-label="Fewer electrodes, cap shift sources, scrolls horizontally"><table data-electrode-shift-table="sources"><thead><tr><th>Dataset</th><th>Source terms</th><th>What is published</th></tr></thead><tbody><tr data-electrode-shift-row="beta"><td><a href={`https://huggingface.co/datasets/${D.repository}`} target="_blank" rel="noreferrer">{D.name} ↗</a><small>{D.attribution}</small></td><td><a href={D.licenseUrl} target="_blank" rel="noreferrer">{D.license} ↗</a><small>Participant consent described {D.consent_use.replace('participant consent described ', '')}.</small></td><td><strong>Aggregate scores</strong><small>{X.release_record.rights}</small></td></tr></tbody></table></div><p id="electrode-shift-cbramod-terms"><strong>CBraMod in this section.</strong> Frozen, as on its method page: code {CB.code}, weights {CB.weights.replace(' (official model card)', '')} as its official model card states; no weights are distributed. Ensemble TRCA is credited to Nakanishi et al. 2018 and filter-bank CCA to Chen et al. 2015.</p><p id="electrode-shift-small-cohort"><strong>The small-cohort note.</strong> The electrode-shift section counts people losing or gaining 10 points or more out of {X.cohort.people}, as a description, and names no one; three people flagged by a label-free channel check are described only as a group.</p></section>

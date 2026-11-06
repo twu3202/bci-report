@@ -1,0 +1,807 @@
+{
+ "release_id": "open-register-update-20261106",
+ "release_date": "2026-11-06",
+ "freeze_date": "20261106",
+ "reviewer": "publishing session, register package of the 20261106 round",
+ "scope": "The open register's 20261106 version (plan section 6): a new dated file, open-register-20261106.json, and the dataset ladder flat in open-register-20261106.csv; open-register-20261028.json and .csv and open-register-20261020.json and .csv stay served byte-identical. ASEEG becomes this site's row (step 4, its section on clinical-groups); eldBETA's row is published with its cohort result; FBCCA and the Riemannian and xDAWN baselines enter the core matrix (step 5); LaBraM at Scale, Signal-JEPA and EEGSimpleConv are scored beside it (step 4); NSP is recorded at step 3 with no checkpoint found in the sources checked; the model-row capture adds models at step 2 with their terms by part; five core dataset rows gain the further checkpoints' pretraining lists as a finding. Every other row is rebuilt from the frozen 20261020 and 20261028 inputs.",
+ "approval": {
+  "D1": "All three: the seven SSVEP follow-ups (new-ssvep-frequencies), Shin2022 with the data-quality page, and IESSEEG with the NeuroLM results (clinical-groups section and the NeuroLM EEGMAT pilot panel)",
+  "D2": "Status and counts only; the score is held, keeping the one-person rule (Stieger, FALCON H2)",
+  "D3": "Yes, only facts confirmed by an independent check and backed by a captured original-terms page; factual wording only; a correction route on every row; no prior contact with uploaders",
+  "D3_default_kept": "HF dataset CSV and card carry no comparison findings unless the owner asks",
+  "D4": "Rows tied to ICLR 2027 submissions wait until after the 16 December 2026 decisions",
+  "D5": "The 737 EEGDash mirrors are one family row; the full map stays in the JSON",
+  "D11": "Hugging Face group = repos the classifier marked in_scope (brain-signal data) from the frozen 28-term + 20-tag snapshot; counts printed for that snapshot with its evidence date",
+  "D12": "Step 4 'share above chance' shown as 'not computed' until counts exist; own pages for step-2/3 rows deferred",
+  "D13": "A section on /topics/clinical-groups/ with its own question heading; the Parkinson's h1, short answer and card unchanged",
+  "source": "research/publication_review_20261020/owner-decisions.json",
+  "round_20261028": {
+   "D14": "All: the seven SSVEP studies (rows 12, 14, 15, 20, 21, 32, 33), NeuroRVQ on EEGMAT, MI and P300 (aggregate scores only, CC BY-NC, no weights), the EEG-Captioner and AXON ten-second EEGMAT probes, and the Kim beta-range CCA baseline",
+   "D15": "Publish now as a conditional case on /topics/data-quality/: record IDs, not verified people; both licence statements side by side (paper and archive CC BY 4.0, MOABB CC BY-NC 4.0); the ScienceDB terms page stated as not read",
+   "D16": "Keep the rule: design, counts, file and timing facts and holds only; the scores stay held, as for eldBETA",
+   "D19": "NeuroRVQ: one uncounted panel on /topics/pilot-studies/ with EEGMAT, MI and P300 blocks, and figure-free pointers from the three protocol pages; no method page",
+   "D21": "A dataset page for Kim beta-range with no method link; MIND gets a section only",
+   "D26": "The five refresh model rows (FAME, EEG-PRIME, STST-JEPA, BandVQ, USE-FM) at register step 1 with holds; the catalog rows needing new vocabulary wait",
+   "D27": "The ten register use statements stay internal",
+   "carried_over": "D2 (one-person scores held), D4 (ICLR 2027 rows wait until after 2026-12-16), D6 (the HF commenter is not named) and the 2026-10-19/20 decisions remain in force",
+   "source": "research/publication_review_20261028/owner-decisions.json"
+  },
+  "round_20261106": {
+   "D36": "NSP is published in this version as a panel behind a release switch, cited by its arXiv v1 record (2609.31167) only, with no other identifier or link, no author inferred from any source other than arXiv, and no per-seed or per-fold value.",
+   "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+   "D40": "Published rows of earlier releases stay as they are.",
+   "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+   "D47": "Model and dataset licences follow the plan’s lists: register rows carry their terms, a checkpoint without a licence is never run, no agreement is signed, and the stricter terms apply where sources disagree.",
+   "D52": "ASEEG gets a section #aseeg on the clinical-groups topic page after #iesseeg and a register row, as IESSEEG did: outside every leaderboard, with no dataset page, and with the page’s pinned question unchanged.",
+   "D53": "Both eldBETA person counts print (people reaching the one-person binomial threshold under CCA and under FBCCA; FBCCA higher than, equal to or lower than CCA) for the cohort of 100, without identifiers, recounted by the independent audit.",
+   "D59": "Experiment records stay local; release manifests pin them by SHA-256, and exporters read only read-only copies whose hashes match those pins.",
+   "D60": "The release waits for the Quark-G follow-up and publishes it with the foundation-checkpoint rows.",
+   "D63": "The NSP panel credits the paper’s MIT-licensed reference code without a link, and the register records the code terms as \"MIT (reference code, not linked)\"; the identity rules of D36 apply.",
+   "source": "research/publication_review_20261106/owner-decisions.json"
+  }
+ },
+ "sources": {
+  "site_rows": {
+   "path": "research/publication_review_20261106/register/site-register-rows-20261106.json",
+   "sha256": "df2b772613489b72075f939e2ed923fe853652dd49d28e3c4b0d76e1a0fe2439",
+   "note": "export-site-register-rows.mjs at the freeze: the site rows from entities.ts and the A5, A3 and 20261106 censuses, every census value re-read in the live files"
+  },
+  "external_rows": {
+   "path": "research/publication_review_20261106/register/open-register-external-20261106.json",
+   "sha256": "a5ee514ffa40e455bd511faf91723cff4807f0424e9cbb64e402a93f043c4e81",
+   "note": "the external rows (Hugging Face, EEGDash, MOABB, agreement corpora, models), rebuilt in this run from the inputs below"
+  },
+  "register_ids": {
+   "path": "research/publication_review_20261106/register/register-ids.json",
+   "sha256": "004b1913f6df517aeef600f4c05c8162af887ac52f4dbaf25087715eb6ab1acd",
+   "note": "the persisted opaque-id map, continuing the 20261028 map; never served"
+  },
+  "register_ids_20261028": {
+   "path": "research/publication_review_20261028/register/register-ids.json",
+   "sha256": "7c55e36b5d44bc1195005bdac6678a24b4eac8a789728e2c65970b636693cf85",
+   "note": "the 20261028 id map this one continues"
+  },
+  "export-site-register-rows.mjs": {
+   "path": "site/scripts/export-site-register-rows.mjs",
+   "sha256": "b74c49a7b04451ba5e2e56640570da788fc0aaa13ca319ee50ae581489a82efc",
+   "note": "the site-row exporter"
+  },
+  "export_open_register.py": {
+   "path": "pipeline/publication/export_open_register.py",
+   "sha256": "9731e2ad07879df306442ead6d3beb1030d95c7182f66bc423837e4e4013fcf8",
+   "note": "this exporter"
+  },
+  "register_findings.py": {
+   "path": "pipeline/publication/register_findings.py",
+   "sha256": "f868066eaa696c07502e4172d46e72b54f1ae597f431cd11513cd3e10d3b74da",
+   "note": "finding codes, site holds and the D3 gate"
+  },
+  "register_ids.py": {
+   "path": "pipeline/publication/register_ids.py",
+   "sha256": "25f5aa3da000dc1d06ecb2f5c98834fb07155fbc10074e19cd4157e8c3a127f8",
+   "note": "opaque ids"
+  },
+  "open-register.ts": {
+   "path": "site/src/data/open-register.ts",
+   "sha256": "7fad301becf433a048a4a83e892342f337e1b0674d4d617607b4d40cdbadd00c",
+   "note": "the page module; its holdReason table decides which site holds are declared"
+  },
+  "build_site_step_evidence_20261028.py": {
+   "path": "research/publication_review_20261028/register/build_site_step_evidence.py",
+   "sha256": "98597c4b08e4f00f53997e0cd2407d40e4cb3e0b9e6df9a9339d2d42e3e79d8f",
+   "note": "the A3 census builder (20261028)"
+  },
+  "build_site_step_evidence.py": {
+   "path": "research/publication_review_20261106/register/build_site_step_evidence.py",
+   "sha256": "31015b1b527747815dc4d6ff55bca8ef2c390761aa4e66ec618873dcb412263a",
+   "note": "the 20261106 census builder"
+  },
+  "hf_listing_snapshot": {
+   "path": "research/open_register_20261019/raw/hf-dataset-listing.json",
+   "sha256": "da5838f870e40eef55a21a6563e928a198554dcfd0c106c65e1138e54b01ba8b",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "eegdash_map": {
+   "path": "research/open_register_20261019/eegdash-openneuro-map.json",
+   "sha256": "a7f14bc53905d9baf290f64e6bbfcd55d286cd66a662ab472d9ea98906c6d3e6",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "prefilter_dropped": {
+   "path": "research/open_register_20261019/prefilter-dropped.json",
+   "sha256": "68c61ba393d419d541d60e6d647252d3427545dbb649d8e4022cc88113abb405",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "known_sources": {
+   "path": "research/open_register_20261019/known-sources.json",
+   "sha256": "c81cf40fc223c936ec9b76cbd85119c8314f126862c7495fddeb888682d0f13b",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "hf_model_listing": {
+   "path": "research/open_register_20261019/raw/hf-model-listing.json",
+   "sha256": "3916aa14cc8ac46c85a8f81552c200d3b348f5a9f222e8e3c36176b68cf2f7da",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "moabb_catalog_snapshot": {
+   "path": "research/moabb_expansion_20261019/evidence/moabb-catalog.json",
+   "sha256": "bb6ecaf38505b585b3417196d8cfa54556fececb4bede58b7a5317f77c03aada",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "moabb_shortlist_check": {
+   "path": "research/moabb_expansion_20261019/evidence/moabb-shortlist-verified.json",
+   "sha256": "02a7708b8f3db4b59df4bf5ed1904e2629afd60cec5f2913c055f54f73c045fc",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "moabb_site_coverage": {
+   "path": "research/moabb_expansion_20261019/evidence/existing-dataset-coverage.json",
+   "sha256": "9ab2e347004b376c86a74565caf72a732205759b1a693e8733191f931a14e145",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "access_terms_index": {
+   "path": "research/publication_review_20261020/evidence/access-terms/index.json",
+   "sha256": "29b5b8a1f508fa5f6cccbc57fae5c7b7a7a79162aea2a58d83da5158238fe0ff",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "site_step_census": {
+   "path": "research/publication_review_20261020/notes/site-step-evidence.json",
+   "sha256": "f16b0f4e80e238090a7405cb4a7c204186f4da7fc1f288a047712124c8447223",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "consent_record": {
+   "path": "research/publication_review_20261020/evidence/consent-statements.json",
+   "sha256": "911250efcdcf4da22cfc3a351ea85e34c3ed553595fe6899a17830ffff8b3c69",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "owner_decisions": {
+   "path": "research/publication_review_20261020/owner-decisions.json",
+   "sha256": "3661cb4d54f2daa8512e994865cab20a93c6a6d2ba0e9b31b81092b1bd9ff3b7",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "hf_model_metadata": {
+   "path": "research/publication_review_20261020/register/hf-model-metadata-20261020.json",
+   "sha256": "2d596acdb513166612f741893c518241602582d88a41dc1efd22da30e3d5a0a4",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "model_evidence_review": {
+   "path": "research/iclr_bci_expansion_20261016/Additional ICLR BCI Opportunities.json",
+   "sha256": "8eb247abba7977fc4e6a00ea552c797e0c05f312f2f88c826461344ce5ffa5b1",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "fm_update": {
+   "path": "site/src/data/foundation-models-update.json",
+   "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+   "note": "served site file"
+  },
+  "neurolm_update": {
+   "path": "site/src/data/neurolm-eegmat-update.json",
+   "sha256": "4e7001b2b69ea2578d1db5c9617dc1b99e8f3985f13b2e2fb1b11f32024d6a55",
+   "note": "served site file"
+  },
+  "iesseeg_update": {
+   "path": "site/src/data/clinical-iesseeg-update.json",
+   "sha256": "c2302fe6945276de8f9183340c165245bc4c5097c9ebe60fa7ac389725b2427d",
+   "note": "served site file"
+  },
+  "profiles": {
+   "path": "site/src/data/entity-profiles.json",
+   "sha256": "a4b0bbe36fa38c8d7a8230fd10b7efd03229374212faf355413cf0a4a48222f8",
+   "note": "served site file"
+  },
+  "mvp": {
+   "path": "site/src/data/mvp.json",
+   "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+   "note": "served site file"
+  },
+  "site_step_census_20261028": {
+   "path": "research/publication_review_20261028/register/site-step-evidence-20261028.json",
+   "sha256": "a66f3fa8cc108131094a17fe7e9fd9103b4cf56faf8bfa8a4fae485755c310d0",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "consent_record_20261028": {
+   "path": "research/publication_review_20261028/evidence/consent-statements.json",
+   "sha256": "7b2cf08f7f8e2e623933e8b58b57f1fd7f71af12e9424ddfe3c277f7da6b09be",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "owner_decisions_20261028": {
+   "path": "research/publication_review_20261028/owner-decisions.json",
+   "sha256": "031ad4e32fa2186e607d4e2fbf9b0ff6d99102d9d8a0300af2aea28279fae313",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "neurorvq_update": {
+   "path": "site/src/data/neurorvq-update.json",
+   "sha256": "6ae57314d029016cc5934d7c24d8330f33b9afeaf82ff4380f9c4fae38e5f24d",
+   "note": "served site file"
+  },
+  "ten_second_update": {
+   "path": "site/src/data/eegmat-ten-second-update.json",
+   "sha256": "b26e1934e8569ac8de8f51f815dad1dcc74a0734f9090b5e2a70572ea1cc5fe0",
+   "note": "served site file"
+  },
+  "dataset_checks_update": {
+   "path": "site/src/data/dataset-checks-update.json",
+   "sha256": "80c504fed02f4aadad33ee5c3151a54a16ac3f4b09ddae3f1805c9073184104d",
+   "note": "served site file"
+  },
+  "model_refresh_evidence": {
+   "path": "research/research_refresh_20261025/models/EEG model refresh evidence.json",
+   "sha256": "42510f2b6662687fc2e765a1f33b7c730f98276b747f454218437257cb5b22ce",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "site_step_census_20261106": {
+   "path": "research/publication_review_20261106/register/site-step-evidence-20261106.json",
+   "sha256": "0b2b74611e37a6d8fb2b82a4bb0a6697bafdd08e359fc9288a681b27a99eecdb",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "consent_record_20261106": {
+   "path": "research/publication_review_20261106/evidence/consent-statements.json",
+   "sha256": "8ebc2d38fde6da0a9616c5f6700622f13759bc313e2f6357cc9b3e7298e0fcf2",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "owner_decisions_20261106": {
+   "path": "research/publication_review_20261106/owner-decisions.json",
+   "sha256": "8b9c29dd72ca9720aa5622432db8ea975d745ac49b247266092ac2a831b7837e",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "core_matrix": {
+   "path": "site/src/data/core-matrix-20261106.json",
+   "sha256": "37b41bbe9637dc15e8e442e099cc11481efb17c65bd13803c2fe94de939c0542",
+   "note": "served site file"
+  },
+  "fc_update": {
+   "path": "site/src/data/foundation-checkpoints-update.json",
+   "sha256": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04",
+   "note": "served site file"
+  },
+  "eldbeta_update": {
+   "path": "site/src/data/eldbeta-cohort-update.json",
+   "sha256": "2d5669fe56e8005b0d7a200cfdda8a7acfd4982db33d44ff712ee146ef41ae45",
+   "note": "served site file"
+  },
+  "aseeg_update": {
+   "path": "site/src/data/clinical-aseeg-update.json",
+   "sha256": "f0dacf3df3ac2391e043bb9d2a17907a92f93b73b208d36272257d941362c5ea",
+   "note": "served site file"
+  },
+  "sjx_update": {
+   "path": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+   "sha256": "55d25a9335d29fd1ab957cc5e3d803faf03d091ced630996758dc365af67ea00",
+   "note": "served site file"
+  },
+  "nsp_update": {
+   "path": "site/src/data/nsp-components-update.json",
+   "sha256": "8cacdeda2642721661443f246dd4cabdcdb3083b9591340e65340332d1c295da",
+   "note": "served site file"
+  },
+  "model_rows_capture_20261106": {
+   "path": "research/publication_review_20261106/register/model-rows-capture-20261106.json",
+   "sha256": "6b38182ce8903d756a87abd1966b684893e480424241b7a6100b0057f6505932",
+   "note": "research or review record (served by label and hash only)"
+  },
+  "model_refresh_approval": {
+   "path": "research/research_refresh_20261025/state/research-handoff-approval.json",
+   "sha256": "64d04b19b5b8858dd2bd9120bded3f436764c84222b716f42e92ccb403b0c3bc",
+   "note": "the research approval of the 2026-10-25 refresh handoff the five step-1 model rows rest on (D26)"
+  },
+  "a3:Final Checkpoint Intake Result Admission.json": {
+   "path": "research/autonomous_validation_20261026/axon_load_admission_20261027/Final Checkpoint Intake Result Admission.json",
+   "sha256": "3cf635e6d1100c8b2ab59ce2e64f2ed8521968e95d7f6ea7740dea1a5b146076",
+   "note": "a record the A3 census cites (served by record hash only)"
+  },
+  "a3:EEG-Captioner Encoder Intake Handoff.md": {
+   "path": "research/autonomous_validation_20261026/eeg_captioner/EEG-Captioner Encoder Intake Handoff.md",
+   "sha256": "f4cd42aade6607d12028b698eb1d16dee7b8d85991c8b0bfa67a35637eea7470",
+   "note": "a record the A3 census cites (served by record hash only)"
+  },
+  "a3:strict-load-acceptance.json": {
+   "path": "research/autonomous_validation_20261026/neurorvq/review/strict-load-acceptance.json",
+   "sha256": "ca1b2d734fb7bdf152f15df4ad09844fa74fa60ab0b7fbbfc9260f1349cbf73f",
+   "note": "a record the A3 census cites (served by record hash only)"
+  },
+  "a3:axon.json": {
+   "path": "research/autonomous_validation_20261026/scans/models/axon.json",
+   "sha256": "b1d7e2ed74ff1b6fd8f58f880a4db9636d09d0ed51d6381359d556c9356bfe78",
+   "note": "a record the A3 census cites (served by record hash only)"
+  },
+  "a3:captioner.json": {
+   "path": "research/autonomous_validation_20261026/scans/models/captioner.json",
+   "sha256": "5bd52f4619bda1fb1ff4c43c962af398c63c5ee0612e9d4258bb817f9461c97b",
+   "note": "a record the A3 census cites (served by record hash only)"
+  },
+  "a3:releases.ts": {
+   "path": "site/src/data/releases.ts",
+   "sha256": "1ca1a4736c5cb49a717702867b3ba8aeb7dc04272d233d34e0ee76ee8c9adc85",
+   "note": "a record the A3 census cites (served by record hash only)"
+  },
+  "c6:first-intake-source-review.json": {
+   "path": "research/moabb_expansion_20261019/evidence/first-intake-source-review.json",
+   "sha256": "097be6143d8ddf4113588acd95a67f7cad0cd1e76631c008c961fd1b93bdf609",
+   "note": "a record the 20261106 census cites (served by record hash only)"
+  },
+  "c6:eldbeta-raw-cca-single-participant-v1.json": {
+   "path": "research/moabb_expansion_20261019/exports/eldbeta-raw-cca-single-participant-v1.json",
+   "sha256": "01badee2179110badcb4689a65a1272c540ed1a4fac5a665def93ac4a0cbbe42",
+   "note": "a record the 20261106 census cites (served by record hash only)"
+  },
+  "c6:NSP代码资源清单.json": {
+   "path": "research/nsp_mechanism_20261026/evidence/NSP代码资源清单.json",
+   "sha256": "2bcf7ce141499a394795f25e736682a6660e5211d477586b89c93ae915fb4b4c",
+   "note": "a record the 20261106 census cites (served by record hash only)"
+  },
+  "c6:inputs.json": {
+   "path": "research/site_round_20261105/experiments/e4-new-checkpoints/inputs.json",
+   "sha256": "75bc70774a42d493877e6883bf787e7ad859b4f852563ae1a8139947a203653f",
+   "note": "a record the 20261106 census cites (served by record hash only)"
+  },
+  "c6:audit.json": {
+   "path": "research/site_round_20261105/experiments/signaljepa-eegsimpleconv/audit.json",
+   "sha256": "8c6af288b30bef32fa7803132de8d3fdd088354328567ae7c2ec9ea3cfb07789",
+   "note": "a record the 20261106 census cites (served by record hash only)"
+  },
+  "previous_served_json_src": {
+   "path": "site/src/data/open-register-20261028.json",
+   "sha256": "0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff",
+   "note": "the 20261028 register file, served unchanged"
+  },
+  "previous_served_json_public": {
+   "path": "site/public/data/open-register-20261028.json",
+   "sha256": "0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff",
+   "note": "the 20261028 register file, served unchanged"
+  },
+  "previous_served_csv": {
+   "path": "site/public/data/open-register-20261028.csv",
+   "sha256": "c499d614dd3999c7679cc2f7e5701e0e93f20fdefebc7c23707b49ec632432c5",
+   "note": "the 20261028 register file, served unchanged"
+  },
+  "base_served_json_src": {
+   "path": "site/src/data/open-register-20261020.json",
+   "sha256": "c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558",
+   "note": "the 20261020 register file, served unchanged"
+  },
+  "base_served_json_public": {
+   "path": "site/public/data/open-register-20261020.json",
+   "sha256": "c131c470df881e51389aca58d17ec3c0ac37eb4244c082ff7ffe20582b77d558",
+   "note": "the 20261020 register file, served unchanged"
+  },
+  "base_served_csv": {
+   "path": "site/public/data/open-register-20261020.csv",
+   "sha256": "aef5cffcac9fa23b14a0276ee0a8d9cb79aecf1d0f81eb95613f7d7874b7a9fe",
+   "note": "the 20261020 register file, served unchanged"
+  },
+  "classifier_audit": {
+   "path": "research/publication_review_20261020/reviews/register-classifier-audit.json",
+   "sha256": "ce1752760cf818fd99dd33f0fdbb091580bd3b1dd53f34893b63a4228c683954",
+   "note": "the classifier audit (R2) whose population re-check the Hugging Face group applies"
+  }
+ },
+ "source_directories": [
+  {
+   "label": "classifier_rows",
+   "path": "research/open_register_20261019/classified/",
+   "files": 28,
+   "digest_sha256": "19289a3936a51e716b4bed57ca37ee3137fed947b952f183a26b7bd3a92922f7"
+  },
+  {
+   "label": "hf_detail_records",
+   "path": "research/open_register_20261019/raw/details/",
+   "files": 368,
+   "digest_sha256": "9836710989e72cae742ca54d1573f86357f51e83b7d689eab9023f56ab7293b8"
+  },
+  {
+   "label": "verification_results",
+   "path": "research/open_register_20261019/verified/",
+   "files": 95,
+   "digest_sha256": "3e6de2482149f6464d533e1931ea0768c5a93bb527d6ec8c7caa765fb71a2487"
+  },
+  {
+   "label": "access_terms_families",
+   "path": "research/publication_review_20261020/evidence/access-terms/",
+   "files": 60,
+   "digest_sha256": "3a14054134599a1f3315d322a776c50bcbf05cf586926a49074ce598a6e0a8da"
+  }
+ ],
+ "site_row_inputs": [
+  {
+   "path": "research/publication_review_20261020/notes/site-step-evidence.json",
+   "sha256": "f16b0f4e80e238090a7405cb4a7c204186f4da7fc1f288a047712124c8447223"
+  },
+  {
+   "path": "research/publication_review_20261020/evidence/consent-statements.json",
+   "sha256": "911250efcdcf4da22cfc3a351ea85e34c3ed553595fe6899a17830ffff8b3c69"
+  },
+  {
+   "path": "research/publication_review_20261028/register/site-step-evidence-20261028.json",
+   "sha256": "a66f3fa8cc108131094a17fe7e9fd9103b4cf56faf8bfa8a4fae485755c310d0"
+  },
+  {
+   "path": "research/publication_review_20261028/evidence/consent-statements.json",
+   "sha256": "7b2cf08f7f8e2e623933e8b58b57f1fd7f71af12e9424ddfe3c277f7da6b09be"
+  },
+  {
+   "path": "research/publication_review_20261106/register/site-step-evidence-20261106.json",
+   "sha256": "0b2b74611e37a6d8fb2b82a4bb0a6697bafdd08e359fc9288a681b27a99eecdb"
+  },
+  {
+   "path": "research/publication_review_20261106/evidence/consent-statements.json",
+   "sha256": "8ebc2d38fde6da0a9616c5f6700622f13759bc313e2f6357cc9b3e7298e0fcf2"
+  },
+  {
+   "path": "site/src/data/dataset-checks-update.json",
+   "sha256": "80c504fed02f4aadad33ee5c3151a54a16ac3f4b09ddae3f1805c9073184104d"
+  },
+  {
+   "path": "site/src/data/clinical-aseeg-update.json",
+   "sha256": "f0dacf3df3ac2391e043bb9d2a17907a92f93b73b208d36272257d941362c5ea"
+  },
+  {
+   "path": "site/src/data/eldbeta-cohort-update.json",
+   "sha256": "2d5669fe56e8005b0d7a200cfdda8a7acfd4982db33d44ff712ee146ef41ae45"
+  },
+  {
+   "path": "site/src/data/core-matrix-20261106.json",
+   "sha256": "37b41bbe9637dc15e8e442e099cc11481efb17c65bd13803c2fe94de939c0542"
+  },
+  {
+   "path": "site/src/data/foundation-checkpoints-update.json",
+   "sha256": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04"
+  },
+  {
+   "path": "site/src/data/signal-jepa-eegsimpleconv-update.json",
+   "sha256": "55d25a9335d29fd1ab957cc5e3d803faf03d091ced630996758dc365af67ea00"
+  },
+  {
+   "path": "site/src/data/entities.ts",
+   "sha256": "e29ad8351161d04c6bc4488c41833572a2391f6b5152a15beb4f49ccdf7245a6"
+  },
+  {
+   "path": "site/src/data/entity-profiles.json",
+   "sha256": "a4b0bbe36fa38c8d7a8230fd10b7efd03229374212faf355413cf0a4a48222f8"
+  },
+  {
+   "path": "site/src/data/i18n.ts",
+   "sha256": "b72db0655f52b0290c7ba5d17bdd08b95b2fbd41e4fd41f3c727c30b9fb79c2a"
+  },
+  {
+   "path": "site/src/data/releases.ts",
+   "sha256": "1ca1a4736c5cb49a717702867b3ba8aeb7dc04272d233d34e0ee76ee8c9adc85"
+  },
+  {
+   "path": "site/src/data/mvp.json",
+   "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0"
+  },
+  {
+   "path": "site/src/data/foundation-models-update.json",
+   "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a"
+  },
+  {
+   "path": "site/src/data/eegpt-core-update.json",
+   "sha256": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26"
+  },
+  {
+   "path": "site/src/data/data-quality-update.json",
+   "sha256": "fbfb8fb59dc80397d0c4331a3067cf640b27522af6687dd5b3132c8f4e928bda"
+  },
+  {
+   "path": "site/src/data/clinical-iesseeg-update.json",
+   "sha256": "c2302fe6945276de8f9183340c165245bc4c5097c9ebe60fa7ac389725b2427d"
+  },
+  {
+   "path": "research/moabb_expansion_20261019/evidence/moabb-shortlist-verified.json",
+   "sha256": "02a7708b8f3db4b59df4bf5ed1904e2629afd60cec5f2913c055f54f73c045fc"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-luna.json",
+   "sha256": "84ca1287a7cded602cf22182e317e26c6c2d6de1e293ee83019cb2451e4704d2"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-brainomni.json",
+   "sha256": "502b4b089cec4e0734a01e92184a876c13753f74e5b43462314880069bcd5ffa"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-codebrain.json",
+   "sha256": "d4cfaeee3d6e8351f7a05f3c59a4f6fd38c3bd96280e52c22746003e861d42ef"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-eegmamba.json",
+   "sha256": "7160489efb9aaf029785d65a70679906fe3e54edaed1a6f0e5310945623abfc8"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-steegformer.json",
+   "sha256": "1fc7dfc53688dbefcd3019af34f5d4dd4954d23cd8889838a93bba6a21e9221e"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-eeg-fm-masking.json",
+   "sha256": "2913eef8dbf6635f201c5ae5c5f77330f615fab790ba81a82ea7029fcc1d8161"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-erp-fm.json",
+   "sha256": "a3c7376c02803ae6743a9588ec5a79b94f48efd39901b8e16d69e3b74152806c"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-singlem.json",
+   "sha256": "fb7d448a6fe38203a878cb1e3eff0c7fc9280bc6360404231f08532a8efe02d1"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-zuna.json",
+   "sha256": "20d78942651e3ddf44b01a24b2708ce86bcd0586cc856c7276a9fd1340985e2b"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-mirepnet.json",
+   "sha256": "aa828b1855178d96e3a221eded39315320037b054e4287094014c9018788df1b"
+  },
+  {
+   "path": "research/expansion_v8_20261001/models/verify-eeg-dino.json",
+   "sha256": "69c482d282c5020f8268e5152573a3581fb9a1e2e3e93f28050123936cadaa54"
+  }
+ ],
+ "freeze": {
+  "census": {
+   "file": "research/publication_review_20261020/notes/site-step-evidence.json",
+   "generated_at": "2026-10-19T16:02:04+00:00",
+   "sha256": "f16b0f4e80e238090a7405cb4a7c204186f4da7fc1f288a047712124c8447223"
+  },
+  "census_supplements": [
+   {
+    "file": "research/publication_review_20261028/register/site-step-evidence-20261028.json",
+    "generated_at": "2026-10-28T15:04:54+00:00",
+    "sha256": "a66f3fa8cc108131094a17fe7e9fd9103b4cf56faf8bfa8a4fae485755c310d0"
+   },
+   {
+    "file": "research/publication_review_20261106/register/site-step-evidence-20261106.json",
+    "generated_at": "2026-11-06T08:34:32+00:00",
+    "sha256": "0b2b74611e37a6d8fb2b82a4bb0a6697bafdd08e359fc9288a681b27a99eecdb"
+   }
+  ],
+  "values_rechecked": 721,
+  "fields_rechecked": 218,
+  "mismatches": [],
+  "inputs_changed_since_census": [
+   "site/src/data/entities.ts",
+   "site/src/data/entity-profiles.json",
+   "site/src/data/protocols.ts",
+   "site/src/data/releases.ts",
+   "site/src/pages/data-use.astro",
+   "site/src/data/releases.ts"
+  ],
+  "consent_record": {
+   "file": "research/publication_review_20261020/evidence/consent-statements.json",
+   "census_sha256": "911250efcdcf4da22cfc3a351ea85e34c3ed553595fe6899a17830ffff8b3c69",
+   "freeze_sha256": "911250efcdcf4da22cfc3a351ea85e34c3ed553595fe6899a17830ffff8b3c69",
+   "unchanged": true
+  },
+  "consent_record_20261028": {
+   "file": "research/publication_review_20261028/evidence/consent-statements.json",
+   "census_sha256": "7b2cf08f7f8e2e623933e8b58b57f1fd7f71af12e9424ddfe3c277f7da6b09be",
+   "freeze_sha256": "7b2cf08f7f8e2e623933e8b58b57f1fd7f71af12e9424ddfe3c277f7da6b09be",
+   "unchanged": true
+  },
+  "consent_record_20261106": {
+   "file": "research/publication_review_20261106/evidence/consent-statements.json",
+   "census_sha256": "8ebc2d38fde6da0a9616c5f6700622f13759bc313e2f6357cc9b3e7298e0fcf2",
+   "freeze_sha256": "8ebc2d38fde6da0a9616c5f6700622f13759bc313e2f6357cc9b3e7298e0fcf2",
+   "unchanged": true
+  },
+  "notes": [
+   "site-register-bnci2014-004: at step 3 by the plan rule, with files opened as a gap at step 2; the census recommended its contiguous step 1",
+   "site-register-physionet-eegmmidb-1.0.0: at step 3 by the plan rule, with files opened as a gap at step 2; the census recommended its contiguous step 1"
+  ]
+ },
+ "rules": {
+  "level": "A row's level is the furthest step whose anchor item is on file (plan section 2.6, as both register pages state it); items missing at or below the level are its gaps. Three rows traced from their host records whose files were never opened (BNCI2014-004, PhysioNet eegmmidb, BI2013a) stand at step 3 with files opened as a gap at step 2. MIND stands at step 4 with its original terms (four statements that disagree) and its pinned version as gaps at step 3.",
+  "share_above_chance": "not computed (D12): a gap on every step-4 row where a chance level applies, except eldBETA's, whose two person counts print for its cohort of 100 (D53); not applicable on a one-person row (Damm, NeBULA)",
+  "merges": "external rows with merge_into are not rendered; their repo ids, MOABB loaders, DOIs and EEGDash mirror ids become aliases of the site row, and their source group is added to it",
+  "terms": "a site dataset row states its dataset page's terms (entities.ts), or the census's licence item (MIND: both licences side by side, D15); a model row states code, weights and data separately, each from the record it names",
+  "aliases": "NeBULA's files name a Zenodo DOI (10.5281/zenodo.13627307) that is no registered record: it is not an alias of the row, and its derivation evidence cites the record that says so. NeuroRVQ's row lists the authors' weights only, as its payload cites them.",
+  "checked": "each row carries the day its evidence was checked: a row the 20261028 file holds unchanged in every other field keeps that file's date, because this freeze's re-read of its census values checked nothing new; new rows, and rows whose evidence changed, carry this freeze's day; external rows keep their evidence dates",
+  "checked_kept_from_previous": 69
+ },
+ "site_holds": {
+  "codes": {
+   "amplitude_units_unresolved": {
+    "r-site-kim2025-beta-range": "kim-amplitude-dependent-models"
+   },
+   "converted_run_timing": {
+    "r-site-zuco2": "zuco2-converted-run-timing"
+   },
+   "one_person_score": {
+    "r-site-damm-finger-imagery": "damm-one-participant-score",
+    "r-site-nebula": "nebula-one-participant-scores"
+   }
+  },
+  "rows": {
+   "r-site-zuco2": [
+    "converted_run_timing",
+    "zuco2-converted-run-timing"
+   ],
+   "r-site-kim2025-beta-range": [
+    "amplitude_units_unresolved",
+    "kim-amplitude-dependent-models"
+   ],
+   "r-site-damm-finger-imagery": [
+    "one_person_score",
+    "damm-one-participant-score"
+   ],
+   "r-site-nebula": [
+    "one_person_score",
+    "nebula-one-participant-scores"
+   ]
+  },
+  "worded_on_site": [
+   "amplitude_units_unresolved",
+   "converted_run_timing",
+   "one_person_score"
+  ],
+  "attached": [
+   "r-site-damm-finger-imagery:one_person_score",
+   "r-site-kim2025-beta-range:amplitude_units_unresolved",
+   "r-site-nebula:one_person_score",
+   "r-site-zuco2:converted_run_timing"
+  ],
+  "withheld_until_worded": [],
+  "note": "Each site row's hold is a finding with a reason code, sourced to its hold in releases.ts and in the payload that opens it (data-quality-update.json for ZuCo 2.0, dataset-checks-update.json for Kim beta-range, Damm and NeBULA), row by row (register_findings.SITE_HOLDS); eldBETA's closed with its cohort result. A code is declared and attached only once site/src/data/open-register.ts words it in its holdReason table; until then the row's status and its case link state the hold. Kim beta-range's hold (amplitude units) replaces the onset-timing hold its MOABB record group carried."
+ },
+ "published": {
+  "json": "open-register-20261106.json: both ladders, 488 dataset rows and 62 model rows",
+  "csv": "open-register-20261106.csv: the dataset ladder only, one row per entry, no findings",
+  "counts": {
+   "total": 550,
+   "dataset": 488,
+   "model": 62,
+   "dataset_by_group": {
+    "corpus": 6,
+    "eegdash": 1,
+    "hf": 293,
+    "moabb": 136,
+    "site": 52
+   },
+   "dataset_by_level": {
+    "1": 435,
+    "2": 4,
+    "3": 10,
+    "4": 32,
+    "5": 7
+   },
+   "model_by_level": {
+    "1": 15,
+    "2": 15,
+    "3": 1,
+    "4": 19,
+    "5": 12
+   },
+   "by_status": {
+    "listed": 472,
+    "planned": 1,
+    "published": 67,
+    "score_held": 3,
+    "status_only": 7
+   }
+  }
+ },
+ "changes": {
+  "previous": {
+   "release_id": "open-register-update-20261028",
+   "json_sha256": "0df2dc782a1bcbb6844cba8f66185f2cbd3d5e98fc9d8ca580672585d0d78bff",
+   "csv_sha256": "c499d614dd3999c7679cc2f7e5701e0e93f20fdefebc7c23707b49ec632432c5",
+   "served_unchanged": true
+  },
+  "rows_added": [
+   "r-model-brain-of",
+   "r-model-brainpro",
+   "r-model-labram-at-scale",
+   "r-model-leaf",
+   "r-model-legend",
+   "r-model-lumamba",
+   "r-model-manas-2",
+   "r-model-mendr",
+   "r-model-nomad-eeg-large",
+   "r-model-nsp",
+   "r-model-panluna",
+   "r-model-riemannian",
+   "r-model-s-cerebro",
+   "r-model-xdawn",
+   "r-site-aseeg"
+  ],
+  "rows_folded_into_site_rows": [],
+  "levels_changed": [
+   "r-model-eegsimpleconv",
+   "r-model-fbcca",
+   "r-model-signal-jepa"
+  ],
+  "holds_opened": [
+   "r-model-nsp:no_checkpoint_found"
+  ],
+  "holds_closed": [
+   "r-site-eldbeta:one_person_score"
+  ],
+  "counts_before": {
+   "rows": 535,
+   "dataset": 487,
+   "model": 48,
+   "dataset_by_group": {
+    "corpus": 6,
+    "eegdash": 1,
+    "hf": 293,
+    "moabb": 136,
+    "site": 51
+   },
+   "dataset_by_level": {
+    "1": 435,
+    "2": 4,
+    "3": 10,
+    "4": 31,
+    "5": 7
+   },
+   "model_by_level": {
+    "1": 16,
+    "2": 6,
+    "4": 17,
+    "5": 9
+   },
+   "by_status": {
+    "listed": 463,
+    "planned": 1,
+    "published": 60,
+    "score_held": 4,
+    "status_only": 7
+   },
+   "moabb_merged_into_site_rows": 22,
+   "model_external_rows": 30
+  },
+  "counts_after": {
+   "rows": 550,
+   "dataset": 488,
+   "model": 62,
+   "dataset_by_group": {
+    "corpus": 6,
+    "eegdash": 1,
+    "hf": 293,
+    "moabb": 136,
+    "site": 52
+   },
+   "dataset_by_level": {
+    "1": 435,
+    "2": 4,
+    "3": 10,
+    "4": 32,
+    "5": 7
+   },
+   "model_by_level": {
+    "1": 15,
+    "2": 15,
+    "3": 1,
+    "4": 19,
+    "5": 12
+   },
+   "by_status": {
+    "listed": 472,
+    "planned": 1,
+    "published": 67,
+    "score_held": 3,
+    "status_only": 7
+   },
+   "moabb_merged_into_site_rows": 22,
+   "model_external_rows": 42
+  }
+ },
+ "population": {
+  "hf_classifier_in_scope": 400,
+  "hf_in_scope_after_recheck": 368,
+  "recheck_signoff": "pending",
+  "note": "D11: the Hugging Face group is the uploads the classifier marked in scope in the frozen snapshot. The classifier audit's re-check (simulated signals, the EMG rule, no evidence beyond names) is applied and its sign-off is pending; the page prints the in-scope count beside its basis."
+ },
+ "notPublished": [
+  "Classifier fields (modality, paradigm, content kind) and its one-line descriptions: research file only until the owner approves their display.",
+  "Hugging Face card text, download counts, likes and modification or creation dates; demographics from the MOABB catalog.",
+  "Comparison findings (matches_metadata_of, terms_differ) in the CSV and on the Hugging Face and Zenodo mirrors (D3 default).",
+  "Verifier and census free text and notes; research paths (served by label and record hash only).",
+  "Repo ids that look like participant ids (family rows only, counted, never listed); the uploads held back under D4 and the release copy rule.",
+  "eldBETA's earlier one-person score; Damm's and NeBULA's one-person scores (D16); any ZuCo 2.0 run code or row value.",
+  "The register use statements of ten rows (D27): internal drafts.",
+  "Third-party conversions of NeuroRVQ's checkpoint, and AXON's paper reference until it is checked.",
+  "Model refresh rows tied to review submissions (D4): none of the five rows added is.",
+  "Rows that wait (plan section 4.6): new deposit dataset rows, BrainOmni Tiny, earlier unverified models, MOABB fixes on develop, awaiting a release, and desk checks this round's records do not close."
+ ],
+ "terms_notes": {
+  "r-model-leaf": "Weights: CBCR License 1.0, the repository licence file at the captured HEAD; the v1.0 release commit carries no licence file (D47: the stricter reading of the terms).",
+  "r-model-nomad-eeg-large": "Code: Apache-2.0, DecisionEEG-1's repository licence file; the base NOMAD-EEG code it installs has no licence file.",
+  "r-model-leaf_exposure": "Its instruction-tuned checkpoint uses EEGMAT's labels: label-level exposure on arithmetic and rest (exposure token eegmat_labels)."
+ }
+}

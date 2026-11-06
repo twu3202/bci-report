@@ -91,7 +91,7 @@ const S = ['studies'];
  * interval with data-home. One string per element keeps Astro from adding whitespace between parts.
  */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export type AnyBit = Bit | SsvepFig | { code: string } | { strong: string };
+export type AnyBit = Bit | SsvepFig | { code: string } | { strong: string } | { margin: string };
 export function figHtml(f: ScFig, cls?: string): string {
   return `<span data-at="${esc(f.at)}" data-fig="${esc(figAttr(f))}"${cls ? ` class="${cls}"` : ''}>${esc(formatSc(f))}</span>`;
 }
@@ -100,6 +100,7 @@ export function toHtml(bits: AnyBit[]): string {
     : isFig(b) ? figHtml(b)
     : isLink(b) ? `<a href="${esc(b.href)}"${b.home ? ` data-home="${b.home}"` : ''}>${esc(b.text)}</a>`
     : isReleasedFig(b) ? `<span data-fig="${esc(releasedAttr(b))}">${esc(formatSsvep(b))}</span>`
+    : 'margin' in b ? `<span data-margin="${esc(b.margin)}">${esc(marginText(b.margin))}</span>`
     : 'code' in b ? `<code>${esc(b.code)}</code>`
     : 'strong' in b ? `<strong>${esc(b.strong)}</strong>` : '').join('')
     // Chinese: no space after a full-width closing parenthesis before the next character ("（卡片 9）降到", not "（卡片 9） 降到").
@@ -367,6 +368,25 @@ need(adj.other_intervals_adjusted === false && adj.adjusted.length === 2 && bonf
   && studies.harmonic_gap.family.comparisons === 9 && studies.harmonic_gap.family.members.length === 9 && studies.harmonic_gap.family.adjustment === 'Bonferroni'
   && studies.fixed_decay.equivalence.interval_level === 0.9 && studies.fixed_decay.equivalence.margin === 0.005,
   'card 12’s nine-comparison Bonferroni family and card 13’s 90% margin test are the only adjusted intervals');
+/** Cards 8 and 9 (round plan S2): the margins their frozen protocols set, which the export records only as flags. Keyed
+ *  by the export's flag names; each study's protocol is the one whose SHA-256 the export pins. */
+export const PRESPECIFIED_MARGINS = {
+  xspec: { protocol_sha256: 'c54fcef3bb1d281e4e210a665f9b880caf45523f7f8df45adac188f403a13fed',
+           flags: { strict_equivalence_2pp: { pp: 2, test: 'equivalence' }, prespecified_noninferiority_to_CCA: { pp: 2, test: 'non-inferiority' } } },
+  coherence_eigen: { protocol_sha256: '79ce887cdae5f929f8a42a9a997b85d1d212c205e9d890a2169e8795b55c5a0f',
+           flags: { strict_5pp_equivalence: { pp: 5, test: 'equivalence' }, strict_5pp_noninferiority: { pp: 5, test: 'non-inferiority' } } },
+} as const;
+for (const [id, m] of Object.entries(PRESPECIFIED_MARGINS)) {
+  need((studies as any)[id].protocol_sha256 === m.protocol_sha256, `${id}: the margins belong to another protocol`);
+  for (const f of Object.keys(m.flags)) need(Object.values((studies as any)[id].contrasts).some((c: any) => f in (c.flags ?? {})), `${id}: no contrast carries ${f}`);
+}
+/** A margin the page prints, by "<study>|<flag>": an equivalence margin as ±N pp, a non-inferiority bound as −N pp. */
+export function marginText(key: string): string {
+  const [id, flag] = key.split('|');
+  const f = ((PRESPECIFIED_MARGINS as any)[id]?.flags ?? {})[flag] as { pp: number; test: string } | undefined;
+  need(f, `a margin named ${key}`);
+  return f!.test === 'equivalence' ? `±${f!.pp} pp` : `−${f!.pp} pp`;
+}
 /** Number words, for counts the copy says in words. */
 const WORDS: Record<Locale, string[]> = {
   en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'],

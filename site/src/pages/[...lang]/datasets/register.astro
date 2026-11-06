@@ -18,12 +18,18 @@ import { isServed, modelRegisterPageBuilt } from '../../../data/files';
 import { openRegister } from '../../../data/releases';
 import { REGISTER_FILE, catalogRows, ladderSteps, longDate, regFig, register, registerBuilt, registerCounts } from '../../../data/open-register';
 import { registerCatalog } from '../../../data/structured';
-import { site } from '../../../data/site';
+import { elsewhere, site } from '../../../data/site';
 
 export const getStaticPaths = () => (registerBuilt ? locales.map(code => ({ params: { lang: code === defaultLocale ? undefined : code } })) : []);
 
 const locale = localeOf(Astro.params.lang);
 const zh = locale === 'zh';
+// The longer write-up of the Hugging Face rows (site.ts `elsewhere`): one low-key line after the files.
+const article = elsewhere.articles.find(a => a.page === '/datasets/register/');
+const articleCopy = {
+  en: ['A longer write-up of the Hugging Face rows is on the Hugging Face blog: ', 'What we found listing the EEG datasets on Hugging Face ↗'],
+  zh: ['', '登记册中 Hugging Face 各行的长文解读（英文，Hugging Face 博客）↗'],
+}[locale];
 const C = registerCopy[locale], E = entityCopy[locale];
 const path = '/datasets/register/';
 const k = registerCounts();
@@ -92,5 +98,6 @@ const structured = registerCatalog('dataset', `${site.name}: ${registerCopy.en.d
     <p class="citation-note" id="register-files">{zh
       ? <>下载：<a href={`/data/${REGISTER_FILE}`} download><code>{REGISTER_FILE}</code></a>（两类登记，含每一步的证据与以代码表示的发现）{csvServed && <>与 <a href={`/data/${openRegister.csv}`} download><code>{openRegister.csv}</code></a>（本页数据集登记的扁平表格，不含发现）</>}。<a href={hrefFor('/api/', locale)}>全部文件</a></>
       : <>Download: <a href={`/data/${REGISTER_FILE}`} download><code>{REGISTER_FILE}</code></a> (both ladders, with each step’s evidence and the findings as codes){csvServed && <> and <a href={`/data/${openRegister.csv}`} download><code>{openRegister.csv}</code></a> (this ladder, flat, with no findings)</>}. <a href={hrefFor('/api/', locale)}>Every file</a></>}</p>
+    {article && <p class="citation-note" id="register-article">{articleCopy[0]}<a href={article.url} target="_blank" rel="noreferrer" hreflang="en">{articleCopy[1]}</a></p>}
   </section>
 </EntityLayout>

@@ -48,6 +48,7 @@ import { FM_ADAPTATION_ANCHOR, FM_ANCHOR, fmAdaptation, fmAdaptationMeta, fmDire
 import { fmZh } from './foundation-models-zh';
 import { EEGPT_ANCHOR, EEGPT_JSON, EEGPT_SLUG, eegptAttributionRows, eegptCells, eegptModel, eegptText, footnotesOf } from './eegpt-core';
 import { entityCopy } from './entity-copy';
+import { coreMethodFamily, matrixTracks } from './core-matrix';
 import { TOPIC_PRINTS } from './foundation-topics';
 
 /** English is required; a missing `zh` renders the English text marked lang="en". */
@@ -72,14 +73,21 @@ export const isEnglishOnly = (l: L, locale: Locale) => locale === 'zh' && !l.zh;
  * true minus sign, as every other signed format does.
  * `gap2` (EEGPT on the core matrix, 2026-10-13) prints the distance between two non-overlapping intervals, a value
  * already in percentage points and never signed, with two decimals: the export's `gap_pp` ("0.10 pp").
+ * `ppr1`, `bnd1`, `sgr1`, `num1` and `cm2` (2026-11-06) print values that are already in their printed unit, toFixed on the
+ * stored double like the others: `ppr1` a signed difference in percentage points with one decimal ("+8.2 pp", no sign on 0),
+ * `sgr1` the same without the unit, `bnd1` an interval bound in pp (a minus only when the magnitude does not print as 0.0),
+ * `num1` an unsigned-format number with one decimal and a true minus, `cm2` a length in centimetres ("1.00 cm").
+ * pipeline/publication/site_rounding.py FORMATS describes each, and its test parses this function.
  */
 export type Fmt = 'pct1' | 'pct1raw' | 'pct2raw' | 'pct2' | 'pp1' | 'pp2' | 'sgn1' | 'sgn2' | 'sgn3' | 'auc3' | 'auc2' | 'num3' | 'count' | 's1' | 'm2'
-  | 'ppr2' | 'sgr2' | 'ms2' | 'int0' | 'sig3' | 'gap2';
+  | 'ppr2' | 'sgr2' | 'ms2' | 'int0' | 'sig3' | 'gap2' | 'ppr1' | 'bnd1' | 'sgr1' | 'num1' | 'cm2';
 /** A published figure: the raw leaf, the served file it is a leaf of, and how it prints. */
 export interface Fig { raw: number; fmt: Fmt; src: string }
 /** A difference in percentage points, and an interval's lower bound: a second decimal where one would print ±0.0. */
 export const ppFmt = (raw: number): Fmt => Math.abs(raw * 100) < 0.05 ? 'pp2' : 'pp1';
 export const sgnFmt = (raw: number): Fmt => Math.abs(raw * 100) < 0.05 ? 'sgn2' : 'sgn1';
+/** A difference already in percentage points: a second decimal where one decimal would print ±0.0. */
+export const pprFmt = (raw: number): Fmt => Math.abs(raw) < 0.05 ? 'ppr2' : 'ppr1';
 /**
  * A dimensionless value whose size spans many decades (the later-sessions page's continuous-tracking errors and R²):
  * a whole number with thousands separators from 1,000 up, three significant digits where three decimals would print
@@ -114,6 +122,11 @@ export function formatFig(f: Fig): string {
     case 'int0': return minus(Math.round(f.raw).toLocaleString('en-US'));
     case 'sig3': return minus(f.raw.toPrecision(3));
     case 'gap2': return `${f.raw.toFixed(2)} pp`;
+    case 'ppr1': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw).toFixed(1)} pp`;
+    case 'bnd1': return `${f.raw < 0 && Math.abs(f.raw).toFixed(1) !== '0.0' ? '−' : ''}${Math.abs(f.raw).toFixed(1)}`;
+    case 'sgr1': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw).toFixed(1)}`;
+    case 'num1': return minus(f.raw.toFixed(1));
+    case 'cm2': return `${f.raw.toFixed(2)} cm`;
   }
 }
 
@@ -251,7 +264,7 @@ const pair = (iv: number[] | null | undefined, fmt: Fmt, src: string): [Fig, Fig
 /* --- Methods that get a page -------------------------------------------------- */
 
 const coreMethodSlugs = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net', 'csp-lda',
-                         'cca', 'fbcca', 'etrca'] as const;
+                         'cca', 'fbcca', 'etrca', 'riemannian', 'xdawn'] as const;
 // The v9 foundation models (2026-10-04): one page per model family (foundation-models.ts). EEGPT (2026-10-13): its
 // core-matrix cells and attribution rows from its own release (eegpt-core.ts), on a page like theirs.
 export const methodSlugs = [...coreMethodSlugs, ...fmSlugs, EEGPT_SLUG] as const;
@@ -262,12 +275,15 @@ const METHOD_OF: Record<string, MethodSlug> = {
   eegnet: 'eegnet', labram: 'labram', cbramod: 'cbramod', shallowfbcspnet: 'shallowfbcspnet',
   deep4net: 'deep4net', 'csp-lda': 'csp-lda', cca: 'cca', 'author-cca': 'cca', fbcca: 'fbcca',
   'ensemble-trca': 'etrca', eegpt: EEGPT_SLUG,
+  // core-matrix-update-20261106: TS+LR and MDM share a page, as do xDAWN+LDA and XDAWNCov+TS+LR.
+  'ts-lr': 'riemannian', mdm: 'riemannian', 'xdawn-lda': 'xdawn', 'xdawncov-ts-lr': 'xdawn',
 };
 /** The method page a payload model id belongs to, if it has one (a v9 checkpoint: its family's page). */
 export const methodSlugOf = (id: string): MethodSlug | undefined => METHOD_OF[id] ?? fmSlugOf(id);
 export const methodNames: Record<MethodSlug, string> = {
   eegnet: 'EEGNet', labram: 'LaBraM', cbramod: 'CBraMod', shallowfbcspnet: 'ShallowFBCSPNet',
   deep4net: 'Deep4Net', 'csp-lda': 'CSP+LDA', cca: 'CCA', fbcca: 'FBCCA', etrca: 'eTRCA',
+  riemannian: 'TS+LR and MDM', xdawn: 'xDAWN+LDA and XDAWNCov+TS+LR',
   ...fmPageNames, [EEGPT_SLUG]: 'EEGPT',
 };
 
@@ -309,18 +325,35 @@ const trackTitles: Record<string, L> = {
 // where the split, electrodes, window and training mode behind these figures
 // are printed. It used to link to the home page's matrix, which always opened
 // on the first protocol.
+// The rows come from matrixTracks (core-matrix.ts): mvp.json's rows exactly as released (figures on experiments.json), then
+// the rows of core-matrix-update-20261106 (figures on that protocol's CSV). A row's note is a row note, never a group note,
+// because method pages filter groups by row and a group note would reach EEGNet's page.
+const E2_NOTE: L = { en: 'One fixed seed and training budget, as the EEGNet cell', zh: '一个固定的随机种子和训练预算，与 EEGNet 单元格相同' };
+const note1 = (l: L): RowNote => ({ en: [l.en], zh: [l.zh ?? l.en] });
+function addedNote(r: { added?: { experiment: string; note: L | null } }, method: string): RowNote | undefined {
+  const a = r.added;
+  if (!a) return undefined;
+  let n = a.note;
+  if (a.experiment === 'e2' && !n) n = E2_NOTE;
+  if (!n) return undefined;
+  // M40: each FBCCA group names its own recipe, with the sampling rate of the realisation.
+  if (method === 'fbcca') n = { en: `${n.en} · 250 Hz`, zh: `${n.zh ?? n.en} · 250 Hz` };
+  return note1(n);
+}
 function mvpGroups(datasetName: string): ResultGroup[] {
-  return data.tracks.filter(t => t.dataset === datasetName).map(t => {
+  return matrixTracks.filter(t => t.dataset === datasetName).map(t => {
     const rows: ResultRow[] = [];
     const path = `/protocols/${t.id}/`;
     for (const r of t.rows) {
+      const src = r.added ? r.src : MVP;
       const base = { path, method: r.name, methodSlug: METHOD_OF[r.id],
-                     condition: { en: t.subtitle }, people: r.subjects ?? t.subjects };
+                     condition: { en: t.subtitle }, people: r.subjects ?? t.subjects,
+                     ...(r.added ? { label: lbl(r.added.label.en, r.added.label.zh), note: addedNote(r, r.id) } : {}) };
       if (t.type === 'tradeoff') {
-        rows.push({ ...base, metric: { en: 'Command detection ≤3 s', zh: '指令检出率 ≤3 秒' }, value: fig(r.y, 'pct1raw', MVP) });
-        rows.push({ ...base, metric: { en: 'Idle false activation', zh: '空闲误触发率' }, value: fig(r.x, 'pct1raw', MVP) });
+        rows.push({ ...base, metric: { en: 'Command detection ≤3 s', zh: '指令检出率 ≤3 秒' }, value: fig(r.y, 'pct1raw', src) });
+        rows.push({ ...base, metric: { en: 'Idle false activation', zh: '空闲误触发率' }, value: fig(r.x, 'pct1raw', src) });
       } else {
-        rows.push({ ...base, metric: BA, value: fig(r.y, 'pct1raw', MVP), interval: pair(r.interval, 'pct1raw', MVP) });
+        rows.push({ ...base, metric: BA, value: fig(r.y, 'pct1raw', src), interval: pair(r.interval, 'pct1raw', src) });
       }
     }
     return { id: t.id, title: trackTitles[t.id] ?? { en: t.title }, path, rows,
@@ -517,6 +550,8 @@ function depRow(r: DepRow, src: string = DEP): ResultRow {
     value: fig(r.value, auc ? 'auc3' : 'pct1', src),
     interval: pair(r.confidence_interval_95, auc ? 'auc3' : 'pct1', src),
     people: r.participants,
+    // M40: the Wearable-102 FBCCA rows name their own recipe, which differs from the BETA realisation.
+    ...(r.model === 'fbcca' ? { note: { en: ['Five Butterworth order-4 sub-bands (6–80 to 38–80 Hz), four harmonics'], zh: ['五个 4 阶巴特沃斯子带（6–80 至 38–80 Hz），四次谐波'] } as RowNote } : {}),
   };
 }
 
@@ -2074,7 +2109,7 @@ export const methods: MethodEntity[] = methodSlugs.map(slug => {
   }
   const model = data.models.find(m => (m.id ?? m.name.toLowerCase().replace('+', '-')) === slug
                                    || m.name === methodNames[slug] || (slug === 'cca' && m.name === 'Standard CCA'));
-  return { slug, name: methodNames[slug], family: model?.family, status: model && modelDirectoryStatus(model).status,
+  return { slug, name: methodNames[slug], family: model?.family ?? coreMethodFamily[slug], status: model && modelDirectoryStatus(model).status,
            url: model?.url ?? undefined, groups };
 });
 
@@ -2118,7 +2153,8 @@ const coreName = (track: string, id: string) => {
 };
 const PROTOCOL_ROWS_PRINTED: Record<string, ProtocolRead[]> = {
   // The whole idle table: every method's detection and false activation.
-  'when-not-to-act': [{ track: 'idle' }],
+  // The released idle methods only: the rows of core-matrix-update-20261106 reach /protocols/idle/ but not this page.
+  'when-not-to-act': [{ track: 'idle', methods: data.tracks.find(t => t.id === 'idle')!.rows.map(r => r.name) }],
   // The frozen readout printed for scale beside the head-only arm.
   'model-adaptation': [{ track: matrixReference.track_id, methods: [matrixReference.model] }],
   ...Object.fromEntries(Object.entries(TOPIC_PRINTS).map(([slug, prints]) => [slug, prints.map(p => ({

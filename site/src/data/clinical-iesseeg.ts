@@ -364,7 +364,7 @@ export function iesseegCopy(locale: Locale) {
 export function guardParkinsonsOnly(texts: string[], allowed: string[]) {
   const ok = new Set(allowed);
   for (const t of texts) {
-    need(!/IESSEEG|NeuroLM|infant|spasm|婴儿|痉挛/i.test(t), `the Parkinson's summary names nothing of the IESSEEG section: "${t.slice(0, 60)}…"`);
+    need(!/IESSEEG|NeuroLM|infant|spasm|婴儿|痉挛|ASEEG|Atieh|schizophren|精神分裂/i.test(t), `the Parkinson's summary names nothing of the IESSEEG or ASEEG sections: "${t.slice(0, 60)}…"`);
     for (const m of t.replace(/\[\[|\]\]/g, '').matchAll(/\d(?:\d|,(?=\d{3}))*(?:\.\d+)?%?(?:–\d(?:\d|,(?=\d{3}))*(?:\.\d+)?%)?/g))
       need(ok.has(m[0]), `the Parkinson's summary cites only clinical-update.json: "${m[0]}"`);
   }

@@ -673,15 +673,18 @@
     "REVE Base",
     "REVE Large",
     "brain-bzh/reve-base",
-    "brain-bzh/reve-large"
+    "brain-bzh/reve-large",
+    "REVE Small",
+    "brain-bzh/reve-small"
    ],
-   "summary_en": "REVE is a pretrained EEG encoder released in Small, Base and Large sizes, all trained on one corpus that its paper's appendix lists: public collections from TUH, PhysioNet, OpenNeuro and MOABB among others, with the recordings of the authors' own downstream tasks removed. BCI Report ran the Base and Large checkpoints frozen, with the published ridge head; their input removes each segment's per-channel mean, a deviation declared before scoring. The weights are under the REVE Responsible Use License, accepted for this site on 4 October 2026.",
-   "summary_zh": "REVE 是一个预训练 EEG 编码器，发布了 Small、Base 与 Large 三种规模，都在同一份语料上训练，论文附录列出了这份语料：TUH、PhysioNet、OpenNeuro、MOABB 等公开来源，并去掉了作者自己下游任务所用的记录。本站把 Base 与 Large 检查点冻结，接上已发布的岭回归分类头运行；输入先去掉每个片段各通道的均值，这一偏离在评分前就已声明。权重采用 REVE 负责任使用许可，本站已于 2026 年 10 月 4 日接受。",
+   "summary_en": "REVE is a pretrained EEG encoder released in Small, Base and Large sizes, all trained on one corpus that its paper's appendix lists: public collections from TUH, PhysioNet, OpenNeuro and MOABB among others, with the recordings of the authors' own downstream tasks removed. BCI Report ran the Base and Large checkpoints frozen, with the published ridge head, and the Small encoder, an early checkpoint (epoch 15 of 200), in the same way; their input removes each segment's per-channel mean, a deviation declared before scoring. The weights are under the REVE Responsible Use License, accepted for this site on 4 October 2026.",
+   "summary_zh": "REVE 是一个预训练 EEG 编码器，发布了 Small、Base 与 Large 三种规模，都在同一份语料上训练，论文附录列出了这份语料：TUH、PhysioNet、OpenNeuro、MOABB 等公开来源，并去掉了作者自己下游任务所用的记录。本站把 Base 与 Large 检查点冻结，接上已发布的岭回归分类头运行，Small 编码器（早期检查点，共 200 轮中的第 15 轮）也按同样方式运行；输入先去掉每个片段各通道的均值，这一偏离在评分前就已声明。权重采用 REVE 负责任使用许可，本站已于 2026 年 10 月 4 日接受。",
    "facts_sources": [
     "https://arxiv.org/abs/2510.21585",
     "https://huggingface.co/datasets/brain-bzh/reve-dataset",
     "https://huggingface.co/brain-bzh/reve-base",
-    "https://huggingface.co/brain-bzh/reve-large"
+    "https://huggingface.co/brain-bzh/reve-large",
+    "https://huggingface.co/brain-bzh/reve-small"
    ],
    "reference": "REVE, arXiv:2510.21585",
    "reference_url": "https://arxiv.org/abs/2510.21585",
@@ -835,6 +838,46 @@
    "reference": "EEGPT: Pretrained Transformer for Universal and Reliable Representation of EEG Signals. NeurIPS 2024.",
    "reference_url": "https://doi.org/10.52202/079017-1239",
    "code_url": "https://github.com/BINE022/EEGPT"
+  },
+  "riemannian": {
+   "aliases": [
+    "TS+LR",
+    "tangent space + logistic regression",
+    "tangent-space logistic regression",
+    "MDM",
+    "minimum distance to mean",
+    "Barachant et al. 2012"
+   ],
+   "summary_en": "Riemannian classification works on the spatial covariance matrix of each EEG window, a point on the manifold of symmetric positive-definite matrices. Two decoders from Barachant, Bonnet, Congedo and Jutten (IEEE Transactions on Biomedical Engineering, 2012) are run here: the minimum distance to mean (MDM) classifier, which assigns a window to the class whose mean covariance is nearest in Riemannian distance, and tangent-space logistic regression (TS+LR), which maps covariances into the tangent space at a reference point and fits a logistic regression there. BCI Report runs both through pyRiemann with fixed settings and OAS covariance estimates, under the same participant-held-out protocols as the other methods; the settings follow the MOABB reference pipelines (TSLR.yml with max_iter raised, MDM.yml unchanged).",
+   "summary_zh": "黎曼分类作用在每个 EEG 时间窗的空间协方差矩阵上，这个矩阵是对称正定矩阵流形上的一个点。这里运行 Barachant、Bonnet、Congedo 和 Jutten 提出的两种解码器（IEEE Transactions on Biomedical Engineering，2012）：最小距离均值（MDM）分类器，把时间窗划给平均协方差在黎曼距离上最近的类别；以及切空间逻辑回归（TS+LR），把协方差映射到某个参考点处的切空间，再在其中拟合逻辑回归。本站通过 pyRiemann 以固定设置和 OAS 协方差估计运行两者，所用的被试留出协议与其他方法相同；设置沿用 MOABB 参考流程（TSLR.yml 提高了 max_iter，MDM.yml 不变）。",
+   "facts_sources": [
+    "https://doi.org/10.1109/TBME.2011.2172210",
+    "https://github.com/pyRiemann/pyRiemann",
+    "https://github.com/NeuroTechX/moabb"
+   ],
+   "reference": "Barachant A, Bonnet S, Congedo M, Jutten C. Multiclass brain–computer interface classification by Riemannian geometry. IEEE Transactions on Biomedical Engineering 59(4):920–928, 2012.",
+   "reference_url": "https://doi.org/10.1109/TBME.2011.2172210",
+   "code_url": "https://github.com/pyRiemann/pyRiemann"
+  },
+  "xdawn": {
+   "aliases": [
+    "xDAWN",
+    "XDAWNCov",
+    "xDAWN+LDA",
+    "XDAWNCov+TS+LR",
+    "Rivet et al. 2009"
+   ],
+   "summary_en": "xDAWN is a spatial filter, proposed by Rivet, Souloumiac, Attina and Gibert (IEEE Transactions on Biomedical Engineering, 2009), that enhances an evoked response such as the P300 against the ongoing EEG. BCI Report runs two decoders built on it through pyRiemann with fixed settings (4 filters, OAS covariance estimates): xDAWN+LDA, which flattens the filtered windows and classifies them with a shrinkage linear discriminant, and XDAWNCov+TS+LR, which builds xDAWN-augmented covariance matrices (Barachant and Congedo, 2014), maps them to the tangent space and fits a logistic regression. The settings follow the MOABB reference pipelines (xDAWN_LDA.yml with a shrinkage LDA head; XdawnCov_TS_SVM.yml with the SVM replaced by the logistic regression head).",
+   "summary_zh": "xDAWN 是 Rivet、Souloumiac、Attina 和 Gibert 提出的空间滤波器（IEEE Transactions on Biomedical Engineering，2009），用来在持续的 EEG 背景中增强 P300 这类诱发响应。本站通过 pyRiemann 以固定设置（4 个滤波器，OAS 协方差估计）运行两种以它为基础的解码器：xDAWN+LDA，把滤波后的时间窗展平，用收缩线性判别分析分类；以及 XDAWNCov+TS+LR，构造 xDAWN 增广的协方差矩阵（Barachant 和 Congedo，2014），映射到切空间后拟合逻辑回归。设置沿用 MOABB 参考流程（xDAWN_LDA.yml，分类头为收缩 LDA；XdawnCov_TS_SVM.yml，其中的 SVM 换成逻辑回归分类头）。",
+   "facts_sources": [
+    "https://doi.org/10.1109/TBME.2009.2012869",
+    "https://arxiv.org/abs/1409.0107",
+    "https://github.com/pyRiemann/pyRiemann",
+    "https://github.com/NeuroTechX/moabb"
+   ],
+   "reference": "Rivet B, Souloumiac A, Attina V, Gibert G. xDAWN algorithm to enhance evoked potentials: application to brain–computer interface. IEEE Transactions on Biomedical Engineering 56(8):2035–2043, 2009.",
+   "reference_url": "https://doi.org/10.1109/TBME.2009.2012869",
+   "code_url": "https://github.com/pyRiemann/pyRiemann"
   }
  }
 }

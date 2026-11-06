@@ -9,6 +9,13 @@ import ModelDirectory from '../../../components/ModelDirectory.astro';
 import FieldNotes from '../../../components/FieldNotes.astro';
 import Fig from '../../../components/Fig.astro';
 import { regFig, register, registerBuilt } from '../../../data/open-register';
+import { protocolCopy } from '../../../data/entity-copy';
+import { trackTitle } from '../../../data/i18n';
+import { LOGPOWER_ANCHOR, LOGPOWER_JSON, LOGPOWER_METHODS_ANCHOR, logpowerMethods, logpowerProtocols, logpowerRelease, logpowerText } from '../../../data/logpower-ridge';
+import { SJESC_ANCHOR, sjescReleased } from '../../../data/signal-jepa-eegsimpleconv';
+import { NEUROLM_PANEL_PATH } from '../../../data/neurolm-eegmat';
+import { NEURORVQ_PANEL_PATH } from '../../../data/neurorvq';
+import { TEN_SECOND_PANEL_PATH } from '../../../data/eegmat-ten-second';
 import '../../../styles/directory.css';
 
 export const getStaticPaths = localeParams;
@@ -21,6 +28,41 @@ const otherEvaluated = data.models.filter(m => m.status === 'Evaluated' && !meth
 const unmeasured = unmeasuredModels.filter(m => !paged.has(m.name))
   .map(m => ({ ...m, anchor: m.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }));
 if (new Set(unmeasured.map(m => m.anchor)).size !== unmeasured.length) throw new Error('methods: two unmeasured models share an anchor');
+// The log band-power ridge (owner decisions D38, D41, D51): BCI Report's own comparator, beside the Spectral ridge row on
+// seven core protocols. Its methods section, after the other evaluated methods: what it is, how it differs from the
+// Spectral ridge row, and two checks of its head and its input scaling, from logpower-ridge-update.json (areas/beside.md 6.3).
+const zh = locale === 'zh', sp = zh ? '' : ' ';
+const pc = protocolCopy[locale];
+const lpm = logpowerMethods;
+if (JSON.stringify(entityCopy.en.lpMethodsRows) !== JSON.stringify(lpm.rows)) throw new Error('methods: the difference table is the export\'s');
+if (!entityCopy.en.lpMethodsBeta.includes(lpm.beta.spectral_ridge) || !entityCopy.en.lpMethodsBeta.includes(lpm.beta.comparator)) throw new Error('methods: the BETA paragraph is the export\'s');
+if (entityCopy.en.lpMethodsH2.toLowerCase() !== 'log band-power ridge (5 bands, visible channels)') throw new Error('methods: the heading is the D41 label');
+const lpWhere = logpowerProtocols.map(id => ({ id, title: trackTitle(data.tracks.find(t => t.id === id)!.title, locale), href: hrefFor(`/protocols/${id}/#${LOGPOWER_ANCHOR}`, locale) }));
+// Models scored beside the matrix or in a panel of their own (S5, M20): names and the sections that hold their scores, no figure.
+// Signal-JEPA and EEGSimpleConv only while their export is served; held, they stay in #unmeasured with their anchors.
+const sjHref = (id: string) => hrefFor(`/protocols/${id}/#${SJESC_ANCHOR}`, locale);
+const SCORED_LINKS: Record<string, string[]> = {
+  'signal-jepa': [sjHref('mi-rest'), sjHref('arithmetic-rest')],
+  'eegsimpleconv': [sjHref('mi-rest')],
+  'neurolm-b': [hrefFor(NEUROLM_PANEL_PATH, locale), hrefFor('/topics/clinical-groups/#iesseeg', locale)],
+  'neurorvq': [hrefFor(NEURORVQ_PANEL_PATH, locale)],
+  'eeg-captioner': [hrefFor(TEN_SECOND_PANEL_PATH, locale)],
+  'axon': [hrefFor(TEN_SECOND_PANEL_PATH, locale)],
+  'labram-at-scale': [hrefFor('/topics/does-pretraining-help/#more-checkpoints', locale)],
+};
+const NEUROLM_JOIN = zh ? '，以及' : ', and on ';
+const scored = c.scoredBeside.map(e => ({ ...e, id: e.id.replace(/^scored-/, '') }))
+  .filter(e => sjescReleased || (e.id !== 'signal-jepa' && e.id !== 'eegsimpleconv'))
+  .map(e => {
+    const hrefs = SCORED_LINKS[e.id];
+    if (!hrefs) throw new Error(`methods: no section for ${e.name} in #scored-beside`);
+    if (e.links) return { ...e, kind: e.tail, parts: e.links.map((l, i) => ({ text: l, href: hrefs[i] })), between: e.join!, after: e.end! };
+    const cut = e.tail.lastIndexOf(' · ') + 3, kind = e.tail.slice(0, cut), desc = e.tail.slice(cut);
+    const texts = hrefs.length === 2 ? desc.split(NEUROLM_JOIN) : [desc];
+    if (texts.length !== hrefs.length) throw new Error(`methods: ${e.name}'s line names ${hrefs.length} sections`);
+    return { ...e, kind, parts: texts.map((t, i) => ({ text: t, href: hrefs[i] })), between: NEUROLM_JOIN, after: '' };
+  });
+if (scored.some(e => /\d/.test(`${e.name}${e.tail}${(e.links ?? []).join('')}`))) throw new Error('methods: #scored-beside carries no digit');
 const structured = {
   '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.methodsH1, url: new URL('/methods/', site.origin).href,
   description: c.methodsDescription,
@@ -49,6 +91,29 @@ const structured = {
   <section class="topic-section" aria-labelledby="other-evaluated">
     <div class="topic-heading"><div><h2 id="other-evaluated">{c.methodsOther}</h2></div><p>{c.methodsOtherLede}</p></div>
     <ul class="entity-links">{otherEvaluated.map(m => <li><span lang="en">{m.name}</span> · {familyLabel(m.family, locale)}</li>)}</ul>
+  </section>
+  <section class="topic-section" id={LOGPOWER_METHODS_ANCHOR} aria-labelledby="lpm-heading" data-release={logpowerRelease.id}>
+    <div class="topic-heading"><div><p class="eyebrow">{c.lpMethodsEyebrow}</p><h2 id="lpm-heading">{c.lpMethodsH2}</h2></div><p>{logpowerText(lpm.definition, locale)}</p></div>
+    <p class="roadmap-p" data-lp-methods="where">{c.lpMethodsWhere[0]}{lpWhere.map((w, i) => <>{i > 0 && (zh ? '、' : ', ')}<a href={w.href}>{w.title}</a></>)}{c.lpMethodsWhere[1]}</p>
+    <h3 class="roadmap-h3">{c.lpMethodsDiffH3}</h3>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '对数频带功率岭回归与 Spectral ridge 一行的不同，可横向滚动' : 'How the log band-power ridge differs from the Spectral ridge row, scrolls horizontally'}>
+      <table class="logpower-differences">
+        <thead><tr>{c.lpMethodsHead.map(h => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{c.lpMethodsRows.map(r => <tr><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="roadmap-p" data-lp-methods="beta">{c.lpMethodsBeta}</p>
+    <ul class="entity-links protocol-prose" data-lp-methods="notes">
+      <li data-lp-methods="alpha">{logpowerText(lpm.alpha, locale)}{sp}{logpowerText(lpm.s2, locale)}</li>
+      <li data-lp-methods="d1">{logpowerText(lpm.d1.before, locale)}{' '}<Fig f={lpm.d1.diff}/>{logpowerText(lpm.d1.open, locale)}<Fig f={lpm.d1.lo}/>{logpowerText(lpm.d1.to, locale)}<Fig f={lpm.d1.hi}/>{logpowerText(lpm.d1.close, locale)}{logpowerText(lpm.d1.after, locale)}</li>
+      <li data-lp-methods="sleep">{logpowerText(lpm.sleep, locale)}</li>
+      <li data-lp-methods="code">{c.lpMethodsCode}</li>
+    </ul>
+    <div class="topic-actions"><a class="button" href={`/data/${LOGPOWER_JSON}`} download>{pc.lpDownload}</a><a class="button fm-release" href={hrefFor(`/releases/#${logpowerRelease.id}`, locale)}>{pc.fmRelease}{' '}<code>{logpowerRelease.id}</code></a></div>
+  </section>
+  <section class="topic-section" id="scored-beside" aria-labelledby="scored-beside-heading">
+    <div class="topic-heading"><div><h2 id="scored-beside-heading">{c.scoredBesideH2}</h2></div><p>{c.scoredBesideLede}</p></div>
+    <ul class="entity-links">{scored.map(e => <li id={e.id}><span lang="en">{e.name}</span>{e.kind}{e.parts.map((p, i) => <>{i > 0 && e.between}<a href={p.href}>{p.text}</a></>)}{e.after}</li>)}</ul>
   </section>
   <section class="topic-section" aria-labelledby="unmeasured">
     <div class="topic-heading"><div><h2 id="unmeasured">{c.methodsUnmeasured}</h2></div><p>{c.methodsUnmeasuredLede}</p></div>

@@ -45,6 +45,16 @@ import export_ssvep_followups_update as followups_export
 import export_neurorvq_update as neurorvq_export
 import export_eegmat_ten_second_update as ten_second_export
 import export_dataset_checks_update as checks_export
+import export_core_matrix_update as core_export
+import export_logpower_ridge_update as logpower_export
+import export_signal_jepa_eegsimpleconv_update as sjesc_export
+import export_foundation_checkpoints_update as fc_export
+import export_nsp_components_update as nsp_export
+import export_electrode_shift_update as shift_export
+import export_eldbeta_cohort_update as eldbeta_export
+import export_clinical_aseeg_update as aseeg_export
+import nsp_guard
+import site_rounding
 from ssvep_followups import blocks_cca
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -239,7 +249,7 @@ RELEASE_20261028 = (('ssvep-followups-update.json', followups_export, 'SSVEP fol
 # The open register's dated versions, each held to its own release's audit and manifest. Named here rather than read
 # from export_open_register, whose constants move to the newest date: the 20261020 files stay served byte for byte
 # beside the 20261028 ones (their bytes cite that release's hold ids), and both ship.
-REGISTER_VERSIONS = ('20261020', '20261028')
+REGISTER_VERSIONS = ('20261020', '20261028', '20261106')
 
 
 def register_review(date):
@@ -443,6 +453,11 @@ def catalogued_elsewhere(snapshot):
     fm_names = {m['name'] for m in fm['models'] if m['id'] in complete}
     eegpt = eegpt_payload()[1]
     eegpt_names = {eegpt['model']['name']} if any(c['status'] == 'complete' for c in eegpt['cells']) else set()
+    # Signal-JEPA and EEGSimpleConv, scored on two protocols in their own file while its release switch is on.
+    sjesc_names = set()
+    if (PUBLISHED/'signal-jepa-eegsimpleconv-update.json').is_file():
+        sj = release_20261106_payload('signal-jepa-eegsimpleconv-update.json')[1]
+        sjesc_names = {sj['models'][k]['name'] for k in ('signal_jepa', 'eegsimpleconv')}
     out = []
     for m in snapshot['models']:
         n = m['name']
@@ -452,6 +467,8 @@ def catalogued_elsewhere(snapshot):
             out.append((n, 'foundation-models-update.json'))
         elif n in eegpt_names:
             out.append((n, 'eegpt-core-update.json'))
+        elif n in sjesc_names:
+            out.append((n, 'signal-jepa-eegsimpleconv-update.json'))
     return out
 
 
@@ -708,7 +725,7 @@ separate panel beside the pilot studies.
 `open-register-20261020.csv`: **the open register's dataset ladder** as its first
 release froze it, {rows} rows, each dataset with the furthest of five verification
 steps it had reached and the gaps; kept byte for byte, with the current ladder in
-`open-register-20261028.csv`, below."""
+`open-register-{REGISTER_VERSIONS[-1]}.csv`, below."""
 
 
 # ---------------------------------------------------------------------------- the 2026-10-28 release
@@ -967,6 +984,360 @@ def release_20261028_section():
     return text
 
 
+# ---------------------------------------------------------------------------- the 2026-11-06 release
+# Ten releases on one day: the core matrix's added rows (R1), a log band-power ridge (R2), Signal-JEPA and EEGSimpleConv
+# (R3, behind its release switch), further frozen checkpoints with the Quark-G step (R4), random-initialization controls
+# (R5, appended only when served and its audit passed), the NSP components panel (R6, behind its release switch), a
+# simulated cap shift (R7), eldBETA's cohort (R8), ASEEG (R9) and the register's third dated version (R0). Every figure,
+# count, licence and credit is read from the served file and printed through site_rounding (the site's one rounding
+# rule); each claim the wording makes is asserted against the file first.
+CORE_MATRIX = 'core-matrix-20261106.csv'
+CORE_CONTRASTS = 'core-matrix-20261106-contrasts.csv'
+EEGPT_CORE = 'eegpt-core.csv'
+RELEASE_20261106 = tuple(t for t in (
+    ('logpower-ridge-update.json', logpower_export, 'Log band-power ridge'),
+    ('signal-jepa-eegsimpleconv-update.json', sjesc_export, 'Signal-JEPA and EEGSimpleConv'),
+    ('foundation-checkpoints-update.json', fc_export, 'Foundation checkpoints'),
+    ('nsp-components-update.json', nsp_export, 'NSP components'),
+    ('electrode-shift-update.json', shift_export, 'Electrode shift'),
+    ('eldbeta-cohort-update.json', eldbeta_export, 'eldBETA cohort'),
+    ('clinical-aseeg-update.json', aseeg_export, 'Clinical ASEEG'))
+    if t[0] not in ('signal-jepa-eegsimpleconv-update.json', 'nsp-components-update.json') or (PUBLISHED/t[0]).is_file())
+RANDOM_INIT = 'random-init-controls-update.json'
+# The machine's role is never named in the day's text (plan M32); spelled in parts so this file does not carry it.
+MACHINE_WORD = re.compile('work' + 'station', re.IGNORECASE)
+
+
+def nword(n):
+    """A count in words up to ten, in digits above."""
+    return WORDS.get(n, str(n))
+
+
+def fig(value, fmt):
+    """A figure as the site prints it: the exact value rounded half away from zero (site_rounding.rule)."""
+    return site_rounding.rule(value, fmt)
+
+
+def random_init_payload():
+    """R5, the random-initialization controls, or None when the file is not served. Its audit has its own shape: the
+    payload's sha256 and a pass, the manifest bound by hash. The one 0.55 leaf is a measured value (never printed here)."""
+    if not (PUBLISHED/RANDOM_INIT).is_file():
+        return None
+    import export_random_init_controls_update as ri_export
+    raw = (PUBLISHED/RANDOM_INIT).read_bytes()
+    audit = json.loads(ri_export.EXPORT_AUDIT.read_text())
+    assert audit['pass'] is True and audit['payload']['file'] == RANDOM_INIT, 'Random-init export audit did not pass'
+    assert hashlib.sha256(raw).hexdigest() == audit['payload']['sha256'], 'Random-init payload is not the reviewed one'
+    assert hashlib.sha256(ri_export.MANIFEST.read_bytes()).hexdigest() == audit['manifest_sha256'], 'Random-init manifest'
+    payload = json.loads(raw)
+    validate_public(payload)
+    return raw, payload
+
+
+def release_20261106_payload(name):
+    """One of the day's result files, as its audit bound it."""
+    if name == RANDOM_INIT:
+        return random_init_payload()
+    module = {n: m for n, m, _ in RELEASE_20261106}[name]
+    label = {n: l for n, _, l in RELEASE_20261106}[name]
+    raw, payload = reviewed_payload(name, module, label)
+    assert payload['release_id'] == f"{name.removesuffix('.json').removesuffix('-update')}-update-20261106", name
+    return raw, payload
+
+
+def core_matrix_payload():
+    """R1: the core matrix's added rows, the JSON and its per-protocol CSVs held to its own export audit, and the
+    released core files (experiments.json, the eight results CSVs and protocol descriptors) kept to the audited bytes."""
+    raw = (PUBLISHED/'core-matrix-20261106.json').read_bytes()
+    audit = json.loads(core_export.EXPORT_AUDIT.read_text())
+    assert audit['status'] == 'pass', 'Core-matrix export review did not pass'
+    assert hashlib.sha256(raw).hexdigest() == audit['export_sha256'], 'Core-matrix payload is not the reviewed one'
+    assert hashlib.sha256(core_export.MANIFEST.read_bytes()).hexdigest() == audit['manifest_sha256'], 'Core-matrix manifest'
+    for name, digest in audit['released_file_unchanged'].items():
+        assert hashlib.sha256((PUBLISHED/name).read_bytes()).hexdigest() == digest, f'{name} changed under the core matrix'
+    tables = {}
+    for name, digest in audit['csv_sha256'].items():
+        body = (PUBLISHED/name).read_bytes()
+        assert hashlib.sha256(body).hexdigest() == digest, f'{name} is not the reviewed one'
+        tables[name] = list(csv.reader(body.decode().splitlines()))
+    payload = json.loads(raw)
+    validate_public(payload)
+    header = next(iter(tables.values()))[0]
+    assert all(t[0] == header for t in tables.values()), 'the core-matrix CSVs have different schemas'
+    rows = [r for t in payload['tracks'] for r in tables[t['csv']][1:]]
+    return raw, payload, header, rows
+
+
+CONTRAST_HEADER = ('contrast_id', 'experiment', 'protocol', 'role', 'group', 'table', 'descriptive', 'left_method',
+                   'left_name', 'left_label', 'left_file', 'right_method', 'right_name', 'right_file', 'participants',
+                   'mean_pp', 'interval_method', 'interval_level', 'interval_adjustment', 'interval_low_pp',
+                   'interval_high_pp', 'reading', 'second_interval_level', 'second_interval_adjustment',
+                   'second_interval_low_pp', 'second_interval_high_pp', 'second_reading', 'comparator_label',
+                   'comparator_deterministic', 'release_id')
+
+
+def core_contrast_rows(payload):
+    """The core file's paired differences, flattened one per row: the governing interval first, the other beside it.
+    Every contrast against EEGNet carries the payload's one-seed label in `comparator_label` (owner decision D57)."""
+    label = payload['comparator_labels']['one_seed_eegnet']
+    rows = []
+    for c in payload['contrasts']:
+        assert (c['right']['method'] == 'eegnet') == (c.get('comparator_label') == label), c['id']
+        gov = [i for i in c['intervals'] if i['governs']]
+        other = [i for i in c['intervals'] if not i['governs']]
+        assert len(gov) == 1 and len(other) <= 1 and gov[0]['reading'] == c['reading'], c['id']
+        o = other[0] if other else None
+        rows.append([c['id'], c['experiment'], c['protocol'], c['role'], c['group'], c['table'] or '',
+                     str(bool(c.get('descriptive'))).lower(), c['left']['method'], c['left']['name'],
+                     c['left'].get('label', ''), c['left']['file'], c['right']['method'], c['right']['name'],
+                     c['right']['file'], c['participants'], repr(c['mean_pp']), c['interval_method'],
+                     gov[0]['level'], gov[0]['adjustment'], repr(gov[0]['bounds'][0]), repr(gov[0]['bounds'][1]),
+                     gov[0]['reading'], o['level'] if o else '', o['adjustment'] if o else '',
+                     repr(o['bounds'][0]) if o else '', repr(o['bounds'][1]) if o else '', o['reading'] if o else '',
+                     c.get('comparator_label', ''),
+                     '' if c.get('comparator_deterministic') is None else str(c['comparator_deterministic']).lower(),
+                     payload['release_id']])
+    return CONTRAST_HEADER, rows
+
+
+def eegpt_core_rows():
+    """EEGPT's eight cells as one table with the foundation-model CSVs' header: protocol fields from experiments.json,
+    scores, intervals and chance from each cell's percent block, the idle counts from the idle cell. The weights' licence
+    stays as the file states it (unresolved; never the code's Apache-2.0); the checkpoint hash identifies and distributes
+    nothing. Counts of people meeting a criterion stay empty (owner decision D45: the idle cohort is four people)."""
+    _, e = eegpt_payload()
+    header = (PUBLISHED/'foundation-models-mi-rest.csv').read_text().splitlines()[0].split(',')
+    tracks = {t['id']: t for t in json.loads((PUBLISHED/'experiments.json').read_text())['tracks']}
+    m = e['model']
+    assert m['weights_licence'] is None and 'Apache' not in m['weights_licence_status'] and m['weights_distributed'] is False
+    notes = {f['id']: f['text'] for f in e['footnotes']}
+    rows = []
+    for c in e['cells']:
+        t, pc, idle = tracks[c['protocol']], c['percent'], c['protocol'] == 'idle'
+        r = dict.fromkeys(header, '')
+        r.update(dataset=t['dataset'], dataset_version=t['version'], protocol_id=t['protocolId'], model=m['name'],
+                 evaluation_mode=m['idle_mode'] if idle else m['mode'], channels=c['channels'], participants=c['people'],
+                 primary_metric=t['yLabel'], secondary_metric=t['xLabel'], source=t['source'], license=t['license'],
+                 license_url=t['licenseUrl'], attribution=t['attribution'], scope=t['rightsScope'],
+                 model_rights=m['weights_note'], release_id=e['release_id'], model_id=m['id'], panel='core',
+                 status=c['status'], pretraining_exposure=c['exposure']['status'],
+                 pretraining_exposure_checked=e['pretraining_exposure']['checked_on'],
+                 encoder_parameters=m['encoder_parameters'], model_revision=m['source_revision'],
+                 checkpoint_sha256=m['checkpoint']['sha256'], model_paper=m['paper'],
+                 licence_note=m['weights_licence_status'],
+                 row_footnote=' '.join(notes[f] for f in c['footnotes'] if f in notes))
+        if idle:
+            r.update(primary_percent=pc['command_detection'], secondary_value=pc['idle_false_activation'],
+                     idle_false_activations=c['idle_false_activations'], idle_trials=c['idle_trials'],
+                     commands_detected=c['commands_detected'], command_trials=c['command_trials'],
+                     window_balanced_accuracy=c['window_balanced_accuracy'], window_auroc=c['window_auroc'])
+        else:
+            r.update(primary_percent=pc['balanced_accuracy'], secondary_value=c['macro_f1'],
+                     descriptive_interval_low_percent=pc['interval_95'][0],
+                     descriptive_interval_high_percent=pc['interval_95'][1], chance_level_percent=pc['chance_level'],
+                     interval_includes_chance=str(c['interval_includes_chance']).lower(),
+                     at_or_below_chance=str(c['at_or_below_chance']).lower())
+        rows.append([r[h] for h in header])
+    return header, rows
+
+
+def _sentence(text):
+    return text if text.endswith('.') else text + '.'
+
+
+def core_matrix_20261106_paragraph():
+    """R1: what the core file adds, the matrix's counts with the blank cells kept apart, the comparator label and the
+    rights; no secondary Riemannian or xDAWN figure, no backend."""
+    _, p, _, rows = core_matrix_payload()
+    n = p['matrix']['counts']
+    assert n['filled'] == n['released'] + n['in_this_file'] == len(rows) + n['released']
+    assert n['filled'] + n['not_applicable'] + n['not_run'] == n['cells'] == n['methods'] * n['protocols']
+    assert p['placement']['core_matrix'] is True
+    catalogue = {m['name'] for m in json.loads((PUBLISHED/'experiments.json').read_text())['models']}
+    order = [m['name'] for m in p['methods']]
+    added = list(dict.fromkeys(r['name'] for t in p['tracks'] for r in t['rows']))
+    added.sort(key=lambda x: order.index(x) if x in order else len(order))
+    known = [x for x in added if x in catalogue]
+    outside = [x for x in added if x not in catalogue]
+    and_list = lambda xs: xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' and ' + xs[-1]
+    label = p['comparator_labels']['one_seed_eegnet']
+    contrasts = core_contrast_rows(p)[1]
+    return f"""`core-matrix-20261106.json`, with its rows in `{CORE_MATRIX}` (config `core_matrix_rows`)
+and its paired differences in `{CORE_CONTRASTS}` (config `core_matrix_contrasts`):
+**{p['title']}**. {len(rows)} rows run under the core matrix's exact protocols join its
+{n['released']} released cells: further cells of {and_list(known)}, and {nword(len(outside))} methods outside the
+catalogue ({and_list(outside)}). The matrix now holds {n['filled']} filled cells of {n['methods']} methods on
+{nword(n['protocols'])} protocols; of the {n['cells']} cells, {n['not_applicable']} do not apply to their protocol and
+{n['not_run']} were not run, and the two are marked apart. The {len(contrasts)} paired differences carry their
+intervals and readings; each one against EEGNet carries the label “{label}” in its `comparator_label` column.
+`{MERGED}` keeps the core matrix as first released. {p['release_record']['rights']}"""
+
+
+def logpower_paragraph():
+    p = release_20261106_payload('logpower-ridge-update.json')[1]
+    pl = p['placement']
+    assert pl['core_matrix_row'] is False and pl['leaderboard'] is False and pl['pointer_carries_figures'] is False
+    assert len(p['protocols']) == len(pl['pages'])
+    out = '; '.join(f"{x['protocol']}: {lower_first(x['reason'])}" for x in pl['protocols_outside_scope'])
+    return f"""`logpower-ridge-update.json`: **{p['title']}**. {_sentence(p['definition'])}
+{pl['text']} Not on {out}. {p['release_record']['rights']}"""
+
+
+def sjesc_paragraph():
+    p = release_20261106_payload('signal-jepa-eegsimpleconv-update.json')[1]
+    pl = p['placement']
+    assert pl['core_matrix_row'] is False and pl['leaderboard'] is False and pl['foundation_encoder_table'] is False
+    label = json.loads((PUBLISHED/'core-matrix-20261106.json').read_text())['comparator_labels']['one_seed_eegnet']
+    names = ' and '.join(p['models'][k]['name'] for k in ('signal_jepa', 'eegsimpleconv'))
+    titles = ' and '.join(x['title'].lower() for x in p['protocols'])
+    return f"""`signal-jepa-eegsimpleconv-update.json`: **{names} on {titles}**, beside the core
+matrix. {pl['text']} {p['comparison_rule'].rstrip('.')}, {label}. {p['release_record']['rights']}"""
+
+
+def fc_paragraph():
+    """R4: the checkpoints and the Quark-G step, its sentence filled from the file's own T-R4 template (the probe-width
+    clause in the same sentence); no C1-avg or C2-avg figure anywhere in the paragraph, so C4 never shares a sentence
+    with them."""
+    p = release_20261106_payload('foundation-checkpoints-update.json')[1]
+    q, pl = p['quark_giant'], p['placement']
+    assert pl['matrix'] is False and pl['leaderboard'] is False
+    assert len(q['cells']) == 8 and len(q['per_protocol']) == 7 and q['step']['id'] == 'C4-avg'
+    lo, hi = q['step']['interval_95']
+    r4 = (q['templates']['T-R4'].replace('{c4}', fig(q['step']['difference'], 'pp2'))
+          .replace('{lo}', fig(lo, 'sgn2')).replace('{hi}', fig(hi, 'sgn2')))
+    assert '{' not in r4 and '800 to 1600' in r4
+    names = [m['name'] for m in p['models']] + [q['model']['name']]
+    models = ', '.join(names[:-1]) + ' and ' + names[-1]
+    return f"""`foundation-checkpoints-update.json`: **{p['title']}**: {models}, each a
+frozen encoder read by one fixed ridge probe on the {nword(len(pl['protocol_pages']))} core protocols, beside the matrix
+and outside every leaderboard. {q['templates']['T-READ']} {r4} {q['templates']['T-REL']}
+{p['release_record']['rights']}"""
+
+
+def ri_paragraph():
+    p = release_20261106_payload(RANDOM_INIT)[1]
+    t, cov = p['readings']['tally']['fixed'], p['coverage']
+    assert p['placement']['matrix'] is False and p['placement']['leaderboard'] is False
+    total = t['above'] + t['below'] + t['overlap']
+    assert total == len([c for c in p['contrasts'] if c['readout'] == 'fixed'])
+    names = {'labram': 'LaBraM', 'cbramod': 'CBraMod', 'eegpt': 'EEGPT'}
+    earlier = [names[m] for m in cov['earlier_controls']['models']]
+    earlier = ', '.join(earlier[:-1]) + ' and ' + earlier[-1]
+    return f"""`random-init-controls-update.json`: **{p['title']}**. {p['question']} Under the
+fixed readout, {t['above']} of the {total} paired intervals lie wholly above zero, {t['below']} wholly below and
+{t['overlap']} include zero; with {total} uncorrected intervals, about one in twenty can exclude zero by chance. These
+{nword(cov['checkpoints'])} checkpoints of {nword(cov['models'])} models join the controls already published for {earlier}.
+{p['release_record']['rights']}"""
+
+
+def nsp_paragraph():
+    """R6: the NSP components panel, its own panel after the counted pilots. Every string in it is in NSP scope: no
+    refused token, no checkpoint claim and nothing of the NSP plain-word list (nsp_guard, scope 'nsp')."""
+    p = release_20261106_payload('nsp-components-update.json')[1]
+    pl = p['placement']
+    assert pl['counted_in_pilots'] is False and pl['leaderboard'] is False and pl['core_matrix_row'] is False
+    assert p['paper']['cited_only'] is True and p['paper']['version'] == 'v1'
+    c = next(x for x in p['c']['contrasts'] if x['role'] == 'primary')
+    lo, hi = c['interval_95_pp']
+    assert c['interval_includes_zero'] == (lo <= 0 <= hi)
+    full = [x['difference_pp'] for x in p['supplement']['trained_minus_random_init'] if x['budget_pct'] == 100]
+    assert all(x['budget_pct'] in p['supplement']['budgets_pct'] for x in p['supplement']['trained_minus_random_init'])
+    not_run = next(x['text'] for x in p['not_run'] if x['id'] == 'stage-b')
+    text = f"""`nsp-components-update.json`: **{p['title']}**, a panel of its own after
+the counted pilots, outside the pilot count and every leaderboard. {p['question']} The primary contrast, {lower_first(c['label'])},
+is {fig(c['difference_pp'], 'ppr2')} [{fig(lo, 'sgr2')}, {fig(hi, 'sgr2')}]{', and its interval includes zero' if c['interval_includes_zero'] else ''}.
+Trained on all of its training data, the model minus the same model never trained ranges from
+{fig(min(full), 'ppr2')} to {fig(max(full), 'ppr2')} across its {nword(len(full))} variants. Not run: {lower_first(not_run)}
+{p['rights']['summary']}"""
+    findings = nsp_guard.string_findings(text, 'nsp')
+    assert not findings, f'NSP paragraph: {findings}'
+    return text
+
+
+def electrode_shift_paragraph():
+    p = release_20261106_payload('electrode-shift-update.json')[1]
+    co, pl = p['cohort'], p['placement']
+    assert pl['leaderboard'] is False and pl['core_matrix'] is False
+    primary = [c for c in p['contrasts'] if c['role'] == 'primary']
+    names = [d['name'] for d in p['decoders']]
+    return f"""`electrode-shift-update.json`: **{p['question']}** An electrode cap displaced in simulation on BETA ({co['people']} people, {co['targets']} targets, {nword(co['window_s'])}-second windows) and read
+by {', '.join(names[:-1])} and {names[-1]} on the fewer-electrodes page, beside the core matrix. {nword(len(primary)).capitalize()}
+prespecified primary contrasts, each with its paired participant-bootstrap interval in the file. {p['release_record']['rights']}"""
+
+
+def eldbeta_paragraph():
+    p = release_20261106_payload('eldbeta-cohort-update.json')[1]
+    co, r = p['cohort'], p['result']
+    assert co['complete_cohort'] is True and co['participants_scored'] == co['participants_published']
+    assert p['placement']['leaderboard'] is False and p['placement']['core_matrix'] is False
+    assert r['interval_excludes_zero'] == (r['fbcca_minus_cca_interval_95_pp'][0] > 0 or r['fbcca_minus_cca_interval_95_pp'][1] < 0)
+    iv = lambda b: f"[{fig(b[0], 'pct2raw')[:-1]}, {fig(b[1], 'pct2raw')[:-1]}]"
+    return f"""`eldbeta-cohort-update.json`: **{p['name']} across its whole cohort**, on the data-quality
+page: {lower_first(p['task'])} All {co['participants_scored']} participants scored ({co['trials']:,} trials). Training-free CCA reached a
+mean participant accuracy of {fig(r['cca_pct'], 'pct2raw')} {iv(r['cca_interval_95_pct'])} and filter-bank CCA {fig(r['fbcca_pct'], 'pct2raw')}
+{iv(r['fbcca_interval_95_pct'])}, against a chance level of {fig(r['chance_pct'], 'pct2raw')}; filter-bank CCA minus CCA,
+{fig(r['fbcca_minus_cca_pp'], 'ppr2')} [{fig(r['fbcca_minus_cca_interval_95_pp'][0], 'sgr2')}, {fig(r['fbcca_minus_cca_interval_95_pp'][1], 'sgr2')}]. Credit: {credit(p['rights'])}"""
+
+
+def aseeg_paragraph():
+    p = release_20261106_payload('clinical-aseeg-update.json')[1]
+    ec = p['cohorts']['eyes_closed']
+    assert ec['primary'] is True and p['placement']['leaderboard'] is False and p['medical_disclaimer'] is True
+    w = p['medical_disclaimer_wording']
+    disclaimer = json.loads((PUBLISHED/w['file']).read_text())[w['field']]
+    c = next(x for x in p['contrasts'] if x['role'] == 'primary')
+    lo, hi = c['interval_95']
+    assert c['interval_excludes_zero'] == (lo > 0 or hi < 0)
+    return f"""`clinical-aseeg-update.json`: **{p['title']}**, on the clinical-groups page.
+{p['question']} Eyes closed, {ec['people']} people ({ec['cases']} cases, {ec['controls']} controls): spectral features
+minus age and sex alone, balanced accuracy {fig(c['difference'], 'pp2')} [{fig(lo, 'sgn2')}, {fig(hi, 'sgn2')}]. {c['reading']}
+{disclaimer} Credit: {credit(p['rights'])}"""
+
+
+def register_20261106_paragraph():
+    """The register's third dated version: its CSV, the rows it adds, and the model rows that stay on the site."""
+    date, prev = REGISTER_VERSIONS[-1], REGISTER_VERSIONS[-2]
+    rows = list(csv.DictReader(io.StringIO(register_csv(date).decode('utf8'))))
+    now, before = register_json(date), register_json(prev)
+    assert now['status'] == 'frozen', f'Register {date}: {now["status"]}'
+    old = {e['id'] for e in before['entries']}
+    fresh = [e for e in now['entries'] if e['id'] not in old]
+    sites = [e for e in fresh if e['kind'] == 'site_dataset']
+    models = [e for e in fresh if e['kind'] in ('model', 'site_model')]
+    n = now['counts']['rows']
+    assert len(rows) == n['dataset'] and n['total'] == n['dataset'] + n['model'] and len(fresh) == len(sites) + len(models)
+    steps = now['level_definitions']
+    by_level = {}
+    for e in models:
+        by_level.setdefault(e['level'], []).append(e)
+    parts = [f"{nword(len(es))} at step {lv}, “{steps['model'][str(lv)]['en']}”" for lv, es in sorted(by_level.items())]
+    site_names = ' and '.join(e['name'].split(' · ')[0] for e in sites)
+    return f"""`open-register-{date}.csv`: **the open register's dataset ladder**, {len(rows)} rows,
+with the furthest of five verification steps each dataset has reached and the gaps. This version holds {n['total']} rows,
+{n['dataset']} datasets and {n['model']} models; it adds {site_names} at step {sites[0]['level']} and {nword(len(models))} model rows
+({'; '.join(parts)}), and the earlier dated CSVs ship unchanged beside it. The model rows stay on the site:
+https://bci.report/datasets/register/ and https://bci.report/methods/register/."""
+
+
+def release_20261106_section():
+    """The day's card paragraphs in the release log's order (R1 to R9, then the register), each checked against the
+    thread rule (blocks_cca.REFUSED_TEXT), the sitewide NSP digests, the machine word (MACHINE_WORD) and ICLR 2027."""
+    paras = [core_matrix_20261106_paragraph(), logpower_paragraph()]
+    if (PUBLISHED/'signal-jepa-eegsimpleconv-update.json').is_file():
+        paras.append(sjesc_paragraph())
+    paras.append(fc_paragraph())
+    if (PUBLISHED/RANDOM_INIT).is_file():
+        paras.append(ri_paragraph())
+    if (PUBLISHED/'nsp-components-update.json').is_file():
+        paras.append(nsp_paragraph())
+    paras += [electrode_shift_paragraph(), eldbeta_paragraph(), aseeg_paragraph(), register_20261106_paragraph()]
+    text = '\n\n'.join(paras)
+    hits = {m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(re.sub(r'https?://\S+', ' ', text))}
+    assert not hits, f'refused text in the card: {sorted(hits)}'
+    assert not nsp_guard.refused(text) and not MACHINE_WORD.search(text) and not re.search(r'(?i)ICLR\s*2027', text)
+    return text
+
+
 def card(snapshot, n_rows, topics, n_foundation=128):
     tracks = len(snapshot['tracks'])
     # Methods that actually produced a row, not the size of the model catalogue.
@@ -979,6 +1350,15 @@ def card(snapshot, n_rows, topics, n_foundation=128):
     # been run, right after the EEGPT paragraph.
     scored_elsewhere = catalogued_elsewhere(snapshot)
     scored = models + len(scored_elsewhere)
+    by_file = {}
+    for n, f in scored_elsewhere:
+        by_file.setdefault(f, []).append(n)
+    groups = [f"{' and '.join(ns)} in `{f}`" for f, ns in by_file.items()]
+    elsewhere = groups[0] if len(groups) == 1 else ', '.join(groups[:-1]) + (',' if len(groups) > 2 else '') + ' and ' + groups[-1]
+    eegpt_rows = eegpt_core_rows()[1]
+    _, core_payload, _, core_rows = core_matrix_payload()
+    core_contrasts = core_contrast_rows(core_payload)[1]
+    n_register = sum(1 for _ in csv.DictReader(io.StringIO(register_csv(REGISTER_VERSIONS[-1]).decode('utf8'))))
     n_topic_rows = len(topics['rows'])
     n_topics = len(topics['topics'])
     n_contrasts = len(topics['paired_contrasts'])
@@ -1011,6 +1391,14 @@ configs:
     data_files: seed-sensitivity.csv
   - config_name: foundation_models
     data_files: {FOUNDATION}
+  - config_name: eegpt_core
+    data_files: {EEGPT_CORE}
+  - config_name: core_matrix_rows
+    data_files: {CORE_MATRIX}
+  - config_name: core_matrix_contrasts
+    data_files: {CORE_CONTRASTS}
+  - config_name: register
+    data_files: open-register-{REGISTER_VERSIONS[-1]}.csv
 ---
 
 <p align="center"><img src="https://huggingface.co/datasets/Twu31/bci-report/resolve/main/logo.png" alt="BCI Report logo: a head seen from above with five electrode sites" width="96"></p>
@@ -1050,6 +1438,10 @@ not belong in a table with rows from the other.
 | `contrasts` | {n_contrasts} | paired within-participant differences | percentage points |
 | `seed_sensitivity` | {n_seed_groups} | repeated training runs of one model | percent |
 | `foundation_models` | {n_foundation} | 16 further foundation-model checkpoints × {tracks} protocols, frozen probes | percent |
+| `eegpt_core` | {len(eegpt_rows)} | EEGPT's frozen row beside the core matrix, {tracks} protocols | percent |
+| `core_matrix_rows` | {len(core_rows)} | rows run later under the core matrix's exact protocols | percent |
+| `core_matrix_contrasts` | {len(core_contrasts)} | their paired differences, with the comparator label | percentage points |
+| `register` | {n_register} | the open register's dataset ladder, one row per dataset | verification step |
 
 Alongside: `protocols/` (full descriptor per protocol — preprocessing, split,
 budget, audit hashes), `snapshot.json` and `deployment-topics.json` (the reviewed
@@ -1207,10 +1599,13 @@ are not published.
 
 {release_20261028_section()}
 
+{release_20261106_section()}
+
 {scored} of {catalogued} catalogued methods have been scored ({models} in `results.csv`;
-{' and '.join(f'{n} in `{f}`' for n, f in scored_elsewhere)}). A catalogued method
+{elsewhere}). A catalogued method
 with no row in any file has not been run, which is not the same as having
-failed.
+failed. `{CORE_MATRIX}` also holds methods outside the catalogue, run later under the
+core matrix's exact protocols.
 
 {jev_section()}
 
@@ -1410,6 +1805,26 @@ def build(output):
         (output/name).write_bytes(release_20261028_payload(name)[0])
     for date in REGISTER_VERSIONS:
         (output/f'open-register-{date}.csv').write_bytes(register_csv(date))
+    # The 2026-11-06 release: each result file as its audit bound it; the core matrix's JSON beside its two HF-only
+    # tables (rows stacked from the served per-protocol CSVs, contrasts flattened from the JSON); EEGPT's eight cells as
+    # one table. results.csv keeps the 2026-09-20 rows.
+    for name, _, _ in RELEASE_20261106:
+        (output/name).write_bytes(release_20261106_payload(name)[0])
+    if (PUBLISHED/RANDOM_INIT).is_file():
+        (output/RANDOM_INIT).write_bytes(random_init_payload()[0])
+    core_raw, core_doc, core_header, core_rows = core_matrix_payload()
+    (output/'core-matrix-20261106.json').write_bytes(core_raw)
+    contrast_header, contrast_rows = core_contrast_rows(core_doc)
+    eegpt_header, eegpt_rows = eegpt_core_rows()
+    for name, head, lines in ((CORE_MATRIX, core_header, core_rows), (CORE_CONTRASTS, contrast_header, contrast_rows),
+                              (EEGPT_CORE, eegpt_header, eegpt_rows)):
+        for row in lines:
+            for cell in row:
+                assert not any(token in str(cell) for token in forbidden), f'leak in {name}: {str(cell)[:80]}'
+        with (output/name).open('w', newline='') as fh:
+            writer = csv.writer(fh)
+            writer.writerow(head)
+            writer.writerows(lines)
     (output/'deployment-topics.json').write_text(
         json.dumps(topics, indent=2, ensure_ascii=False)+'\n')
     (output/'snapshot.json').write_text(json.dumps(snapshot, indent=2, ensure_ascii=False)+'\n')
@@ -1421,11 +1836,22 @@ def build(output):
     # the card and the 2026-10-28 files match none of it; earlier files match only ordinary words and figures that the
     # rule also catches ('pending', 'superseded', a 0.55 or a 55% in a released table).
     ordinary = {'pending', 'superseded', '0.55', '55%'}
-    day = {name for name, _, _ in RELEASE_20261028} | {f'open-register-{REGISTER_VERSIONS[-1]}.csv', 'README.md'}
+    day = ({name for name, _, _ in RELEASE_20261028} | {name for name, _, _ in RELEASE_20261106}
+           | {RANDOM_INIT, 'core-matrix-20261106.json', CORE_MATRIX, CORE_CONTRASTS, EEGPT_CORE, 'README.md'}
+           | {f'open-register-{d}.csv' for d in REGISTER_VERSIONS[1:]})
     for path in output.rglob('*'):
         if path.suffix not in {'.json', '.csv', '.md'}:
             continue
         text = re.sub(r'https?://[^\s"\'<>)]+', ' ', path.read_text())
+        if path.name == RANDOM_INIT:
+            # The one measured value the figure pattern also matches (ST-EEGFormer Large, motor imagery and rest,
+            # random mean): exactly that leaf is set aside, nothing else.
+            leaf = json.loads(path.read_text())['contrasts'][2]
+            assert (leaf['encoder'], leaf['protocol'], leaf['readout'], leaf['random_mean']) == ('steegformer-large', 'mi-rest', 'fixed', 0.55)
+            assert text.count('"random_mean": 0.55,') == 1
+            text = text.replace('"random_mean": 0.55,', '"random_mean": 0,')
+        assert not nsp_guard.refused(text), f'sitewide NSP digest in {path.name}'
+        assert not (MACHINE_WORD.search(text) or re.search(r'(?i)ICLR\s*2027', text)) or path.name not in day, f'refused word in {path.name}'
         hits = {m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(text)}
         assert hits <= (set() if path.name in day else ordinary), f'refused text in {path.name}: {sorted(hits)}'
 

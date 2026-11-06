@@ -1,0 +1,132 @@
+{
+  "schema_version": "bci-report-eldbeta-cohort-release-manifest-v1",
+  "release_id": "eldbeta-cohort-update-20261106",
+  "release_date": "2026-11-06",
+  "payload": {
+    "schema_version": "bci-report-eldbeta-cohort-update-v1",
+    "file": "eldbeta-cohort-update.json",
+    "served": [
+      "site/src/data/eldbeta-cohort-update.json",
+      "site/public/data/eldbeta-cohort-update.json"
+    ],
+    "exporter": "pipeline/publication/export_eldbeta_cohort_update.py",
+    "export_audit": "pipeline/publication/audit_eldbeta_cohort_export.py",
+    "test": "pipeline/publication/test_eldbeta_cohort_update.py"
+  },
+  "records": {
+    "aggregate": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/aggregate.json",
+      "sha256": "54d0c3fa81e909969bef74fa98bb39d1baea1139eec6c3a4551dbd39abe19dbd",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/aggregate.json",
+      "read_for": "the two cohort means with their paired participant-bootstrap intervals, chance and its basis, the cohort and exclusion counts, the file checks on every participant, the non-finite location, the bootstrap draws and seed, the protocol identity and the two secondary counts of people"
+    },
+    "audit": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/audit.json",
+      "sha256": "24cd0119fb410670249368cc2007e56cd5aa2bb1efd614e3395674f75ccf8d95",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/audit.json",
+      "read_for": "its verdict; recomputed_cohort_values, which must equal the aggregate value for value; the hashes of the files it audited; the windows re-cut, the predictions reproduced and the bootstrap endpoints; the exact binomial threshold and its two tail probabilities; the filter-bank ringing and the shared candidate harmonics"
+    },
+    "ceilingAddendum": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/audit-addendum-ceiling.json",
+      "sha256": "d83eccedbdd8e3d6fc62243f1f243eebb874a3011c087f03b267423a81e3a57e",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/audit-addendum-ceiling.json",
+      "read_for": "the recount of the equal group by the independent audit code: every participant counted as equal is at 63 of 63 under both decoders; required before the higher, equal and lower split prints"
+    },
+    "interpretationCheck": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/review/interpretation-review.json",
+      "sha256": "8f8fbedcc78a4446a9b8b65cf5648ebbb08f5c156cc30ce7a6ae5d436e8019ba",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/interpretation-check.json",
+      "read_for": "its verdict, from which the release status is read (never from the aggregate’s stage field), the files it read and its date"
+    },
+    "preRunCheck": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/review/pre-execution-review.json",
+      "sha256": "c33b6f707fddc109bd3006e80f3530e9204ccb5e7d68313bc9f3c138d141106d",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/pre-run-check.json",
+      "read_for": "its verdict and time: the frozen protocol passed before any score, with no blocker"
+    },
+    "protocol": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/protocol.json",
+      "sha256": "f5829212a523e97a44b04db2b2c0a0359f61044d5431c13e0c2512d6c2b52a30",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/protocol.json",
+      "read_for": "channels, sampling rate, window and offset, both decoder recipes, the sub-bands, harmonics and weights, the bootstrap, the exclusion rule, the binomial reference, the candidate frequencies and the calibration statement"
+    },
+    "qcAggregate": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/qc-aggregate.json",
+      "sha256": "f1a867f03a621cca44b30e536a90bdfdf546352cd99efa5a5f1b19fa0bf15629",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/qc-aggregate.json",
+      "read_for": "the score-free file checks on all participants before the freeze; equal to the aggregate’s file checks"
+    },
+    "bridge": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/bridge.json",
+      "sha256": "bfd29cb6a4b98664a07d03dff4f17bcabd54d82fd2dd8f0d99a6f3c71002326c",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/bridge.json",
+      "read_for": "pass only: the page participant’s file counts and the earlier one-participant CCA count were reproduced; no score is read"
+    },
+    "predict": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/predict.json",
+      "sha256": "a6ac073203988364a6d8674c5f0e8764293deb06c984dfe1668986b74b3809fc",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/predict.json",
+      "read_for": "labels not read while predicting; the predictions’ combined hash"
+    },
+    "seal": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/seal.json",
+      "sha256": "6ebdccb4c9b996b80ed7c825f2feb5d737d74a378f89a0f334d2141c6d7556e4",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/seal.json",
+      "read_for": "status, binding and time of the seal; no file entry is read"
+    },
+    "runReceipt": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/run-receipt.json",
+      "sha256": "4a61e924b26b6eadf55dc141addc1f7392604b7daa451f70795e67787dc5d064",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/run-receipt.json",
+      "read_for": "the order of the stages, their start times and the absence of amendments"
+    },
+    "freeze": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/freeze.json",
+      "sha256": "ffe524c08ef532a57f605682fbe33950dc09c1638bdd2f127e4e88c31659cc19",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/freeze.json",
+      "read_for": "the protocol hash and the time it was frozen"
+    },
+    "figshareCapture": {
+      "path": "research/site_round_20261105/experiments/e6-eldbeta-full/sources/figshare-18032669-v3.json",
+      "sha256": "2c7bc79717a5b05a51135948a03f1313bae45d8a40b2f06bb7fda39304e5721d",
+      "copy": "research/publication_review_20261106/inputs/eldbeta-cohort/figshare-18032669-v3.json",
+      "read_for": "the record’s licence, version, title, authors and funding line; 100 participant archives and the one archive checked against the MD5 its depositor supplied; byte-identical to the capture the released rights record names"
+    }
+  },
+  "published": {
+    "dataQuality": {
+      "path": "site/src/data/data-quality-update.json",
+      "sha256": "fbfb8fb59dc80397d0c4331a3067cf640b27522af6687dd5b3132c8f4e928bda",
+      "read_for": "eldBETA’s rights name, task, version, source, licence and terms, its consent and ethics record, the two kept holds (holds[0] and holds[1]: the MATLAB epochs and the header calibration), the related SingLEM line and the hold this release closes; its bytes stay as released",
+      "unchanged": true
+    },
+    "datasetChecks": {
+      "path": "site/src/data/dataset-checks-update.json",
+      "sha256": "80c504fed02f4aadad33ee5c3151a54a16ac3f4b09ddae3f1805c9073184104d",
+      "read_for": "the one-person sentence’s cases and the page order, which this release narrows to Damm and NeBULA on the page; its bytes stay as released",
+      "unchanged": true
+    }
+  },
+  "owner_decisions": {
+    "path": "research/publication_review_20261106/owner-decisions.json",
+    "quoted": {
+      "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+      "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+      "D53": "Both eldBETA person counts print (people reaching the one-person binomial threshold under CCA and under FBCCA; FBCCA higher than, equal to or lower than CCA) for the cohort of 100, without identifiers, recounted by the independent audit."
+    },
+    "local_file": {
+      "file": "research/site_round_20261105/owner-decisions.json",
+      "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+      "kept_local": true,
+      "informational": true
+    }
+  },
+  "rounding": {
+    "helper": "pipeline/publication/site_rounding.py",
+    "rule": "exact value rounded half away from zero at the printed precision",
+    "how": "Every printed leaf passes through the helper’s store() at each precision it can print at (two and one decimals for accuracies, chance and the paired difference, whole numbers for counts). No leaf of this release lies within 1e-9 of a half, so every leaf keeps its recorded double and rounding.ties is empty; the plan’s KNOWN_TIES table lists none for this payload.",
+    "known_ties": []
+  },
+  "fbcca_recipe": "FBCCA-M3-N7-H5, realised at the native 1,000 Hz. No figure of this release is set beside a filter-bank CCA figure of another recipe or another dataset.",
+  "secondary_counts": "Both counts of people print for the cohort of 100 without identifiers: the people at or above the one-person binomial threshold under each decoder, and filter-bank CCA higher than, equal to or lower than CCA, the equal group beside the caveat that it is at 63 of 63 under both decoders."
+}

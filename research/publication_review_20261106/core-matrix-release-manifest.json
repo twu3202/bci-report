@@ -1,0 +1,672 @@
+{
+ "release_id": "core-matrix-update-20261106",
+ "release_date": "2026-11-06",
+ "reviewed_at": "2026-11-06",
+ "reviewer": "publishing session, package x-core",
+ "schema": "bci-report-core-matrix-v1",
+ "scope": "Rows run under the core matrix’s exact protocols enter it through a dated file of their own (D51): FBCCA on beta-8ch and beta-4ch (E1); TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR on four core protocols and TS+LR and MDM on idle (E5); ShallowFBCSPNet, Deep4Net and CSP+LDA in eighteen blank cells (E2). Every figure is read from a record this manifest pins by SHA-256, through read-only copies (D59); experiments.json, the eight results files and the eight protocol files keep their bytes. Nothing was re-run and no network was used by this package.",
+ "approval": {
+  "date": "2026-11-06",
+  "decision": "released",
+  "basis": "Each experiment’s aggregate is complete or final, its independent numeric audit passes and its interpretation review passes with no hold on the results; the owner’s decisions quoted below place the rows in the core matrix (D51), let the contrasts against the one-seed EEGNet cells print with their label (D57), print the idle cohort size as a protocol fact (D58), leave the seconds empty (D61) and mark the BETA cells of temporal ridge, xDAWN+LDA and XDAWNCov+TS+LR not run (D64).",
+  "ownerDecisions": {
+   "file": "research/publication_review_20261106/owner-decisions.json",
+   "sha256": "8b9c29dd72ca9720aa5622432db8ea975d745ac49b247266092ac2a831b7837e",
+   "quoted": {
+    "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+    "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+    "D51": "Rows run under the exact core protocol and recipe (E1 FBCCA on beta-8ch and beta-4ch; E2 ShallowFBCSPNet, Deep4Net and CSP+LDA; E5 TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR) join the core matrix through a new dated core-matrix file, with mvp.json and experiments.json unchanged byte for byte and \"not applicable\" marked apart from \"not run\"; every other new result (the log band-power ridge, Signal-JEPA and EEGSimpleConv, the foundation-model and random-initialization rows) stays beside the matrix.",
+    "D57": "Paired contrasts against the matrix’s single-seed EEGNet cells print (E1 C2 and C4, the E2 primary family, the Signal-JEPA difference, E5 S1–S8 and the idle EEGNet difference), each labelled beside its numbers \"against the matrix's one-seed EEGNet cell; training variance not included\".",
+    "D58": "New idle rows print the cohort size n = 4 as a protocol fact; no count of people meeting a criterion prints for that cohort.",
+    "D61": "New core-matrix cells leave the seconds field empty.",
+    "D64": "On beta-8ch and beta-4ch, Temporal ridge, xDAWN+LDA and XDAWNCov+TS+LR are marked not run."
+   }
+  },
+  "localDecisionRecord": {
+   "file": "research/site_round_20261105/owner-decisions.json",
+   "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+   "kept_local": true,
+   "informational": true
+  },
+  "declaredEdits": [
+   "The 112 cells of the merged matrix (14 methods × 8 protocols) are classified released, in this file, not applicable (freq, erp, csp40) or not run: 69 filled, 26 not applicable, 17 not run. Temporal ridge, xDAWN+LDA and XDAWNCov+TS+LR on beta-8ch and beta-4ch are not run (D64), where E2’s protocol matrix_map labels temporal ridge on BETA not applicable.",
+   "CSP+LDA on beta-8ch and beta-4ch is not applicable with the E2 handoff’s narrower display wording, kept to the recipe.",
+   "E2’s review caveats map to the handoff’s page text, row notes or nothing (e2_review_map).",
+   "E5’s S1–S8 and the idle EEGNet count differences print under D57 with its label; caveat C10 is worded under D58; C1 prints its first two sentences; C3 is carried as structure (e5_review_map).",
+   "E1 exports caveats c1, c2, c4, c5 and c6; c3 gives way to the D57 label (e1_caveat_map)."
+  ]
+ },
+ "copies": {
+  "dir": "research/publication_review_20261106/inputs/core-matrix",
+  "rule": "The exporter copies each pinned record here (git-ignored), makes the copy read-only, checks its SHA-256 against the original and the pin below, and reads only the copy; the export audit reads only the copies. No record is edited or deleted."
+ },
+ "sources": {
+  "e1": {
+   "experiment": "e1-fbcca-beta",
+   "records": {
+    "protocol": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/protocol.json",
+     "sha256": "e4aa044b2cae88f9fe7815c4ab4e83d79ff740b1c6525e046ca86f45cbe7a698",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/protocol.json"
+    },
+    "freeze": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/freeze.json",
+     "sha256": "6848540888c166a12a3da86c3c9105e830aa87ce342f18aea9803c7711758adb",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/freeze.json"
+    },
+    "inputs": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/inputs.json",
+     "sha256": "03b5721a9d38282bde9602a3564970d99ffe0d5fa621444c73fa601bad00add8",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/inputs.json"
+    },
+    "aggregate": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/aggregate.json",
+     "sha256": "bc4b9fc61e7dfa98b728de71b7ec5696351e0066ad21b54ace5c024e8aaf9f6d",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/aggregate.json"
+    },
+    "seal": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/seal.json",
+     "sha256": "fd6e958330c90977840ca4baf26e30292017871523821cac6da3cb6cb4fcab5e",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/seal.json"
+    },
+    "run_receipt": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/run-receipt.json",
+     "sha256": "9ad1c79b8fd42390bbb8d7e2314e128e4ebd7be50590198d840e3ac89c4f5e11",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/run-receipt.json"
+    },
+    "audit": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/audit.json",
+     "sha256": "66b5815b8c42bc9383af7db706a67a12fddb21c99448b36668ca74203090458e",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/audit.json"
+    },
+    "pre_execution_review": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/review/pre-execution-review.json",
+     "sha256": "5516a0fc5920a45311ec0cac1b84666a1752105bfff21687825642a6964ec247",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/review/pre-execution-review.json"
+    },
+    "interpretation_review": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/review/interpretation-review.json",
+     "sha256": "24b723b697cf0367ce741b51a290893a443e1a0d5e847ed75d2e4f5794a3131a",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/review/interpretation-review.json"
+    },
+    "results_handoff": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/FBCCA on the BETA Core Protocols Results Handoff.md",
+     "sha256": "303f2950d8ea7591d07e2b392bae09026995bad0326dbb8d03a0946d56d94506",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/FBCCA on the BETA Core Protocols Results Handoff.md"
+    },
+    "run_handoff": {
+     "path": "research/site_round_20261105/experiments/e1-fbcca-beta/FBCCA on the BETA Core Protocols Run Handoff.md",
+     "sha256": "cf14ecb1c73c4f4c489ecf0a597a3154608c3f1715479bdb9517ae57853fd9ac",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e1-fbcca-beta/FBCCA on the BETA Core Protocols Run Handoff.md"
+    }
+   }
+  },
+  "e5": {
+   "experiment": "e5-riemann-xdawn",
+   "records": {
+    "protocol": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/protocol.json",
+     "sha256": "4310329a2d6dddaeff64a965750b64237b08220fc23717b1f3d0c1a48f56b055",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/protocol.json"
+    },
+    "freeze": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/freeze.json",
+     "sha256": "a225e006b4330780407dc4696d9b9fc93bb8be3caa99e45e96d0e63ffdf5ecf0",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/freeze.json"
+    },
+    "inputs": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/inputs.json",
+     "sha256": "171fc505e611cd52987e6aae0a3dfd93dc67e5d111a0c7797013eeab627fdd32",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/inputs.json"
+    },
+    "aggregate": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/aggregate.json",
+     "sha256": "06e580882ac056ec20d469b42135911069460200c29d9222cc2362e60db2c3b5",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/aggregate.json"
+    },
+    "aggregate_core": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/aggregate-core.json",
+     "sha256": "cd0fa63d1e0609f2c4a94a34bc15e567de6788986424201fc40e67b1bb45a665",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/aggregate-core.json"
+    },
+    "aggregate_idle": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/aggregate-idle.json",
+     "sha256": "bd4200ee09a28b792f53dc10352aa4cd72936468c59bb9ae7d2fb55a7313156c",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/aggregate-idle.json"
+    },
+    "seal": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/seal.json",
+     "sha256": "2ba7294973c6c74b033476f9a656acda5fe53c72035eebc34df7b8aaf2ad841b",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/seal.json"
+    },
+    "audit": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/audit.json",
+     "sha256": "ce1ee2a0345358c613aa89298c1cb90939df15d68d6c48298b99f9daa7f69e82",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/audit.json"
+    },
+    "pre_execution_review": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/review/pre-execution-review.json",
+     "sha256": "ebe162219efe93f5a87fc9a9e97e84cb1b45452aefbe2d64c2307b7bcfebedc7",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/review/pre-execution-review.json"
+    },
+    "interpretation_review": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/review/interpretation-review.json",
+     "sha256": "1e09db086197eeb2f4b0ee8ed516c66a09b873f69391bb011b19bde2be975158",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/review/interpretation-review.json"
+    },
+    "results_handoff": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/Riemannian and xDAWN Baselines Results Handoff.md",
+     "sha256": "353e8adf9061065d6a0254387103a46331f2685dce3713c53c4c57c88d15e7d5",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/Riemannian and xDAWN Baselines Results Handoff.md"
+    },
+    "run_handoff": {
+     "path": "research/site_round_20261105/experiments/e5-riemann-xdawn/Riemannian and xDAWN Baselines Run Handoff.md",
+     "sha256": "a49c0aaccbbb1a99b81d7f32e20be1a0259a6a4b470f255e7b8d567b97e5ba06",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e5-riemann-xdawn/Riemannian and xDAWN Baselines Run Handoff.md"
+    }
+   }
+  },
+  "e2": {
+   "experiment": "e2-core-cells",
+   "records": {
+    "protocol": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/protocol.json",
+     "sha256": "a216bfac4ce6dd11c63d499b58bc93aebb89025168911b5d7d7fe265a866da4c",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/protocol.json"
+    },
+    "freeze": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/freeze.json",
+     "sha256": "8bd662f9c5b754a107e87034d3787b962e04577d6e8325d4ecbb1416a8237a30",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/freeze.json"
+    },
+    "inputs": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/inputs.json",
+     "sha256": "a823fa42d7a9b203c0ca8d08acf668c22564ebcfcbb82f4692184f03bed798c3",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/inputs.json"
+    },
+    "aggregate": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/aggregate.json",
+     "sha256": "32edb13a6dc5622534d9c8e959aa47339cf4c71982844e4623d1f2377f434d25",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/aggregate.json"
+    },
+    "seal": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/seal.json",
+     "sha256": "3a9586fbcb51fee04b2166fc5efb83f2ec148403eb2b839b075fb0f8489183e7",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/seal.json"
+    },
+    "audit": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/audit.json",
+     "sha256": "f5a1c3dab4a7e265fa3413ada48edc89b9fd4ac98ab7dc0d0f9279761e7e0a9e",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/audit.json"
+    },
+    "pre_execution_review": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/review/pre-execution-review.json",
+     "sha256": "f4fc902a60185ff3d4166fb4e4dba1945fd5e1ca119ea2c1374770524d6cea26",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/review/pre-execution-review.json"
+    },
+    "interpretation_review": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/review/interpretation-review.json",
+     "sha256": "7c92c377f7ed0a444f02e28a89f5dea969882501cc5f1dd4ee2bc6bbb18e6f51",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/review/interpretation-review.json"
+    },
+    "results_handoff": {
+     "path": "research/site_round_20261105/experiments/e2-core-cells/ShallowFBCSPNet, Deep4Net and CSP+LDA in the Core Matrix Results Handoff.md",
+     "sha256": "a381526b7a8148da6cb208611a2d3ec94f252f169d844015f49b48e4478c7535",
+     "copy": "research/publication_review_20261106/inputs/core-matrix/e2-core-cells/ShallowFBCSPNet, Deep4Net and CSP+LDA in the Core Matrix Results Handoff.md"
+    }
+   }
+  }
+ },
+ "released": {
+  "rule": "each file keeps these bytes; mvp.json and experiments.json are one file",
+  "files": {
+   "site/src/data/mvp.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+   "site/public/data/experiments.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+   "site/public/data/mi-rest-results.csv": "50f0eef66b1d36314c5ec4a01028a30c58e2ff88ebac08325ee0b6c4158a19cf",
+   "site/public/data/idle-results.csv": "d511d329755caf81109305a78e416a2650e84ee03f0fa965c34d3e8220796d81",
+   "site/public/data/beta-8ch-results.csv": "01a11e0ba22ea726158c936ff66a7e60f8704641a6e8f11d5c83f25d87fd3125",
+   "site/public/data/beta-4ch-results.csv": "9ffe23197b77eda5f08dca476f66197c2da77f198ce8dd35dfd0df972a24082d",
+   "site/public/data/arithmetic-rest-results.csv": "bed02323936f2980eac7bf3a8e8b2595630fa1609c1466600d33acc2f83928dc",
+   "site/public/data/p300-target-results.csv": "6cd242313b592d37be2c1e6af2fd8524f612010547a143c84948a6f03a7a852d",
+   "site/public/data/semantic-target-results.csv": "b4baad3795b5512a033609512c90055894caf915b62c9c303fd77310d98caaaa",
+   "site/public/data/sleep-scalp-results.csv": "55be9dc880b0c620f9dfba3f97c885e50645db0984de2b7d3c10a380fc9db32d",
+   "site/public/data/mi-rest-protocol.json": "1c8af89bad4fe60b5afa21635802651395311b5dbca02d1f33717d6cef4fbc65",
+   "site/public/data/idle-protocol.json": "f648b56dfb1d030170440884ac66106ef369c7df8d27040c3bd8d985fc1f0ee8",
+   "site/public/data/beta-8ch-protocol.json": "ac384c95a33d068d38c37cafae7788331f37f5be5a296bfa01d056daf5590426",
+   "site/public/data/beta-4ch-protocol.json": "749d13951729e00935724fce9b790e8f23978e3290a9dd9df6e5a276736e69a1",
+   "site/public/data/arithmetic-rest-protocol.json": "a2d8a9f182916b1ae611b163d65b3b7184bdbf79e4fa39ee47e778c02c301c6b",
+   "site/public/data/p300-target-protocol.json": "ba94ddcd7e8fb925d97ebfd7c0418b69e02d75a1b6135a9be0e058b0a7dfaee9",
+   "site/public/data/semantic-target-protocol.json": "b6c5a380596148ecfdd5bc98b2799c12dd5ceec0623c9ebdb8a711ee01fb7653",
+   "site/public/data/sleep-scalp-protocol.json": "6cf58be78f646b20f2ff9a7a9c0beadee4bfd24b9046ac68dc5f68afb2282036"
+  }
+ },
+ "e1_caveat_map": {
+  "exported": {
+   "c1": "core-rows",
+   "c2": "paired-differences, beside the FBCCA − CCA table (C1, C3)",
+   "c4": "paired-differences, once under the FBCCA − EEGNet table (C2, C4)",
+   "c5": "core-rows",
+   "c6": "core-rows, with links to card 11 and the electrode-shift section"
+  },
+  "not_exported": {
+   "c3": "its seed number and its training-variance clause are replaced by the D57 label beside the FBCCA − EEGNet table",
+   "c7": "the backend label, from the exporter’s label table (released style)"
+  },
+  "tables": {
+   "vs-cca": [
+    "C1",
+    "C3"
+   ],
+   "vs-eegnet": [
+    "C2",
+    "C4"
+   ]
+  },
+  "erratum": "m8 (pre-run review), carried in experiments[e1].errata",
+  "interval_method": "participant bootstrap, 10,000 draws (rows); paired participant bootstrap, 10,000 draws (contrasts)"
+ },
+ "e5_review_map": {
+  "shown_groups": {
+   "primary": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+   ],
+   "S-other-method": [
+    "S9",
+    "S10",
+    "S11",
+    "S12"
+   ],
+   "S-vs-csp": [
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S17",
+    "S18"
+   ],
+   "S-vs-temporal-ridge": [
+    "S19",
+    "S20",
+    "S21",
+    "S22"
+   ],
+   "S-vs-frozen-fm": [
+    "S23",
+    "S24",
+    "S25",
+    "S26",
+    "S27",
+    "S28",
+    "S29",
+    "S30"
+   ],
+   "S-arm": [
+    "S31",
+    "S32",
+    "S33",
+    "S34",
+    "S35",
+    "S36",
+    "S37",
+    "S38",
+    "S39",
+    "S40"
+   ],
+   "S-within-family": [
+    "S41",
+    "S42",
+    "S43",
+    "S44"
+   ]
+  },
+  "d46_gate": {
+   "review": "S-vs-eegnet (S1–S8) and the idle EEGNet count difference held internal until D46 compliance was confirmed",
+   "replaced_by": "D57",
+   "statement": "D57 supersedes the review’s d46_gate for S1–S8 and the idle EEGNet difference: S1–S8 print as group vs-eegnet, role secondary, nominal 95 %, readings higher, lower or unresolved from the interval, on /methods/riemannian/ (S1–S4) and /methods/xdawn/ (S5–S8) at #vs-eegnet; the idle EEGNet differences print in the idle count-difference table on /protocols/idle/; each table carries the D57 label once beside its numbers.",
+   "ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+   ],
+   "aggregate_publication_gate": "the aggregate’s own gate text (labelled “fixed-seed EEGNet cell”, printed beside the three-seed mean) is replaced by the D57 label"
+  },
+  "idle_count_differences": {
+   "eegnet": "printed under D57 with its label; summed trial counts, no interval, no ranking",
+   "csp-lda": "approved by the review’s idle_lines as a descriptive line labelled “against the published CSP+LDA idle row (deterministic)”; printed in the same table",
+   "fields": [
+    "idle_false_trigger_trials_difference",
+    "mi_detected_trials_difference"
+   ]
+  },
+  "caveats": [
+   {
+    "id": "C1",
+    "review_text_sha256": "8e05199a812a9a5dab011bf97e5baf2c475e40c5408046fe518527403bc3e709",
+    "printed": "its first two sentences",
+    "why": "its third sentence (“The site’s existing row note … covers the rest.”) is an instruction to the exporter, never page text"
+   },
+   {
+    "id": "C2",
+    "review_text_sha256": "704d37f260e4e1865b3e1aaa04541dd77994d794b06fa8cc15e8fae10bdbbf0d",
+    "printed": "as written"
+   },
+   {
+    "id": "C3",
+    "review_text_sha256": "d909b4040f60699543b21702db41a064530e7fdb50b0f23db885a03ee9d0305a",
+    "printed": "no text of its own",
+    "why": "an instruction: the Spectral ridge value prints beside P3 and P4 and the Temporal ridge value beside S19 and S21, read from experiments.json; the payload marks them print_right_value with pair_with"
+   },
+   {
+    "id": "C4",
+    "review_text_sha256": "1b6fff7e254546e21a203f5d93d86ef1c50880499cdbdf387abe06a8ee582bf4",
+    "printed": "as written",
+    "covers": "E2 caveat 4 on /protocols/mi-rest/"
+   },
+   {
+    "id": "C5",
+    "review_text_sha256": "70bc7b30b942df7a6d0da272daf24e6c5ac3d32d234af86541caeacf0bbda467",
+    "printed": "as written",
+    "condition": "skipped while the page carries p#recording-order (M21: that line always renders)"
+   },
+   {
+    "id": "C6",
+    "review_text_sha256": "82b9b01b5f707c101f422d1f0ccbeb996d469e8ab4afebbc6d993b2cca8dc733",
+    "printed": "as written"
+   },
+   {
+    "id": "C7",
+    "review_text_sha256": "13d9472e7f10635d637e8f9333a4d934c544f0673bef843739a918adc767bb62",
+    "printed": "as written"
+   },
+   {
+    "id": "C8",
+    "review_text_sha256": "9d5753c4841b0b551fe24714decbf82b0a9e19c739a41f7eed2cb164f2f6f0af",
+    "printed": "as written"
+   },
+   {
+    "id": "C9",
+    "review_text_sha256": "251cb46b75db5e48d7b90b79e5f46f4fa55d39058361fad7c31df24981cde4a4",
+    "printed": "as written"
+   },
+   {
+    "id": "C10",
+    "review_text_sha256": "de344b3302df7e9e0ead7e5b2042a365fd12cab18e91a5758aa56aa1dc771e64",
+    "printed": "Left empty: counts of people meeting a criterion print only for cohorts of 10 or more.",
+    "reason": "D58",
+    "why": "D58 lets the idle rows print the cohort size n = 4 as a protocol fact, so the sentence names what stays empty (counts of people meeting a criterion); the review’s second sentence is carried by the row itself, which prints the published four-person row note"
+   }
+  ],
+  "readings": "higher, lower or unresolved from the governing interval; S39’s recorded “within two points (unresolved sign)” reads unresolved, with the descriptive flag within_two_points",
+  "not_published": [
+   "the idle mean test-window AUROC",
+   "any count of people meeting a criterion (abstain left empty)"
+  ],
+  "sensitivity": "the ten raw and 8–32 Hz cells print as labelled lines on the two method pages, never as matrix rows",
+  "payload_internal": "none: under D57 every shown and EEGNet contrast is in the payload; it has no internal[] list"
+ },
+ "e2_review_map": {
+  "basis": "The E2 interpretation review passes with holds [] but carries no machine-readable list of shown contrasts or caveats; this map is that list. Its caveats_to_print_once_each are instructions to the exporter (where and how often to print), so none prints as the review wrote it: each maps to the results handoff’s quoted page text, to the aggregate’s cell notes, or to nothing.",
+  "shown": {
+   "role": "primary",
+   "group": "primary",
+   "table": "vs-eegnet",
+   "ids": [
+    "P/arithmetic-rest/csp-lda-minus-eegnet",
+    "P/arithmetic-rest/deep4net-minus-eegnet",
+    "P/arithmetic-rest/shallowfbcspnet-minus-eegnet",
+    "P/beta-4ch/deep4net-minus-eegnet",
+    "P/beta-4ch/shallowfbcspnet-minus-eegnet",
+    "P/beta-8ch/deep4net-minus-eegnet",
+    "P/beta-8ch/shallowfbcspnet-minus-eegnet",
+    "P/mi-rest/deep4net-minus-eegnet",
+    "P/mi-rest/shallowfbcspnet-minus-eegnet",
+    "P/p300-target/csp-lda-minus-eegnet",
+    "P/p300-target/deep4net-minus-eegnet",
+    "P/p300-target/shallowfbcspnet-minus-eegnet",
+    "P/semantic-target/csp-lda-minus-eegnet",
+    "P/semantic-target/deep4net-minus-eegnet",
+    "P/semantic-target/shallowfbcspnet-minus-eegnet",
+    "P/sleep-scalp/csp-lda-ovr-minus-eegnet",
+    "P/sleep-scalp/deep4net-minus-eegnet",
+    "P/sleep-scalp/shallowfbcspnet-minus-eegnet"
+   ],
+   "contrast": "method minus the published EEGNet cell of the same protocol",
+   "governing_interval": {
+    "level": 0.95,
+    "adjustment": "none"
+   },
+   "beside": {
+    "level": "1 - 0.05/18",
+    "adjustment": "Bonferroni over 18"
+   },
+   "readings": [
+    "higher",
+    "lower",
+    "unresolved"
+   ],
+   "comparator_label": "D57",
+   "pages": "the protocol page of each contrast’s track"
+  },
+  "secondary": {
+   "role": "secondary",
+   "descriptive": true,
+   "ids": [
+    "S/arithmetic-rest/shallowfbcspnet-minus-deep4net",
+    "S/beta-4ch/shallowfbcspnet-minus-deep4net",
+    "S/beta-8ch/shallowfbcspnet-minus-deep4net",
+    "S/mi-rest/shallowfbcspnet-minus-deep4net",
+    "S/p300-target/shallowfbcspnet-minus-deep4net",
+    "S/semantic-target/shallowfbcspnet-minus-deep4net",
+    "S/sleep-scalp/shallowfbcspnet-minus-deep4net"
+   ],
+   "intervals": "95 % only",
+   "pages": [],
+   "where": "payload and its downloads only",
+   "withheld": "their Bonferroni-width intervals (the review’s not_published)"
+  },
+  "caveats": [
+   {
+    "index": 1,
+    "review_text_sha256": "2339722f9adb9538f21eee52e6a90a3b71b052f52e768bc8e1dc722f3851c026",
+    "maps_to": "page_text",
+    "id": "c1",
+    "handoff_item": 1,
+    "text": "One training run per cell with the matrix seed and the matrix recipe: AdamW, 20 epochs (sleep 10), no schedule, no early stopping. This is the recipe of the EEGNet cells; it is not tuned for any network and it is not the original papers' training. Intervals describe variation across people, not across training runs.",
+    "where": "record",
+    "pages": [
+     "/protocols/mi-rest/",
+     "/protocols/beta-8ch/",
+     "/protocols/beta-4ch/",
+     "/protocols/arithmetic-rest/",
+     "/protocols/p300-target/",
+     "/protocols/semantic-target/",
+     "/protocols/sleep-scalp/"
+    ],
+    "once": "once on each page with E2 cells, in the E2 record; it is about the cells, the D57 label about the contrasts"
+   },
+   {
+    "index": 2,
+    "review_text_sha256": "27d1ffc41fca1b977c2b18ad71094da328084442aae38bf3641f85328fafb659",
+    "maps_to": "page_text",
+    "id": "c2",
+    "handoff_item": 2,
+    "text": "The paired 95 % interval governs the wording; the Bonferroni interval beside it covers all 18 contrasts. Read at 95 % without correction, about one in 20 contrasts with no true difference may show one by chance.",
+    "where": "paired-differences",
+    "table": "vs-eegnet",
+    "pages": [
+     "/protocols/mi-rest/",
+     "/protocols/beta-8ch/",
+     "/protocols/beta-4ch/",
+     "/protocols/arithmetic-rest/",
+     "/protocols/p300-target/",
+     "/protocols/semantic-target/",
+     "/protocols/sleep-scalp/"
+    ],
+    "once": "once per page"
+   },
+   {
+    "index": 3,
+    "review_text_sha256": "d921efad6e1905d5216c9338ea7c16cfd2f1be35b11142e84e8f25025c2e639a",
+    "maps_to": "covered",
+    "covered_by": "D57 label",
+    "pages": [],
+    "why": "the D57 label beside each E2 table names the EEGNet reference"
+   },
+   {
+    "index": 4,
+    "review_text_sha256": "9dab72c615bbd5c160a29a9807cb4a63537573a271bc3574ebd2db8c15c4f4e4",
+    "maps_to": "covered",
+    "covered_by": "E5 C4",
+    "pages": [],
+    "why": "E5’s C4 sentence prints once on /protocols/mi-rest/ and covers E2’s contrasts there; the payload records it so that exactly one “Ten people” sentence prints on that page (EN and ZH)",
+    "seed_run_half": "none: the page already marks the EEGNet cell; no per-seed value prints"
+   },
+   {
+    "index": 5,
+    "review_text_sha256": "7fad38194e76de65aa25362479ab809fd42de1e58abf3c04029f7287f9783858",
+    "maps_to": "page_text",
+    "id": "c5",
+    "handoff_item": 5,
+    "text": "Re-training on the CUDA card is not bit-exact; re-training the published semantic-target EEGNet cell there moved it by 0.1 pp.",
+    "where": "paired-differences",
+    "table": "vs-eegnet",
+    "pages": [
+     "/protocols/p300-target/",
+     "/protocols/semantic-target/",
+     "/protocols/sleep-scalp/"
+    ],
+    "once": "once on each CUDA protocol page, beside the E2 table",
+    "figures": {
+     "0.1": "the recorded re-training drift of the semantic-target EEGNet bridge at one decimal"
+    }
+   },
+   {
+    "index": 6,
+    "review_text_sha256": "88c5be8a6671fe7cce69ee1517ba7966d770a79658bcd973ac90095aff0a933f",
+    "maps_to": "row_note",
+    "handoff_item": 6,
+    "cells": [
+     "p300-target/deep4net",
+     "semantic-target/deep4net"
+    ],
+    "note_from": "aggregate cells[].note",
+    "figures": {
+     "parameters": "each note’s count equals the protocol network signature of its cell"
+    }
+   },
+   {
+    "index": 7,
+    "review_text_sha256": "9626d5201b9332cf10b3ff91259997858f00ac317100adb318588c8e09af0d7e",
+    "maps_to": "row_note",
+    "handoff_item": 7,
+    "cells": [
+     "arithmetic-rest/csp-lda",
+     "p300-target/csp-lda",
+     "semantic-target/csp-lda"
+    ],
+    "note_from": "aggregate cells[].note",
+    "erp_clause_on": [
+     "p300-target",
+     "semantic-target"
+    ]
+   },
+   {
+    "index": 8,
+    "review_text_sha256": "5c58be07e871d4b9c042dd89fb03deb9fb1c0c8c5ca58ed87356cc736ae2ab42",
+    "maps_to": "row_note",
+    "handoff_item": 8,
+    "cells": [
+     "sleep-scalp/csp-lda-ovr"
+    ],
+    "note_from": "aggregate cells[].note",
+    "label": "CSP+LDA (one-vs-rest CSP)",
+    "row": "the CSP+LDA matrix row"
+   },
+   {
+    "index": 9,
+    "review_text_sha256": "78344e6a569d5ef57de33cde6d0681b379ff13142525cabaf3f6f98d18c1e71a",
+    "maps_to": "row_note",
+    "handoff_item": 9,
+    "cells": [
+     "p300-target/deep4net"
+    ],
+    "text": "The interval's lower end, 50.04 %, prints as 50.0; it sits 0.04 pp above the 50 % reference.",
+    "placement": "after the cell note of item 6",
+    "figures": {
+     "50.04": "the cell interval’s lower end at two decimals",
+     "50.0": "the same lower end at one decimal",
+     "0.04": "its distance to the 50 % reference at two decimals",
+     "50": "the protocol’s chance level"
+    }
+   },
+   {
+    "index": 10,
+    "review_text_sha256": "d26f9c0b497d332ae78d095d9b78fd931821886711cd837e6b1064d26817012e",
+    "maps_to": "none",
+    "pages": [],
+    "why": "each protocol page already prints its inherited limits"
+   }
+  ],
+  "refused_in_printed_text": [
+   "an owner-decision id (\\bD\\d{1,2}\\b)",
+   "once for",
+   "(cell note",
+   "already flagged"
+  ],
+  "parameters": "per network row, from protocol.json methods.network_signatures",
+  "software": "braindecode 1.5.1 on the MPS protocols and 1.2.0 on the CUDA protocols, identical network signatures",
+  "seconds": "empty for every E2 row (D61)",
+  "not_applicable_csp40": "CSP+LDA on beta-8ch and beta-4ch uses the handoff’s narrower display wording, kept to the recipe, not the frozen reason"
+ },
+ "published": {
+  "payload": [
+   "site/src/data/core-matrix-20261106.json",
+   "site/public/data/core-matrix-20261106.json"
+  ],
+  "csv": [
+   "site/public/data/core-matrix-20261106-mi-rest.csv",
+   "site/public/data/core-matrix-20261106-idle.csv",
+   "site/public/data/core-matrix-20261106-beta-8ch.csv",
+   "site/public/data/core-matrix-20261106-beta-4ch.csv",
+   "site/public/data/core-matrix-20261106-arithmetic-rest.csv",
+   "site/public/data/core-matrix-20261106-p300-target.csv",
+   "site/public/data/core-matrix-20261106-semantic-target.csv",
+   "site/public/data/core-matrix-20261106-sleep-scalp.csv"
+  ],
+  "rows": "30 rows: E1 2, E5 8 core and 2 idle, E2 18; full precision, recipe, role, backend, interval method and row note on every row",
+  "contrasts": "E1 C1–C4; E5 P1–P4 and the shown secondary groups S1–S44 (S1–S8 under D57); E2’s 18 primary contrasts and its 7 descriptive secondary contrasts (95 % only)",
+  "idle_count_differences": "TS+LR and MDM against the published EEGNet and CSP+LDA idle rows, summed trial counts",
+  "sensitivity": "E5’s ten sensitivity lines, for the two method pages"
+ },
+ "notPublished": [
+  "Values per person, per participant identifier, per fold, per trial or per window: predictions, decision scores, correlations, probabilities, confusion matrices, idle thresholds and idle counts by person.",
+  "Per-sub-band or per-frequency values; fitted xDAWN filters, prototypes, covariance reference points and logistic-regression or LDA coefficients; trained network states, CSP filters and LDA weights.",
+  "Counts of people meeting a criterion: the idle rows print the cohort size of four as a protocol fact and leave the abstain count empty.",
+  "Per-seed values and seed ranges: each network cell is one training run with the matrix seed.",
+  "The idle mean test-window AUROC.",
+  "Run facts: timings, memory, condition numbers, machine and environment details; the seconds field is empty for every row of this file.",
+  "Bridge reproductions as results, and synthetic smoke-test numbers.",
+  "The Bonferroni-width intervals of the seven ShallowFBCSPNet − Deep4Net contrasts, which are descriptive and outside the family.",
+  "Sensitivity arms as matrix rows; contrasts outside the reviewed sets; results outside these designs (other windows, other electrode sets, duration groups).",
+  "Private storage locations and machine names."
+ ],
+ "releaseRecord": {
+  "date": "2026-11-06",
+  "decision": "Publish the rows run under the core matrix’s exact protocols in a dated file of their own: FBCCA on both BETA protocols; TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR on their core protocols and idle; ShallowFBCSPNet, Deep4Net and CSP+LDA in the blank cells; with the paired differences their reviews approved and every cell marked released, in this file, not applicable or not run.",
+  "rights": "The seven core datasets keep their released records and terms; nothing was downloaded. pyRiemann 0.12, MNE, scikit-learn, braindecode, SciPy and NumPy are BSD-3-Clause or BSD-family; no weights are distributed.",
+  "credits": [
+   "FBCCA: Chen, Wang, Gao, Jung and Gao, J. Neural Eng. 12(4):046008, 2015; sub-band edges, orders and ripple follow Masaki Nakanishi’s TRCA-SSVEP src/filterbank.m (MIT, revision 35c1b8a7ebfa3774dd7266931784d04ae09f3461), with the MIT notice kept beside the code; the implementation is this project’s own SciPy realisation.",
+   "TS+LR and MDM: Barachant, Bonnet, Congedo and Jutten, IEEE TBME 2012 and Neurocomputing 2013; xDAWN: Rivet, Souloumiac, Attina and Gibert, IEEE TBME 2009; XDAWNCov: Barachant and Congedo 2014; OAS: Chen, Wiesel, Eldar and Hero, IEEE TSP 2010; Ledoit and Wolf 2004; MOABB reference pipelines (BSD-3-Clause), Jayaram and Barachant, J. Neural Eng. 2018, read for citation and not executed; pyRiemann 0.12 (BSD-3-Clause).",
+   "ShallowFBCSPNet and Deep4Net: Schirrmeister et al., Human Brain Mapping 2017, via braindecode (BSD-3-Clause); CSP+LDA: Ramoser, Müller-Gerking and Pfurtscheller, IEEE Trans. Rehabil. Eng. 2000, via MNE and scikit-learn."
+  ]
+ },
+ "holds": []
+}

@@ -32,6 +32,15 @@ import { entityCopy } from '../../../data/entity-copy';
 import { NEUROLM_PANEL_PATH, NEUROLM_POINTER_PROTOCOL, neurolmPointer } from '../../../data/neurolm-eegmat';
 import { NEURORVQ_PANEL_PATH, NEURORVQ_POINTER_PROTOCOLS, neurorvqPointer } from '../../../data/neurorvq';
 import { TEN_SECOND_PANEL_PATH, TEN_SECOND_POINTER_PROTOCOL, arithmeticPanelsPointer } from '../../../data/eegmat-ten-second';
+import { coreCaveats, coreContrasts, coreExperiments, coreIdleDifferences, coreTitle, experimentTitle, matrixTracks, CORE_MATRIX_JSON } from '../../../data/core-matrix';
+import coreMatrix from '../../../data/core-matrix-20261106.json';
+import type { L } from '../../../data/entities';
+import { citeFilesFor } from '../../../data/cite-files-1106';
+import CoreRecipes from '../../../components/CoreRecipes.astro';
+import CoreContrasts from '../../../components/CoreContrasts.astro';
+import LogpowerSection from '../../../components/LogpowerSection.astro';
+import FcProtocolSection from '../../../components/FcProtocolSection.astro';
+import SjescSection from '../../../components/SjescSection.astro';
 
 export const getStaticPaths = () => locales.flatMap(code => protocols.map(p => ({
   params: { lang: code === defaultLocale ? undefined : code, id: p.id }, props: { protocol: p },
@@ -52,7 +61,8 @@ const structured = protocolDataset(track,
   protocolCopy.en.protocolDescription(p.title, p.dataset, p.subtitle, p.rows.map(r => r.name).join(', '), hasChance),
   p.requested?.text);
 const plot = p.type === 'accuracy' ? p.rows.filter(r => r.interval) : [];
-const notes = [...new Set(p.rows.map(r => r.note))];
+// The released rows' notes; the rows of core-matrix-update-20261106 print theirs, in both languages, under #core-rows.
+const notes = [...new Set(p.rows.filter(r => !r.added).map(r => r.note))];
 const others = protocols.filter(x => x.id !== p.id);
 const colon = locale === 'zh' ? '：' : ': ';
 // The licence note as the register on the home page prints it (directory-zh.json),
@@ -70,8 +80,11 @@ const footnotes = [...new Set(fmAll.map(r => r.model.footnote))];
 const fnOf = (r: FmRow) => footnotes.indexOf(r.model.footnote) + 1;
 const fnId = (n: number) => `fn-v9-${n}`;
 // The released rows (grey), then the v9 matrix rows in family order (rust): the plot adds no figure.
+// The plots of the v9 and EEGPT sections set their rows against the released rows only (the rows of
+// core-matrix-update-20261106 are in the results plot above).
+const releasedPlot = plot.filter(r => !r.added);
 const fmPlot = tradeoff ? [] : [
-  ...plot.map(r => ({ label: r.name, labelLang: payloadLang, value: r.primary.raw, interval: [r.interval![0].raw, r.interval![1].raw] as [number, number],
+  ...releasedPlot.map(r => ({ label: r.name, labelLang: payloadLang, value: r.primary.raw, interval: [r.interval![0].raw, r.interval![1].raw] as [number, number],
                       text: `${formatFig(r.primary)} (${formatFig(r.interval![0])}–${formatFig(r.interval![1])})`, tone: 'muted' as const })),
   ...p.fm.matrix.filter(r => r.status === 'complete' && r.interval).map(r => ({ label: r.model.name, labelLang: payloadLang, value: r.primary!.raw,
       interval: [r.interval![0].raw, r.interval![1].raw] as [number, number],
@@ -99,7 +112,7 @@ const ecopy = entityCopy[locale];
 const eSay = (en: string) => eegptText(en, locale);
 // The released rows (grey), then EEGPT (rust): the plot adds no figure.
 const eegptPlot = tradeoff ? [] : [
-  ...plot.map(r => ({ label: r.name, labelLang: payloadLang, value: r.primary.raw, interval: [r.interval![0].raw, r.interval![1].raw] as [number, number],
+  ...releasedPlot.map(r => ({ label: r.name, labelLang: payloadLang, value: r.primary.raw, interval: [r.interval![0].raw, r.interval![1].raw] as [number, number],
                       text: `${formatFig(r.primary)} (${formatFig(r.interval![0])}–${formatFig(r.interval![1])})`, tone: 'muted' as const })),
   { label: eegptModel.name, labelLang: payloadLang, value: ec.primary!.raw, interval: [ec.interval![0].raw, ec.interval![1].raw] as [number, number],
     text: `${formatFig(ec.primary!)} (${formatFig(ec.interval![0])}–${formatFig(ec.interval![1])})`, tone: 'rust' as const },
@@ -114,7 +127,41 @@ const eegptTerms: [string, string][] = [
 ];
 // The files this page's figures are leaves of: the core results CSV and protocol JSON, the v9 CSV,
 // on arithmetic-rest the v9 JSON (the EEGMAT adaptation), and EEGPT's export. The cite block names their releases.
-const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation.length ? ['foundation-models-update.json'] : []), EEGPT_JSON];
+// 2026-11-06: the day's files whose figures print here (cite-files-1106.ts, from each payload's placement), whatever area adds them.
+const added = citeFilesFor(path);
+const citeFiles = [...new Set([p.files.results, p.files.protocol, p.files.fm, ...(adaptation.length ? ['foundation-models-update.json'] : []), EEGPT_JSON, ...added])];
+// The section mounts of this page (Release Layout Plan M5), each filled by its own package.
+const coreOn = added.includes('core-matrix-20261106.json');
+const logpowerOn = added.includes('logpower-ridge-update.json');
+const fcOn = added.includes('foundation-checkpoints-update.json');
+const sjescOn = added.includes('signal-jepa-eegsimpleconv-update.json');
+const idleDifferences = p.id === 'idle' ? coreIdleDifferences() : [];
+// S10: the recording-order limit of arithmetic-rest, printed once under Limits.
+const siteLimit = c.siteLimitation[p.id];
+// --- core-matrix-update-20261106 (areas/core.md 5.7): its rows in the table above, the blank cells told apart, its
+// record and downloads. Its strings are the payload's, with their Chinese (core-matrix.ts), or protocolCopy's.
+const tz = (x: L) => (locale === 'zh' ? x.zh ?? x.en : x.en);
+const addedMeta = (id: string) => matrixTracks.find(t => t.id === p.id)!.rows.find(r => r.id === id && r.added)!.added!;
+const hasAdded = p.rows.some(r => r.added);
+const addedWords = { commandTrials: c.addedCommandTrials, idleTrials: c.addedIdleTrials, rowIntervals: c.dtRowIntervals, diffIntervals: c.dtDiffIntervals };
+// Methods that do not apply here, grouped by their reason, in matrix order. A reason that is a sentence of its own follows
+// the names after a full stop; a clause sits in brackets.
+const naGroups = [...p.blank.notApplicable.reduce((m, x) => m.set(x.reason.en, [...(m.get(x.reason.en) ?? []), x]), new Map<string, typeof p.blank.notApplicable>()).values()]
+  .map(ms => ({ methods: ms, reason: ms[0].reason, sentence: /^[A-Z]/.test(ms[0].reason.en) }));
+// One record per experiment with rows here: protocol and audit SHA-256 from the payload's provenance, the rows' backends
+// as the payload labels them, and the interval recipes (M40: E1's on the BETA pages). E2's record caveat prints beside it.
+const provenance = coreMatrix.provenance.source_sha256 as Record<string, { protocol: string; audit: string }>;
+const records = coreExperiments.map(e => {
+  const rows = p.rows.filter(r => r.added?.experiment === e.id);
+  if (!rows.length) return null;
+  const sha = provenance[e.id];
+  if (!sha?.protocol || !sha?.audit) throw new Error(`protocols/${p.id}: no protocol or audit SHA-256 for ${e.id}`);
+  return { e, sha, backends: [...new Set(rows.map(r => r.added!.backend))], rowIntervals: rows.some(r => r.interval),
+           diffIntervals: coreContrasts(path).some(x => x.experiment === e.id),
+           caveats: coreCaveats(path, 'record').filter(x => x.experiment === e.id) };
+}).filter(x => x !== null);
+// The Chinese lede of #paired-differences names 百分点 for pp; EEGPT's lede below then drops its own gloss (once per page).
+const eegptLead = locale === 'zh' && coreContrasts(path).length > 0 ? c.eegptVsLead.replace('；pp 为百分点', '') : c.eegptVsLead;
 ---
 <EntityLayout
   locale={locale} path={path} active="protocols"
@@ -156,21 +203,27 @@ const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation
     <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.resultsRegion}>
       <table class="protocol-results">
         <thead><tr><th scope="col">{c.colMethod}</th><th scope="col">{c.colTraining}</th><th scope="col">{metricLabel(p.yLabel, locale)}</th><th scope="col">{metricLabel(p.xLabel, locale)}</th><th scope="col">{c.colChannels}</th><th scope="col">{c.colPeople}</th><th scope="col">{c.colCompute}</th></tr></thead>
-        <tbody>{p.rows.map(r => <tr data-row={r.id}>
-          <th scope="row"><span lang="en">{r.methodSlug ? <a href={hrefFor(`/methods/${r.methodSlug}/`, locale)}>{r.name}</a> : r.name}</span><small>{familyLabel(r.family, locale)}</small></th>
-          <td lang={payloadLang}>{r.mode}</td>
-          <td><Fig f={r.primary} cls="metric"/>{r.interval && <span class="interval"><Fig f={r.interval[0]}/>–<Fig f={r.interval[1]}/></span>}{p.type === 'tradeoff' && <small lang={payloadLang}>{r.primaryDetail}</small>}{r.chanceFlag && <span class="flag">{r.chanceFlag === 'at-or-below' ? c.atOrBelow : c.intervalReaches}</span>}{r.seedRank && <span class="flag seed">{c.seedFlag(c.seedWord[r.seedRank])}</span>}</td>
-          <td><Fig f={r.secondary} cls="metric"/><small lang={payloadLang}>{r.secondaryDetail}</small>{r.abstain && (r.abstain.raw > 0
+        <tbody>{p.rows.map(r => <tr data-row={r.id} data-release={r.added?.release}>
+          <th scope="row"><span lang="en">{r.methodSlug ? <a href={hrefFor(`/methods/${r.methodSlug}/`, locale)}>{r.name}</a> : r.name}</span><small>{familyLabel(r.family, locale)}{r.added && <> · {tz(r.added.recipe)}{r.added.role && <> · {tz(r.added.role)}</>} · <span lang="en">{r.added.backend}</span></>}</small></th>
+          {r.added ? <td lang={locale === 'zh' && !addedMeta(r.id).mode.zh ? 'en' : undefined}>{tz(addedMeta(r.id).mode)}</td> : <td lang={payloadLang}>{r.mode}</td>}
+          <td><Fig f={r.primary} cls="metric"/>{r.interval && <span class="interval"><Fig f={r.interval[0]}/>–<Fig f={r.interval[1]}/></span>}{p.type === 'tradeoff' && (r.added?.idle
+            ? <small><Fig f={r.added.idle.commandsDetected}/> / <Fig f={r.added.idle.commandTrials}/>{addedWords.commandTrials}</small>
+            : <small lang={payloadLang}>{r.primaryDetail}</small>)}{r.chanceFlag && <span class="flag">{r.chanceFlag === 'at-or-below' ? c.atOrBelow : c.intervalReaches}</span>}{r.seedRank && <span class="flag seed">{c.seedFlag(c.seedWord[r.seedRank])}</span>}</td>
+          <td><Fig f={r.secondary} cls="metric"/>{r.added?.idle
+            ? <small><Fig f={r.added.idle.idleFalseActivations}/> / <Fig f={r.added.idle.idleTrials}/>{addedWords.idleTrials}</small>
+            : <small lang={payloadLang}>{r.secondaryDetail}</small>}{r.abstain && (r.abstain.raw > 0
             ? <span class="flag"><Fig f={r.abstain}/>{c.abstainedOf}<Fig f={r.people}/>{c.abstainedTail}</span>
             : <small><Fig f={r.abstain}/>{c.abstainedOf}<Fig f={r.people}/>{c.abstainedTail}</small>)}</td>
           <td><Fig f={r.channels}/></td>
           <td><Fig f={r.people}/></td>
-          <td><Fig f={r.seconds}/></td>
+          <td>{r.seconds ? <Fig f={r.seconds}/> : "—"}</td>
         </tr>)}</tbody>
       </table>
     </div>
-    <p class="citation-note">{c.computeNote}</p>
-    {p.notRun.length > 0 && <p class="protocol-note not-run"><strong>{c.notRun}</strong> <span lang="en">{p.notRun.map((m, i) => <>{i > 0 && ', '}{m.methodSlug ? <a href={hrefFor(`/methods/${m.methodSlug}/`, locale)}>{m.name}</a> : m.name}</>)}</span>{locale === 'zh' ? '。' : '. '}{c.notRunCaveat}</p>}
+    <p class="citation-note">{c.computeNote}{hasAdded && <> {c.addedComputeNote}</>}</p>
+    {/* The two blanks of the matrix, told apart (D64, M2): methods that do not apply here, with their reason, and methods not run here. */}
+    {naGroups.length > 0 && <p class="protocol-note not-applicable" data-blank="na"><strong>{c.notApplicable}</strong>{locale === 'zh' ? '' : ' '}{naGroups.map((g, i) => <>{i > 0 && (locale === 'zh' ? '；' : '; ')}<span lang="en">{g.methods.map((m, k) => <>{k > 0 && (locale === 'zh' ? '、' : ', ')}{m.methodSlug ? <a href={hrefFor(`/methods/${m.methodSlug}/`, locale)}>{m.name}</a> : m.name}</>)}</span>{g.sentence ? <>{locale === 'zh' ? '。' : '. '}{tz(g.reason)}</> : <>{locale === 'zh' ? '（' : ' ('}{tz(g.reason)}{locale === 'zh' ? '）' : ')'}</>}</>)}{naGroups.at(-1)!.sentence ? '' : locale === 'zh' ? '。' : '.'}</p>}
+    {p.blank.notRun.length > 0 && <p class="protocol-note not-run" data-blank="not-run"><strong>{c.notRun}</strong>{locale === 'zh' ? '' : ' '}<span lang="en">{p.blank.notRun.map((m, i) => <>{i > 0 && (locale === 'zh' ? '、' : ', ')}{m.methodSlug ? <a href={hrefFor(`/methods/${m.methodSlug}/`, locale)}>{m.name}</a> : m.name}</>)}</span>{locale === 'zh' ? '。' : '. '}{c.notRunCaveat}</p>}
     {/* NeuroLM's frozen-feature pilot (owner decision D1, 2026-10-19): its own panel on the pilot studies page, outside the core matrix; this page points to it with no figure. */}
     {neurolmPointed && <p class="citation-note" data-neurolm-pointer="true"><a href={hrefFor(NEUROLM_PANEL_PATH, locale)}>{neurolmPointer[locale]}</a></p>}
     {/* Frozen-encoder probes with their own preprocessing (owner decisions D14 and D19, 2026-10-28): their own panels on the pilot studies page, outside the core matrix; no figure here. */}
@@ -178,6 +231,11 @@ const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation
       ? <p class="citation-note" data-neurorvq-pointer="true" data-eegmat-ten-second-pointer="true">{ap.lead}<a href={hrefFor(NEURORVQ_PANEL_PATH, locale)}>{ap.neurorvq}</a> · <a href={hrefFor(TEN_SECOND_PANEL_PATH, locale)}>{ap.tenSecond}</a></p>
       : neurorvqPointed && <p class="citation-note" data-neurorvq-pointer="true"><a href={hrefFor(NEURORVQ_PANEL_PATH, locale)}>{neurorvqPointer[locale]}</a></p>}
   </section>
+
+  {/* M5 order: #results, #core-rows, #paired-differences, #logpower-ridge, #foundation-v9, #eegpt, #more-checkpoints, #signal-jepa-eegsimpleconv, #methods-and-limits */}
+  {coreOn && <CoreRecipes protocol={p.id} locale={locale} idleDifferences={idleDifferences}/>}
+  {coreOn && coreContrasts(path).length > 0 && <CoreContrasts page={path} locale={locale} present={siteLimit ? ['p#recording-order'] : []}/>}
+  {logpowerOn && <LogpowerSection protocol={p.id} locale={locale}/>}
 
   <section class="topic-section fm-section" id={FM_ANCHOR} aria-labelledby="fm-heading" data-release={fmRelease.id}>
     <div class="topic-heading"><div><p class="eyebrow">{c.fmEyebrow}</p><h2 id="fm-heading">{c.fmH2}</h2></div><p>{c.fmLede(tradeoff)}</p></div>
@@ -297,7 +355,7 @@ const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation
     })}</ol>
     {ecmp && <>
       <h3 class="roadmap-h3" id="eegpt-vs">{c.eegptVsH3}</h3>
-      <p class="roadmap-p">{c.eegptVsLead}</p>
+      <p class="roadmap-p">{eegptLead}</p>
       <ul class="entity-links protocol-prose eegpt-vs">{ecmp.rows.map(r => <li data-vs={r.row} data-relation={r.relation}><span lang="en">{r.name}</span>{colon}{r.relation === 'overlap'
         ? c.eegptOverlap
         : <>{r.relation === 'above' ? c.eegptAbove : c.eegptBelow}<Fig f={r.gap!} cls="fig"/>{c.eegptApart}</>}</li>)}</ul>
@@ -312,11 +370,15 @@ const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation
     <div class="topic-actions"><a class="button" href={`/data/${EEGPT_JSON}`} download>{c.eegptDownload}</a><a class="button" href={hrefFor(`/methods/${EEGPT_SLUG}/`, locale)}>{c.eegptMethod}</a><a class="button fm-release" href={hrefFor(`/releases/#${eegptRelease.id}`, locale)}>{c.fmRelease}{' '}<code>{eegptRelease.id}</code></a></div>
   </section>
 
+  {fcOn && <FcProtocolSection protocol={p.id} locale={locale}/>}
+  {sjescOn && <SjescSection protocol={p.id} locale={locale}/>}
+
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <h2 id="limits-heading">{c.limits}</h2>
     <p class="protocol-limitation" lang={payloadLang}>{p.limitation}</p>
     {/* The released limitation keeps its words; where it calls pretraining overlap unknown, a dated pointer sits beside it (review of 2026-10-05). */}
     {/pretraining overlap unknown/.test(p.limitation) && <p class="protocol-note fm-limitation-pointer">{c.overlapPointer(p.exposureChecked)} <a href="#pretraining-exposure">{c.exposure} ↓</a></p>}
+    {siteLimit && <p class="protocol-note" id="recording-order" data-recording-order="true">{siteLimit.text} <a href={siteLimit.source} target="_blank" rel="noreferrer">{siteLimit.link}</a></p>}
     <h3 class="roadmap-h3" id="steps">{c.steps}</h3>
     <ol class="protocol-steps" lang={payloadLang}>{p.steps.map(s => <li>{s}</li>)}</ol>
     <h3 class="roadmap-h3" id="stability">{c.stability}</h3>
@@ -330,7 +392,9 @@ const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation
     <h3 class="roadmap-h3">{c.methodNotes}</h3>
     <ul class="entity-links protocol-prose" lang={payloadLang}>{notes.map(n => <li>{n}</li>)}</ul>
     <h3 class="roadmap-h3">{c.modelTerms}</h3>
-    <ul class="entity-links protocol-prose">{p.rows.map(r => <li><strong lang="en">{r.name}</strong>{colon}<span lang={payloadLang}>{r.modelRights}</span></li>)}</ul>
+    <ul class="entity-links protocol-prose">{p.rows.map(r => <li><strong lang="en">{r.name}</strong>{colon}{r.added
+      ? <span lang={locale === 'zh' && !addedMeta(r.id).modelRights.zh ? 'en' : undefined}>{tz(addedMeta(r.id).modelRights)}</span>
+      : <span lang={payloadLang}>{r.modelRights}</span>}</li>)}</ul>
   </section>
 
   <section class="topic-section" id="source" aria-labelledby="source-heading">
@@ -366,11 +430,25 @@ const citeFiles = [p.files.results, p.files.protocol, p.files.fm, ...(adaptation
       {p.summarySha && <div><dt>{c.dtSummary}</dt><dd><code class="hash">{p.summarySha}</code></dd></div>}
       {p.protocolSha && <div><dt>{c.dtProtocolSha}</dt><dd><code class="hash">{p.protocolSha}</code></dd></div>}
     </dl>
+    {records.length > 0 && <h3 class="roadmap-h3" id="record-added">{c.recordAdded}</h3>}
+    {records.map(x => <>
+      <h4 class="roadmap-h3" data-experiment={x.e.id}>{tz(experimentTitle(x.e, p.id))}</h4>
+      <dl class="protocol-facts core-record" data-experiment={x.e.id}>
+        <div><dt>{c.dtProtocolSha}</dt><dd><code class="hash">{x.sha.protocol}</code></dd></div>
+        <div><dt>{c.dtAudit}</dt><dd><code class="hash">{x.sha.audit}</code></dd></div>
+        <div><dt>{c.dtBackend}</dt><dd>{x.backends.map((b, i) => <>{i > 0 && ' · '}<span lang="en">{locale === 'zh' ? b.replace(/, training-free$/, '') : b}</span>{locale === 'zh' && b.endsWith(', training-free') && ' · 不需要训练'}</>)}</dd></div>
+        {x.rowIntervals && <div><dt>{addedWords.rowIntervals}</dt><dd data-interval-recipe={x.e.id}>{tz(x.e.intervalMethod)}</dd></div>}
+        {x.diffIntervals && <div><dt>{addedWords.diffIntervals}</dt><dd>{tz(x.e.contrastIntervalMethod)}</dd></div>}
+      </dl>
+      {x.caveats.map(k => <p class="protocol-note core-caveat" data-caveat={`${k.experiment}/${k.id}`}>{tz(k.text)}</p>)}
+    </>)}
   </section>
 
   <section class="topic-section" id="downloads" aria-labelledby="downloads-heading">
     <h2 id="downloads-heading">{c.downloads}</h2>
     <div class="topic-actions"><a class="button primary" href={`/data/${p.files.results}`} download>{c.dlResults}</a><a class="button" href={`/data/${p.files.protocol}`} download>{c.dlProtocol}</a><a class="button" href="/data/experiments.json" download>{c.dlAll}</a></div>
+    {/* core-matrix-update-20261106: this protocol's rows and the file's JSON, as links (the labels wrap at phone width). */}
+    {p.files.added && <p class="citation-note core-downloads" data-release={coreMatrix.release_id}><a href={`/data/${p.files.added}`} download>{c.dlAdded}</a> · <a href={`/data/${CORE_MATRIX_JSON}`} download>{tz(coreTitle)} · JSON ↓</a></p>}
     <h3 class="roadmap-h3">{c.otherProtocols}</h3>
     <ul class="entity-links">{others.map(o => <li><a href={hrefFor(`/protocols/${o.id}/`, locale)}>{c.protocolH1(trackTitle(o.title, locale), o.dataset)}</a></li>)}</ul>
     <p class="citation-note"><a href={hrefFor('/protocols/', locale)}>{c.allProtocols}</a> · <a href={hrefFor('/#overview', locale)}>{c.matrixLink}</a> · <a href={hrefFor('/datasets/', locale)}>{c.allDatasets}</a> · <a href={hrefFor('/methods/', locale)}>{c.allMethods}</a></p>

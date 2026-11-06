@@ -22,7 +22,7 @@ import clinicalIesseeg from './clinical-iesseeg-update.json';
 import neurolmEegmat from './neurolm-eegmat-update.json';
 // The open register's files: the newest (its name is `openRegister.json` below; the two are checked equal), and the
 // version before it, which its own release keeps listing (`earlierRegisters`).
-import registerNow from './open-register-20261028.json';
+import register20261028 from './open-register-20261028.json';
 import registerFile from './open-register-20261020.json';
 // The 2026-10-28 round's four result files (owner decisions D14–D29); the round's register release is the fifth. The
 // figures their entries, notes and holds print are read from them, never typed.
@@ -35,6 +35,20 @@ import datasetChecks from './dataset-checks-update.json';
 // later register file becomes the newest.
 import eegptCore from './eegpt-core-update.json';
 import register20261020 from './open-register-20261020.json';
+// The 2026-11-06 round (owner decisions D36–D64): its register file, the result files its entries read, and the switches
+// that say which of them are served (release-switches.ts reads only payloads, so no page module enters this one).
+import registerNow from './open-register-20261106.json';
+import mvp from './mvp.json';
+import coreMatrix from './core-matrix-20261106.json';
+import { coreZhTable } from './core-matrix-zh';
+import { fcTemplateZh } from './foundation-checkpoints-zh';
+import logpowerRidge from './logpower-ridge-update.json';
+import fcPayload from './foundation-checkpoints-update.json';
+import nspPayload from './nsp-components-update.json';
+import electrodeShift from './electrode-shift-update.json';
+import eldbetaCohort from './eldbeta-cohort-update.json';
+import clinicalAseeg from './clinical-aseeg-update.json';
+import { coreMatrixFiles, coreMatrixPaths, fcGiant, fcReveSmall, nspReleased, riPayload, sjescPayload, sjescReleased } from './release-switches';
 
 /**
  * The open register's newest version (owner decision D1): the release that ships it and its two files. The register
@@ -42,18 +56,19 @@ import register20261020 from './open-register-20261020.json';
  * listed. Any link to a register page is guarded on `openRegister.json` being served (files.ts `isServed`).
  */
 export const openRegister = {
-  release: 'open-register-update-20261028',
-  json: 'open-register-20261028.json',
-  csv: 'open-register-20261028.csv',
+  release: 'open-register-update-20261106',
+  json: 'open-register-20261106.json',
+  csv: 'open-register-20261106.csv',
 } as const;
 /**
  * The register's earlier versions, newest first. Each stays served byte for byte under its dated name (the served bytes
  * cite that release's hold ids) and is listed with its own release, which ships it.
  */
 export const earlierRegisters = [
+  { release: 'open-register-update-20261028', json: 'open-register-20261028.json', csv: 'open-register-20261028.csv' },
   { release: 'open-register-update-20261020', json: 'open-register-20261020.json', csv: 'open-register-20261020.csv' },
 ] as const;
-const earlierRegister = earlierRegisters[0];
+const [register1028, register1020] = earlierRegisters;
 
 // The pilots a switch holds (pilot-switch.ts), named as the release text names them; none while every switch releases.
 const pilotsHeld = [...(bingoReleased ? [] : ['bingo']), ...(handwritingReleased ? [] : ['handwriting'])];
@@ -66,6 +81,25 @@ const methodPages = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net
 // The seven core datasets' pages, which carry a group per core protocol (EEGPT's since 2026-10-13).
 const coreDatasetPages = ['ds003810', 'eegmat', 'beta', 'ds006593', 'tmnred', 'eesm19', 'ds005342'].map(slug => `/datasets/${slug}/`);
 export const siteUpdates = [
+  {
+    date: '2026-11-06',
+    // Ten releases on one day, one site version (owner decisions D36–D64): the core matrix's added rows, their recipes and
+    // paired differences on the home page, the protocols index, every protocol page with rows and its core dataset page,
+    // and the method pages of the added methods (coreMatrixPaths); a beside-the-matrix block on every protocol page (the
+    // further checkpoints, the log band-power ridge, Signal-JEPA and EEGSimpleConv); LaBraM at Scale's section on the
+    // LaBraM page and REVE Small's on the REVE page; does-pretraining-help's counts, its checkpoints section and its
+    // random-initialization controls; the NSP panel on pilot-studies and its line on the eeg-fm-masking page; the cap shift
+    // on fewer-electrodes, eldBETA's cohort on data-quality, ASEEG on clinical-groups, and new-ssvep-frequencies' margins
+    // and article line; the dataset index's rows for results in a section; the register's newest file on both register
+    // pages; the release log and its archive, the API page and data use; and Wearable-102's dataset page, whose FBCCA rows
+    // now name their own recipe (M40).
+    paths: [...new Set(['/', '/topics/', '/protocols/', ...protocols.map(id => `/protocols/${id}/`), ...coreMatrixPaths,
+            '/methods/labram/', ...(fcReveSmall ? ['/methods/reve/'] : []), ...(nspReleased ? ['/methods/eeg-fm-masking/'] : []),
+            '/topics/does-pretraining-help/', '/topics/pilot-studies/', '/topics/fewer-electrodes/', '/topics/data-quality/',
+            '/topics/clinical-groups/', '/topics/new-ssvep-frequencies/',
+            '/datasets/', '/datasets/wearable-ssvep-102/', '/datasets/register/', '/methods/register/', '/releases/', '/releases/archive/',
+            '/api/', '/data-use/'])],
+  },
   {
     date: '2026-10-28',
     // Five releases on one day, one site version (owner decisions D14–D29): cards 8 to 14 on new-ssvep-frequencies, with
@@ -259,7 +293,9 @@ export interface Release {
     | 'reliableDecisions' | 'foundationModels' | 'sharedRepresentation' | 'laterSessions' | 'questionsInLanguage'
     | 'beyondScalp' | 'pilotStudies' | 'eegptCore'
     | 'openRegister' | 'newSsvepFrequencies' | 'dataQuality' | 'clinicalIesseeg' | 'neurolmEegmat'
-    | 'ssvepFollowups' | 'neurorvq' | 'eegmatTenSecond' | 'datasetChecks';
+    | 'ssvepFollowups' | 'neurorvq' | 'eegmatTenSecond' | 'datasetChecks'
+    | 'coreMatrix' | 'logpowerRidge' | 'signalJepaEegsimpleconv' | 'foundationCheckpoints' | 'randomInitControls'
+    | 'nspComponents' | 'electrodeShift' | 'eldbetaCohort' | 'clinicalAseeg';
   files: string[];
   pages: string[];
   summary: Text;
@@ -305,8 +341,10 @@ const neurolmContrast = need(neurolmEegmat.paired_contrasts.find(c => c.id === '
 const neurolmCohort = neurolmEegmat.cohort;
 if (registerNow.release_id !== openRegister.release)
   throw new Error(`releases.ts: ${openRegister.json} names the release ${registerNow.release_id}, not ${openRegister.release}`);
-if (registerFile.release_id !== earlierRegister.release)
-  throw new Error(`releases.ts: ${earlierRegister.json} names the release ${registerFile.release_id}, not ${earlierRegister.release}`);
+if (register20261028.release_id !== register1028.release)
+  throw new Error(`releases.ts: ${register1028.json} names the release ${register20261028.release_id}, not ${register1028.release}`);
+if (registerFile.release_id !== register1020.release)
+  throw new Error(`releases.ts: ${register1020.json} names the release ${registerFile.release_id}, not ${register1020.release}`);
 const regCounts = registerFile.counts, regRows = regCounts.rows, regHf = regCounts.hf, regMoabb = regCounts.moabb;
 // The snapshot's retrieval time, as a date and a UTC time (the counts are that snapshot's, owner decision D11).
 const regSnapshot = { day: regHf.snapshot.retrieved_at.slice(0, 10), time: regHf.snapshot.retrieved_at.slice(11, 16) };
@@ -444,7 +482,7 @@ const DC_HOLD_ZH: Record<string, string> = {
  * dataset checks become this site's rows, each folding in its MOABB record; three models scored on the pilot-studies page
  * reach step 4; five models identified from their papers stand at step 1 with their holds.
  */
-const rn = registerNow as any, rp = registerFile as any;
+const rn = register20261028 as any, rp = registerFile as any;
 const rnIds = new Set<string>(rn.entries.map((e: { id: string }) => e.id)), rpIds = new Set<string>(rp.entries.map((e: { id: string }) => e.id));
 const rnAdded = rn.entries.filter((e: { id: string }) => !rpIds.has(e.id));
 const dcAt = (e: any) => dc.placement.sections.indexOf(String(e.links.case).split('#')[1]);
@@ -492,17 +530,547 @@ const rnTerms = (e: any, zh = false) => {
   return zh ? `${e.name}：${code}，权重 ${t.weights.value}` : `${e.name}: ${code}, weights ${t.weights.value}`;
 };
 
+
+/*
+ * The 2026-11-06 round (owner decisions D36–D64): ten release ids, one site version. What its entries, the closed hold and
+ * the day's highlights print is read from the round's files and printed as their pages print it: entities.ts `formatFig`
+ * on the leaf, in the format the page uses (G1). entities.ts imports this module (`openRegister`, and `releases` through
+ * directory-status.ts), so an import of formatFig here would close a cycle whose evaluation order the bundler picks; `fig`
+ * repeats the cases this round prints, each line byte-equal to formatFig's, and scripts/checks/release-log.mjs compares
+ * them. A sentence a file states in English is printed as stated, with its Chinese keyed below by that English.
+ */
+type RoundFmt = 'pct1raw' | 'pct2raw' | 'pct2' | 'pp2' | 'sgn2' | 'ppr1' | 'ppr2' | 'sgr1' | 'sgr2' | 'count';
+function fig(raw: number, fmt: RoundFmt): string {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) throw new Error(`releases.ts: a 2026-11-06 figure is not a number (${raw})`);
+  const f = { raw, fmt };
+  switch (f.fmt) {
+    case 'pct1raw': return `${f.raw.toFixed(1)}%`;
+    case 'pct2raw': return `${f.raw.toFixed(2)}%`;
+    case 'pp2': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw * 100).toFixed(2)} pp`;
+    case 'sgn2': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw * 100).toFixed(2)}`;
+    case 'pct2': return `${(f.raw * 100).toFixed(2)}%`;
+    case 'count': return f.raw.toLocaleString('en-US');
+    case 'ppr2': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw).toFixed(2)} pp`;
+    case 'sgr2': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw).toFixed(2)}`;
+    case 'ppr1': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw).toFixed(1)} pp`;
+    case 'sgr1': return `${f.raw === 0 ? '' : f.raw > 0 ? '+' : '−'}${Math.abs(f.raw).toFixed(1)}`;
+  }
+  throw new Error(`releases.ts: no format ${fmt}`);
+}
+// A count: a word up to ten, digits above.
+const qty = (n: number, zh = false) => (n <= 10 ? said(n, zh) : fig(n, 'count'));
+// A list item that starts a clause mid-sentence: a capital that only opens the sentence is lowered ("Only age" → "only
+// age"); a name such as EEG or eTRCA keeps its case.
+const lower1 = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+const stop = (s: string) => s.replace(/[.。]$/, '');
+// The protocols' titles, as mvp.json gives them, and in Chinese as the pages print them (i18n.ts trackTitle).
+const TRACK_TITLE = new Map<string, string>(mvp.tracks.map(t => [t.id, t.title]));
+const TRACK_ZH: Record<string, string> = {
+  'Motor imagery & rest': '运动想象与静息', 'Idle & command': '空闲与指令', 'SSVEP · 8 channels': 'SSVEP · 8 通道',
+  'SSVEP · 4 channels': 'SSVEP · 4 通道', 'Arithmetic & rest': '心算与静息', 'P300 target ERP': 'P300 目标 ERP',
+  'Semantic target ERP': '语义目标 ERP', 'Sleep staging': '睡眠分期',
+};
+const trackTitle6 = (id: string, zh = false) => {
+  const en = need(TRACK_TITLE.get(id), `the title of the protocol ${id}`);
+  return zh ? zhOf(TRACK_ZH, en, `the title of ${id}`) : en;
+};
+// Chinese beside a Latin name or a digit is spaced, as the pages print it.
+const hanLatin = (...xs: string[]) => xs.reduce((a, b) => a + ((/[\u4e00-\u9fff]$/.test(a) && /^[A-Za-z0-9]/.test(b)) || (/[A-Za-z0-9]$/.test(a) && /^[\u4e00-\u9fff]/.test(b)) ? ' ' : '') + b);
+// Titles that themselves hold 与 are listed with 、 and 以及 in Chinese.
+const titleList = (ids: string[], zh = false) => {
+  const xs = ids.map(id => trackTitle6(id, zh));
+  if (!zh || xs.length < 2) return rnList(xs, zh);
+  return hanLatin(xs.slice(0, -1).join('、'), '以及', xs.at(-1)!);
+};
+// "Not published:" and its items as the file states them, each a sentence.
+const notPublished6 = (items: string[], map: Record<string, string>, what: string) => ({
+  en: `Not published: ${items.join(' ')}`,
+  zh: `不发布：${items.map(s => zhOf(map, s, `${what}’s not-published item “${s.slice(0, 30)}…”`)).join('')}`,
+});
+const D57_ZH: Record<string, string> = { "against the matrix's one-seed EEGNet cell; training variance not included": '对照为矩阵中单种子的 EEGNet 单元格；未包含训练方差' };
+
+// R1: the core matrix (core-matrix-20261106.json): its rows grouped by experiment, then by the methods that share a set of
+// protocols, in the file's order.
+const cm6 = coreMatrix as any;
+const cmRows: { exp: string; name: string; track: string }[] = cm6.tracks.flatMap((t: any) => t.rows.map((r: any) => ({ exp: r.experiment, name: r.name, track: t.id })));
+const cmGroups = (() => {
+  const byMethod = new Map<string, { exp: string; tracks: string[] }>();
+  for (const r of cmRows) {
+    const m = byMethod.get(r.name) ?? { exp: r.exp, tracks: [] };
+    if (m.exp !== r.exp) throw new Error(`releases.ts: ${r.name} comes from two experiments in the core matrix file`);
+    m.tracks.push(r.track); byMethod.set(r.name, m);
+  }
+  const groups: { exp: string; names: string[]; tracks: string[] }[] = [];
+  for (const exp of cm6.experiments.map((e: { id: string }) => e.id))
+    for (const [name, m] of byMethod) if (m.exp === exp) {
+      const g = groups.find(x => x.exp === exp && x.tracks.join() === m.tracks.join());
+      if (g) g.names.push(name); else groups.push({ exp, names: [name], tracks: m.tracks });
+    }
+  if (groups.reduce((s, g) => s + g.names.length * g.tracks.length, 0) !== cmRows.length)
+    throw new Error('releases.ts: the core matrix file’s rows do not group by experiment and protocols');
+  return groups;
+})();
+const cmClause = (g: { names: string[]; tracks: string[] }, zh = false) => zh
+  ? hanLatin(`${rnList(g.names, true)} 用于`, g.tracks.length <= 3 ? titleList(g.tracks, true) : `${said(g.tracks.length, true)}个协议`)
+  : `${rnList(g.names)} on ${g.tracks.length <= 3 ? titleList(g.tracks) : `${said(g.tracks.length)} protocols`}`;
+const cmLabel: string = need(cm6.comparator_labels?.one_seed_eegnet, 'the one-seed EEGNet label');
+const cmResultsFiles = protocolFiles.filter(f => f.endsWith('-results.csv')).length;
+const R1_NOT_PUBLISHED = {
+  en: 'per-person, per-fold, per-trial, per-window and per-seed values; sub-band values, fitted filters and weights; the idle mean test-window AUROC; run timings; counts of people meeting a criterion on the four-person idle protocol.',
+  zh: '逐人、逐折、逐试次、逐时间窗与逐种子的数值；子频带数值、拟合的滤波器与权重；空闲协议上的测试窗口平均 AUROC；运行耗时；四人空闲协议中满足某一条件的人数。',
+};
+
+// R2: the log band-power ridge (logpower-ridge-update.json): P1 on each protocol, in the file's formats (ppr2, sgr2).
+const lp6 = logpowerRidge as any;
+const LP_ZH: Record<string, string> = {
+  'log band-power ridge (5 bands, visible channels)': '对数频带功率岭回归（5 个频带，可见通道）',
+  "Five log band powers (1–4, 4–8, 8–13, 13–30 and 30–45 Hz) per channel on all recorded channels of the protocol, from one Hann periodogram of each published window after removing each channel's window mean and a per-window robust amplitude scaling, read by the core ridge head (alpha 100) on the published windows and participant-held-out folds.":
+    '在协议的全部记录通道上，每个通道五个对数频带功率（1–4、4–8、8–13、13–30 与 30–45 Hz），取自每个已发布时间窗的一个 Hann 周期图（先去掉各通道的窗内均值，并做逐窗的稳健幅值缩放），由核心岭回归分类头（alpha 100）在已发布的时间窗与被试留出的折上读取。',
+  'The seven protocols keep their released data records (ds003810, ds006593 and the EESM19 scalp subset CC0-1.0; EEGMAT ODC-By 1.0; TMNRED CC BY 4.0, the stricter of its two stated terms; BETA CC BY 4.0). The comparison rows are cited by their published values under their published credits. The comparator is the project’s own code, run with numpy, scipy and scikit-learn (BSD-3-Clause); no third-party weights or code were run.':
+    '七个协议保留其已发布的数据记录（ds003810、ds006593 与 EESM19 头皮子集为 CC0-1.0；EEGMAT 为 ODC-By 1.0；TMNRED 为 CC BY 4.0，取其两种声明条款中较严格的一种；BETA 为 CC BY 4.0）。比较所用的各行按其已发布的数值和已发布的署名引用。这一对照是本项目自己的代码，用 numpy、scipy 与 scikit-learn（BSD-3-Clause）运行；没有运行任何第三方权重或代码。',
+  'Per-window predictions, per-person scores, per-fold values and row identifiers.': '逐时间窗的预测、逐人的分数、逐折的数值与行标识符。',
+  'Features, fitted scalers and heads, the ridge alpha chosen in each fold, and the inner validation scores.': '特征、拟合好的缩放器与分类头、每一折选出的岭回归 alpha，以及内部验证分数。',
+  'The values of two internal checks, a train-selected alpha and a microvolt input view, and their per-protocol differences: the methods entry prints their two approved summary lines.':
+    '两项内部检查（按训练数据选出的 alpha 与微伏输入视图）的数值及其逐协议差值：方法条目只给出认可的两条概要说明。',
+  'An input view without window-mean removal, which was never scored.': '不去除窗内均值的输入视图，它从未评分。',
+  'Bridge and validity-gate receipts beyond pass or fail.': '桥接与有效性闸门的记录，除通过与否之外。',
+  'Compute, hosts, paths and run times.': '算力、主机、路径与运行时间。',
+  'The research protocol, aggregate, audit, reviews and handoffs themselves, pinned by SHA-256 in the release manifest.': '研究方案、聚合结果、审计、审阅与交接文件本身，由发布清单按 SHA-256 固定。',
+};
+const LP_READING_ZH: Record<string, string> = { above: '高于', below: '低于', 'not separated': '未分开' };
+const lpP1 = (zh = false) => lp6.protocols.map((p: any) => {
+  const c = need(p.contrasts.find((x: { id: string }) => x.id === 'P1'), `the log band-power ridge’s P1 on ${p.id}`);
+  const [lo, hi] = c.interval_pp.map((v: number) => fig(v, 'sgr2'));
+  return zh ? `${trackTitle6(p.id, true)} ${fig(c.difference_pp, 'ppr2')}（${lo} 至 ${hi}），${zhOf(LP_READING_ZH, c.reading, 'a P1 reading')}`
+    : `${trackTitle6(p.id)} ${fig(c.difference_pp, 'ppr2')} (${lo} to ${hi}), ${c.reading}`;
+}).join(zh ? '；' : '; ');
+const lpControls = lp6.protocols.filter((p: any) => p.negative_control).length;
+
+// R3: Signal-JEPA and EEGSimpleConv (signal-jepa-eegsimpleconv-update.json), while its export is served.
+const sj6 = sjescPayload as any;
+const SJ_ZH: Record<string, string> = {
+  'ds003810 (CC0-1.0) and EEGMAT (Open Data Commons Attribution License 1.0) keep their released records; aggregate results only. Signal-JEPA’s weights are MIT as its model card at revision 51232ee0 states; its code is BSD-3-Clause (braindecode 1.5.1); the weights are not redistributed. EEGSimpleConv’s code is BSD-3-Clause (braindecode 1.5.1) and the separate author repository’s licence is unclear; it was trained from scratch, and no trained weights are shared.':
+    'ds003810（CC0-1.0）与 EEGMAT（Open Data Commons Attribution License 1.0）保留其已发布的记录；只发布聚合结果。Signal-JEPA 的权重按其模型卡在修订版 51232ee0 上的说明为 MIT；代码为 BSD-3-Clause（braindecode 1.5.1）；权重不再分发。EEGSimpleConv 的代码为 BSD-3-Clause（braindecode 1.5.1），作者另设仓库的许可不明确；它从零训练，不分享训练好的权重。',
+  'Per-person, per-fold and per-window values, predictions, features, fitted heads, trained weights and participant identifiers.': '逐人、逐折与逐时间窗的数值，预测、特征、拟合好的分类头、训练好的权重与被试标识符。',
+  'EEGSimpleConv’s per-seed balanced accuracies, their spread and range, and its per-seed intervals: only the mean of three seeds is published.': 'EEGSimpleConv 各随机种子的平衡准确率、它们的离散程度与范围，以及各随机种子的区间：只发布三个随机种子的均值。',
+  'An interval for EEGSimpleConv’s difference: the earlier study computed intervals per seed only.': 'EEGSimpleConv 差值的区间：先前的研究只按随机种子分别计算了区间。',
+  'Measured run times, and the machines and storage paths of the runs.': '测得的运行时间，以及运行所在的机器与存储路径。',
+  'A partial fine-tuning arm, which was not run.': '部分微调这一组，它没有运行。',
+  'The research aggregates, audits, reviews and handoffs themselves, pinned by SHA-256 in the release manifest because some carry private storage paths.': '研究的聚合结果、审计、审阅与交接文件本身，由发布清单按 SHA-256 固定，因为其中一些带有私有存储路径。',
+};
+const sjProtocol = (id: string) => need(sj6?.protocols.find((p: { id: string }) => p.id === id), `the Signal-JEPA ${id} protocol`);
+const sjLine = (p: any, zh = false) => {
+  const s = p.signal_jepa, e = p.eegsimpleconv, c = s.comparison;
+  const [ilo, ihi] = s.percent.interval_95.map((v: number) => fig(v, 'pct2raw'));
+  const [dlo, dhi] = c.interval_pp.map((v: number) => fig(v, 'sgr2'));
+  const chance = s.interval_includes_chance ? fig(p.chance_level * 100, 'count') : null;
+  if (e.comparison.interval !== null) throw new Error('releases.ts: EEGSimpleConv’s difference has no interval in its file');
+  return zh
+    ? `${trackTitle6(p.id, true)}：Signal-JEPA ${fig(s.percent.balanced_accuracy, 'pct2raw')}（${ilo} 至 ${ihi}${chance ? `，区间触及 ${chance}% 的随机水平` : ''}），与 EEGNet 单元格之差 ${fig(c.difference_pp, 'ppr2')}（${dlo} 至 ${dhi}；${zhOf(D57_ZH, c.comparator_label, 'the D57 label')}）；EEGSimpleConv ${fig(e.percent.seed_mean_balanced_accuracy, 'pct2raw')}，与 EEGNet 三个随机种子的均值之差 ${fig(e.comparison.mean_of_seed_matched_differences_pp, 'ppr2')}，不附区间。`
+    : `${trackTitle6(p.id)}: Signal-JEPA ${fig(s.percent.balanced_accuracy, 'pct2raw')} (${ilo} to ${ihi}${chance ? `, its interval reaching the ${chance}% chance level` : ''}), ${fig(c.difference_pp, 'ppr2')} from the EEGNet cell (${dlo} to ${dhi}; ${c.comparator_label}); EEGSimpleConv ${fig(e.percent.seed_mean_balanced_accuracy, 'pct2raw')}, ${fig(e.comparison.mean_of_seed_matched_differences_pp, 'ppr2')} from EEGNet’s three-seed mean, with no interval.`;
+};
+
+// R4: the further checkpoints (foundation-checkpoints-update.json) and its Quark-G step (`quark_giant`, fcGiant).
+const fc6 = fcPayload as any, fg6 = fcGiant as any;
+const fcModels6: any[] = [...fc6.models, fg6.model];
+const fcQuarkSizes: string[] = fcModels6.filter(m => m.collection === 'quark').map(m => m.size);
+const fcReveSmallModel = fc6.models.find((m: { id: string }) => m.id === 'reve-small');
+if (fcReveSmall !== Boolean(fcReveSmallModel) || ['atom', 'molecule'].some(c => !fc6.models.some((m: any) => m.collection === c && m.size === 'L')))
+  throw new Error('releases.ts: the checkpoints file no longer holds what its release names');
+const fcProtocolsScored = fc6.protocols.filter((p: { id: string }) => p.id !== 'idle').length;
+const fcPrimary = (id: string) => need(fc6.ladder.primary.find((c: { id: string }) => c.id === id), `the ladder average ${id}`);
+const [fcC1, fcC2] = [fcPrimary('C1-avg'), fcPrimary('C2-avg')];
+// The datasets the ladder averages over: one per protocol weight, BETA's two montages one dataset.
+const fcDatasets = new Set(Object.keys(fcC1.weights).map(id => need(fc6.protocols.find((p: { id: string }) => p.id === id), `the protocol ${id}`).dataset)).size;
+const fcStep = (c: any, zh = false) => {
+  const name = String(c.label).replace(/, dataset-weighted$/, ''), [lo, hi] = c.interval_95.map((v: number) => fig(v, 'sgn2'));
+  return zh ? `${name.replace(' minus ', ' 减 ')} ${fig(c.difference, 'pp2')}（95% 区间 ${lo} 至 ${hi}）` : `${name} ${fig(c.difference, 'pp2')} (95% interval ${lo} to ${hi})`;
+};
+const FC_LABEL_ZH: Record<string, string> = { 'early checkpoint (epoch 15 of 200)': '早期检查点（第 15 轮，共 200 轮）' };
+// T-R4 (plan §11.3): the payload's English template and its Chinese (foundation-checkpoints-zh.ts, the pages' own),
+// filled from the payload's slots.
+const T_R4_ZH: string = need(fcTemplateZh['T-R4'], 'the Chinese of T-R4 in foundation-checkpoints-zh.ts');
+const FC_SLOT_FMT: Record<string, RoundFmt> = { c4: 'pp2', lo: 'sgn2', hi: 'sgn2' };
+const fillT = (t: string) => t.replace(/\{(\w+)\}/g, (_, slot: string) => {
+  const path = need(fg6.slots?.[slot], `the T-R4 slot ${slot}`) as string;
+  const leaf = path.replace(/^quark_giant\./, '').split('.').reduce((o: any, k) => o?.[k], fg6);
+  return fig(leaf, need(FC_SLOT_FMT[slot], `a format for the T-R4 slot ${slot}`));
+});
+const fcTR4: string = need(fg6.templates?.['T-R4'], 'the T-R4 template');
+const slotsOf = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]).join();
+if (slotsOf(fcTR4) !== slotsOf(T_R4_ZH) || !fcTR4.includes('800 to 1600') || fcDatasets !== 6)
+  throw new Error('releases.ts: T-R4 in the checkpoints file no longer matches its Chinese (slots, the probe-width clause, six datasets)');
+const FC_ZH: Record<string, string> = {
+  // The exporter's wording when REVE Small is dropped (M26), so the entry builds either way.
+  'LaBraM at Scale code and weights are MIT and ungated; no weights are distributed.': 'LaBraM at Scale 的代码与权重为 MIT，无访问限制；不分发任何权重。',
+  'Contrasts that were not computed: Atom-L or Molecule-L against Quark, and an average of Quark-H minus Quark-B.': '没有计算的对比：Atom-L 或 Molecule-L 对 Quark，以及 Quark-H 减 Quark-B 的平均。',
+  'LaBraM at Scale code and weights are MIT and ungated; REVE Small is under the REVE Responsible Use License v1.0, aggregate scientific results only; no weights are distributed.':
+    'LaBraM at Scale 的代码与权重为 MIT，无访问限制；REVE Small 适用 REVE Responsible Use License v1.0，只发布聚合的科学结果；不分发任何权重。',
+  'Per-person, per-fold and per-window values of any kind; features, fitted heads, idle thresholds and participant identifiers.': '逐人、逐折与逐时间窗的任何数值；特征、拟合好的分类头、空闲阈值与被试标识符。',
+  'Counts of people meeting a criterion on the idle protocol, whose cohort of four prints as a protocol fact beside the trial counts.': '空闲协议上满足某一条件的人数；该协议四人的队列规模作为协议事实与试次计数一起给出。',
+  'Contrasts that were not computed: Atom-L or Molecule-L against Quark, REVE Small against REVE Base or Large, and an average of Quark-H minus Quark-B.': '没有计算的对比：Atom-L 或 Molecule-L 对 Quark，REVE Small 对 REVE Base 或 Large，以及 Quark-H 减 Quark-B 的平均。',
+  'Quark-G against Quark-B or Quark-L, any sum of ladder steps, and a GPU restatement of the Quark-L and Quark-H steps, with anything derived from them.': 'Quark-G 对 Quark-B 或 Quark-L、任何各级差值之和，以及在 GPU 上重述的 Quark-L 与 Quark-H 两级差值，连同由它们得出的任何内容。',
+  'The GPU re-run of Quark-H as cells: it is the baseline of the Quark-G step, and the Quark-H cells shown are the CPU cells.': 'GPU 上重跑的 Quark-H 作为单元格：它是 Quark-G 这一级的对照，表中的 Quark-H 单元格是 CPU 上的结果。',
+  'The re-extraction and attention-kernel checks as results; they are a methods note.': '重新提取与注意力核检查作为结果；它们只是方法说明。',
+  'Context values of the numeric checks: an unweighted mean over protocols, intervals from an unrelated bootstrap seed, a numeric order of the BETA participants and training-fold sizes.': '数值检查的背景数值：跨协议的不加权平均、来自无关 bootstrap 种子的区间、BETA 被试的数字顺序与训练折的规模。',
+  'Weights of any kind: none were adapted, and downloaded weights are never redistributed.': '任何权重：没有调整过任何权重，下载的权重也从不再分发。',
+  'Timings, memory, device readings, free-space values, the compute estimate and the download time from the runs.': '运行中的耗时、内存、设备读数、剩余空间、算力估计与下载时间。',
+  'The research records themselves, pinned by hash in the release manifest because several carry private storage paths.': '研究记录本身，由发布清单按哈希固定，因为其中几份带有私有存储路径。',
+};
+if ((fc6.not_published as string[]).some(s => /shared GPU was not idle|in this release|kill/i.test(s)))
+  throw new Error('releases.ts: the checkpoints file’s not-published list names the run’s interruption');
+
+// R5: the random-initialization controls (random-init-controls-update.json; E3 landed, M18).
+const ri6 = riPayload as any;
+const RI_ZH: Record<string, string> = {
+  'REVE Large under the REVE Responsible Use License v1.0 (reve-large @ 317531c7): aggregate scientific results only. ST-EEGFormer, SingLEM and EEGMamba under MIT. Downloaded and random weights stay local.':
+    'REVE Large 适用 REVE Responsible Use License v1.0（reve-large @ 317531c7）：只发布聚合的科学结果。ST-EEGFormer、SingLEM 与 EEGMamba 为 MIT。下载的权重与随机权重都留在本地。',
+  'None of the three datasets is in these four models’ published pretraining lists (checked 2026-10-04; EEGMamba’s list read from its official code).': '这三个数据集都不在这四个模型已公布的预训练清单中（核查于 2026-10-04；EEGMamba 的清单读自其官方代码）。',
+  'Per-seed values, seed ranges and seed standard deviations: only the mean of the three random initializations is published.': '各随机种子的数值、随机种子的范围与标准差：只发布三次随机初始化的均值。',
+  'Per-person, per-fold and per-window values; features, predictions, fitted heads and participant identifiers.': '逐人、逐折与逐时间窗的数值；特征、预测、拟合好的分类头与被试标识符。',
+  'Counts of people helped or harmed: none were computed.': '受益或受损的人数：没有计算。',
+  'Random or adapted weights of any encoder: random states stay local, and downloaded weights are never redistributed.': '任何编码器的随机权重或调整后的权重：随机状态留在本地，下载的权重也从不再分发。',
+  'The alpha the train-selected readout chose in each fold.': '按训练数据选择的读出在每一折选出的 alpha。',
+  'Timings, memory and device readings from the run.': '运行中的耗时、内存与设备读数。',
+  'Bridge and gate details beyond the methods notes.': '方法说明之外的桥接与闸门细节。',
+  'The research records themselves, pinned by SHA-256 in the release manifest because several carry private storage paths.': '研究记录本身，由发布清单按 SHA-256 固定，因为其中几份带有私有存储路径。',
+};
+const riTally = ri6 ? ri6.readings.tally.fixed : null;
+const riRows = ri6 ? ri6.contrasts.filter((c: { readout: string }) => c.readout === 'fixed').length : 0;
+if (ri6 && (riTally.above + riTally.below + riTally.overlap !== riRows || ri6.design.random_init.count !== 3))
+  throw new Error('releases.ts: the random-initialization readings no longer add up to the fixed-readout rows');
+
+// R6: the NSP component study (nsp-components-update.json), while it is released (D36, D63; M7, M24, M31).
+const nsp6 = nspPayload as any;
+const NSP_ZH: Record<string, string> = {
+  'EEGMAT keeps its released record: Open Data Commons Attribution License 1.0, aggregate results only. ds003810 keeps its released record: CC0-1.0, aggregate results only. eeg-fm-masking’s weights are CC BY 4.0 (cite arXiv:2609.33487) and its code is MIT. The NSP paper, arXiv:2609.31167v1, is CC BY-NC-ND 4.0 and is cited only; nothing from it is reproduced. The local model follows the paper’s MIT-licensed reference code. No weights are distributed, and no endorsement by the authors of either paper is implied.':
+    'EEGMAT 保留其已发布的记录：Open Data Commons Attribution License 1.0，只发布聚合结果。ds003810 保留其已发布的记录：CC0-1.0，只发布聚合结果。eeg-fm-masking 的权重为 CC BY 4.0（引用 arXiv:2609.33487），代码为 MIT。NSP 论文 arXiv:2609.31167v1 为 CC BY-NC-ND 4.0，只作引用，不复制其中任何内容。本地模型依照论文附带的 MIT 许可参考代码实现。不分发任何权重，也不意味着两篇论文的作者认可本站。',
+  'Per-person, per-fold, per-seed and per-window values of any kind: fold and seed-by-fold results, each job’s diagnostics and their spread, participant identifiers, the selected label rows of the fitting-label subsets, features, fitted heads, predictions, checkpoints and the sealed files. Only equal-person means, paired differences with their descriptive intervals, probe and cosine-drop means over jobs, and counts are published.':
+    '逐人、逐折、逐随机种子与逐时间窗的任何数值：各折及随机种子 × 折的结果、每个任务的诊断及其离散程度、被试标识符、拟合标签子集中选出的标签行、特征、拟合好的分类头、预测、检查点与封存的文件。只发布按人等权的均值、附描述性区间的配对差值、跨任务的探针均值与余弦下降均值，以及计数。',
+  'Any figure or text of the NSP paper, which is cited only.': 'NSP 论文中的任何数字或文字；论文只作引用。',
+  'Compute, hosts, storage, paths, run times and memory.': '算力、主机、存储、路径、运行时间与内存。',
+  'Checkpoints and weights: none is distributed; each SHA-256 identifies the file used and grants nothing.': '检查点与权重：均不分发；每个 SHA-256 只标识所用的文件，不授予任何权利。',
+  'The paper’s own encoder: no author checkpoint was found in the sources checked (the paper, its reference code, and model and code searches).': '论文自己的编码器：在核查过的来源（论文、其参考代码，以及模型与代码检索）中没有找到作者的检查点。',
+  'The discriminating controls the design names: shuffled coordinates and distance-matched random context; normalisation-only, channel-only and time-only ResID; batch-partner and global-statistics controls; spectrum- and power-matched mismatch; regulariser controls; a subject-identity probe; longer or larger training and other cohorts.':
+    '设计中列出的区分性对照：打乱坐标与距离匹配的随机上下文；只做归一化、只按通道、只按时间的 ResID；批内配对与全局统计量对照；频谱与功率匹配的错配；正则项对照；被试身份探针；更长或更大规模的训练以及其他队列。',
+  'The independent numeric audit replayed 60 task heads, 300 diagnostic heads, 25,920 predictions and 30,000 training steps; it did not recompute encoder outputs or optimizer updates. The first audit of this block stopped as incomplete because the auditor’s own reference rounded a training-only statistic in single precision; it is kept. A corrected auditor, checked independently, then passed all 60 jobs in double precision with the same tolerances; the producer and the aggregate are unchanged.':
+    '独立的数值审计复算了 60 个任务分类头、300 个诊断分类头、25,920 个预测与 30,000 个训练步；它没有重新计算编码器输出或优化器更新。这一块的第一次审计因审计方自己的参照以单精度舍入了一个仅用于训练的统计量而以未完成告终，这次审计予以保留。之后修正了审计方（经独立核对，改用双精度，容差不变），全部 60 个任务通过；生产代码与聚合结果都没有改变。',
+  'log band-power ridge (5 bands, visible channels)': '对数频带功率岭回归（5 个频带，可见通道）',
+};
+const nspFigures = (zh: boolean) => {
+  const c = nsp6.c, primary = need(c.contrasts.find((x: { role: string }) => x.role === 'primary'), 'the NSP primary contrast');
+  if (primary.reaches_practical_margin !== false) throw new Error('releases.ts: the NSP note says the primary contrast falls short of its margin');
+  const probe = (id: string) => need(c.probes.cells.find((x: { id: string }) => x.id === id), `the NSP probe ${id}`).target_channel_pct;
+  const all = nsp6.supplement.trained_minus_random_init as { budget_pct: number; difference_pp: number }[];
+  const full = all.filter(x => x.budget_pct === 100).map(x => x.difference_pp);
+  if (!full.length || all.some(x => !(x.difference_pp > 0))) throw new Error('releases.ts: the NSP note says every trained cell is above the model never trained');
+  const [d, lo, hi] = [fig(primary.difference_pp, 'ppr2'), ...primary.interval_95_pp.map((v: number) => fig(v, 'sgr2'))];
+  const [p0, p1, ch] = [fig(probe('ResID0_Topology'), 'pct2raw'), fig(probe('ResID1_Topology'), 'pct2raw'), fig(c.probes.chance_pct.channel, 'pct2raw')];
+  const [mn, mx] = [fig(Math.min(...full), 'ppr2'), fig(Math.max(...full), 'ppr2')], m = fig(c.practical_margin_pp, 'count');
+  return zh
+    ? `目标残差化开启时，拓扑减随机上下文为 ${d}（描述性区间 ${lo} 至 ${hi}），未达到预先设定的 ${m} pp 幅度。上下文为拓扑时，对目标所在通道的探针准确率从不做残差化时的 ${p0} 降到残差化后的 ${p1}（随机水平 ${ch}）。使用全部标签时，每种训练过的设置在均值上都高于从未训练的同一模型，高出 ${mn} 至 ${mx}。`
+    : `With the residualised target on, topology minus random context is ${d} (descriptive interval ${lo} to ${hi}), short of the ${m}-point margin fixed in advance. With topology context, the probe of the target’s channel falls from ${p0} without the residualised target to ${p1} with it (chance ${ch}). With all labels, each trained cell is above the same model never trained, by ${mn} to ${mx} on the mean.`;
+};
+
+// R7: the cap shift (electrode-shift-update.json): the twelve primary contrasts, in the file's formats (ppr1).
+const es6 = electrodeShift as any;
+const ES_ZH: Record<string, string> = {
+  'What if the cap sits one electrode off?': '电极帽偏了一个电极位置会怎样？',
+  'BETA keeps its released record: CC BY 4.0, cohort aggregates only, with participant consent described for noncommercial scientific research. CBraMod: code MIT, weights Apache-2.0 as its official model card states; no weights are distributed. Ensemble TRCA is credited to Nakanishi et al. 2018 and filter-bank CCA to Chen et al. 2015.':
+    'BETA 保留其已发布的记录：CC BY 4.0，只发布队列聚合结果，被试的知情同意描述为非商业的科学研究用途。CBraMod：代码为 MIT，权重按其官方模型卡为 Apache-2.0；不分发任何权重。集成 TRCA 归功于 Nakanishi 等 2018，滤波器组 CCA 归功于 Chen 等 2015。',
+  'Per-person, per-fold, per-window and per-seed values, including EEGNet’s per-seed means and any spread across seeds.': '逐人、逐折、逐时间窗与逐随机种子的数值，包括 EEGNet 各随机种子的均值以及随机种子之间的任何离散程度。',
+  'Participant identifiers, and which channel was flagged for whom.': '被试标识符，以及哪名被试的哪个通道被标记。',
+  'Predictions, scores, fitted models and the sealed files.': '预测、分数、拟合好的模型与封存的文件。',
+  'Counts of people for a 5-point change, and medians.': '变化达 5 pp 的人数，以及中位数。',
+  'Intervals for the analysis without the three flagged people.': '去掉三名被标记被试后的分析的区间。',
+  'The 1-s spline results.': '1 秒样条插值的结果。',
+  'Accuracies of the interpolated (spline) arms and of the shifted 1-s arms as levels; they enter only through contrasts: minus the original cap, minus the neighbour map at the same angle (the spline steps), or deployed minus recalibrated (1-s eTRCA).':
+    '插值（样条）各组与偏移后 1 秒各组的准确率水平；它们只以对比的形式出现：减去原电极帽、减去同一角度的相邻映射（样条各级），或部署减重新校准（1 秒 eTRCA）。',
+  'Storage locations, hosts, compute times and the research records themselves (pinned by SHA-256 in the manifest).': '存储位置、主机、计算时间以及研究记录本身（由清单按 SHA-256 固定）。',
+};
+const ES_SHIFT: Record<string, { en: string; zh: string }> = {
+  'NB-FORWARD-1': { en: 'one electrode forward', zh: '向前一个电极' },
+  'NB-LEFT-1': { en: 'one to the left', zh: '向左一个电极' },
+  'NB-RIGHT-1': { en: 'one to the right', zh: '向右一个电极' },
+};
+const ES_DECODER_ZH: Record<string, string> = { CCA: 'CCA', 'Filter-bank CCA': '滤波器组 CCA', eTRCA: 'eTRCA', 'Spectral ridge': 'Spectral ridge', EEGNet: 'EEGNet', CBraMod: 'CBraMod' };
+const ES_READING_ZH: Record<string, string> = { lower: '更低', higher: '更高', unresolved: '无法判定' };
+const esPrimary: any[] = es6.contrasts.filter((c: { role: string }) => c.role === 'primary');
+if (esPrimary.length !== es6.statistics.primary.family_size || esPrimary.some(c => !ES_SHIFT[c.condition]))
+  throw new Error('releases.ts: the cap shift’s primary family no longer has its prespecified shape');
+const esDecoder = (id: string, zh = false) => {
+  const name = need(es6.decoders.find((d: { id: string }) => d.id === id), `the decoder ${id}`).name;
+  return zh ? zhOf(ES_DECODER_ZH, name, `the decoder ${name}`) : lower1(name);
+};
+const esRecal = new Set(es6.contrasts.filter((c: { family: string }) => c.family === 'S2-mismatch').map((c: { decoder: string }) => c.decoder)).size;
+const esLines = (zh = false) => Object.keys(ES_SHIFT).map(cond => {
+  const xs = esPrimary.filter(c => c.condition === cond).map(c => `${esDecoder(c.decoder, zh)} ${fig(c.mean_pp, 'ppr1')}`);
+  return zh ? `${ES_SHIFT[cond].zh}，${xs.join('、')}` : `${ES_SHIFT[cond].en}, ${xs.join(', ')}`;
+}).join(zh ? '；' : '; ');
+const esCount = (r: string) => esPrimary.filter(c => c.direction === r).length;
+if (esCount('lower') + esCount('unresolved') !== esPrimary.length) throw new Error('releases.ts: a cap-shift primary contrast reads higher; its note names lower and unresolved only');
+
+// R8: eldBETA's cohort (eldbeta-cohort-update.json), and the hold it closes.
+const eb6 = eldbetaCohort as any, ebR = eb6.result, ebS = eb6.secondary;
+if (eb6.cohort.participants_scored !== eb6.cohort.participants_published || eb6.cohort.participants_excluded !== 0
+    || eb6.intake.trials_64ch.passing !== eb6.intake.trials_64ch.checked || eb6.intake.archives.readable !== eb6.intake.archives.expected)
+  throw new Error('releases.ts: eldBETA’s release says every published participant was scored and every file passed its checks');
+const EB_ZH: Record<string, string> = {
+  'Per-participant accuracies and correct counts, and any ordering of participants.': '逐被试的准确率与正确数，以及被试的任何排序。',
+  'Participant identifiers of scored or excluded people.': '已评分或被排除者的被试标识符。',
+  'The earlier one-participant score, which stays unrestated.': '先前的单人分数，它不再重述。',
+  'Per-trial predictions, correlations, sub-band values, per-block or per-trial file-check values, windows and signals.': '逐试次的预测、相关系数、子频带数值、逐组块或逐试次的文件检查数值、时间窗与信号。',
+  'Age, gender, BCIQ and SNR, which were never read.': '年龄、性别、BCIQ 与 SNR，它们从未读取。',
+  'Per-target accuracies, confusions and ceiling counts beyond the equal group.': '逐目标的准确率、混淆情况，以及“相等”一组之外的上限计数。',
+  'Compute times, storage sizes, hosts and locations.': '计算时间、存储大小、主机与位置。',
+  'The research records, pinned by SHA-256.': '研究记录，按 SHA-256 固定。',
+  'No eldBETA data are redistributed.': '不再分发任何 eldBETA 数据。',
+};
+
+// R9: ASEEG (clinical-aseeg-update.json): its cohorts, its arms and the primary contrast, in the file's display formats.
+const as6 = clinicalAseeg as any, asEc = as6.cohorts.eyes_closed, asEo = as6.cohorts.eyes_open;
+const asP1 = need(as6.contrasts.find((c: { role: string }) => c.role === 'primary'), 'ASEEG’s primary contrast');
+const asArm = (id: string) => need(as6.arms.find((a: { id: string }) => a.id === id), `the ASEEG arm ${id}`);
+const asArms = as6.arms.filter((a: { block: string }) => a.block !== 'eyes_open');
+const AS_ZH: Record<string, string> = {
+  'Does resting EEG separate schizophrenia from controls better than age and sex do?': '静息 EEG 区分精神分裂症患者与对照，是否比年龄和性别更好？',
+  'Only age and sex': '只用年龄与性别', 'EEG spectra': 'EEG 频谱', 'EEG spectra + age and sex': 'EEG 频谱 + 年龄与性别',
+  'EEG spectra after age-and-sex residualisation': '去除年龄与性别影响后的 EEG 频谱', 'Frozen CBraMod': '冻结的 CBraMod',
+  'stratified participant folds': '分层的被试折',
+  'The interval includes zero; the difference is not an equivalence test.': '区间包含零；这一差值不是等效性检验。',
+  'Participant rows of any kind: file codes, ages, sexes, diagnoses, fold assignments, features, out-of-fold probabilities and fitted heads.': '任何形式的被试行：文件编码、年龄、性别、诊断、折的分配、特征、折外概率与拟合好的分类头。',
+  'Per-fold and per-split-seed values, the split seeds themselves, and seed ranges.': '逐折与逐划分种子的数值、划分种子本身，以及种子范围。',
+  'Per-group demographics: age means, medians and ranges, sex counts, and any figure derived from them, the data descriptor’s own included.': '分组人口学信息：年龄的均值、中位数与范围、性别计数，以及由它们得出的任何数字，数据描述论文自己给出的也包括在内。',
+  'Confusion counts: seed-averaged values are not whole people.': '混淆计数：按种子平均的数值不是整数个人。',
+  'Recording lengths of individual files.': '单个文件的记录时长。',
+  'Bridge numbers beyond pass or fail and their largest differences, and smoke-test numbers.': '除通过与否之外的桥接数值及其最大差值，以及冒烟测试的数值。',
+  'EEG signals, the descriptor’s figures or text beyond short quotes, and model weights.': 'EEG 信号、数据描述论文中超出简短引用的图表或文字，以及模型权重。',
+  'Runtimes, hosts and storage locations; the research records themselves are pinned by SHA-256 in the release manifest.': '运行时间、主机与存储位置；研究记录本身由发布清单按 SHA-256 固定。',
+};
+if (!asEo.same_people_as_eyes_closed || as6.counts.new_dataset_pages !== 0 || [asEc.people, asEc.cases, asEc.controls, asEo.people].some(n => n < 10))
+  throw new Error('releases.ts: ASEEG’s release names its cohorts (ten or more each) and no dataset page');
+// A contrast's two sides: the comparator without EEG is named for what it holds.
+const AS_SIDE: Record<string, { en: string; zh: string }> = { 'Only age and sex': { en: 'age and sex alone', zh: '只用年龄与性别' } };
+const asSide = (id: string, zh = false) => { const l = asArm(id).label; return AS_SIDE[l]?.[zh ? 'zh' : 'en'] ?? (zh ? zhOf(AS_ZH, l, `the ASEEG arm ${id}`) : l); };
+
+// R0: the register's 2026-11-06 file against the 2026-10-28 one. Rows named by the entry are found by id; while the file is
+// the provisional placeholder (status 'provisional', plan M36–M37) a row it does not hold yet is left out, and the
+// named-set guard waits for the export.
+const r6 = registerNow as any, r6p = register20261028 as any, r6Provisional = r6.status === 'provisional';
+const r6Prev = new Map<string, any>(r6p.entries.map((e: any) => [e.id, e]));
+const r6Row = (id: string) => r6.entries.find((e: any) => e.id === id);
+const r6Rose = (level: number) => r6.entries.filter((e: any) => e.ladder === 'model' && e.level === level && (r6Prev.get(e.id)?.level ?? 0) < level);
+const [r6Step5, r6Step4, r6Step3, r6Step2] = [5, 4, 3, 2].map(r6Rose);
+const r6Aseeg = r6Row('r-site-aseeg'), r6Eld = r6Row('r-site-eldbeta'), r6Nsp = nspReleased ? r6Row('r-model-nsp') : undefined;
+const r6Las = r6Row('r-model-labram-at-scale');
+// Dataset rows with a finding the previous file did not give them: their dataset is named in a pretraining list.
+const r6Corpus = r6.entries.filter((e: any) => e.ladder === 'dataset' && r6Prev.has(e.id)
+  && e.findings.some((f: any) => f.code === 'named_in_corpus' && !r6Prev.get(e.id).findings.some((g: any) => g.code === f.code && JSON.stringify(g.params) === JSON.stringify(f.params))));
+const R6_STEP5 = ['r-model-fbcca', 'r-model-riemannian', 'r-model-xdawn'];
+const R6_STEP4 = ['r-model-labram-at-scale', ...(sjescReleased ? ['r-model-signal-jepa', 'r-model-eegsimpleconv'] : [])];
+const sameIds = (rows: any[], ids: string[]) => rows.map(e => e.id).sort().join() === [...ids].sort().join();
+if (!r6Provisional && (!sameIds(r6Step5, R6_STEP5) || !sameIds(r6Step4, R6_STEP4) || !sameIds(r6Step3, nspReleased ? ['r-model-nsp'] : [])
+    || !r6Aseeg || r6Prev.has('r-site-aseeg') || r6Eld?.status !== 'published' || !r6Las || !r6Corpus.length
+    || r6Step2.some((e: any) => r6Prev.has(e.id))
+    || (r6Nsp && (r6Nsp.level !== 3 || !r6Nsp.findings.some((f: any) => f.params?.reason_code === 'no_checkpoint_found')))))
+  throw new Error('releases.ts: the register’s 2026-11-06 rows no longer fit what its release says of them');
+const r6Name = (e: any) => String(e.name).split(' · ')[0];
+// Dataset rows' names in Chinese, keyed by the English the file gives; model names stay in Latin script.
+const R6_NAME_ZH: Record<string, string> = { ASEEG: 'ASEEG', eldBETA: 'eldBETA' };
+const r6NameZh = (e: any) => (e.ladder === 'model' ? r6Name(e) : zhOf(R6_NAME_ZH, r6Name(e), `the name of ${e.id}`));
+// A row that names two methods (the Riemannian and xDAWN rows) lists each, so the sentence's list reads as one list.
+const r6Names = (rows: any[]) => rows.flatMap((e: any) => r6Name(e).split(' and '));
+const r6Summary = (zh: boolean) => {
+  const rows = r6.counts.rows, name = zh ? r6NameZh : r6Name, parts: string[] = [];
+  if (zh) {
+    parts.push(`开放登记册的一份新的带日期文件，共 ${fig(rows.total, 'count')} 行：数据集 ${fig(rows.dataset, 'count')} 行，模型 ${fig(rows.model, 'count')} 行。`);
+    if (r6Aseeg) parts.push(`${name(r6Aseeg)} 作为本站的数据集进入第 ${r6Aseeg.level} 步，结果在临床人群页面上${r6Eld?.status === 'published' ? '；' : '。'}`);
+    if (r6Eld?.status === 'published') parts.push(`${name(r6Eld)} 这一行已发布，队列结果在数据质量页面上。`);
+    const steps = [
+      ...(r6Step5.length ? [hanLatin(rnList(r6Names(r6Step5), true), '位于第 5 步，在核心矩阵中')] : []),
+      ...(r6Step4.length ? [hanLatin(rnList(r6Names(r6Step4), true), '位于第 4 步，在矩阵旁评分')] : []),
+      ...(r6Nsp ? [`${name(r6Nsp)} 位于第 ${r6Nsp.level} 步，在核查过的来源中没有找到检查点`] : []),
+      ...(r6Step2.length ? [`另有${qty(r6Step2.length, true)}个模型位于第 2 步，各附分项条款`] : []),
+    ];
+    if (steps.length) parts.push(`${steps.join('；')}。`);
+    return parts.join('');
+  }
+  parts.push(`The open register in a new dated file of ${fig(rows.total, 'count')} rows: ${fig(rows.dataset, 'count')} dataset rows and ${fig(rows.model, 'count')} model rows.`);
+  if (r6Aseeg && r6Eld?.status === 'published') parts.push(` ${name(r6Aseeg)} joins this site’s dataset rows at step ${r6Aseeg.level}, with its result on the clinical-groups page, and ${name(r6Eld)}’s row is published, with its cohort result on the data-quality page.`);
+  else if (r6Aseeg) parts.push(` ${name(r6Aseeg)} joins this site’s dataset rows at step ${r6Aseeg.level}, with its result on the clinical-groups page.`);
+  else if (r6Eld?.status === 'published') parts.push(` ${name(r6Eld)}’s row is published, with its cohort result on the data-quality page.`);
+  const steps = [
+    ...(r6Step5.length ? [`${rnList(r6Names(r6Step5))} ${r6Step5.length === 1 ? 'is' : 'are'} at step 5, in the core matrix`] : []),
+    ...(r6Step4.length ? [`${rnList(r6Names(r6Step4))} ${r6Step4.length === 1 ? 'is' : 'are'} at step 4, scored beside it`] : []),
+    ...(r6Nsp ? [`${name(r6Nsp)} is at step ${r6Nsp.level}, with no checkpoint found in the sources checked`] : []),
+    ...(r6Step2.length ? [`${qty(r6Step2.length)} more models are at step 2, each with its terms by part`] : []),
+  ];
+  if (steps.length) parts.push(` ${cap(steps.join('; '))}.`);
+  return parts.join('');
+};
+
 export const releases: Release[] = [
+  // The 2026-11-06 round (owner decisions D36–D64): ten release ids, one site version. The register release is the
+  // headline and the one CITATION.cff names, and goes first; the others follow in the plan's order (plan §3). E2 and the
+  // Quark-G step are parts of the core-matrix and checkpoints releases and have no id of their own.
+  {
+    id: openRegister.release, date: '2026-11-06', payload: 'openRegister',
+    files: [openRegister.json, openRegister.csv],
+    pages: ['/datasets/register/', '/methods/register/', '/methods/'],
+    summary: { en: r6Summary(false), zh: r6Summary(true) },
+    notes: [
+      ...(r6Corpus.length && r6Las ? [{
+        en: `${cap(qty(r6Corpus.length))} dataset rows gain a finding: their dataset is named in the pretraining list of ${r6Name(r6Las)}’s Atom and Molecule collections. A row the previous file holds unchanged keeps its check date.`,
+        zh: `${qty(r6Corpus.length, true)}个数据集行新增一条发现：其数据集出现在 ${r6Name(r6Las)} 的 Atom 与 Molecule 两个集合的预训练清单中。上一份文件中未变的行保留原核验日期。`,
+      }] : []),
+      { en: `${register1028.json} and ${register1028.csv}, and ${register1020.json} and ${register1020.csv}, stay served byte for byte; each is listed with its own release.`,
+        zh: `${register1028.json} 与 ${register1028.csv}、${register1020.json} 与 ${register1020.csv} 按原字节继续提供，各自列在其发布之下。` },
+    ],
+  },
+  {
+    id: cm6.release_id, date: '2026-11-06', payload: 'coreMatrix',
+    // The payload and its per-protocol CSVs; never experiments.json, whose newest release dates the model directory.
+    files: coreMatrixFiles,
+    pages: ['/', '/protocols/'],
+    summary: {
+      en: `Rows that enter the core matrix under its exact windows, people, folds and metrics, in a dated file of their own: ${cmGroups.map(g => cmClause(g)).join('; ')}; ${fig(cmRows.length, 'count')} cells in all. Each protocol page prints the rows with their recipe, role and backend, and their approved paired differences; the differences against the matrix’s one-seed EEGNet cells carry the label “${cmLabel}”. Cells that do not apply to a protocol are marked apart from cells not run. experiments.json and the ${said(cmResultsFiles)} results files keep their bytes.`,
+      zh: `按核心矩阵原有的时间窗、被试、折与指标进入矩阵的各行，单独放在一份带日期的文件中：${cmGroups.map(g => cmClause(g, true)).join('；')}；共 ${fig(cmRows.length, 'count')} 个单元格。每个协议页给出这些行及其配方、角色与运行环境，以及认可的配对差值；与矩阵中单种子 EEGNet 单元格的差值带有说明“${zhOf(D57_ZH, cmLabel, 'the D57 label')}”。不适用于某一协议的单元格与未运行的单元格分开标出。experiments.json 与${said(cmResultsFiles, true)}个结果文件保持原有字节。`,
+    },
+    notes: [
+      { en: cm6.release_record.rights, zh: zhOf(coreZhTable, cm6.release_record.rights, 'the core matrix’s rights') },
+      { en: `Not published: ${R1_NOT_PUBLISHED.en}`, zh: `不发布：${R1_NOT_PUBLISHED.zh}` },
+    ],
+  },
+  {
+    id: lp6.release_id, date: '2026-11-06', payload: 'logpowerRidge',
+    files: ['logpower-ridge-update.json'],
+    pages: ['/protocols/', '/methods/', '/topics/does-pretraining-help/'],
+    summary: {
+      en: `BCI Report’s own ${lp6.label}, beside the Spectral ridge row on the ${said(lp6.protocols.length)} core protocols that have one. ${lp6.definition} Each protocol page prints its balanced accuracy with its interval, and its paired differences from the Spectral ridge row and from one named frozen-encoder row. On the ${said(lpControls)} BETA protocols it is a broad-band control stated before scoring.`,
+      zh: `BCI Report 自己的${zhOf(LP_ZH, lp6.label, 'the E8 label')}，列在有 Spectral ridge 一行的${said(lp6.protocols.length, true)}个核心协议上、该行旁边。${zhOf(LP_ZH, lp6.definition, 'the E8 definition')}每个协议页给出它的平衡准确率及区间，以及它与 Spectral ridge 一行、与一行指名的冻结编码器的配对差值。在${said(lpControls, true)}个 BETA 协议上，它是评分前就说明的宽频带对照。`,
+    },
+    notes: [
+      { en: `Minus the Spectral ridge row, each on its own protocol: ${lpP1()}.`, zh: `与 Spectral ridge 一行之差，各在各自的协议上：${lpP1(true)}。` },
+      { en: lp6.release_record.rights, zh: zhOf(LP_ZH, lp6.release_record.rights, 'E8’s rights') },
+      notPublished6(lp6.not_published, LP_ZH, 'E8'),
+    ],
+  },
+  ...(sjescReleased ? [{
+    id: sj6.release_id as string, date: '2026-11-06', payload: 'signalJepaEegsimpleconv' as const,
+    files: ['signal-jepa-eegsimpleconv-update.json'],
+    pages: ['/protocols/', '/methods/'],
+    summary: {
+      en: `Signal-JEPA as a frozen encoder with a ridge head, and EEGSimpleConv trained from scratch, on ${trackTitle6('mi-rest')} (${sjProtocol('mi-rest').people} people) and ${trackTitle6('arithmetic-rest')} (${sjProtocol('arithmetic-rest').people} people), beside the core matrix on those two protocol pages; each is compared with EEGNet on the same people. Signal-JEPA reads each window band-passed ${sj6.models.signal_jepa.input_adapter.band_pass_hz.join('–')} Hz and resampled to ${sj6.models.signal_jepa.input_adapter.sampling_rate_hz} Hz, its pretraining format; EEGSimpleConv prints the mean of ${said(sj6.models.eegsimpleconv.seeds)} seeds.`,
+      zh: `Signal-JEPA 作为冻结编码器加岭回归分类头，EEGSimpleConv 从零训练，用于${trackTitle6('mi-rest', true)}（${sjProtocol('mi-rest').people} 名被试）和${trackTitle6('arithmetic-rest', true)}（${sjProtocol('arithmetic-rest').people} 名被试），列在这两个协议页的核心矩阵旁边；两者都在同一批被试上与 EEGNet 比较。Signal-JEPA 读取先做 ${sj6.models.signal_jepa.input_adapter.band_pass_hz.join('–')} Hz 带通、再重采样到 ${sj6.models.signal_jepa.input_adapter.sampling_rate_hz} Hz 的窗口，即它预训练时的格式；EEGSimpleConv 给出${said(sj6.models.eegsimpleconv.seeds, true)}个随机种子的均值。`,
+    },
+    notes: [
+      { en: sj6.protocols.map((p: any) => sjLine(p)).join(' '), zh: sj6.protocols.map((p: any) => sjLine(p, true)).join('') },
+      { en: `${sj6.release_record.rights} The model directory keeps its released notes, and a correction on record says both models were run.`,
+        zh: `${zhOf(SJ_ZH, sj6.release_record.rights, 'the Signal-JEPA rights')}模型目录保留发布时的备注，一条记录在案的更正说明两个模型都已运行。` },
+      notPublished6(sj6.not_published, SJ_ZH, 'the Signal-JEPA study'),
+    ],
+  }] : []),
+  {
+    id: fc6.release_id, date: '2026-11-06', payload: 'foundationCheckpoints',
+    files: ['foundation-checkpoints-update.json'],
+    pages: ['/topics/does-pretraining-help/', '/protocols/', '/methods/'],
+    summary: {
+      en: `${cap(said(fcModels6.length))} more encoder checkpoints in the published frozen recipe, beside the core matrix: ${said(fcQuarkSizes.length)} sizes of LaBraM at Scale’s Quark collection (${rnList(fcQuarkSizes)}), the Large encoders of its Atom and Molecule collections${fcReveSmallModel ? `, and REVE Small, an ${fcReveSmallModel.label}` : ''}. On ${said(fcProtocolsScored)} protocols, balanced accuracy with its participant-bootstrap interval and macro F1; on the idle protocol, trial counts with the window balanced accuracy and AUROC. The Quark ladder’s prespecified averages over ${said(fcDatasets)} datasets, dataset-weighted: ${fcStep(fcC1)} and ${fcStep(fcC2)}.`,
+      zh: `另有${said(fcModels6.length, true)}个编码器检查点，按已发布的冻结做法列在核心矩阵旁：LaBraM at Scale 的 Quark 集合的${said(fcQuarkSizes.length, true)}种规模（${rnList(fcQuarkSizes, true)}），其 Atom 与 Molecule 集合的 Large 编码器${fcReveSmallModel ? `，以及 REVE Small，一个${zhOf(FC_LABEL_ZH, fcReveSmallModel.label, 'REVE Small’s label')}` : ''}。在${said(fcProtocolsScored, true)}个协议上给出平衡准确率及其被试 bootstrap 区间与宏 F1；在空闲协议上给出试次计数以及时间窗平衡准确率与 AUROC。Quark 序列预先设定的、在${said(fcDatasets, true)}个数据集上按数据集加权的平均：${fcStep(fcC1, true)}，${fcStep(fcC2, true)}。`,
+    },
+    notes: [
+      // Quark-G's step stands in a note of its own, never in a sentence with the Quark-L or Quark-H step (plan M27).
+      { en: fillT(fcTR4), zh: fillT(T_R4_ZH) },
+      { en: fc6.release_record.rights, zh: zhOf(FC_ZH, fc6.release_record.rights, 'the checkpoints’ rights') },
+      notPublished6(fc6.not_published, FC_ZH, 'the checkpoints file'),
+    ],
+  },
+  ...(ri6 ? [{
+    id: ri6.release_id as string, date: '2026-11-06', payload: 'randomInitControls' as const,
+    files: ['random-init-controls-update.json'],
+    pages: ['/topics/does-pretraining-help/'],
+    summary: {
+      en: `Random-initialization controls for ${said(ri6.encoders.length)} further checkpoints, ${rnList(ri6.encoders.map((e: { name: string }) => e.name))}, on ${titleList(ri6.protocols.map((p: { id: string }) => p.id))}: each pretrained encoder against the mean of ${said(ri6.design.random_init.count)} constructor-random initializations of the same architecture, read by the same frozen ridge head on the same people and folds as its published row, with a paired participant-bootstrap interval, under the fixed readout and, as a sensitivity table, the train-selected one. Under the fixed readout, ${said(riTally.above)} of the ${fig(riRows, 'count')} intervals lie above zero, ${said(riTally.below)} below it and ${said(riTally.overlap)} include zero; with no true difference, about one in twenty would exclude zero by chance.`,
+      zh: `${hanLatin(rnList(ri6.encoders.map((e: { name: string }) => e.name), true), `这${said(ri6.encoders.length, true)}个检查点的随机初始化对照，用于`, titleList(ri6.protocols.map((p: { id: string }) => p.id), true))}：每个预训练编码器与同一架构的${said(ri6.design.random_init.count, true)}次随机初始化的均值相比，用与其已发布那一行相同的冻结岭回归分类头、相同的被试与折读取，附被试配对 bootstrap 区间；主结果用固定读出，按训练数据选择的读出作为敏感性表。在固定读出下，${fig(riRows, 'count')} 个区间中${said(riTally.above, true)}个高于零、${said(riTally.below, true)}个低于零、${said(riTally.overlap, true)}个包含零；如果真实差别都不存在，约二十分之一的区间会因偶然而不含零。`,
+    },
+    notes: [
+      { en: `${ri6.exposure.text} ${ri6.release_record.rights}`,
+        zh: `${zhOf(RI_ZH, ri6.exposure.text, 'the controls’ exposure')}${zhOf(RI_ZH, ri6.release_record.rights, 'the controls’ rights')}` },
+      notPublished6(ri6.not_published, RI_ZH, 'the random-initialization controls'),
+    ],
+  }] : []),
+  ...(nspReleased ? [{
+    id: nsp6.release_id as string, date: '2026-11-06', payload: 'nspComponents' as const,
+    files: ['nsp-components-update.json'],
+    pages: ['/topics/pilot-studies/'],
+    summary: {
+      en: `A panel of its own on the pilot-studies page, after the counted pilots: a local test of the components of Neural State Prediction (arXiv:2609.31167v1) in three blocks. A model of ${fig(nsp6.c.model.parameters, 'count')} parameters trained on ${nsp6.c.cohort.dataset} alone in ${said(nsp6.c.model.cells)} cells, with the target residualised or not and the context geometry topological or random; the same model never trained, at ${said(nsp6.supplement.budgets_pct.length)} fitting-label budgets; and the published eeg-fm-masking MAE and JEPA encoders beside a ${nsp6.a.comparator.label}, with channels zeroed on ${rnList(nsp6.a.cohorts.map((c: { dataset: string }) => c.dataset))} and the head kept or refitted.`,
+      zh: `试点研究页面上、计数的试点之后单独一栏：对 Neural State Prediction（arXiv:2609.31167v1）各组件的本地检验，分三块。一个参数量为 ${fig(nsp6.c.model.parameters, 'count')} 的模型只在 ${nsp6.c.cohort.dataset} 上训练，共${said(nsp6.c.model.cells, true)}种设置，目标残差化或不做、上下文几何为拓扑或随机；从未训练的同一模型，在${said(nsp6.supplement.budgets_pct.length, true)}种拟合标签预算下比较；以及已发布的 eeg-fm-masking MAE 与 JEPA 编码器，与一个${zhOf(NSP_ZH, nsp6.a.comparator.label, 'the NSP comparator')}并列，在 ${rnList(nsp6.a.cohorts.map((c: { dataset: string }) => c.dataset), true)} 上通道置零，分类头保持不变或重新拟合。`,
+    },
+    notes: [
+      { en: nspFigures(false), zh: nspFigures(true) },
+      { en: nsp6.release_record.rights, zh: zhOf(NSP_ZH, nsp6.release_record.rights, 'the NSP rights') },
+      { en: `Not run: ${nsp6.not_run.map((x: { text: string }) => x.text).join(' ')}`, zh: `未运行：${nsp6.not_run.map((x: { text: string }) => zhOf(NSP_ZH, x.text, 'an NSP not-run item')).join('')}` },
+      { en: nsp6.c.audit.text, zh: zhOf(NSP_ZH, nsp6.c.audit.text, 'the NSP audit sentence') },
+      notPublished6(nsp6.not_published, NSP_ZH, 'the NSP study'),
+    ],
+  }] : []),
+  {
+    id: es6.release_id, date: '2026-11-06', payload: 'electrodeShift',
+    files: ['electrode-shift-update.json'],
+    pages: ['/topics/fewer-electrodes/'],
+    summary: {
+      en: `A section of the fewer-electrodes page with its own question: ${es6.question} A simulation on ${es6.cohort.dataset} (${es6.cohort.people} people, ${es6.cohort.targets} targets, ${said(es6.cohort.window_s)}-second windows): ${said(es6.decoders.length)} decoders fitted at the original ${said(es6.cohort.decoding_sites.length)} posterior sites and tested with every electrode read one position over, forward or sideways, ${said(esRecal)} of them also recalibrated on the shifted cap; ${fig(esPrimary.length, 'count')} prespecified contrasts with Bonferroni intervals, everything else labelled secondary.`,
+      zh: `更少的电极页面上的一节，有自己的问题：${zhOf(ES_ZH, es6.question, 'the cap-shift question')}在 ${es6.cohort.dataset} 上做的模拟（${es6.cohort.people} 名被试，${es6.cohort.targets} 个目标，${said(es6.cohort.window_s, true)}秒时间窗）：${said(es6.decoders.length, true)}种解码器在原来${said(es6.cohort.decoding_sites.length, true)}个后部位置拟合，再把每个电极换成相邻位置的读数来测试，向前或向两侧，其中${said(esRecal, true)}种还在偏移后的电极帽上重新校准；${fig(esPrimary.length, 'count')} 项预先设定的对比附 Bonferroni 区间，其余都标为次要结果。`,
+    },
+    notes: [
+      { en: `Shifted minus original accuracy, decoders fitted at the original positions: ${esLines()}. ${cap(qty(esCount('lower')))} of the ${fig(esPrimary.length, 'count')} read lower and ${qty(esCount('unresolved'))} unresolved; for each, the page counts the people, of ${es6.people_counts.of}, losing ${es6.people_counts.threshold_pp} points or more.`,
+        zh: `偏移后减原位置的准确率（解码器在原位置拟合）：${esLines(true)}。${fig(esPrimary.length, 'count')} 项中${qty(esCount('lower'), true)}项${ES_READING_ZH.lower}，${qty(esCount('unresolved'), true)}项${ES_READING_ZH.unresolved}；页面对每一项统计 ${es6.people_counts.of} 人中下降 ${es6.people_counts.threshold_pp} pp 或以上的人数。` },
+      { en: es6.release_record.rights, zh: zhOf(ES_ZH, es6.release_record.rights, 'the cap shift’s rights') },
+      notPublished6(es6.not_published, ES_ZH, 'the cap shift'),
+    ],
+  },
+  {
+    id: eb6.release_id, date: '2026-11-06', payload: 'eldbetaCohort',
+    files: ['eldbeta-cohort-update.json'],
+    pages: ['/topics/data-quality/'],
+    summary: {
+      en: `eldBETA checked end to end on all ${eb6.cohort.participants_scored} published participants, on the data-quality page: training-free CCA ${fig(ebR.cca_pct, 'pct2raw')} (${fig(ebR.cca_interval_95_pct[0], 'pct2raw')} to ${fig(ebR.cca_interval_95_pct[1], 'pct2raw')}) and filter-bank CCA ${fig(ebR.fbcca_pct, 'pct2raw')} (${fig(ebR.fbcca_interval_95_pct[0], 'pct2raw')} to ${fig(ebR.fbcca_interval_95_pct[1], 'pct2raw')}) mean participant accuracy, against chance of ${fig(ebR.chance_pct, 'pct2raw')}; paired by participant, filter-bank CCA minus CCA ${fig(ebR.fbcca_minus_cca_pp, 'ppr2')} (${fig(ebR.fbcca_minus_cca_interval_95_pp[0], 'sgr2')} to ${fig(ebR.fbcca_minus_cca_interval_95_pp[1], 'sgr2')}). Every participant’s files pass the checks the page had reported for one participant, and the hold on eldBETA’s one-person score closes.`,
+      zh: `eldBETA 在全部 ${eb6.cohort.participants_scored} 名已发布的被试上从头核到尾，结果在数据质量页面上：平均被试准确率，不需要训练的 CCA 为 ${fig(ebR.cca_pct, 'pct2raw')}（${fig(ebR.cca_interval_95_pct[0], 'pct2raw')} 至 ${fig(ebR.cca_interval_95_pct[1], 'pct2raw')}），滤波器组 CCA 为 ${fig(ebR.fbcca_pct, 'pct2raw')}（${fig(ebR.fbcca_interval_95_pct[0], 'pct2raw')} 至 ${fig(ebR.fbcca_interval_95_pct[1], 'pct2raw')}），随机水平 ${fig(ebR.chance_pct, 'pct2raw')}；按被试配对，滤波器组 CCA 减 CCA 为 ${fig(ebR.fbcca_minus_cca_pp, 'ppr2')}（${fig(ebR.fbcca_minus_cca_interval_95_pp[0], 'sgr2')} 至 ${fig(ebR.fbcca_minus_cca_interval_95_pp[1], 'sgr2')}）。每名被试的文件都通过了该页先前只对一名被试报告过的检查，eldBETA 单人分数的暂缓随之解除。`,
+    },
+    notes: [
+      // Both person counts (owner decision D53), for the cohort of 100, recounted by the independent audit.
+      { en: `Reaching the one-person binomial threshold (${ebS.threshold.correct} of ${ebS.threshold.of} correct, one-sided ${ebS.threshold.one_sided_alpha_pct}%): ${ebS.people_at_or_above_threshold.cca} of ${ebS.people_at_or_above_threshold.of} people under CCA and ${ebS.people_at_or_above_threshold.fbcca} under filter-bank CCA. Filter-bank CCA was higher than CCA for ${ebS.people_fbcca_vs_cca.higher} people, equal for ${ebS.people_fbcca_vs_cca.equal} and lower for ${ebS.people_fbcca_vs_cca.lower}.`,
+        zh: `达到单人二项检验阈值（${ebS.threshold.of} 次中答对 ${ebS.threshold.correct} 次，单侧 ${ebS.threshold.one_sided_alpha_pct}%）的人数：CCA 下 ${ebS.people_at_or_above_threshold.of} 人中有 ${ebS.people_at_or_above_threshold.cca} 人，滤波器组 CCA 下 ${ebS.people_at_or_above_threshold.fbcca} 人。滤波器组 CCA 高于 CCA 的有 ${ebS.people_fbcca_vs_cca.higher} 人，相等的 ${ebS.people_fbcca_vs_cca.equal} 人，低于的 ${ebS.people_fbcca_vs_cca.lower} 人。` },
+      { en: `eldBETA keeps its record’s terms, ${eb6.rights.license}; the page prints its attribution with the modifications of this analysis.`,
+        zh: `eldBETA 保留其记录的条款 ${eb6.rights.license}；页面给出其署名以及本分析所做的修改。` },
+      notPublished6(eb6.not_published, EB_ZH, 'eldBETA’s cohort'),
+    ],
+  },
+  {
+    id: as6.release_id, date: '2026-11-06', payload: 'clinicalAseeg',
+    files: ['clinical-aseeg-update.json'],
+    pages: ['/topics/clinical-groups/'],
+    summary: {
+      en: `A section of the clinical-groups page with its own question: ${as6.question} ASEEG: ${asEc.people} people with eyes-closed recordings, ${asEc.cases} with schizophrenia and ${asEc.controls} controls, and eyes-open recordings for ${asEo.people} of the same people; ${as6.split.kind} averaged over ${qty(as6.split.split_seeds)} split seeds. Arms: ${asArms.map((a: any) => lower1(a.label)).join(', ')}. ${asSide(asP1.a)} minus ${asSide(asP1.b)}: ${fig(asP1.difference, 'pp2')} (${fig(asP1.interval_95[0], 'sgn2')} to ${fig(asP1.interval_95[1], 'pp2')}); ${lower1(asP1.reading)}`,
+      zh: `临床人群页面上的一节，有自己的问题：${zhOf(AS_ZH, as6.question, 'the ASEEG question')}ASEEG：${asEc.people} 人有闭眼记录，其中精神分裂症 ${asEc.cases} 人、对照 ${asEc.controls} 人，同一批人中 ${asEo.people} 人另有睁眼记录；${zhOf(AS_ZH, as6.split.kind, 'the ASEEG split')}，在${qty(as6.split.split_seeds, true)}个划分种子上取平均。各组：${asArms.map((a: any) => zhOf(AS_ZH, a.label, 'an ASEEG arm')).join('、')}。${asSide(asP1.a, true)} 减 ${asSide(asP1.b, true)}：${fig(asP1.difference, 'pp2')}（${fig(asP1.interval_95[0], 'sgn2')} 至 ${fig(asP1.interval_95[1], 'pp2')}）；${zhOf(AS_ZH, asP1.reading, 'the ASEEG reading')}`,
+    },
+    notes: [
+      { en: `ASEEG keeps its record’s terms, ${as6.dataset.licence} (${as6.dataset.record}); the data descriptor is quoted only briefly, and no recording or weight is redistributed.`,
+        zh: `ASEEG 保留其记录的条款 ${as6.dataset.licence}（${as6.dataset.record}）；数据描述论文只作简短引用，不再分发任何记录或权重。` },
+      notPublished6(as6.not_published, AS_ZH, 'ASEEG'),
+    ],
+  },
   // The 2026-10-28 round (owner decisions D14–D29): five release ids, one site version (D20). The register release is the
   // headline and the one CITATION.cff names, and goes first; these four follow in the plan's order.
   {
-    id: openRegister.release, date: '2026-10-28', payload: 'openRegister',
-    files: [openRegister.json, openRegister.csv],
+    id: register1028.release, date: '2026-10-28', payload: 'openRegister',
+    files: [register1028.json, register1028.csv],
     // Its two pages, and the methods hub, whose line counts the model rows.
     pages: ['/datasets/register/', '/methods/register/', '/methods/'],
     summary: {
-      en: `The open register in a new dated file of ${count(rn.counts.rows.total)} rows: ${count(rn.counts.rows.dataset)} dataset rows and ${rn.counts.rows.model} model rows. The ${said(rnSite.length)} datasets checked end to end on the data-quality page become this site’s rows at step 4 of the dataset ladder, each with its MOABB record folded in: ${rnList(rnStatus('published'))} with their results published, and ${rnList(rnStatus('score_held'))} with their scores held. ${cap(said(rnScored.length))} models scored on the pilot-studies page enter the model ladder at step 4: ${rnList(rnScored.map(rnName))}. ${cap(said(rnIdentified.length))} more models are identified from their papers at step 1, each with its hold: ${rnList(rnIdentified.map(rnName))}. ${earlierRegister.json} stays served byte for byte.`,
-      zh: `开放登记册的一份新的带日期文件，共 ${count(rn.counts.rows.total)} 行：数据集 ${count(rn.counts.rows.dataset)} 行，模型 ${rn.counts.rows.model} 行。数据质量页面上从头到尾核过的${said(rnSite.length, true)}个数据集成为本站的条目，处在数据集登记的第 4 步，各自并入其 MOABB 记录：${rnList(rnStatus('published', true), true)} 的结果已发布，${rnList(rnStatus('score_held', true), true)} 的分数暂缓。在试点研究页面上计算过分数的${said(rnScored.length, true)}个模型进入模型登记的第 4 步：${rnList(rnScored.map(rnName), true)}。另有${said(rnIdentified.length, true)}个模型依据其论文列入第 1 步，各附暂缓原因：${rnList(rnIdentified.map(rnName), true)}。${earlierRegister.json} 按原有字节继续提供。`,
+      en: `The open register in a new dated file of ${count(rn.counts.rows.total)} rows: ${count(rn.counts.rows.dataset)} dataset rows and ${rn.counts.rows.model} model rows. The ${said(rnSite.length)} datasets checked end to end on the data-quality page become this site’s rows at step 4 of the dataset ladder, each with its MOABB record folded in: ${rnList(rnStatus('published'))} with their results published, and ${rnList(rnStatus('score_held'))} with their scores held. ${cap(said(rnScored.length))} models scored on the pilot-studies page enter the model ladder at step 4: ${rnList(rnScored.map(rnName))}. ${cap(said(rnIdentified.length))} more models are identified from their papers at step 1, each with its hold: ${rnList(rnIdentified.map(rnName))}. ${register1020.json} stays served byte for byte.`,
+      zh: `开放登记册的一份新的带日期文件，共 ${count(rn.counts.rows.total)} 行：数据集 ${count(rn.counts.rows.dataset)} 行，模型 ${rn.counts.rows.model} 行。数据质量页面上从头到尾核过的${said(rnSite.length, true)}个数据集成为本站的条目，处在数据集登记的第 4 步，各自并入其 MOABB 记录：${rnList(rnStatus('published', true), true)} 的结果已发布，${rnList(rnStatus('score_held', true), true)} 的分数暂缓。在试点研究页面上计算过分数的${said(rnScored.length, true)}个模型进入模型登记的第 4 步：${rnList(rnScored.map(rnName), true)}。另有${said(rnIdentified.length, true)}个模型依据其论文列入第 1 步，各附暂缓原因：${rnList(rnIdentified.map(rnName), true)}。${register1020.json} 按原有字节继续提供。`,
     },
     notes: [
       { en: `${rnName(rnKim)}: its row links its dataset page and its case on the data-quality page, and holds models whose output depends on amplitude, in place of the onset-timing hold its MOABB record carried. ${rnName(rnMind)}: both licences side by side (${rnMind.terms_as_stated.value}), with ${rnList(rnGaps3(rnMind))} as gaps at step 3. ${rnName(rnDamm)}: ${rnList(rnGaps3(rnDamm))} as gaps at step 3. ${rnName(rnNeb)}: its Figshare record at its only version, with no gap at step 3.`,
@@ -580,8 +1148,8 @@ export const releases: Release[] = [
   // The open-register release (owner decisions D1–D13, 2026-10-19): five release ids, one site version. The register
   // is the headline, the one CITATION.cff and the home Dataset cite; the four result files follow in the plan's order.
   {
-    id: earlierRegister.release, date: '2026-10-20', payload: 'openRegister',
-    files: [earlierRegister.json, earlierRegister.csv],
+    id: register1020.release, date: '2026-10-20', payload: 'openRegister',
+    files: [register1020.json, register1020.csv],
     // Its two pages, and the dataset and method hubs, which link them.
     pages: ['/datasets/register/', '/methods/register/', '/datasets/', '/methods/'],
     summary: {
@@ -1019,11 +1587,45 @@ const hlNewQuestions = hlWord(hlQuestions.length);
 const eegptChannels = (id: string) => need(eegptCore.protocols.find(p => p.id === id), `EEGPT’s ${id} protocol`).channels;
 const [hlBeta, hlSleep] = [hlWord(eegptChannels('beta-4ch')), hlWord(eegptChannels('sleep-scalp'))];
 
+// 2026-11-06 (plan M10): the methods that join the core matrix, by the payload's names; what sits beside it; the four
+// topic sections. Every count is a payload's.
+const hlCoreNames = (() => {
+  const byExp = (exp: string) => [...new Set(cmRows.filter(r => r.exp === exp).map(r => r.name))];
+  const e1 = byExp('e1'), e2 = byExp('e2'), e5 = cm6.methods.filter((m: any) => cmRows.some(r => r.exp === 'e5' && r.name === m.name));
+  if (e1.join() !== 'FBCCA' || e2.length !== 3 || !e5.length || e5.some((m: any) => !['/methods/riemannian/', '/methods/xdawn/'].includes(m.page)))
+    throw new Error('releases.ts: the 2026-11-06 highlight names FBCCA, the Riemannian and xDAWN baselines and three E2 methods; the core file changed');
+  return { en: `Filter-bank CCA, Riemannian and xDAWN baselines, ${rnList(e2)}`, zh: `滤波器组 CCA、黎曼与 xDAWN 基线以及 ${rnList(e2, true)}` };
+})();
+const hlRiCount = ri6 ? hlWord(ri6.encoders.length) : null;
+const hlSjCount = sjescReleased ? hlWord(sj6.protocols.length) : null;
+const hlLpCount = hlWord(lp6.protocols.length);
+const hlEldPeople = hlFigure(eb6.cohort.participants_scored);
+const hlBeside = (zh: boolean) => {
+  const fm = fcReveSmall ? (zh ? 'LaBraM at Scale 与 REVE Small' : 'LaBraM at Scale and REVE Small') : 'LaBraM at Scale';
+  return zh
+    ? `矩阵旁：[${fm}]作冻结探针覆盖每个核心协议${hlRiCount ? `，${hlRiCount.zh}个检查点有随机初始化对照` : ''}${hlSjCount ? `，[Signal-JEPA 与 EEGSimpleConv]覆盖${hlSjCount.zh}个协议` : ''}，对数频带功率岭回归覆盖${hlLpCount.zh}个协议。`
+    : `Beside the matrix: [${fm}] as frozen probes on every core protocol${hlRiCount ? `, random-initialization controls for ${hlRiCount.en} checkpoints` : ''}${hlSjCount ? `, [Signal-JEPA and EEGSimpleConv] on ${hlSjCount.en}` : ''}, and a log band-power ridge on ${hlLpCount.en}.`;
+};
+
 /**
  * What each of the newest release days changed (owner decision D29: the plan's drafts, counts computed from the
  * payloads). A day leaves the index when it is no longer among the newest LATEST_DAYS, and its entry here is unused.
  */
 export const highlights: Record<string, Change[]> = {
+  '2026-11-06': [
+    { text: { en: `[${hlCoreNames.en}] join the [core matrix] under its exact protocols; cells that do not apply are marked apart from cells not run.`,
+              zh: `[${hlCoreNames.zh}]按原协议进入[核心矩阵]；不适用的单元格与未运行的单元格分开标出。` },
+      links: ['/protocols/', '/#overview'] },
+    { text: { en: hlBeside(false), zh: hlBeside(true) },
+      links: [`${fc6.placement.topic}#${fc6.placement.topic_anchor}`, ...(sjescReleased ? [`${sj6.placement.pages[0]}#${sj6.placement.anchor}`] : [])] },
+    nspReleased
+      ? { text: { en: `A simulated [cap shift] on BETA; a local test of NSP’s target components in [a panel of its own after the counted pilots]; eldBETA’s ${hlEldPeople} participants scored without training; ASEEG beside age and sex.`,
+                  zh: `BETA 上模拟的[电极帽偏移]；NSP 目标组件的本地检验[在计数的试点之后单独成一栏]；eldBETA 的 ${hlEldPeople} 名被试用不需要训练的解码器评分；ASEEG 与年龄和性别对照并列。` },
+          links: [`${es6.placement.page}#${es6.placement.anchor ?? es6.placement.section}`, `${nsp6.placement.page}#${nsp6.placement.anchor}`] }
+      : { text: { en: `A simulated [cap shift] on BETA, eldBETA’s [${hlEldPeople} participants] scored without training, and ASEEG beside age and sex.`,
+                  zh: `BETA 上模拟的[电极帽偏移]，eldBETA 的 [${hlEldPeople} 名被试]用不需要训练的解码器评分，ASEEG 与年龄和性别对照并列。` },
+          links: [`${es6.placement.page}#${es6.placement.anchor ?? es6.placement.section}`, `${eb6.placement.page}#${eb6.placement.section}`] },
+  ],
   '2026-10-28': [
     { text: { en: `${hlCards.En} more follow-ups on [SSVEP frequencies a decoder never trained on], among them filter-bank CCA, shorter windows, fewer electrodes and fixed harmonic weights, each beside its untrained control.`,
               zh: `[解码器没训练过的 SSVEP 频率]又有${hlCards.zh}项后续检验，包括滤波器组 CCA、更短的时间窗、更少的电极和固定的谐波权重，每项都与不训练的对照并列。` },
@@ -1155,16 +1757,16 @@ export const holds: Hold[] = [
     href: `${dc.placement.page}#${nebula.section}`,
   },
   // The data-quality batch (data-quality-update.json `holds`, ids as the export gives them). eldBETA's one-person score
-  // is held by the owner's decision D2, keeping the one-person rule (Stieger, FALCON H2); its counts are published.
+  // was held by the owner's decision D2, keeping the one-person rule (Stieger, FALCON H2); the cohort result of
+  // 2026-11-06 (owner decisions D38, D53) closes it.
   {
     id: 'eldbeta-one-participant-score',
     item: { en: 'eldBETA · one-person score', zh: 'eldBETA · 单人分数' },
-    state: { en: 'Status only', zh: '只发状态' },
-    opened: '2026-10-20', closed: null,
-    outcome: { en: `The raw-recording route runs end to end on one participant’s ${eld.blocks} blocks, and all ${eld.trials} trials pass the reader and the quality checks. With one person every score is that person’s, so the accuracy is held, by the owner’s decision; the counts are published.`,
-               zh: `从原始记录读起的流程在一名被试的 ${eld.blocks} 个组块上跑通，全部 ${eld.trials} 个试次都通过了读取与质量检查。只有一个人时，任何分数都是这个人的分数，所以准确率按所有者的决定暂缓；计数已发布。` },
-    card: { en: 'The raw-recording route runs end to end on one participant’s recordings. With one person every score is that person’s, so the accuracy is held; the counts are published.',
-            zh: '从原始记录读起的流程在一名被试的记录上跑通。只有一个人时，任何分数都是这个人的分数，所以准确率暂缓；计数已发布。' },
+    state: { en: 'Released', zh: '已发布' },
+    opened: '2026-10-20', closed: eb6.release_record.date,
+    // Closed by the cohort result (eldbeta-cohort-update.json); a closed hold has no home card.
+    outcome: { en: `The raw-recording route ran end to end on one participant’s ${eld.blocks} blocks, and the one-person score was held by the owner’s decision. All ${eb6.cohort.participants_scored} participants were then scored with training-free CCA and filter-bank CCA, and the cohort result is published on the data-quality page.`,
+               zh: `从原始记录读起的流程曾在一名被试的 ${eld.blocks} 个组块上跑通，单人分数按所有者的决定暂缓。随后全部 ${eb6.cohort.participants_scored} 名被试都用不需要训练的 CCA 与滤波器组 CCA 评分，队列结果已发布在数据质量页面上。` },
     href: '/topics/data-quality/#eldbeta',
   },
   // ZuCo 2.0: one converted run's fixation timing. The card's heading names the dataset without its version number,
@@ -1311,6 +1913,24 @@ export interface Correction {
  * shows it, not by editing the file.
  */
 export const corrections: Correction[] = [
+  // 2026-11-06 (plan M8): EEGMAT's recording order, which the arithmetic-rest protocol page now states beside its other
+  // limitations; and, while their study is served, the model directory's released notes on Signal-JEPA and EEGSimpleConv.
+  {
+    date: '2026-11-06', files: ['experiments.json', 'arithmetic-rest-protocol.json'],
+    what: { en: 'The arithmetic-rest protocol’s limitations do not say that EEGMAT records rest before the task for every participant, as PhysioNet describes it. The protocol page states it beside the other limitations.',
+            zh: '心算与静息协议的局限说明没有写出：按 PhysioNet 的描述，EEGMAT 中每名被试都是先记录静息、后记录任务。协议页在其他局限旁写明了这一点。' },
+    href: '/protocols/arithmetic-rest/#recording-order',
+  },
+  ...(sjescReleased ? [(() => {
+    const c = sj6.correction, lead = 'The model directory’s notes say';
+    if (!String(c.text_en).startsWith(lead) || c.date !== '2026-11-06') throw new Error('releases.ts: the Signal-JEPA correction no longer reads as its entry words it');
+    return {
+      date: c.date as string, files: c.files as string[],
+      what: { en: `The model directory’s notes in experiments.json say${String(c.text_en).slice(lead.length)}`,
+              zh: 'experiments.json 中模型目录的备注写着，在那次发布中 Signal-JEPA 未下载、未运行，EEGSimpleConv 未运行。两者在同一天的另一项研究中于运动想象与静息、心算与静息上运行；结果列在这两个协议页上。' },
+      href: c.href as string,
+    };
+  })()] : []),
   {
     date: '2026-10-01', files: ['deployment-topics.json'],
     what: { en: 'The ensemble-TRCA rows call the original method a three-filter-bank experiment. The original paper and the reference code’s tutorials use five sub-bands; three is only the default of the code’s functions. Our runs used one fixed band either way, and no score changes.',

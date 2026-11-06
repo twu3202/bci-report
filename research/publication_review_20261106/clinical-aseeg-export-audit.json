@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "release_id": "clinical-aseeg-update-20261106",
+  "export_sha256": "f0dacf3df3ac2391e043bb9d2a17907a92f93b73b208d36272257d941362c5ea",
+  "manifest_sha256": "0e244c2c30a799dcfdf9a4429e0f6311a2a1a6f52fe663f6f25da439740f809e",
+  "auditor": "pipeline/publication/audit_clinical_aseeg_export.py",
+  "independence": "A separate program from the export, importing nothing from it or from the rounding helper. It reads the served bytes, the release manifest and the read-only copies of the pinned records, takes the arms and contrasts from the study audit’s recomputed values and the cohort counts from its own recount, derives the method figures from the protocol’s runner contract with its own arithmetic, rebuilds the attribution, finds every quote in the descriptor capture, and recomputes every printed string with its own Fraction arithmetic.",
+  "figures_compared": 172,
+  "copied_from_records": 111,
+  "recomputed": 50,
+  "set_by_decision": 11,
+  "printed_strings_recomputed": 86,
+  "ties": 0,
+  "arms": 7,
+  "contrasts": 6,
+  "internal_arms_checked_absent": [
+    "C_SEX",
+    "D1"
+  ],
+  "checks": [
+    "the two served copies are byte-identical, and the served file names the manifest and the record hashes it was built from",
+    "every record copy is read-only and is the pinned record; the aggregate has no copy and is only hashed; the published files are their pinned bytes",
+    "the quoted owner decisions D38, D45, D46 and D52 are the neutral copy’s texts",
+    "the status rests on the study audit’s verdict and the interpretation check’s pass, in the order of work the seal records",
+    "every number, flag and null in the served file has an expected value derived here, type included, and every expected value is in the file",
+    "the seven arms and six contrasts equal the study audit’s recomputed values; each difference follows from its arms, each zero flag and reading from its interval",
+    "the cohort counts are the study audit’s own recount, each 10 or more",
+    "every quote is under 25 words and found verbatim in the descriptor capture; the approving body is named because a sentence under 25 words there names it",
+    "the attribution is rebuilt from the Zenodo capture and the protocol",
+    "every printed string is recomputed by toFixed emulation and by the half-away rule, and they agree; no leaf is a half; P1 prints −0.05 pp",
+    "no internal-arm name or wording, per-group demographic figure, count of people under 10, private path, host name, conference word, version label, update word or ranking word in the served file"
+  ]
+}

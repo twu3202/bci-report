@@ -4,14 +4,14 @@
 //   node scripts/checks/clinical-iesseeg.mjs <build directory>
 //
 // What it holds, in both languages: the Parkinson's question, short answer, description and card unchanged and citing
-// clinical-update.json only; the dek's one added clause; the #iesseeg section after the Parkinson's comparison, with its
+// clinical-update.json only; the dek's two added clauses (this one and the ASEEG one); the #iesseeg section after the Parkinson's comparison, with its
 // own h2 question; #iesseeg-controls (six arms) and #iesseeg-neurolm (four arms), each a table with a <thead> and the
 // three columns balanced accuracy, AUROC and age ≤2 balanced accuracy, every cell re-read from the served export; no
 // F1; the shared caption once; the audit boundary prominent, before the tables; the NeuroLM footnote after its table;
 // the medical disclaimer reused; consent and HIPAA authorization stated as waived; attribution from the release card at
 // the pinned revision; every figure a data-fig leaf of its file, the same multiset in English and Chinese, and no
 // unmarked number in the section's prose; no ranking word, no submission reference, no private path, no version label;
-// CSP; the cite block naming both clinical releases; the Markdown copy carrying the section.
+// CSP; the cite block naming the three clinical releases; the Markdown copy carrying the section.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
@@ -24,6 +24,7 @@ const read = rel => readFileSync(join(DIST, rel), 'utf8');
 const FILE = 'clinical-iesseeg-update.json';
 const X = JSON.parse(read('data/' + FILE));
 const CL = JSON.parse(read('data/clinical-update.json'));
+const ASEEG_RELEASE = JSON.parse(read('data/clinical-aseeg-update.json')).release_id;
 let checks = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); checks++; };
 const eq = (a, b, msg) => { assert.deepEqual(a, b, msg); checks++; };
@@ -66,8 +67,8 @@ const answerFigs = [String(ds.cohort.people), fmt.pct1(eeg.mean_balanced_accurac
 const allowedNums = new Set([...answerFigs, '95%']);
 const H1 = { en: 'Can resting-state EEG separate Parkinson&#39;s disease from controls?', zh: '静息态 EEG 能把帕金森病患者和对照组区分开吗？' };
 const DEK = {
-  en: 'Parkinson&#39;s disease against controls, person by person: a spectral model on resting-state EEG, and a comparator given only age and sex; and an infant case-control pilot with age and recording-setting controls.',
-  zh: '逐名被试区分帕金森病与对照：一个基于静息态 EEG 的频谱模型，以及一个只用年龄和性别的对照基线；另有一项婴儿病例对照试点，附年龄与采集设置对照。',
+  en: 'Parkinson&#39;s disease against controls, person by person: a spectral model on resting-state EEG, and a comparator given only age and sex; and an infant case-control pilot with age and recording-setting controls; and resting EEG in schizophrenia and controls beside age and sex.',
+  zh: '逐名被试区分帕金森病与对照：一个基于静息态 EEG 的频谱模型，以及一个只用年龄和性别的对照基线；另有一项婴儿病例对照试点，附年龄与采集设置对照；还有一项静息态 EEG 上的精神分裂症与对照比较，与年龄和性别并列。',
 };
 const IES_WORDS = /IESSEEG|NeuroLM|infant|spasm|婴儿|痉挛/i;
 for (const L of ['en', 'zh']) {
@@ -84,7 +85,7 @@ for (const L of ['en', 'zh']) {
     ok(!IES_WORDS.test(d), `${where}: the description names nothing of the IESSEEG section`);
     for (const m of d.matchAll(/\d(?:\d|,(?=\d{3}))*(?:\.\d+)?%?(?:–\d(?:\d|,(?=\d{3}))*(?:\.\d+)?%)?/g)) ok(allowedNums.has(m[0]), `${where}: description figure ${m[0]} is clinical-update.json's`);
   }
-  eq((html.match(/<p class="topic-dek">([\s\S]*?)<\/p>/) || [])[1], DEK[L], `${where}: the dek with its one added clause`);
+  eq((html.match(/<p class="topic-dek">([\s\S]*?)<\/p>/) || [])[1], DEK[L], `${where}: the dek with its two added clauses`);
   ok(html.includes('href="/data/clinical-update.json"') && html.includes(`href="/data/${FILE}"`), `${where}: both reviewed downloads are linked`);
   // The earlier batch's pins on this page still hold.
   for (const re of [/71\.7%/, /55\.0%/, /63\.5%–79\.3%/, /46\.9%–63\.6%/, /\+16\.6 pp/, /0\.76/, /IRB 201707828/, /10\.1136\/jnnp-2022-330154/]) ok(re.test(html), `${where}: ${re} (2026-09-23 pin)`);
@@ -213,7 +214,7 @@ for (const L of ['en', 'zh']) {
   for (const d of html.matchAll(/<details\b[\s\S]*?<\/details>/g)) for (const t of d[0].matchAll(/<table\b[\s\S]*?<\/table>/g))
     ok((between(t[0], /<thead>/, '</thead>').match(/<th\b/g) || []).length >= 4, `${where}: a table inside <details> has at least four columns`);
   const cite = between(html, /<section class="cite-page"/, '</section>');
-  eq(sorted(cite.match(/data-releases="([^"]+)"/)[1].split(' ')), sorted([CL.release_id, X.release_id]), `${where}: the cite block names both clinical releases`);
+  eq(sorted(cite.match(/data-releases="([^"]+)"/)[1].split(' ')), sorted([CL.release_id, X.release_id, ASEEG_RELEASE]), `${where}: the cite block names the three clinical releases`);
   // Markdown copy: the section's question, its caption, the boundary and every table figure.
   const m = md[L];
   ok(m.includes(L === 'zh' ? ZH.h2 : X.question) && m.includes(L === 'zh' ? ZH.caption : X.caption) && m.includes(L === 'zh' ? ZH.boundary : X.audit_boundary), `${where}: the Markdown copy carries the section`);

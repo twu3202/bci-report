@@ -1,0 +1,182 @@
+{
+  "release_id": "logpower-ridge-update-20261106",
+  "freeze_date": "2026-11-06",
+  "checked_at": "2026-11-06",
+  "checked_by": "publishing session",
+  "scope": "Editorial decisions for the log band-power ridge (5 bands, visible channels): one deterministic comparator run on seven core protocols, on the published windows, people and participant-disjoint folds, set beside the published Spectral ridge row and one named frozen-encoder row of each protocol, outside the core matrix.",
+  "approval": {
+    "date": "2026-11-05",
+    "placement_date": "2026-11-06",
+    "decision": "aggregate release",
+    "basis": "The owner’s decisions D38 (the comparator runs on the core protocols), D41 (its label), D45 and D46 (counts of people, seeds), D48 (the arithmetic-rest limitation line) and D51 (it stays beside the matrix), quoted below from the neutral copy.",
+    "ownerDecisions": {
+      "file": "research/publication_review_20261106/owner-decisions.json",
+      "note": "Quoted verbatim by key from the neutral copy; the export requires each quoted text to be the current value at its key, so a changed decision stops the build. The local round file is listed for information only: no check compares its hash.",
+      "quoted": {
+        "D38": "The electrode-shift result is added after an interpretation check, with counts of people only for cohorts of 10 or more, recomputed by an independent audit; Signal-JEPA and EEGSimpleConv are added beside the matrix with a correction entry; eldBETA runs on all 100 participants with CCA and FBCCA, training-free; ASEEG is tested as one new dataset; a five-band log-power ridge comparator runs on the core protocols on CPU.",
+        "D41": "NSP: a panel on the pilot-studies page with pointers from three pages; a register row at step 3; comparator label \"log band-power ridge (5 bands, visible channels)\"; foundation-models-update.json keeps its bytes.",
+        "D45": "Counts of people print only for cohorts of 10 or more, never with identifiers, and are recomputed by an independent audit.",
+        "D46": "New exports carry seed-averaged values only: no per-seed value and no seed range.",
+        "D48": "The arithmetic-rest protocol carries one limitation line saying EEGMAT rest is always recorded before the task; the four wording changes the plan proposed apply; MetaBCI is reimplemented rather than used; transductive alignment appears only as a separately labelled arm; benchmark numbers from work without a code licence are cited as literature only.",
+        "D51": "Rows run under the exact core protocol and recipe (E1 FBCCA on beta-8ch and beta-4ch; E2 ShallowFBCSPNet, Deep4Net and CSP+LDA; E5 TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR) join the core matrix through a new dated core-matrix file, with mvp.json and experiments.json unchanged byte for byte and \"not applicable\" marked apart from \"not run\"; every other new result (the log band-power ridge, Signal-JEPA and EEGSimpleConv, the foundation-model and random-initialization rows) stays beside the matrix."
+      },
+      "local": {
+        "file": "research/site_round_20261105/owner-decisions.json",
+        "sha256_when_quoted": "5128b0b0442e208f8fe47a7115e9b3a2ad6345819d2c9e1589ac560839a67206",
+        "kept_local": true,
+        "informational": true
+      }
+    },
+    "previewDefaults": [
+      "Placement: one section, #logpower-ridge, on each of the seven protocol pages that have a Spectral ridge row, after the core results and before the further-encoder rows. Its table repeats the published Spectral ridge row, marked as the core matrix row above, with this comparator directly under it; the core matrix table, the home matrix, every leaderboard and the register keep their rows.",
+      "Methods: a section #log-band-power-ridge on /methods/ with the definition, how the recipe differs from the Spectral ridge row, the BETA paragraph and the two approved summary lines. The comparator has no method page, no register row and no entry among the other evaluated models.",
+      "Figures: levels and bounds at two decimals; differences in percentage points with signed bounds; macro F1 at three decimals; people, channels and candidate rows as whole numbers.",
+      "S1 wording: on the five non-BETA protocols the comparison row is named and described as the highest of the N frozen-encoder rows this comparison was specified against, N computed by the export (13 or 14); on the two BETA protocols it is named and described only as a frozen-encoder row chosen on these same test folds, with no ordering word and no count.",
+      "The payload names nothing of the pilot panel that shares this comparator; the two wordings keyed to that panel’s release switch live in the site module.",
+      "One figure-free pointer on /topics/does-pretraining-help/ links the methods section."
+    ],
+    "decisionsOfThisRelease": [
+      "Values: the comparator cells, intervals, macro F1 and the P1 and S1 contrasts are read from the audited aggregate; the Spectral ridge and comparison-row values are checked equal to mvp.json, foundation-models-update.json and eegpt-core-update.json, and the comparison values of SingLEM (mi-rest), REVE Large (arithmetic-rest) and ST-EEGFormer Large (sleep-scalp) are stored equal to their served leaves of foundation-models-update.json.",
+      "Selection: the comparison row of each protocol is recomputed as the maximum over the frozen-encoder rows the protocol’s selection rule names (the core LaBraM and CBraMod rows, EEGPT’s cell and the scored further-encoder matrix rows outside the rule’s excluded families), and candidates counts them on the five non-BETA protocols; BETA carries no count.",
+      "Readings are recomputed from the intervals (wholly above zero: above; wholly below: below; otherwise: not separated), and chance flags by the core rule (at or below chance; interval reaching chance).",
+      "Rounding: percent and percentage-point blocks are 100 × the proportion rounded to 12 decimals, and every printed leaf passes through pipeline/publication/site_rounding.py store(); the halves of this payload (−40.625 at two decimals; −9.75 and 4.75 at one decimal) are recorded in rounding.ties.",
+      "The D1 summary line, approved in words as “0.39 points higher [0.06, 0.74]”, prints with signed figure formats read from the payload and with “5 bands” for “five bands”; its figures are unchanged.",
+      "Arms B and C, the S2 and D1 contrasts (except the beta-4ch D1 figures inside the approved line), validity-gate fractions, bridge receipts and run facts stay out of the payload, by key and by value.",
+      "Both pre-execution hashes are cited: the file holds round 2, and round 1 is embedded in it verbatim and checked by its own hash.",
+      "Records are read only from read-only copies under research/publication_review_20261106/inputs/logpower-ridge/, each checked against the original and its pin."
+    ]
+  },
+  "releaseRecord": {
+    "date": "2026-11-06",
+    "decided": "2026-11-05",
+    "placement_decided": "2026-11-06",
+    "decision": "Publish the log band-power ridge (5 bands, visible channels) as its audited aggregates beside the Spectral ridge row of seven core protocols: one section on each protocol page, a methods section and one figure-free pointer, outside the core matrix, the home matrix, every leaderboard and the register.",
+    "rights": "The seven protocols keep their released data records (ds003810, ds006593 and the EESM19 scalp subset CC0-1.0; EEGMAT ODC-By 1.0; TMNRED CC BY 4.0, the stricter of its two stated terms; BETA CC BY 4.0). The comparison rows are cited by their published values under their published credits. The comparator is the project’s own code, run with numpy, scipy and scikit-learn (BSD-3-Clause); no third-party weights or code were run.",
+    "researchRelease": "The study’s records mark it complete, independently audited (102 of 102 checks) and checked for interpretation, with export conditions and no hold; they do not themselves authorise publication. Publication on the site rests on the site owner’s decision of 2026-11-05, with its placement decided on 2026-11-06.",
+    "binding": "This record approves the served file the export audit names."
+  },
+  "inputs": {
+    "records": {
+      "protocol": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/protocol.json",
+        "sha256": "72ea40cea9b5fb0df1ea3fde0365d138d0dec08b236c3252605adfbaf7a23f62",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/protocol.json"
+      },
+      "inputs": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/inputs.json",
+        "sha256": "52d2ca94a8245de6c6a53e4f57abe108b88ef9f4dfc1c101fcb5ca8b870b9505",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/inputs.json"
+      },
+      "freeze": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/freeze.json",
+        "sha256": "6d56f9d58deffc5bf8a84482edcc59bf30aeb24ad2cb70efebeb84e0c1aac3aa",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/freeze.json"
+      },
+      "aggregate": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/aggregate.json",
+        "sha256": "f068619334bdd0882c6bba550a1f3dfe8fe0f8ac22a4d6f53fa100a0a5d3000c",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/aggregate.json"
+      },
+      "seal": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/seal.json",
+        "sha256": "724011a103b0932ea9aca637ddcd1308d0af542d3ab05c3bad0a5017064fa8a2",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/seal.json"
+      },
+      "audit": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/audit.json",
+        "sha256": "40a65744c6850da1433c382d7399608b5b11e909e080cbc328c1d25e26c56db5",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/audit.json"
+      },
+      "preExecution": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/review/pre-execution-review.json",
+        "sha256": "734d5c1ac26a2e425c8b75f7f339ba0e7078479a558e44769a259ece025035e9",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/review/pre-execution-review.json"
+      },
+      "interpretation": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/review/interpretation-review.json",
+        "sha256": "cfb0ac20ac5e72f5980407d422f07c2ba2f72ed4ec32c4a8e50730e7e703d81c",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/review/interpretation-review.json"
+      },
+      "resultsHandoff": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/Log Band-Power Ridge Comparator Results Handoff.md",
+        "sha256": "0b1bba46b4bc22df3bb2d17ba4416125c4720d209d4dfdf4319ace2ab4b5d504",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/Log Band-Power Ridge Comparator Results Handoff.md"
+      },
+      "runHandoff": {
+        "file": "research/site_round_20261105/experiments/e8-logpower-ridge/Log Band-Power Ridge Comparator Run Handoff.md",
+        "sha256": "43b9d7fccf4be67354dbe5dfeee8b63a9221fc83649a460cd36084986f87c75c",
+        "copy": "research/publication_review_20261106/inputs/logpower-ridge/Log Band-Power Ridge Comparator Run Handoff.md"
+      }
+    },
+    "embedded": {
+      "preExecutionRound1": {
+        "in": "preExecution",
+        "at": "previous_review.verbatim_text",
+        "sha256": "49f2d39b79616f53853bb4fe3c50d1d4e9dafa0233880cb34f404e4f140bd16b",
+        "note": "Round 1, kept verbatim inside the round-2 file; its UTF-8 bytes hash to this value."
+      }
+    },
+    "comparison_payloads": {
+      "mvp": {
+        "file": "site/src/data/mvp.json",
+        "sha256": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0"
+      },
+      "foundationModels": {
+        "file": "site/src/data/foundation-models-update.json",
+        "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a"
+      },
+      "eegptCore": {
+        "file": "site/src/data/eegpt-core-update.json",
+        "sha256": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26"
+      }
+    }
+  },
+  "exportConditions": [
+    {
+      "id": "F1",
+      "met_by": "The BETA cells print with the 2.5 % chance level and the control stated before scoring (caveat beta-control); no wording places them at or near chance, and no explanation of the residual accuracy is offered."
+    },
+    {
+      "id": "F2",
+      "met_by": "BETA S1 names REVE Large and says only that it was chosen on these same test folds: selection chosen-on-same-folds, no candidates count, no ordering word, no excluded row named or counted."
+    },
+    {
+      "id": "F3",
+      "met_by": "The mi-rest and arithmetic-rest cells print with the generic definition; the payload names nothing of the pilot panel, and the switch-keyed line belongs to the site module."
+    },
+    {
+      "id": "F4",
+      "met_by": "p300-target carries the chance flag interval-reaches on the comparator row, and the reference row its own flag by the core rule."
+    },
+    {
+      "id": "F5",
+      "met_by": "One line with P1 says the difference measures the whole recipe; no mechanism wording."
+    },
+    {
+      "id": "F6",
+      "met_by": "Caveat erp-low-band on p300-target and semantic-target; the low band is never called oscillatory delta power."
+    },
+    {
+      "id": "F7",
+      "met_by": "Caveat other-chains on mi-rest and arithmetic-rest; no contrast against the pilot panels’ band-power rows; the label is never shortened."
+    },
+    {
+      "id": "F8",
+      "met_by": "Arms B and C stay internal; only the approved S2 and D1 lines print, on the methods section."
+    },
+    {
+      "id": "F9",
+      "met_by": "Both pre-execution hashes are pinned in inputs."
+    }
+  ],
+  "notPublished": [
+    "Per-window predictions, per-person scores, per-fold values and row identifiers.",
+    "Features, fitted scalers and heads, the ridge alpha chosen in each fold, and the inner validation scores.",
+    "The values of two internal checks, a train-selected alpha and a microvolt input view, and their per-protocol differences: the methods entry prints their two approved summary lines.",
+    "An input view without window-mean removal, which was never scored.",
+    "Bridge and validity-gate receipts beyond pass or fail.",
+    "Compute, hosts, paths and run times.",
+    "The research protocol, aggregate, audit, reviews and handoffs themselves, pinned by SHA-256 in the release manifest."
+  ],
+  "holds": []
+}

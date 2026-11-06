@@ -1,0 +1,121 @@
+---
+/**
+ * The paired differences of core-matrix-update-20261106 (areas/core.md 5.7, 5.8; M22, M23, D57).
+ *
+ * On a protocol page (the default) it is `section#paired-differences`: one table per experiment and payload `table`, in
+ * the payload's order, under the experiment's title. On the BETA pages E1 prints two tables, FBCCA − CCA (no label) and
+ * FBCCA − EEGNet, and E2 its own table against EEGNet; on p300-target and semantic-target E5's table holds P3 or P4 with
+ * S19 or S21 and the two ridge values beside them (Figs on experiments.json). A method page passes `keys` (payload
+ * `group`s) and gets the bare tables, which its panel heads and annotates (CoreMethodPanel.astro).
+ *
+ * Columns: the difference, its mean (pp), the governing interval, the other interval and the reading. A column names
+ * its level when every row shares it; otherwise each cell names its own. A table of contrasts against an EEGNet cell
+ * carries the D57 label once, as its caption. Caveats print once each, beside their table: a caveat naming a table
+ * after that table, the experiment's other caveats after its last table, and a caveat with `unless_present` only while
+ * that element is absent from the page (`present`). Every figure is a Fig: core-matrix-20261106.json (ppr1, bnd1) and,
+ * for the ridge values, experiments.json (pct1raw).
+ */
+import Fig from './Fig.astro';
+import { trackTitle, type Locale } from '../data/i18n';
+import { protocolCopy } from '../data/entity-copy';
+import { coreCaveats, coreContrasts, coreExperiments, coreMatrixRelease, experimentTitle, matrixTracks, type CoreCaveat, type CoreContrast } from '../data/core-matrix';
+import type { Fig as FigT, L } from '../data/entities';
+import { citeFilesFor } from '../data/cite-files-1106';
+
+interface Props { page: string; locale: Locale; present?: string[]; keys?: string[] }
+const { page, locale, present = [], keys } = Astro.props as Props;
+const c = protocolCopy[locale];
+const zh = locale === 'zh';
+const t = (x: L) => (zh ? x.zh ?? x.en : x.en);
+const method = keys !== undefined;
+// Words protocolCopy does not carry yet (i-copy-final may move them there).
+const W = zh
+  ? { region: '配对差值，可横向滚动', other: '另一区间', to: ' 至 ', mean: '均值（pp）', withinTwo: '在零上下两 pp 以内，符号未定' }
+  : { region: 'Paired differences, scrolls horizontally', other: 'Other interval', to: ' to ', mean: 'Mean (pp)', withinTwo: c.readingWithinTwo };
+// The Chinese of readingWithinTwo (entity-copy.ts) reads 两个百分点, a rejected rendering on a page that names 百分点 once; this
+// component prints pp instead (i-copy-final may move the wording into entity-copy.ts).
+
+const all = coreContrasts(page);
+interface Table { key: string; experiment: string; contrasts: CoreContrast[]; label?: L }
+const tables: Table[] = [];
+// On a method page a contrast the payload pairs with a primary one joins that primary's table (P3 with S19, P4 with S21),
+// as the protocol pages' payload `table` already places it.
+const partnerOf = (x: CoreContrast) => x.role !== 'primary' && x.pairWith.length ? all.find(y => y.id === x.pairWith[0] && y.role === 'primary') : undefined;
+for (const x of all) {
+  const key = method ? (partnerOf(x)?.group ?? x.group) : `${x.experiment}/${x.table ?? x.group}`;
+  if (method && !keys!.includes(key)) continue;
+  let tb = tables.find(y => y.key === key);
+  if (!tb) tables.push(tb = { key, experiment: x.experiment, contrasts: [] });
+  tb.contrasts.push(x);
+}
+for (const tb of tables) {
+  const labels = [...new Set(tb.contrasts.map(x => x.comparatorLabel?.en ?? ''))];
+  if (labels.length !== 1) throw new Error(`CoreContrasts: ${page} table ${tb.key} mixes contrasts with and without a comparator label`);
+  tb.label = tb.contrasts[0].comparatorLabel;
+  if (tb.contrasts.some(x => x.right.method === 'eegnet') !== !!tb.label) throw new Error(`CoreContrasts: ${page} table ${tb.key}: the D57 label goes with the EEGNet comparator`);
+}
+if (method && keys!.some(k => !tables.some(tb => tb.key === k))) throw new Error(`CoreContrasts: ${page} has no group ${keys!.filter(k => !tables.some(tb => tb.key === k)).join(', ')}`);
+
+// Caveats beside their table (protocol pages); a method page's panel places its own.
+const caveats = method ? [] : coreCaveats(page, 'paired-differences').filter(x => !(x.unlessPresent && present.includes(x.unlessPresent)));
+const lastOf = (e: string) => tables.filter(tb => tb.experiment === e).at(-1)!.key;
+const besides = (tb: Table): CoreCaveat[] => caveats.filter(x => x.experiment === tb.experiment && (x.table ? `${x.experiment}/${x.table}` === tb.key : lastOf(x.experiment) === tb.key));
+for (const x of caveats) if (!tables.some(tb => besides(tb).includes(x))) throw new Error(`CoreContrasts: ${page}: caveat ${x.experiment}/${x.id} has no table beside it`);
+
+// The ridge values beside P3, P4, S19 and S21: the released row of experiments.json under the same protocol.
+// A page prints them only where experiments.json is among its cited files (cite-files-1106.ts: p300-target and semantic-target).
+const ridgeShown = citeFilesFor(page).includes('experiments.json');
+const ridge = (x: CoreContrast): FigT => {
+  if (x.right.file !== 'experiments.json') throw new Error(`CoreContrasts: ${x.id} prints a comparator value outside experiments.json`);
+  const row = matrixTracks.find(tr => tr.id === x.protocol)?.rows.find(r => r.name === x.right.name && !r.added);
+  if (!row) throw new Error(`CoreContrasts: no released ${x.right.name} row on ${x.protocol}`);
+  return { raw: row.y, fmt: 'pct1raw', src: 'experiments.json' };
+};
+const ordered = (x: CoreContrast) => [...x.intervals].sort((a, b) => Number(b.governs) - Number(a.governs));
+for (const x of all) if (ordered(x)[0].governs !== true || ordered(x).filter(i => i.governs).length !== 1) throw new Error(`CoreContrasts: ${x.id} needs one governing interval`);
+const slots = (tb: Table) => {
+  const n = Math.max(...tb.contrasts.map(x => x.intervals.length));
+  return Array.from({ length: n }, (_, i) => {
+    const ls = [...new Map(tb.contrasts.map(x => ordered(x)[i]).filter(Boolean).map(iv => [iv.label.en, iv.label])).values()];
+    return { uniform: ls.length === 1, head: ls.length === 1 ? t(ls[0]) : i === 0 ? c.pairedCols[2] : W.other };
+  });
+};
+const sideLabel = (side: { name: string; label?: L }) => (side.label ? t(side.label) : side.name);
+const titleOf = (e: string) => t(experimentTitle(coreExperiments.find(x => x.id === e)!, page));
+---
+{(() => {
+  const body = tables.map((tb, i) => {
+    const sl = slots(tb);
+    const first = !method && (i === 0 || tables[i - 1].experiment !== tb.experiment);
+    return <>
+      {first && <h3 class="roadmap-h3" data-experiment={tb.experiment}>{titleOf(tb.experiment)}</h3>}
+      <div class="topic-table scroll" tabindex="0" role="region" aria-label={`${titleOf(tb.experiment)} · ${W.region}`}>
+        <table class="core-contrasts" data-table={tb.key} data-experiment={tb.experiment}>
+          {tb.label && <caption class="comparator-label">{t(tb.label)}</caption>}
+          <thead><tr><th scope="col">{c.pairedCols[0]}</th><th scope="col">{W.mean}</th>{sl.map(s => <th scope="col">{s.head}</th>)}<th scope="col">{c.pairedCols[4]}</th></tr></thead>
+          <tbody>{tb.contrasts.map(x => {
+            const ivs = ordered(x);
+            const same = x.left.name === x.right.name;
+            const leftLabel = !same && x.left.label && x.left.label.en !== x.left.name ? t(x.left.label) : null;
+            return <tr data-contrast={x.id}>
+              <th scope="row"><span lang="en">{same ? `${sideLabel(x.left)} − ${sideLabel(x.right)}` : `${x.left.name} − ${x.right.name}`}</span>
+                {method && <small data-protocol={x.protocol}>{trackTitle(matrixTracks.find(tr => tr.id === x.protocol)!.title, locale)}</small>}
+                {leftLabel && <small>{leftLabel}</small>}
+                {x.printRightValue && ridgeShown && <small><span lang="en">{x.right.name}</span>{zh ? '：' : ': '}<Fig f={ridge(x)}/></small>}</th>
+              <td><Fig f={x.mean} cls="fig"/></td>
+              {sl.map((s, k) => { const iv = ivs[k]; return <td>{iv ? <><Fig f={iv.lo}/>{W.to}<Fig f={iv.hi}/>{!s.uniform && <small>{t(iv.label)}</small>}</> : '—'}</td>; })}
+              <td><span class="reading">{c.readingWords[x.reading]}</span>{x.withinTwoPoints && <small>{W.withinTwo}</small>}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      {besides(tb).map(x => <p class="protocol-note core-caveat" data-caveat={`${x.experiment}/${x.id}`}>{t(x.text)}</p>)}
+    </>;
+  });
+  return method ? body : (
+    <section class="topic-section" id="paired-differences" aria-labelledby="paired-heading" data-release={coreMatrixRelease.id}>
+      <div class="topic-heading"><div><h2 id="paired-heading">{c.pairedH2}</h2></div><p>{c.pairedLede}</p></div>
+      {body}
+    </section>
+  );
+})()}
