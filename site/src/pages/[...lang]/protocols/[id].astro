@@ -41,6 +41,8 @@ import CoreContrasts from '../../../components/CoreContrasts.astro';
 import LogpowerSection from '../../../components/LogpowerSection.astro';
 import FcProtocolSection from '../../../components/FcProtocolSection.astro';
 import SjescSection from '../../../components/SjescSection.astro';
+import PickTwoCompare from '../../../components/PickTwoCompare.astro';
+import type { AnyProtocolId } from '../../../data/method-map';
 
 export const getStaticPaths = () => locales.flatMap(code => protocols.map(p => ({
   params: { lang: code === defaultLocale ? undefined : code, id: p.id }, props: { protocol: p },
@@ -230,6 +232,7 @@ const eegptLead = locale === 'zh' && coreContrasts(path).length > 0 ? c.eegptVsL
     {panelsPointed
       ? <p class="citation-note" data-neurorvq-pointer="true" data-eegmat-ten-second-pointer="true">{ap.lead}<a href={hrefFor(NEURORVQ_PANEL_PATH, locale)}>{ap.neurorvq}</a> · <a href={hrefFor(TEN_SECOND_PANEL_PATH, locale)}>{ap.tenSecond}</a></p>
       : neurorvqPointed && <p class="citation-note" data-neurorvq-pointer="true"><a href={hrefFor(NEURORVQ_PANEL_PATH, locale)}>{neurorvqPointer[locale]}</a></p>}
+    <PickTwoCompare locale={locale} protocolId={p.id as AnyProtocolId} compact={true} embedData={true}/>
   </section>
 
   {/* M5 order: #results, #core-rows, #paired-differences, #logpower-ridge, #foundation-v9, #eegpt, #more-checkpoints, #signal-jepa-eegsimpleconv, #methods-and-limits */}

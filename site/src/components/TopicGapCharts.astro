@@ -1,0 +1,346 @@
+---
+/**
+ * Publication-grade visual summary charts for the four table-heavy topic pages
+ * (`new-ssvep-frequencies`, `questions-in-language`, `shared-encoder`, `data-quality`).
+ *
+ * Every plotted point and interval is read directly from the page's published
+ * data module — zero hardcoded or derived figures, zero inline styles, zero
+ * ranking words, and full EN/ZH parity.
+ */
+import IntervalPlot from './IntervalPlot.astro';
+import type { Locale } from '../data/i18n';
+import { formatFig, type Fig } from '../data/entities';
+import { level as ssvepLevel, SSVEP } from '../data/new-ssvep-frequencies';
+import { entry as qlEntry, qlFig } from '../data/questions-in-language';
+import { D as SR_D, DELTA as SR_DELTA, ppEntry as srPpEntry, qName as srQName, srPp } from '../data/shared-encoder';
+import { duration as dqDuration, dqFig, prior as dqPrior, spectral as dqSpectral } from '../data/data-quality';
+
+export type GapChartTopic =
+  | 'new-ssvep-frequencies'
+  | 'questions-in-language'
+  | 'shared-encoder'
+  | 'data-quality';
+
+export interface Props {
+  locale: Locale;
+  topic: GapChartTopic;
+}
+
+type Tone = 'rust' | 'ink' | 'olive' | 'muted';
+
+interface PlotRow {
+  label: string;
+  note?: string;
+  value: number;
+  interval?: [number, number] | null;
+  text?: string;
+  fig?: Fig;
+  tone?: Tone;
+}
+
+interface PlotConfig {
+  id: string;
+  rows: PlotRow[];
+  domain: [number, number];
+  ticks: [string, string, string, string, string];
+  reference?: number;
+  axisLabel?: string;
+  caption: string;
+  legend: string;
+}
+
+const { locale, topic } = Astro.props;
+const zh = locale === 'zh';
+
+function buildConfig(t: GapChartTopic): PlotConfig {
+  switch (t) {
+    case 'new-ssvep-frequencies': {
+      // BETA held-out 8-way accuracy progression across cards 1, 5 and 6 (new-ssvep-frequencies-update.json).
+      const spec: {
+        study: 'ref' | 'cca_diagnostics' | 'cca_adapter';
+        key: string;
+        en: string;
+        zh: string;
+        noteEn: string;
+        noteZh: string;
+        tone: Tone;
+      }[] = [
+        {
+          study: 'ref',
+          key: 'L1-FS-TPL/u8',
+          en: 'Frozen CBraMod, label template',
+          zh: '冻结 CBraMod，标签模板',
+          noteEn: 'Card 1 · L1',
+          noteZh: '卡片 1 · L1',
+          tone: 'muted',
+        },
+        {
+          study: 'ref',
+          key: 'L0-FS-TPL/u8',
+          en: 'Plain spectrum, label template',
+          zh: '普通频谱，标签模板',
+          noteEn: 'Card 1 · L0',
+          noteZh: '卡片 1 · L0',
+          tone: 'muted',
+        },
+        {
+          study: 'ref',
+          key: 'L0-FS-NUM/u8',
+          en: 'Plain spectrum, numeric code',
+          zh: '普通频谱，数值编码',
+          noteEn: 'Card 1 · L0',
+          noteZh: '卡片 1 · L0',
+          tone: 'muted',
+        },
+        {
+          study: 'cca_diagnostics',
+          key: 'SHARED-RIDGE/u8',
+          en: 'Shared ridge on channel harmonics',
+          zh: '通道谐波共享岭回归',
+          noteEn: 'Card 5 · learned head',
+          noteZh: '卡片 5 · 学习分类头',
+          tone: 'ink',
+        },
+        {
+          study: 'cca_diagnostics',
+          key: 'SUBSPACE-CROP/u8',
+          en: 'Cropped temporal subspace CCA',
+          zh: '截断时域子空间 CCA',
+          noteEn: 'Card 5 · no training',
+          noteZh: '卡片 5 · 无需训练',
+          tone: 'ink',
+        },
+        {
+          study: 'cca_adapter',
+          key: 'CCA-RAW/u8',
+          en: 'Temporal CCA',
+          zh: '时域 CCA',
+          noteEn: 'Cards 5–6 · no training',
+          noteZh: '卡片 5–6 · 无需训练',
+          tone: 'olive',
+        },
+        {
+          study: 'cca_adapter',
+          key: 'RAW-RESIDUAL/u8',
+          en: 'Temporal CCA + learned correction',
+          zh: '时域 CCA + 学习修正',
+          noteEn: 'Card 6 · residual adapter',
+          noteZh: '卡片 6 · 残差修正',
+          tone: 'rust',
+        },
+      ];
+      return {
+        id: 'ssvep-held-out-progression',
+        rows: spec.map(s => {
+          const lv = ssvepLevel(s.study, s.key);
+          return {
+            label: zh ? s.zh : s.en,
+            note: zh ? s.noteZh : s.noteEn,
+            value: lv.estimate * 100,
+            interval: [lv.interval[0] * 100, lv.interval[1] * 100],
+            fig: { raw: lv.estimate, fmt: 'pct2', src: SSVEP },
+            tone: s.tone,
+          };
+        }),
+        domain: [0, 100],
+        ticks: ['0%', '25%', '50%', '75%', '100%'],
+        reference: 12.5,
+        axisLabel: zh ? '留出 8 选 1 准确率' : 'Held-out 8-way accuracy',
+        caption: zh
+          ? 'BETA 留出频率 8 选 1 准确率：从卡片 1 的参考谱分类头到卡片 5–6 的 CCA 与残差修正。'
+          : 'BETA held-out 8-way accuracy: from card 1’s learned queries to cards 5–6’s CCA and learned correction.',
+        legend: zh
+          ? '竖标为被试均值，横线为 95% 区间，虚线为 8 选 1 随机水平（12.5%）。卡片 8–14 的后续结果见下方各卡片。'
+          : 'Marks show participant-mean accuracy with 95% intervals; dashed line marks 8-way chance (12.5%). Follow-up cards 8–14 appear below.',
+      };
+    }
+
+    case 'questions-in-language': {
+      // BETA L1 (frozen CBraMod) seen (P1) and rewording (P2) paired contrasts (no BOAS figures).
+      const spec: {
+        key: string;
+        en: string;
+        zh: string;
+        noteEn: string;
+        noteZh: string;
+        tone: Tone;
+      }[] = [
+        {
+          key: 'P-ssvep-L1/0',
+          en: 'Label template − question number',
+          zh: '标签模板 − 题号',
+          noteEn: 'P1 · seen 32-way',
+          noteZh: 'P1 · 已见 32 选 1',
+          tone: 'rust',
+        },
+        {
+          key: 'P-ssvep-L1/1',
+          en: 'Description − question number',
+          zh: '描述 − 题号',
+          noteEn: 'P1 · seen 32-way',
+          noteZh: 'P1 · 已见 32 选 1',
+          tone: 'rust',
+        },
+        {
+          key: 'P-ssvep-L1/2',
+          en: 'New sentence frame − training wording',
+          zh: '新句式 − 训练问法',
+          noteEn: 'P2 · reworded',
+          noteZh: 'P2 · 改写',
+          tone: 'ink',
+        },
+        {
+          key: 'P-ssvep-L1/3',
+          en: 'Synonym − training wording',
+          zh: '同义词 − 训练问法',
+          noteEn: 'P2 · reworded',
+          noteZh: 'P2 · 改写',
+          tone: 'olive',
+        },
+        {
+          key: 'P-ssvep-L1/4',
+          en: 'New description − training descriptions',
+          zh: '新描述 − 训练描述',
+          noteEn: 'P2 · reworded',
+          noteZh: 'P2 · 改写',
+          tone: 'ink',
+        },
+      ];
+      return {
+        id: 'ql-beta-l1-contrasts',
+        rows: spec.map(s => {
+          const e = qlEntry(s.key);
+          return {
+            label: zh ? s.zh : s.en,
+            note: zh ? s.noteZh : s.noteEn,
+            value: e.estimate * 100,
+            interval: [e.interval_95[0] * 100, e.interval_95[1] * 100],
+            fig: qlFig(e.estimate, 'pp2'),
+            tone: s.tone,
+          };
+        }),
+        domain: [-5, 3],
+        ticks: ['−5 pp', '−3 pp', '−1 pp', '+1 pp', '+3 pp'],
+        reference: 0,
+        axisLabel: zh ? '配对差值（pp）' : 'Paired difference (pp)',
+        caption: zh
+          ? 'BETA 冻结 CBraMod 特征（L1）：用文字提问（P1）与改写问法（P2）的配对差值。'
+          : 'BETA frozen CBraMod features (L1): paired contrasts for asking in words (P1) and rewording (P2).',
+        legend: zh
+          ? '竖标为配对均值差，横线为 95% 区间，虚线为 0 pp。预先设定的等效界值为 ±2 pp；已见问题（P1）与改写（P2）分行列出。'
+          : 'Marks show paired mean differences with 95% intervals; dashed line marks 0 pp. The prespecified margin is ±2 pp; seen questions (P1) and rewordings (P2) stay in separate rows.',
+      };
+    }
+
+    case 'shared-encoder': {
+      // Counted OpenBMI motor-imagery contrasts at E1 and L1 (no BOAS figures).
+      const O = SR_D.openbmi;
+      const spec: {
+        level: 'E1' | 'L1';
+        id: string;
+        q: 'MI-A' | 'MI-B';
+        en: string;
+        zh: string;
+        tone: Tone;
+      }[] = [
+        { level: 'E1', id: 'P1', q: 'MI-A', en: 'P1 · Conditioned − fixed heads', zh: 'P1 · 条件化头 − 固定头', tone: 'rust' },
+        { level: 'E1', id: 'P1', q: 'MI-B', en: 'P1 · Conditioned − fixed heads', zh: 'P1 · 条件化头 − 固定头', tone: 'rust' },
+        { level: 'E1', id: 'P5', q: 'MI-A', en: 'P5 · Conditioned − shared layer', zh: 'P5 · 条件化头 − 共享隐藏层', tone: 'olive' },
+        { level: 'E1', id: 'P5', q: 'MI-B', en: 'P5 · Conditioned − shared layer', zh: 'P5 · 条件化头 − 共享隐藏层', tone: 'olive' },
+        { level: 'E1', id: 'P2', q: 'MI-A', en: 'P2 · Shared trunk − separate models', zh: 'P2 · 共享主干 − 分开模型', tone: 'ink' },
+        { level: 'E1', id: 'P2', q: 'MI-B', en: 'P2 · Shared trunk − separate models', zh: 'P2 · 共享主干 − 分开模型', tone: 'ink' },
+        { level: 'L1', id: 'P4', q: 'MI-A', en: 'P4 · Frozen CBraMod: conditioned − fixed', zh: 'P4 · 冻结 CBraMod：条件化 − 固定', tone: 'muted' },
+        { level: 'L1', id: 'S1', q: 'MI-A', en: 'S1 · Frozen CBraMod: conditioned − shared', zh: 'S1 · 冻结 CBraMod：条件化 − 共享层', tone: 'muted' },
+      ];
+      return {
+        id: 'se-openbmi-contrasts',
+        rows: spec.map(s => {
+          const e = srPpEntry(O.entries, s.id, s.q, s.level);
+          return {
+            label: zh ? s.zh : s.en,
+            note: `${s.level} · ${s.q} (${srQName(s.q, locale)})`,
+            value: e.estimate_pp,
+            interval: e.interval_95_pp,
+            fig: srPp(e.estimate_pp),
+            tone: s.tone,
+          };
+        }),
+        domain: [-4, 4],
+        ticks: ['−4 pp', '−2 pp', '0 pp', '+2 pp', '+4 pp'],
+        reference: 0,
+        axisLabel: zh ? '配对平衡准确率差（pp）' : 'Paired balanced-accuracy difference (pp)',
+        caption: zh
+          ? 'OpenBMI 运动想象：已计入的主分析配对对比（E1 与 L1）。'
+          : 'OpenBMI motor imagery: counted paired contrasts at E1 and L1.',
+        legend: zh
+          ? `竖标为配对均值差，横线为 95% 区间，虚线为 0 pp，四分位网格线标出 ±${SR_DELTA} pp 的等效界值。`
+          : `Marks show paired mean differences with 95% intervals; dashed line marks 0 pp, and the inner gridlines mark the ±${SR_DELTA} pp equivalence margin.`,
+      };
+    }
+
+    case 'data-quality': {
+      // Shin2022 participant-held-out diagnostic arms on one shared balanced-accuracy axis.
+      // Rendered with `text` (formatted via formatFig) so data-quality.mjs's exact data-fig field order is preserved.
+      const arms = [
+        {
+          arm: dqPrior,
+          en: 'Training prior',
+          zh: '训练先验',
+          noteEn: 'Reference',
+          noteZh: '参考基线',
+          tone: 'muted' as Tone,
+        },
+        {
+          arm: dqSpectral,
+          en: 'Alpha & beta band power ridge',
+          zh: 'alpha 与 beta 频带功率岭回归',
+          noteEn: 'EEG arm · first second',
+          noteZh: 'EEG 组 · 前 1 秒',
+          tone: 'rust' as Tone,
+        },
+        {
+          arm: dqDuration,
+          en: 'Retrospective duration control',
+          zh: '回溯时长对照',
+          noteEn: 'Retrospective · trial duration only',
+          noteZh: '回溯对照 · 仅试次时长',
+          tone: 'ink' as Tone,
+        },
+      ];
+      return {
+        id: 'dq-shin2022-arms-plot',
+        rows: arms.map(a => ({
+          label: zh ? a.zh : a.en,
+          note: zh ? a.noteZh : a.noteEn,
+          value: a.arm.mean * 100,
+          interval: [a.arm.interval[0] * 100, a.arm.interval[1] * 100],
+          text: formatFig(dqFig(a.arm.mean, 'pct2')),
+          tone: a.tone,
+        })),
+        domain: [42, 58],
+        ticks: ['42%', '46%', '50%', '54%', '58%'],
+        reference: 50,
+        axisLabel: zh ? '被试均值平衡准确率' : 'Participant-mean balanced accuracy',
+        caption: zh
+          ? 'Shin2022 留出被试诊断：EEG 频带功率与回溯时长对照处于相近区间。'
+          : 'Shin2022 participant-held-out diagnostic: EEG band power beside the retrospective duration control.',
+        legend: zh
+          ? '竖标为被试平均平衡准确率，横线为描述性 95% 被试 bootstrap 区间，虚线为 50% 训练先验水平。'
+          : 'Marks show participant-mean balanced accuracy with descriptive 95% participant-bootstrap intervals; dashed line marks the 50% training prior.',
+      };
+    }
+  }
+}
+
+const cfg = buildConfig(topic);
+---
+<IntervalPlot
+  id={cfg.id}
+  rows={cfg.rows}
+  domain={cfg.domain}
+  ticks={cfg.ticks}
+  reference={cfg.reference}
+  axisLabel={cfg.axisLabel}
+  caption={cfg.caption}
+  legend={cfg.legend}
+/>

@@ -39,7 +39,7 @@ let inTable = 0;
 const tableLabel = n => inTable > 0 && n.type === ELEMENT_NODE
   && (n.name === 'button' || (n.name === 'a' && (n.attributes?.href ?? '').startsWith('#')));
 const skipped = n => n.type === ELEMENT_NODE && !tableLabel(n) && (SKIP.has(n.name) || n.attributes?.['aria-hidden'] === 'true'
-  || has(n, 'breadcrumbs') || has(n, 'skip') || has(n, 'lang') || has(n, 'visually-hidden'));
+  || has(n, 'breadcrumbs') || has(n, 'skip') || has(n, 'lang') || has(n, 'visually-hidden') || has(n, 'toc-nav'));
 
 let origin = 'https://bci.report';
 const absolute = href => href.startsWith('/') ? origin + href : href;
@@ -155,7 +155,7 @@ function block(nodes) {
       case 'p': case 'figcaption': case 'caption': case 'summary': { const t = clean(inline(kids(n))); if (t) out += `${t}\n\n`; break; }
       case 'pre': out += `\`\`\`\n${rawText(n).trim()}\n\`\`\`\n\n`; break;
       case 'ul': case 'ol': {
-        const items = kids(n).filter(k => k.type === ELEMENT_NODE && k.name === 'li').map(li => `- ${clean(inline(kids(li)))}`);
+        const items = kids(n).filter(k => k.type === ELEMENT_NODE && k.name === 'li').map(li => clean(inline(kids(li)))).filter(Boolean).map(t => `- ${t}`);
         if (items.length) out += `${items.join('\n')}\n\n`;
         break;
       }
@@ -174,8 +174,8 @@ function block(nodes) {
       // A grid of card links (topic cards, the directory band, hold cards): one list item per card.
       case 'div':
         if (kids(n).some(k => k.type === ELEMENT_NODE) && kids(n).every(k => k.type !== ELEMENT_NODE ? !rawText(k).trim() : k.name === 'a')) {
-          const items = kids(n).filter(k => k.type === ELEMENT_NODE).map(a => `- ${clean(inline([a]))}`);
-          out += `${items.join('\n')}\n\n`;
+          const items = kids(n).filter(k => k.type === ELEMENT_NODE).map(a => clean(inline([a]))).filter(Boolean).map(t => `- ${t}`);
+          if (items.length) out += `${items.join('\n')}\n\n`;
         } else out += block(kids(n));
         break;
       case 'figure': out += has(n, 'interval-plot') ? plot(n) : block(kids(n)); break;
@@ -320,13 +320,14 @@ ${apiFiles.join('\n')}
 
 - [Full text](${origin}/llms-full.txt): every English page listed here, as Markdown in one file.
 ${line(home, home.description)}
+${['/explore/', '/start/', '/glossary/'].map(one).filter(Boolean).map(p => line(p, p.description)).join('\n')}
 ${releaseLog.map(p => line(p, p.description)).join('\n')}
 ${line(one('/data-use/'), one('/data-use/').description)}
 `;
 writeFileSync(join(dist, 'llms.txt'), llms);
 
 // --- llms-full.txt: every English page in one file ------------------------------------------
-const full = [home, one('/topics/'), ...topics, one('/jev-style/'), one('/datasets/'), ...by('/datasets/'), one('/methods/'), ...by('/methods/'), protocolsIndex, ...protocolPages, api, ...releaseLog, one('/data-use/')]
+const full = [home, ...['/explore/', '/start/', '/glossary/'].map(one).filter(Boolean), one('/topics/'), ...topics, one('/jev-style/'), one('/datasets/'), ...by('/datasets/'), one('/methods/'), ...by('/methods/'), protocolsIndex, ...protocolPages, api, ...releaseLog, one('/data-use/')]
   .map(p => p.md.trim()).join('\n\n');
 writeFileSync(join(dist, 'llms-full.txt'), `# BCI Report — full text\n\n> Every English page of ${origin} as Markdown, in the order of ${origin}/llms.txt.\n\n${full}\n`);
 

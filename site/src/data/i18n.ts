@@ -191,6 +191,10 @@ export const translatedPaths = [
   // here because they are not entity pages, so entities.ts `entityPaths` does not carry them into the sitemap.
   '/datasets/register/',
   '/methods/register/',
+  // Interactive explorer (2D method profile map, protocol scatter, pick-two compare), guided start and glossary.
+  '/explore/',
+  '/start/',
+  '/glossary/',
   '/releases/',
   // Every release's full record (owner decision D17, 2026-10-28): /releases/ keeps the newest days and a line for each
   // earlier release, and the archive carries each record as released.
@@ -243,14 +247,14 @@ export function alternates(path: string, origin: string) {
 /* --- Shared chrome -------------------------------------------------------- */
 
 /** The header link a page marks as current (SiteHeader.astro). */
-export type NavKey = 'home' | 'topics' | 'protocols' | 'methods' | 'datasets' | 'releases' | 'api' | 'data-use';
+export type NavKey = 'home' | 'explore' | 'topics' | 'protocols' | 'methods' | 'datasets' | 'register' | 'start' | 'glossary' | 'releases' | 'api' | 'data-use';
 
 interface Chrome {
   skipToResults: string;
   skipToEvidence: string;
   mainNav: string;
-  nav: { questions: string; results: string; protocols: string; methods: string;
-         datasets: string; releases: string; api: string; dataUse: string };
+  nav: { results: string; explore: string; questions: string; protocols: string; methods: string;
+         datasets: string; register: string; start: string; glossary: string; releases: string; api: string; dataUse: string };
   languageLabel: string;
   /** Title on the switcher link when the current page has no translation. */
   onlyInEnglish: string;
@@ -284,8 +288,9 @@ export const chrome: Record<Locale, Chrome> = {
     skipToEvidence: 'Skip to evidence',
     mainNav: 'Main navigation',
     // One name for the topic section everywhere: nav, breadcrumb, hub and home eyebrow.
-    nav: { questions: 'Questions', results: 'Results', protocols: 'Protocols', methods: 'Methods',
-           datasets: 'Datasets', releases: 'Releases', api: 'API', dataUse: 'Data use' },
+    nav: { results: 'Results', explore: 'Explore', questions: 'Questions', protocols: 'Protocols', methods: 'Methods',
+           datasets: 'Datasets', register: 'Register', start: 'Start here', glossary: 'Glossary',
+           releases: 'Releases', api: 'API', dataUse: 'Data use' },
     languageLabel: 'Language',
     onlyInEnglish: 'This page is available in English only',
     footerTagline: 'Aggregate results. Credited sources. Research use.',
@@ -307,8 +312,9 @@ export const chrome: Record<Locale, Chrome> = {
     skipToResults: '跳至结果',
     skipToEvidence: '跳至证据',
     mainNav: '主导航',
-    nav: { questions: '问题', results: '结果', protocols: '协议', methods: '方法',
-           datasets: '数据集', releases: '发布记录', api: 'API', dataUse: '数据使用' },
+    nav: { results: '结果', explore: '图谱', questions: '问题', protocols: '协议', methods: '方法',
+           datasets: '数据集', register: '登记册', start: '新手导览', glossary: '术语表',
+           releases: '发布记录', api: 'API', dataUse: '数据使用' },
     languageLabel: '语言',
     onlyInEnglish: '本页仅提供英文版',
     footerTagline: '聚合结果，标注来源，研究用途。',

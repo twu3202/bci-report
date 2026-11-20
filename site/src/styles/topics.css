@@ -1,293 +1,508 @@
-/* Long-form benchmark questions, using the site's field-report visual language. */
-.topic-page{max-width:1160px}
-.breadcrumbs{font-size:.75rem;color:var(--muted);padding-top:22px}
+/* ---------------------------------------------------------------------------
+   Long-form benchmark essays, entity profiles, protocol reports, and glossary.
+   Editorial rhythm inspired by Works in Progress × Distill.pub × Stripe Press.
+   --------------------------------------------------------------------------- */
+
+.topic-page{max-width:1200px}
+
+.breadcrumbs{font-size:.78rem;color:var(--muted);padding-top:24px}
 .breadcrumbs ol{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 .breadcrumbs li+li::before{content:"/";margin-right:8px;color:var(--rule)}
 .breadcrumbs a{color:var(--accent)}
-.topic-hero{padding:38px 0 34px;border-bottom:3px double var(--rule)}
-.topic-hero h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:1.02;max-width:900px;letter-spacing:-.035em}
-.topic-dek{font-family:var(--serif);font-size:1.18rem;line-height:1.55;max-width:780px;margin-top:18px;color:#5f5045}
+
+/* --- Editorial hero ------------------------------------------------------- */
+.topic-hero{padding:36px 0 32px;border-bottom:1px solid var(--rule)}
+.topic-hero h1{
+  font-family:var(--serif);font-optical-sizing:auto;font-weight:540;
+  font-size:clamp(2.15rem,4.6vw,3.6rem);line-height:1.08;
+  max-width:22ch;letter-spacing:-.026em;color:var(--ink);
+}
+.topic-dek{
+  font-family:var(--serif);font-size:1.2rem;line-height:1.58;
+  max-width:62ch;margin-top:16px;color:var(--muted);
+}
 .topic-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .button.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
-.button.primary:hover{background:var(--accent-deep);color:#fff}
-.topic-section{padding:42px 0;border-bottom:1px solid var(--rule)}
+.button.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+
+/* --- Two-column long-form reading shell with sticky TOC ------------------- */
+.reading-shell{display:block}
+.reading-main{min-width:0}
+
+.toc-nav{padding:12px 0;font-size:.8125rem}
+.toc-title{
+  font-family:var(--sans);font-size:.6875rem;font-weight:650;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 10px;
+}
+.toc-nav ol,.toc-nav ul{
+  list-style:none;margin:0;padding:0;
+  border-left:1px solid var(--line);display:grid;gap:2px;
+}
+.toc-nav a{
+  display:block;padding:5px 0 5px 14px;margin-left:-1px;
+  border-left:2px solid transparent;color:var(--muted);line-height:1.42;
+  transition:color .14s ease,border-color .14s ease;
+}
+.toc-nav a:hover{color:var(--ink);border-left-color:var(--rule)}
+.toc-nav a[aria-current="location"]{
+  color:var(--accent);font-weight:600;border-left-color:var(--accent);
+}
+
+.toc-box{
+  margin:22px 0 6px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);padding:0 16px;
+}
+.toc-box>summary{
+  cursor:pointer;padding:12px 0;font-size:.84rem;font-weight:600;color:var(--ink);
+  list-style:none;display:flex;align-items:center;justify-content:space-between;
+}
+.toc-box>summary::-webkit-details-marker{display:none}
+.toc-box>summary::after{content:"▸";font-size:.75rem;color:var(--muted);transition:transform .16s ease}
+.toc-box[open]>summary{border-bottom:1px solid var(--line)}
+.toc-box[open]>summary::after{transform:rotate(90deg)}
+.toc-box ol,.toc-box ul{list-style:none;margin:0;padding:10px 0 14px;display:grid;gap:6px;font-size:.84rem}
+.toc-box a{color:var(--muted);display:block;padding:2px 0}
+.toc-box a:hover,.toc-box a[aria-current="location"]{color:var(--accent);font-weight:580}
+
+@media(min-width:1120px){
+  .reading-shell:has(>.toc-nav:not([hidden])){
+    display:grid;grid-template-columns:220px minmax(0,1fr);
+    gap:48px;align-items:start;
+  }
+  .reading-shell>.toc-nav{
+    position:sticky;top:84px;max-height:calc(100vh - 108px);
+    overflow-y:auto;padding:28px 0 18px;
+  }
+  .reading-shell>.toc-nav>.toc-box{
+    margin:0;padding:0;border:0;background:transparent;box-shadow:none;
+  }
+  .reading-shell>.toc-nav>.toc-box>summary{
+    padding:0 0 10px;border:0;font-size:.6875rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .reading-shell>.toc-nav>.toc-box>summary::after{display:none}
+  .reading-shell>.toc-nav>.toc-box ol{padding:0}
+  .reading-shell>.toc-box{display:none}
+}
+@media(max-width:1119px){
+  .reading-shell:has(>.toc-box)>.toc-nav{display:none}
+}
+
+/* --- Sections & findings -------------------------------------------------- */
+.topic-section{padding:44px 0;border-bottom:1px solid var(--line)}
 .topic-section:last-of-type{border-bottom:0}
-.topic-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,430px);gap:50px;align-items:end;margin-bottom:22px}
-.topic-heading h2{font-size:1.85rem;margin-top:5px}
-.topic-heading>p{font-size:.9rem}
-.finding{display:grid;grid-template-columns:minmax(240px,340px) 1fr;border:1px solid var(--line);background:var(--panel);margin:22px 0}
+.topic-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,430px);gap:44px;align-items:end;margin-bottom:24px}
+.topic-heading h2{font-size:clamp(1.48rem,2.4vw,1.88rem);margin-top:5px}
+.topic-heading>p{font-size:.92rem;line-height:1.6}
+
+.finding{
+  display:grid;grid-template-columns:minmax(240px,340px) 1fr;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+  margin:24px 0;overflow:hidden;
+}
 .finding-number{padding:24px;background:var(--wash);border-right:1px solid var(--line)}
-.finding-number strong{display:block;font-family:var(--mono);font-size:2.4rem;line-height:1;color:var(--accent-deep);letter-spacing:-.06em}
-/* The label under the number; a figure printed inside the number (data-fig span) keeps the number's size. */
-.finding-number>span{display:block;font-size:.75rem;color:var(--muted);margin-top:10px}
+.finding-number strong{display:block;font-family:var(--mono);font-size:2.35rem;line-height:1.05;color:var(--accent-deep);letter-spacing:-.05em}
+.finding-number>span{display:block;font-size:.76rem;color:var(--muted);margin-top:10px;line-height:1.45}
 .finding-copy{padding:22px 26px}
-.finding-copy h3{font-family:var(--serif);font-size:1.2rem;margin-bottom:6px}
-.finding-copy p{font-size:.875rem}
-.evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
-.evidence-card{border:1px solid var(--line);background:var(--panel);padding:18px;min-width:0}
-.evidence-card .reading{font-family:var(--mono);font-size:1.65rem;line-height:1.2;letter-spacing:-.04em;margin:8px 0 5px}
-.evidence-card p{font-size:.8125rem}
+.finding-copy h3{font-family:var(--serif);font-size:1.22rem;font-weight:560;margin-bottom:8px}
+.finding-copy p{font-size:.9rem;line-height:1.6}
+
+.evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+.evidence-card{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+  padding:20px;min-width:0;
+}
+.evidence-card .reading{font-family:var(--mono);font-size:1.6rem;line-height:1.2;letter-spacing:-.04em;margin:8px 0 6px;color:var(--ink)}
+.evidence-card p{font-size:.84rem;line-height:1.55}
 .evidence-card small{margin-top:8px}
-.score-bar-svg{display:block;width:100%;height:7px;margin:12px 0 7px}
+
+.score-bar-svg{display:block;width:100%;height:7px;margin:12px 0 8px}
 .score-bar-svg .track{fill:var(--soft)}
 .score-bar-svg .fill{fill:var(--accent)}
 .score-bar-svg.olive .fill{fill:var(--good)}
-.score-bar-svg.ink .fill{fill:#62554b}
-.topic-table{position:relative;background:var(--panel);border:1px solid var(--line)}
+.score-bar-svg.small .fill{fill:var(--fam-small)}
+.score-bar-svg.ink .fill{fill:var(--fam-classical)}
+
+/* --- Topic tables --------------------------------------------------------- */
+.topic-table{
+  position:relative;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);overflow:hidden;
+}
 .topic-table table{white-space:normal}
-.topic-table caption{text-align:left;padding:13px 16px;color:var(--muted);font-size:.75rem;border-bottom:1px solid var(--line)}
+.topic-table caption{text-align:left;padding:13px 16px;color:var(--muted);font-size:.76rem;border-bottom:1px solid var(--line);background:var(--panel)}
 .topic-table th:first-child,.topic-table td:first-child{min-width:190px}
-.topic-table th[scope=row]{font-size:.875rem;text-transform:none;letter-spacing:0;background:transparent;color:var(--ink)}
+.topic-table th[scope=row]{font-size:.875rem;text-transform:none;letter-spacing:0;background:transparent;color:var(--ink);font-weight:560}
 .topic-table td{min-width:145px}
-.topic-table .metric{display:block;font-family:var(--mono);font-size:1rem;font-weight:650;color:var(--ink)}
-.topic-table .interval{display:block;font-size:.7rem;color:var(--muted);margin-top:3px}
-.topic-table .subhead th{background:#efe3d4;color:var(--accent-deep);font-size:.7rem}
-.topic-table-spaced{margin-top:14px}
-/* A pooled row under per-group rows: set apart as a total, not one more group. */
+.topic-table .metric{display:block;font-family:var(--mono);font-size:1rem;font-weight:600;color:var(--ink)}
+.topic-table .interval{display:block;font-size:.72rem;color:var(--muted);margin-top:3px;font-family:var(--mono)}
+.topic-table tbody th[scope=row]{vertical-align:top}
+.topic-table .subhead th{background:#efe4d6;color:var(--accent-deep);font-size:.72rem}
+.topic-table-spaced{margin-top:16px}
 .topic-table tr.pooled-row>*{border-top:2px solid var(--rule)}
-/* A note qualifies the figures above it. It reads as a footnote under its table, not as a warning box: up to
-   thirteen of them stood on one page in rust-washed panels, and the page read as a list of alarms. */
-.protocol-note{margin:14px 0;padding:1px 0 1px 14px;border-left:2px solid var(--rule);max-width:900px;font-size:.8125rem;line-height:1.6;color:var(--muted)}
-.protocol-note strong{color:var(--ink);font-weight:620}
-.protocol-note-original{display:block;margin-top:5px;font-size:.8125rem}
-.limits-label{margin:26px 0 10px}
+
+/* Quiet metadata provenance strip under protocol/method tables. */
+.provenance-strip{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
+  margin:12px 0 4px;padding:9px 14px;
+  background:var(--soft);border:1px solid var(--line);border-radius:var(--radius-sm);
+  font-family:var(--mono);font-size:.73rem;line-height:1.5;color:var(--muted);
+}
+.provenance-strip strong{color:var(--ink);font-weight:600}
+.provenance-strip a{color:var(--accent)}
+.provenance-strip code{font-family:inherit;font-size:inherit;color:var(--ink)}
+
+.protocol-note{
+  margin:16px 0;padding:2px 0 2px 15px;border-left:2px solid var(--rule);
+  max-width:74ch;font-size:.84rem;line-height:1.62;color:var(--muted);
+}
+.protocol-note strong{color:var(--ink);font-weight:600}
+.protocol-note-original{display:block;margin-top:5px;font-size:.82rem}
+.limits-label{margin:28px 0 10px}
 .topic-heading+.limits-label{margin-top:4px}
-.method-grid-wide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.method-grid-wide article{border-top:2px solid var(--rule);padding:15px 2px}
-/* An odd last card takes the full row rather than leaving an empty cell beside it. */
+
+.method-grid-wide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.method-grid-wide article{border-top:2px solid var(--rule);padding:16px 2px}
 .method-grid-wide>article:last-child:nth-child(odd){grid-column:1/-1}
-.method-grid-wide h3{margin-bottom:5px}
-.method-grid-wide p{font-size:.84rem}
-/* A prepared, unscored source (beyond-scalp-eeg): its status, what was prepared and what bounds it, as paragraphs. */
+.method-grid-wide h3{margin-bottom:6px}
+.method-grid-wide p{font-size:.86rem;line-height:1.58}
 .method-grid-wide .status-entry p+p{margin-top:8px}
-.citation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-/* Citations carry bare DOI URLs with no break opportunity. At 320px one pushed
-   its card 29px past the page, on the English pages as well as the Chinese —
-   the same fault .dataset-status had. */
-.citation-list article{padding:16px;border:1px solid var(--line);background:var(--panel);min-width:0;overflow-wrap:anywhere}
-.citation-list p{font-size:.8rem;margin-top:7px}
+
+.citation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.citation-list article{
+  padding:18px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);min-width:0;overflow-wrap:anywhere;
+}
+.citation-list p{font-size:.82rem;line-height:1.56;margin-top:7px}
 .citation-list a{color:var(--accent)}
-.topic-switcher{display:block;margin-top:42px;padding-top:24px;border-top:3px double var(--rule)}
-/* "Cite this page": a quiet block at the foot of topic, dataset and method pages. */
-.cite-page{margin-top:42px;padding:18px 20px;border:1px solid var(--line);background:var(--panel);max-width:900px;overflow-wrap:anywhere}
-.cite-page h2{font-size:1.05rem}
-.cite-page p{font-size:.86rem;margin-top:8px}
-.cite-page .cite-text{font-family:var(--serif);font-size:.95rem;color:var(--ink)}
+
+.topic-switcher{display:block;margin-top:48px;padding-top:28px;border-top:1px solid var(--rule)}
+.cite-page{
+  margin-top:44px;padding:20px 24px;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+  max-width:900px;overflow-wrap:anywhere;
+}
+.cite-page h2{font-size:1.1rem}
+.cite-page p{font-size:.86rem;margin-top:8px;line-height:1.58}
+.cite-page .cite-text{font-family:var(--serif);font-size:.98rem;color:var(--ink)}
 .cite-page .cite-url{font-family:var(--mono);font-size:.8rem}
 .cite-page code{font-family:var(--mono);font-size:.78rem}
 .cite-page a{color:var(--accent)}
-/* Grouped as on the home page and the hub: one column per group, its topics stacked. */
-/* One column per group (topics.ts topicGroups: four since 2026-10-12). */
+
 .topic-switcher>.switcher-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .switcher-group{min-width:0}
-.switcher-group>p{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--muted);margin-bottom:6px}
-.switcher-group>div{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-width:1px 0 0 1px}
+.switcher-group>p{font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--muted);margin-bottom:8px}
+.switcher-group>div{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);box-shadow:var(--shadow-sm);
+}
 .topic-switcher .citation-note{margin-top:14px}
-.switcher-group a{padding:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
-.switcher-group a[aria-current=page]{background:var(--wash);box-shadow:inset 0 -3px var(--accent)}
-.topic-switcher strong{display:block;font-size:.88rem;margin-top:2px}
-.topic-switcher small{color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-size:.6rem}
-.inline-key{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:.73rem}
+.switcher-group a{padding:14px 15px;border-bottom:1px solid var(--line);background:var(--panel);transition:background-color .14s ease}
+.switcher-group a:last-child{border-bottom:0}
+.switcher-group a:hover{background:var(--soft);color:inherit}
+.switcher-group a[aria-current=page]{background:var(--wash);box-shadow:inset 3px 0 var(--accent)}
+.topic-switcher strong{display:block;font-size:.88rem;margin-top:3px;color:var(--ink)}
+.topic-switcher small{color:var(--accent);text-transform:uppercase;letter-spacing:.08em;font-size:.62rem}
+
+.inline-key{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0;color:var(--muted);font-size:.75rem}
 .inline-key span{display:inline-flex;gap:6px;align-items:center}
-.inline-key i{display:inline-block;width:9px;height:9px;background:var(--accent)}
+.inline-key i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--accent)}
 .inline-key i.olive{background:var(--good)}
-.inline-key i.ink{background:#62554b}
-.chart-row{display:grid;grid-template-columns:minmax(145px,220px) 1fr 62px;align-items:center;gap:13px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.8rem}
+.inline-key i.small{background:var(--fam-small)}
+.inline-key i.ink{background:var(--fam-classical)}
+.inline-key i.chance{background:var(--chance)}
+
+.chart-row{display:grid;grid-template-columns:minmax(145px,220px) 1fr 64px;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.82rem}
 .chart-row:last-child{border-bottom:0}
 .chart-row .value{font-family:var(--mono);text-align:right;color:var(--ink)}
-.citation-note{font-size:.76rem;color:var(--muted);margin-top:12px}
-/* Roadmap: a status word sits where a number would, so it must not look like one. */
+.citation-note{font-size:.78rem;color:var(--muted);margin-top:12px}
+
 .roadmap-card .status-word{font-family:var(--serif);font-size:1.35rem;letter-spacing:0;color:var(--accent-deep)}
-.roadmap-h3{font-family:var(--serif);font-size:1.12rem;margin:26px 0 9px}
-.roadmap-p{font-size:.875rem;max-width:860px;margin-top:6px}
+.roadmap-h3{font-family:var(--serif);font-size:1.15rem;margin:28px 0 9px}
+.roadmap-p{font-size:.9rem;line-height:1.62;max-width:70ch;margin-top:6px}
 .roadmap-p a{color:var(--accent)}
 .channel-list{font-family:var(--mono);font-size:.78rem;color:var(--ink);letter-spacing:.01em}
 .citation-note a{color:var(--accent)}
 
 @media(max-width:860px){
-  .topic-heading{grid-template-columns:1fr;gap:9px}
+  .topic-heading{grid-template-columns:1fr;gap:10px}
   .finding{grid-template-columns:1fr}
   .finding-number{border-right:0;border-bottom:1px solid var(--line)}
   .evidence-grid{grid-template-columns:1fr 1fr}
   .topic-switcher>.switcher-groups{grid-template-columns:minmax(0,1fr)}
   .switcher-group>div{grid-template-columns:1fr 1fr}
-  .switcher-group>div>a:last-child:nth-child(odd){grid-column:1/-1}
+  .switcher-group a{border-right:1px solid var(--line)}
+  .switcher-group>div>a:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
 }
 @media(max-width:560px){
-  .topic-hero{padding:28px 0}
-  .topic-hero h1{font-size:2.25rem}
-  /* Chinese questions break only at the phrase points written into them
-     (<wbr>, see topicQuestionPhrases in i18n.ts). At 2rem the longest phrase,
-     eight characters, still fits a 320px screen. */
-  :lang(zh-Hans) .topic-hero h1{font-size:2rem}
-  .topic-dek{font-size:1rem}
-  /* The two page actions share a row instead of stacking. */
+  .topic-hero{padding:26px 0}
+  .topic-hero h1{font-size:2.05rem}
+  :lang(zh-Hans) .topic-hero h1{font-size:1.95rem}
+  .topic-dek{font-size:1.02rem}
   .topic-actions{gap:8px;margin-top:20px}
-  .topic-actions .button{padding:6px 10px;font-size:.78rem}
+  .topic-actions .button{padding:7px 11px;font-size:.78rem}
   .topic-section{padding:32px 0}
   .topic-heading h2{font-size:1.45rem}
   .evidence-grid,.method-grid-wide,.citation-list{grid-template-columns:minmax(0,1fr)}
-  .chart-row{grid-template-columns:110px 1fr 55px;gap:8px}
+  .switcher-group>div{grid-template-columns:minmax(0,1fr)}
+  .switcher-group a{border-right:0}
+  .chart-row{grid-template-columns:110px 1fr 56px;gap:8px}
 }
 
-/* When not to act: the roadmap is a plan, so it reads as one — no figures, a
-   status line, and routes that say "not run" on every card. */
+/* --- Roadmap & literature ------------------------------------------------- */
 .research-status{margin-top:4px}
-.route-list{list-style:none;padding:0;margin:22px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.route-list li{border-top:2px solid var(--rule);padding:14px 2px 4px;min-width:0}
-.route-list h3{font-family:var(--serif);font-size:1.15rem;margin:6px 0 8px}
-.route-list p{font-size:.84rem}
+.route-list{list-style:none;padding:0;margin:24px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.route-list li{border-top:2px solid var(--rule);padding:15px 2px 4px;min-width:0}
+.route-list h3{font-family:var(--serif);font-size:1.18rem;font-weight:560;margin:6px 0 8px}
+.route-list p{font-size:.86rem;line-height:1.58}
 .route-list .route-boundary{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
-.roadmap-sub{font-family:var(--serif);font-size:1.15rem;margin:30px 0 6px}
-.literature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-.literature-grid article{border:1px solid var(--line);background:var(--panel);padding:15px;min-width:0}
-.literature-grid h4{font-size:.85rem;margin:0 0 8px;overflow-wrap:anywhere}
+.roadmap-sub{font-family:var(--serif);font-size:1.18rem;margin:32px 0 6px}
+.literature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.literature-grid article{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);padding:17px;min-width:0;
+}
+.literature-grid h4{font-size:.88rem;margin:0 0 8px;overflow-wrap:anywhere}
 .literature-grid h4 a{color:var(--accent)}
-.literature-grid p{font-size:.8rem;margin-top:6px}
+.literature-grid p{font-size:.82rem;line-height:1.56;margin-top:6px}
 
-/* Releases: a log, not a dashboard. */
-.release-entry{padding:22px 0 26px;border-bottom:1px solid var(--line)}
+/* --- Releases archive ----------------------------------------------------- */
+.release-entry{padding:24px 0 28px;border-bottom:1px solid var(--line)}
 .release-entry:first-of-type{padding-top:0}
 .release-entry header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.release-entry time{font-family:var(--serif);font-size:1.25rem;font-weight:600}
+.release-entry time{font-family:var(--serif);font-size:1.28rem;font-weight:580}
 .release-entry code{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
-.release-summary{margin-top:8px;max-width:820px}
-.release-meta{font-size:.84rem;margin-top:6px;max-width:900px}
+.release-summary{margin-top:9px;max-width:74ch}
+.release-meta{font-size:.85rem;margin-top:6px;max-width:900px}
 .release-meta a{color:var(--accent)}
-.release-files{margin-top:14px}
+.release-files{margin-top:16px}
 .release-files th[scope=row] a{color:var(--accent);font-family:var(--mono);font-size:.8rem}
 code.hash{font-family:var(--mono);font-size:.72rem;color:var(--ink);overflow-wrap:anywhere;word-break:break-all}
 .hold-resolved th,.hold-resolved td{color:var(--muted)}
 @media(max-width:860px){.route-list,.literature-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* Short answer: the page's answer in two or three sentences, before the evidence. */
-.short-answer{margin:26px 0 4px;padding:20px 24px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);max-width:900px}
-.short-answer h2{font-family:var(--sans);font-size:.72rem;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
-.short-answer p{font-family:var(--serif);font-size:1.08rem;line-height:1.6;color:var(--ink);margin-top:8px}
-.short-answer .fig{font-family:var(--mono);font-size:.94em;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+/* --- Short answer & Short version (TL;DR) callouts ------------------------ */
+.short-answer{
+  margin:28px 0 6px;padding:22px 26px;
+  background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);max-width:880px;
+}
+.short-answer h2{font-family:var(--sans);font-size:.72rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.short-answer p{font-family:var(--serif);font-size:1.12rem;line-height:1.62;color:var(--ink);margin-top:9px}
+.short-answer .fig{font-family:var(--mono);font-size:.92em;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
 
-/* "Measured on: … · Methods: …" under the hero: the dataset and method pages a topic draws on. */
-.topic-entities{margin-top:16px;max-width:900px;font-size:.84rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.short-version{
+  margin:22px 0 8px;padding:20px 24px;
+  background:var(--wash);border:1px solid #ead4be;border-left:3px solid var(--accent);
+  border-radius:var(--radius);max-width:880px;
+}
+.short-version h2,.short-version .short-version-title{
+  font-family:var(--sans);font-size:.72rem;font-weight:650;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent-deep);margin:0 0 8px;
+}
+.short-version p,.short-version li{font-size:.925rem;line-height:1.62;color:var(--ink)}
+.short-version ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
+.short-version .fig{font-family:var(--mono);font-weight:600;white-space:nowrap}
+
+/* "Measured on: … · Methods: …" under the hero. */
+.topic-entities{margin-top:16px;max-width:900px;font-size:.85rem;line-height:1.62;color:var(--muted);overflow-wrap:anywhere}
 .topic-entities a{color:var(--accent)}
-.topic-entities-label{font-weight:620;color:var(--ink)}
+.topic-entities-label{font-weight:600;color:var(--ink)}
 
-/* Dot-and-interval plot. Rows are HTML; only the strip is SVG (IntervalPlot.astro). */
-.interval-plot{margin:22px 0;padding:16px 18px 12px;border:1px solid var(--line);background:var(--panel)}
-.ip-row{display:grid;grid-template-columns:minmax(150px,280px) minmax(0,1fr) 150px;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.ip-row.ip-axis{border-bottom:0;padding:4px 0 0}
-.ip-label{font-size:.82rem;color:var(--ink);min-width:0}
-.ip-label small{font-size:.7rem}
+/* --- Dot-and-interval plot (IntervalPlot.astro) --------------------------- */
+.interval-plot{
+  margin:24px 0;padding:18px 20px 14px;
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+}
+.ip-row{display:grid;grid-template-columns:minmax(150px,280px) minmax(0,1fr) 150px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ip-row.ip-axis{border-bottom:0;padding:5px 0 0}
+.ip-label{font-size:.83rem;color:var(--ink);min-width:0}
+.ip-label small{font-size:.72rem}
 .ip-strip{display:block;width:100%;height:18px;overflow:visible}
 .ip-strip line{vector-effect:non-scaling-stroke}
 .ip-grid{stroke:var(--line);stroke-width:1}
-.ip-ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
-.ip-ci{stroke-width:2;stroke-linecap:round}
-.ip-pt{stroke-width:4}
-.ip-strip.rust .ip-ci,.ip-strip.rust .ip-pt{stroke:var(--accent)}
-.ip-strip.ink .ip-ci,.ip-strip.ink .ip-pt{stroke:#62554b}
+.ip-ref{stroke:var(--chance);stroke-width:1.25;stroke-dasharray:3 3}
+.ip-ci{stroke-width:2.1;stroke-linecap:round}
+.ip-pt{stroke-width:4.2}
+.ip-strip.rust .ip-ci,.ip-strip.rust .ip-pt{stroke:var(--fam-foundation)}
+.ip-strip.ink .ip-ci,.ip-strip.ink .ip-pt{stroke:var(--fam-classical)}
 .ip-strip.olive .ip-ci,.ip-strip.olive .ip-pt{stroke:var(--good)}
-/* A comparator reads as secondary, but still has to be seen: --rule was 1.67:1
-   on the panel. This is 3.3:1, the minimum for a graphical mark. */
-.ip-strip.muted .ip-ci,.ip-strip.muted .ip-pt{stroke:#9c8a76}
-.ip-value{font-family:var(--mono);font-size:.8rem;text-align:right;color:var(--ink)}
-.ip-ticks{position:relative;height:1.1rem;font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.ip-strip.small .ip-ci,.ip-strip.small .ip-pt{stroke:var(--fam-small)}
+.ip-strip.muted .ip-ci,.ip-strip.muted .ip-pt{stroke:#968471}
+.ip-value{font-family:var(--mono);font-size:.81rem;text-align:right;color:var(--ink)}
+.ip-ticks{position:relative;height:1.15rem;font-family:var(--mono);font-size:.69rem;color:var(--muted)}
 .ip-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .ip-ticks .t0{left:0;transform:none}.ip-ticks .t1{left:25%}.ip-ticks .t2{left:50%}.ip-ticks .t3{left:75%}.ip-ticks .t4{left:100%;transform:translateX(-100%)}
-/* An axis label, where a plot names what its axis measures (IntervalPlot `axisLabel`). */
 .ip-axis .ip-label{font-size:.7rem;color:var(--muted);text-align:right}
-.interval-plot figcaption{font-size:.76rem;color:var(--muted);margin-top:10px}
-.interval-plot figcaption strong{color:var(--ink);font-weight:620}
+.interval-plot figcaption{font-size:.78rem;line-height:1.55;color:var(--muted);margin-top:11px}
+.interval-plot figcaption strong{color:var(--ink);font-weight:600}
 @media(max-width:560px){
-  .short-answer{padding:16px 16px}
-  .short-answer p{font-size:1rem}
-  .interval-plot{padding:12px 12px 10px}
+  .short-answer,.short-version{padding:16px 16px}
+  .short-answer p{font-size:1.02rem}
+  .interval-plot{padding:14px 12px 10px}
   .ip-row{grid-template-columns:minmax(0,1fr) 96px;gap:4px 10px}
   .ip-label{grid-column:1/-1}
   .ip-axis .ip-label{display:none}
   .ip-axis .ip-label:not(:empty){display:block;text-align:left}
 }
 
-/* Dataset and method pages. */
-.entity-page .topic-hero h1{font-size:clamp(2rem,4.4vw,3.3rem);line-height:1.08}
-.entity-profile{padding:18px 0 4px}
-.entity-profile p{max-width:900px;margin-top:6px}
-.entity-aliases{font-size:.84rem}
-.entity-aliases strong{color:var(--ink);font-weight:620;margin-right:4px}
+/* --- Dataset, method, and protocol pages ---------------------------------- */
+.entity-page .topic-hero h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.1}
+.entity-profile{padding:20px 0 4px}
+.entity-profile p{max-width:70ch;margin-top:8px}
+.entity-aliases{font-size:.85rem}
+.entity-aliases strong{color:var(--ink);font-weight:600;margin-right:4px}
 .entity-links{margin:12px 0 0;padding-left:18px;display:grid;gap:6px;font-size:.9rem}
 .entity-links a{color:var(--accent)}
-.entity-group{margin-top:30px}
-.entity-group h3{font-family:var(--serif);font-size:1.15rem}
+.entity-group{margin-top:32px}
+.entity-group h3{font-family:var(--serif);font-size:1.18rem;font-weight:560}
 .entity-group h3 a{color:var(--accent)}
-.entity-group-meta{font-size:.78rem;margin:4px 0 10px}
+.entity-group-meta{font-size:.8rem;margin:5px 0 12px}
 .entity-group-meta a{color:var(--accent)}
-.entity-group .interval-plot{margin:10px 0 12px}
+.entity-group .interval-plot{margin:12px 0 14px}
 .topic-table th small{display:block;font-weight:400;color:var(--muted);font-size:.7rem;margin-top:2px}
-/* Protocol pages: the protocol's terms as a fact list, then its steps. */
+
 .protocol-payload-note{margin:22px 0 0}
-.protocol-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:14px 0 0;border-top:1px solid var(--line)}
-.protocol-facts>div{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.protocol-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:16px 0 0;border-top:1px solid var(--line)}
+.protocol-facts>div{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);min-width:0}
 .protocol-facts dt{font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
-.protocol-facts dd{margin:0;font-size:.875rem;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.protocol-facts dd{margin:0;font-size:.88rem;color:var(--ink);overflow-wrap:anywhere;min-width:0}
 .protocol-facts dd a{color:var(--accent)}
-.protocol-facts .fig{font-family:var(--mono);font-weight:650}
+.protocol-facts .fig{font-family:var(--mono);font-weight:600}
 .protocol-facts code{font-family:var(--mono);font-size:.78rem}
 .protocol-results th[scope=row] a,.protocol-index a{color:var(--accent)}
-.protocol-limitation{font-family:var(--serif);font-size:1.05rem;line-height:1.6;max-width:860px;margin-top:10px;color:var(--warn-ink)}
-.protocol-steps{margin:8px 0 0;padding-left:22px;max-width:900px;display:grid;gap:7px;font-size:.86rem;overflow-wrap:anywhere}
-.protocol-prose li{font-size:.84rem;overflow-wrap:anywhere}
+.protocol-limitation{font-family:var(--serif);font-size:1.08rem;line-height:1.62;max-width:68ch;margin-top:12px;color:var(--warn-ink)}
+.protocol-steps{margin:10px 0 0;padding-left:22px;max-width:74ch;display:grid;gap:8px;font-size:.88rem;line-height:1.6;overflow-wrap:anywhere}
+.protocol-prose li{font-size:.86rem;line-height:1.6;overflow-wrap:anywhere}
 .not-run a{color:var(--accent)}
-.roadmap-p .fig{font-family:var(--mono);font-weight:650}
+.roadmap-p .fig{font-family:var(--mono);font-weight:600}
 @media(max-width:860px){.protocol-facts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.protocol-facts>div{grid-template-columns:minmax(0,1fr);gap:3px}}
-/* Code on the data API page. */
-pre.code{margin:8px 0 18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);overflow-x:auto;font-family:var(--mono);font-size:.78rem;line-height:1.55;color:var(--ink)}
-.code-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:14px}
+
+pre.code{
+  margin:10px 0 20px;padding:16px 18px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);overflow-x:auto;
+  font-family:var(--mono);font-size:.8rem;line-height:1.58;color:var(--ink);
+}
+.code-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--muted);margin-top:16px}
 .topic-table code{font-family:var(--mono);font-size:.78rem}
 
-/* Reliable decisions (route 1, 2026-10-04): the four rules, a verdict beside every contrast,
-   and the secondary arms in a collapsed panel. */
-.rd-rules{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;max-width:900px;font-size:.86rem}
-.rd-h4{font-family:var(--serif);font-size:1.02rem;margin:22px 0 6px}
-.verdict{display:block;margin-top:5px;font-size:.6875rem;line-height:1.4;color:var(--muted)}
-.verdict[data-resolved=true]{color:var(--accent-deep);font-weight:650}
-.rd-panel{margin:28px 0 8px;border:1px solid var(--line);background:var(--panel);padding:0 16px 14px}
-.rd-panel>summary{cursor:pointer;padding:14px 0;font-family:var(--serif);font-size:1.05rem;color:var(--ink)}
-.rd-panel[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
-.rd-literature{margin:6px 0 0;padding-left:18px;display:grid;gap:5px;font-size:.82rem;overflow-wrap:anywhere}
+/* --- Disclosures: rd-panel & collapsed English original (orig-toggle) ----- */
+.rd-rules{margin:10px 0 0;padding-left:20px;display:grid;gap:7px;max-width:74ch;font-size:.88rem;line-height:1.6}
+.rd-h4{font-family:var(--serif);font-size:1.06rem;margin:24px 0 8px}
+.verdict{display:block;margin-top:5px;font-size:.7rem;line-height:1.4;color:var(--muted)}
+.verdict[data-resolved=true]{color:var(--accent-deep);font-weight:600}
+
+.rd-panel{
+  margin:28px 0 10px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);padding:0 18px 16px;
+}
+.rd-panel>summary{
+  cursor:pointer;padding:15px 0;font-family:var(--serif);font-size:1.08rem;font-weight:560;color:var(--ink);
+  transition:color .14s ease;
+}
+.rd-panel>summary:hover{color:var(--accent)}
+.rd-panel[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.rd-literature{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;font-size:.84rem;overflow-wrap:anywhere}
 .rd-literature a{color:var(--accent)}
-.route-results{margin-top:10px;font-size:.84rem}
-.route-run-note{margin-top:8px;font-size:.84rem;color:var(--muted)}
+.route-results{margin-top:10px;font-size:.86rem}
+.route-run-note{margin-top:8px;font-size:.85rem;color:var(--muted)}
 .route-results a{color:var(--accent)}
 
-/* The v9 foundation-model rows (2026-10-04): their own table beside the core one, footnotes,
-   the masking-ablation panel, the exposure statements and the method pages' checkpoint terms. */
+/* Compact, quiet inline disclosure for English originals on ZH pages. */
+.orig-toggle{margin:6px 0 2px;font-size:.8125rem;color:var(--muted)}
+.orig-toggle>summary{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  list-style:none;padding:2px 9px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:var(--soft);color:var(--muted);font-size:.75rem;line-height:1.45;
+  transition:color .14s ease,border-color .14s ease,background-color .14s ease;
+}
+.orig-toggle>summary::-webkit-details-marker{display:none}
+.orig-toggle>summary::after{content:"▸";font-size:.72em;transition:transform .16s ease}
+.orig-toggle[open]>summary::after{transform:rotate(90deg)}
+.orig-toggle>summary:hover{color:var(--accent);border-color:var(--rule);background:var(--panel)}
+.orig-toggle .orig-body,.orig-toggle>:not(summary){
+  margin-top:7px;padding:9px 13px;border-left:2px solid var(--rule);
+  background:var(--soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-size:.82rem;line-height:1.58;color:var(--muted);
+}
+
+/* --- Inline glossary terms & native Popover API card ---------------------- */
+.glossary-term,a[data-term],button[data-term]{
+  color:inherit;text-decoration:none;border:0;padding:0;background:none;
+  border-bottom:1px dotted var(--rule);cursor:help;font:inherit;
+  transition:color .14s ease,border-color .14s ease;
+}
+.glossary-term:hover,a[data-term]:hover,button[data-term]:hover{
+  color:var(--accent);border-bottom-color:var(--accent);
+}
+[popover].glossary-popover{
+  margin:auto;padding:20px 22px;
+  max-width:min(420px,calc(100vw - 32px));width:100%;
+  background:var(--panel);color:var(--ink);
+  border:1px solid var(--rule);border-top:3px solid var(--accent);
+  border-radius:var(--radius);box-shadow:var(--shadow-md);
+}
+[popover].glossary-popover::backdrop{background:#1f181238}
+.glossary-popover-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.glossary-popover-head h3,.glossary-popover-term{
+  font-family:var(--serif);font-size:1.2rem;font-weight:580;color:var(--ink);margin:0;
+}
+.glossary-popover-close{
+  border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1;
+  width:30px;height:30px;border-radius:var(--radius-sm);flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.glossary-popover-close:hover{background:var(--soft);color:var(--ink)}
+.glossary-popover p{font-size:.88rem;line-height:1.6;color:var(--muted);margin:0}
+.glossary-popover-foot{
+  margin-top:14px;padding-top:10px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.78rem;
+}
+.glossary-popover-foot a{color:var(--accent);font-weight:550}
+
+/* Glossary index entries (/glossary/). */
+.glossary-list{display:grid;gap:14px;margin-top:24px}
+.glossary-entry{
+  padding:20px 22px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+}
+.glossary-entry:target{border-color:var(--accent);background:var(--wash)}
+.glossary-entry h2,.glossary-entry h3{font-family:var(--serif);font-size:1.22rem;font-weight:560;margin:0 0 8px}
+.glossary-entry p{font-size:.9rem;line-height:1.62;max-width:70ch}
+
+/* --- Additional encoder & topic table rules ------------------------------- */
 .fm-section .fn-ref{font-size:.68rem;margin-left:2px}
 .fm-section .fn-ref a{color:var(--accent);text-decoration:none}
 .fm-results th small,.fm-adaptation th small{display:block}
-.fm-results td small,.fm-adaptation td small,.fm-exposure small{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.fm-results td small,.fm-adaptation td small,.fm-exposure small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.42}
 .fm-exposure{max-width:18em}
 .fm-exposure a,.fm-exposure-table a{color:var(--accent)}
 .fm-not-run strong{display:block}
-.fm-footnotes{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:900px;font-size:.82rem;overflow-wrap:anywhere}
+.fm-footnotes{margin:10px 0 0;padding-left:22px;display:grid;gap:6px;max-width:74ch;font-size:.84rem;overflow-wrap:anywhere}
 .fm-licences .fm-licence-note{display:block;margin-top:3px}
-.fm-exposure-key{max-width:900px}
+.fm-exposure-key{max-width:74ch}
 .fm-core-exposure a{color:var(--accent)}
-.fm-checkpoint{margin-top:26px}
-.fm-checkpoint h3{font-family:var(--serif);font-size:1.12rem}
+.fm-checkpoint{margin-top:28px}
+.fm-checkpoint h3{font-family:var(--serif);font-size:1.15rem}
 .fm-checkpoint .fm-note{display:block}
 .fm-checkpoint .fm-note+.fm-note{margin-top:6px}
-.entity-measured{margin-top:16px;max-width:900px;font-size:.84rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.entity-measured{margin-top:16px;max-width:900px;font-size:.85rem;line-height:1.62;color:var(--muted);overflow-wrap:anywhere}
 .entity-measured a{color:var(--accent)}
-.entity-measured-label{font-weight:620;color:var(--ink)}
-/* Nine columns on the idle protocol: the constant ones need no 120px floor. */
+.entity-measured-label{font-weight:600;color:var(--ink)}
+
 .topic-table .fm-results td,.topic-table .fm-results th{min-width:84px}
 .topic-table .fm-results th:first-child,.topic-table .fm-results td:first-child{min-width:180px}
 .topic-table .fm-results td.fm-exposure{min-width:12em}
 .fm-release{white-space:normal;max-width:100%}
 .fm-release code{overflow-wrap:anywhere;word-break:break-all}
-/* The v9 findings on the topics (2026-10-04): does-pretraining-help #v9-encoders, fewer-electrodes #v9-montage.
-   Narrower name columns than the protocol pages, so a phone keeps the figure and its reading side by side;
-   the tables still scroll inside their own regions. */
+
 .topic-table .fm-topic-table th:first-child,.topic-table .fm-topic-table td:first-child{min-width:140px}
 .topic-table .fm-topic-table td.fm-rel{min-width:200px}
 .topic-table .fm-topic-table td.fm-word{min-width:110px}
@@ -299,28 +514,22 @@ pre.code{margin:8px 0 18px;padding:14px 16px;background:var(--panel);border:1px 
 .fm-topic .fm-limits{margin-top:10px}
 .fm-topic .rd-panel .topic-table{margin-top:4px}
 
-/* Route 2, one model for several questions (2026-10-07): BOAS's three stated gaps beside its figures, the
-   set-ups and limits as lists, the secondary results in a collapsed panel (rd-panel). */
 .sr-boas-note p{margin:0}
 .sr-boas-note p+p,.sr-boas-note ol+p{margin-top:8px}
 .sr-gaps{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .sr-gaps .note-original,.sr-boas-note .note-original{display:block;font-size:.75rem}
 .sr-setups strong span{font-family:var(--mono)}
-tr[data-sr-contrast] td small,tr[data-sr-secondary] td small,tr[data-sr-logr] td small,tr[data-sr-ledger] td small{display:block;font-size:.7rem;color:var(--muted);margin-top:3px;line-height:1.4}
+tr[data-sr-contrast] td small,tr[data-sr-secondary] td small,tr[data-sr-logr] td small,tr[data-sr-ledger] td small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px;line-height:1.42}
 
-/* Later sessions: a section's required subtitle under its heading, the response-arm label beside its name, the
-   cursor-tracking tables' cells (mean, interval and a reading, each on its own line). */
-.topic-subtitle{margin-top:8px;font-size:.875rem;font-weight:600;color:var(--accent-deep)}
-.topic-subtitle .note-original{font-weight:400;color:var(--muted);font-size:.8125rem}
-.arm-tag{font-family:var(--sans);font-size:.8125rem;font-weight:500;color:var(--muted)}
-.forenzo-arm{margin-top:26px}
+.topic-subtitle{margin-top:8px;font-size:.88rem;font-weight:600;color:var(--accent-deep)}
+.topic-subtitle .note-original{font-weight:400;color:var(--muted);font-size:.82rem}
+.arm-tag{font-family:var(--sans);font-size:.82rem;font-weight:500;color:var(--muted)}
+.forenzo-arm{margin-top:28px}
 tr[data-forenzo-cell] .interval,tr[data-forenzo-secondary] .interval{display:block}
 tr[data-forenzo-secondary] td{min-width:120px}
-/* 2026-11-06. The tables and notes the day's sections add to protocol, method and data-use pages. Same look as the
-   tables beside them: a small second line under a name or a figure, links in the accent colour, scrolling inside the
-   region. No inline style anywhere. */
+
 .row-recipe small,.core-contrasts td small,.core-contrasts th small,.logpower-results td small,.logpower-results th small,
-.sjesc-results td small,.sjesc-results th small,.fc-results td small,.fc-results th small,.idle-differences td small{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.sjesc-results td small,.sjesc-results th small,.fc-results td small,.fc-results th small,.idle-differences td small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.42}
 .core-contrasts,.logpower-results,.sjesc-results,.fc-results,.idle-differences,.logpower-differences{width:100%}
 .core-contrasts th[scope=row] a,.logpower-results th[scope=row] a,.sjesc-results th[scope=row] a,.fc-results th[scope=row] a,
 .logpower-differences a,.idle-differences a{color:var(--accent)}
@@ -332,14 +541,11 @@ tr[data-forenzo-secondary] td{min-width:120px}
 .core-contrasts .reading,.logpower-results .reading,.sjesc-results .reading{white-space:nowrap}
 .core-caveat,.logpower-note,.sjesc-note,.fc-note{max-width:900px}
 [data-recording-order]{max-width:900px}
-/* The random-initialization tables of does-pretraining-help take the same second lines as the tables above. */
 .ri-results{width:100%}
-.ri-results td small{display:block;font-size:.7rem;color:var(--muted);margin-top:2px;line-height:1.4}
-/* A long action label (a methods link, a release id) wraps inside the column instead of running past it at phone width. */
+.ri-results td small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.42}
 .topic-actions .button{max-width:100%;white-space:normal;text-align:center}
 .topic-actions .button code{overflow-wrap:anywhere}
-/* /data-use/: the tables of the day's source sections, in the page's existing table style. */
 .data-use-source table th,.data-use-source table td{vertical-align:top;white-space:normal}
-.data-use-source table small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.data-use-source table small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.42}
 .data-use-source table a{color:var(--accent)}
 .data-use-source code{overflow-wrap:anywhere;word-break:break-all}

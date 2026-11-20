@@ -2109,7 +2109,7 @@ export const methods: MethodEntity[] = methodSlugs.map(slug => {
   }
   const model = data.models.find(m => (m.id ?? m.name.toLowerCase().replace('+', '-')) === slug
                                    || m.name === methodNames[slug] || (slug === 'cca' && m.name === 'Standard CCA'));
-  return { slug, name: methodNames[slug], family: model?.family ?? coreMethodFamily[slug], status: model && modelDirectoryStatus(model).status,
+  return { slug, name: methodNames[slug], family: model?.family ?? coreMethodFamily[slug] ?? (slug === 'etrca' ? 'classical' : undefined), status: model && modelDirectoryStatus(model).status,
            url: model?.url ?? undefined, groups };
 });
 

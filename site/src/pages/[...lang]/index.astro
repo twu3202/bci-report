@@ -25,6 +25,7 @@ import TopicGroups from '../../components/TopicGroups.astro';
 import TransferMap from '../../components/TransferMap.astro';
 import FmHomeRow from '../../components/FmHomeRow.astro';
 import JevCard from '../../components/JevCard.astro';
+import WorkbenchChart, { type WorkbenchChartRow } from '../../components/WorkbenchChart.astro';
 import { datasets as datasetEntities, methods as methodEntities, methodSlugOf } from '../../data/entities';
 import { cellStatus, CORE_MATRIX_JSON, matrixCounts, matrixMethodOrder, matrixTracks, type MatrixRow, type MatrixTrack } from '../../data/core-matrix';
 import { coreExposure, fmMatrixModels, fmModels, fmTermsSentence, fmProtocols, fmRelease, fmVersionsOf, fmResearchUse, fmRowsByProtocol, fmFileOf, FM_ANCHOR, type FmRow } from '../../data/foundation-models';
@@ -52,8 +53,8 @@ const tracks=matrixTracks;
 const track=tracks[0];
 const origin=Astro.site ?? site.origin;
 const canonical=new URL(localizePath('/',locale),origin).href;
-// A matrix row head links to its method's page where one exists, found by the row's id.
-const methodPage=(id:string)=>{const s=methodSlugOf(id);return s?hrefFor(`/methods/${s}/`,locale):null;};
+// A matrix row head links to its method's page where one exists, or to the /methods/ section for other measured baselines.
+const methodPage=(id:string)=>{const s=methodSlugOf(id);if(s)return hrefFor(`/methods/${s}/`,locale);if(id==='spectral-ridge'||id==='temporal-ridge')return hrefFor('/methods/#other-evaluated',locale);return null;};
 const title=`${site.name} · ${h.title}`;
 const description=locale==='en'?site.description:h.description;
 const chanceOf=(t:typeof tracks[number])=>(t as {chanceLevel?:number|null}).chanceLevel ?? null;
@@ -211,6 +212,35 @@ const directory=[
 ];
 const links=alternates('/',String(origin));
 const oldAnchor:Record<string,string|undefined>={methods:'models',datasets:'datasets'};
+const zh=locale==='zh';
+const firstChartRows:WorkbenchChartRow[]=[
+  ...[...track.rows.filter(r=>!r.added),...fm0.core].map(r=>({name:r.name,family:r.family,y:r.y,x:r.x,interval:r.interval??null,group:'core' as const})),
+  ...fmMatrix0.filter(r=>r.y!==null&&r.x!==null).map(r=>({name:r.name,family:'foundation',y:r.y as number,x:r.x as number,interval:r.interval,group:'fm' as const})),
+  ...(fm0.eegpt.y!==null&&fm0.eegpt.x!==null?[{name:fm0.eegpt.name,family:'foundation',y:fm0.eegpt.y as number,x:fm0.eegpt.x as number,interval:fm0.eegpt.interval,group:'eegpt' as const}]:[]),
+];
+const startPaths=zh
+  ? [
+      {tone:'classical',kicker:'任务基线',title:'为具体任务找参照方法',body:'按协议查看平衡准确率、95% 区间与随机水平，区分经典、轻量与基础模型。',cta:'查看核心矩阵 →',href:'#overview'},
+      {tone:'foundation',kicker:'交互式 2D 图谱',title:'探索方法行为图谱与两两对比',body:'在 7 个协议上观察各方法的强弱画像分布，并任选两种方法同轴对比区间。',cta:'打开 2D 图谱 →',href:hrefFor('/explore/',locale)},
+      {tone:'small',kicker:'新手导览',title:'第一次看 EEG 评测？从这里开始',body:'5 分钟读懂协议、随机水平与描述性区间，附“先猜后看”小测与双语术语表。',cta:'进入新手导览 →',href:hrefFor('/start/',locale)},
+    ]
+  : [
+      {tone:'classical',kicker:'Task baselines',title:'Pick a baseline for a protocol',body:'Inspect balanced accuracy, descriptive 95% intervals and chance levels side by side.',cta:'Go to the core matrix →',href:'#overview'},
+      {tone:'foundation',kicker:'Interactive 2D map',title:'Explore method profiles & pick-two',body:'See how methods cluster across seven protocols and compare any pair on one axis.',cta:'Open the 2D map →',href:hrefFor('/explore/',locale)},
+      {tone:'small',kicker:'Guided tour',title:'New to EEG decoding? Start here',body:'Five-minute guide to protocols, chance lines and intervals, with a guess-then-reveal check.',cta:'Open the guide →',href:hrefFor('/start/',locale)},
+    ];
+const exploreBanner=zh
+  ? {eyebrow:'交互探索 · 不设排名',title:'2D 方法行为图谱与自由两两对比',body:'基于已发布的跨协议聚合分数绘制：位置相近表示方法在 7 个任务上的强弱轮廓相似，叠加 80% 不确定性云团、自由双协议散点图与 7×7 协议一致性热图。',cta:'进入 2D 图谱 →',secondary:'查看冻结基础模型全景 →'}
+  : {eyebrow:'Interactive exploration · No ranking',title:'2D method profile map & pairwise comparator',body:'Built solely from published aggregates: nearness reflects similar strengths across seven protocols, with 80% uncertainty clouds, free protocol-vs-protocol scatter and a 7×7 agreement map.',cta:'Open 2D explorer →',secondary:'View frozen encoders overview →'};
+const registerCta=zh
+  ? {lead:'开放登记册：',datasets:'数据集登记册',methods:'模型登记册'}
+  : {lead:'Open register:',datasets:'Dataset register',methods:'Model register'};
+const familyChips=[
+  {id:'all',label:h.allFamilies},
+  {id:'foundation',label:familyLabel('foundation',locale)},
+  {id:'small',label:familyLabel('small',locale)},
+  {id:'classical',label:familyLabel('classical',locale)},
+];
 ---
 <!doctype html>
 <html lang={htmlLang[locale]}><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="description" content={description}/><meta name="theme-color" content="#b3450e"/><link rel="icon" href="/favicon.svg" type="image/svg+xml"/><link rel="icon" href="/favicon.ico" sizes="32x32"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="canonical" href={canonical}/><AgentLinks href={localizePath('/', locale)}/>{links.map(l=><link rel="alternate" hreflang={l.hreflang} href={l.href}/>)}<title>{title}</title>
@@ -220,12 +250,15 @@ const oldAnchor:Record<string,string|undefined>={methods:'models',datasets:'data
 {locale==='en'&&<script type="application/ld+json" set:html={JSON.stringify(websiteEntity())}/>}</head>
 <body><a class="skip" href="#overview">{t.skipToResults}</a>
 <SiteHeader locale={locale} path="/" active="home" anchorsAreLocal={true}/>
-<main><section class="masthead"><div><p class="eyebrow">{h.eyebrow}</p><h1>{h.h1}</h1><p class="lede">{h.lede(counts)}</p></div>
+<main><section class="masthead hero-band"><div class="hero-top"><div><p class="eyebrow">{h.eyebrow}</p><h1>{h.h1}</h1><p class="lede">{h.lede(counts)}</p>
+<p class="hero-meta">{registerCta.lead} <a class="hero-inline-link" href={hrefFor('/datasets/register/',locale)}>{registerCta.datasets} →</a> · <a class="hero-inline-link" href={hrefFor('/methods/register/',locale)}>{registerCta.methods} →</a> · <a class="hero-inline-link" href={hrefFor('/glossary/',locale)}>{t.nav.glossary} →</a></p></div>
 <div class="stat-block"><p class="stat-caption" id="stat-caption">{h.statsCaption}</p><dl class="stat-rail" aria-labelledby="stat-caption">{stats.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-<p class="stat-added"><a href={hrefFor('/protocols/',locale)}>{h.statsAdded[0]}<span data-count="encoders">{counts.added}</span>{h.statsAdded[1]}</a></p>
-<p class="site-counts">{h.siteCountsLead} <a href={hrefFor('/topics/',locale)}><span data-count="questions">{siteCounts.questions}</span> {h.siteCounts.questions}</a> · <a href={hrefFor('/datasets/',locale)}><span data-count="datasets">{siteCounts.datasets}</span> {h.siteCounts.datasets}</a> · <a href={hrefFor('/methods/',locale)}><span data-count="methods">{siteCounts.methods}</span> {h.siteCounts.methods}</a></p></div></section>
+<p class="stat-added"><a href={hrefFor('/methods/#foundation',locale)}>{h.statsAdded[0]}<span data-count="encoders">{counts.added}</span>{h.statsAdded[1]}</a></p>
+<p class="site-counts">{h.siteCountsLead} <a href={hrefFor('/topics/',locale)}><span data-count="questions">{siteCounts.questions}</span> {h.siteCounts.questions}</a> · <a href={hrefFor('/datasets/',locale)}><span data-count="datasets">{siteCounts.datasets}</span> {h.siteCounts.datasets}</a> · <a href={hrefFor('/methods/',locale)}><span data-count="methods">{siteCounts.methods}</span> {h.siteCounts.methods}</a></p></div></div>
+<nav class="start-paths" aria-label={zh?'快速入口':'Start here'}>{startPaths.map(card=><a class="start-card" data-tone={card.tone} href={card.href}><span class="start-kicker">{card.kicker}</span><strong>{card.title}</strong><p>{card.body}</p><span class="start-cta">{card.cta}</span></a>)}</nav></section>
 
 <section id="overview" class="overview"><div class="section-heading"><div><p class="eyebrow">{h.matrixEyebrow}</p><h2>{h.matrixH2(counts)}</h2></div><p>{h.matrixLede}</p></div>
+<div class="matrix-filters" role="group" aria-label={h.familyControl}>{familyChips.map(c=><button type="button" data-family-chip={c.id} data-matrix-family={c.id} aria-pressed={c.id==='all'?'true':'false'}>{c.id!=='all'&&<span class="chip-dot" aria-hidden="true"></span>}{c.label}</button>)}<span class="visually-hidden" id="matrix-filter-status" aria-live="polite"></span></div>
 <div class="matrix-frame"><div class="scroll" tabindex="0" role="region" aria-label={h.matrixRegion}><table class="matrix"><caption class="visually-hidden">{h.matrixCaption}</caption><thead><tr><th class="corner" scope="col">{h.corner}</th>{tracks.map(t=><th class="colhead" scope="col"><a href={hrefFor(`/protocols/${t.id}/`,locale)} data-jump={t.id}>{tt(t.title)}</a><small>n={t.subjects} · {chanceOf(t)===null?h.colDetection:h.colChance(chanceOf(t)!)}</small></th>)}</tr></thead>
 <tbody>{matrixRows.map(m=><tr data-family={m.family}><th class="rowhead" scope="row">{methodPage(m.id)?<a class="mname" href={methodPage(m.id)!}>{m.name}</a>:<span class="mname">{m.name}</span>}<small>{familyLabel(m.family,locale)} · {h.covered(m.covered,tracks.length)}</small></th>{tracks.map(t=>{
   const y=m.scores.get(t.id);
@@ -236,23 +269,44 @@ const oldAnchor:Record<string,string|undefined>={methods:'models',datasets:'data
   const below=c!==null&&y<=c;
   return <td class="cell" data-rank={below?'sub':null} title={`${m.name} · ${tt(t.title)}${h.colon}${y.toFixed(1)}% ${ml(t.yLabel).toLowerCase()}`}><span class="track"><span class={`bar w${Math.round(fill(t,y))}`}></span></span><span class="num">{y.toFixed(1)}</span>{below&&<span class="cmark">{h.atChance}</span>}</td>;
 })}</tr>)}</tbody></table></div>
-<p class="matrix-note"><span class="key"><i class="plain"></i>{h.keyBar}</span><span class="key"><i class="na"></i>{h.keyNotApplicable}</span><span class="key"><i class="gap"></i>{h.keyNotRun}</span><a href="/data/experiments.json" download>{h.matrixDownload}</a> <a href={`/data/${CORE_MATRIX_JSON}`} download><code>{CORE_MATRIX_JSON}</code> ↓</a></p></div>
+<p class="matrix-note"><span class="key"><i class="fam-foundation"></i>{familyLabel('foundation',locale)}</span><span class="key"><i class="fam-small"></i>{familyLabel('small',locale)}</span><span class="key"><i class="fam-classical"></i>{familyLabel('classical',locale)}</span><span class="key"><i class="plain"></i>{h.keyBar}</span><span class="key"><i class="na"></i>{h.keyNotApplicable}</span><span class="key"><i class="gap"></i>{h.keyNotRun}</span><a href="/data/experiments.json" download>{h.matrixDownload}</a> <a href={`/data/${CORE_MATRIX_JSON}`} download><code>{CORE_MATRIX_JSON}</code> ↓</a></p>
+<p class="matrix-phone-key">{tracks.map((t,i)=><>{i>0&&' · '}<span>{tt(t.title)} (n={t.subjects}, {chanceOf(t)===null?h.colDetection:h.colChance(chanceOf(t)!)})</span></>)}</p></div>
 <p class="matrix-caveat" set:html={h.matrixCaveat}></p>
 <p class="matrix-added" data-release={fmRelease.id}>{h.matrixAdded(counts.further,fmPartly,counts.addedModels,counts.addedAblation)} <a href={`${fm0.protocolHref}#${FM_ANCHOR}`}>{h.matrixAddedLink}</a> <span data-eegpt-release={eegptRelease.id}>{h.matrixAddedEegpt}</span> <a href={`${fm0.protocolHref}#${EEGPT_ANCHOR}`}>{h.matrixAddedEegptLink}</a></p>
+<div class="explore-banner" role="region" aria-label={exploreBanner.title}>
+  <div class="explore-banner-copy">
+    <p class="eyebrow">{exploreBanner.eyebrow}</p>
+    <h3>{exploreBanner.title}</h3>
+    <p>{exploreBanner.body}</p>
+    <div class="topic-actions"><a class="button primary" href={hrefFor('/explore/',locale)}>{exploreBanner.cta}</a><a class="button" href={hrefFor('/methods/#foundation',locale)}>{exploreBanner.secondary}</a></div>
+  </div>
+  <div class="explore-banner-aside" aria-hidden="true">
+    <svg class="explore-banner-preview" viewBox="0 0 240 132" width="240" height="132">
+      <line x1="16" y1="66" x2="224" y2="66" stroke="#e6dccf" stroke-dasharray="3 3"/>
+      <line x1="120" y1="12" x2="120" y2="120" stroke="#e6dccf" stroke-dasharray="3 3"/>
+      <ellipse cx="78" cy="46" rx="28" ry="18" fill="#b3450e" opacity="0.12"/>
+      <ellipse cx="164" cy="78" rx="30" ry="20" fill="#24685b" opacity="0.12"/>
+      <ellipse cx="102" cy="94" rx="24" ry="15" fill="#5d4f43" opacity="0.11"/>
+      <circle cx="68" cy="44" r="5" fill="#b3450e"/><circle cx="84" cy="39" r="5" fill="#b3450e"/><circle cx="77" cy="54" r="4.5" fill="#b3450e"/><circle cx="94" cy="48" r="4.5" fill="#b3450e"/>
+      <circle cx="154" cy="74" r="5" fill="#24685b"/><circle cx="171" cy="82" r="5" fill="#24685b"/><circle cx="162" cy="65" r="4.5" fill="#24685b"/>
+      <circle cx="96" cy="96" r="5" fill="#5d4f43"/><circle cx="111" cy="89" r="4.5" fill="#5d4f43"/><circle cx="136" cy="44" r="4.5" fill="#5d4f43"/>
+    </svg>
+  </div>
+</div>
 <JevCard locale={locale}/></section>
 
 <section id="benchmarks" class="section"><div class="section-heading"><div><p class="eyebrow">{h.protocolsEyebrow}</p><h2>{h.protocolsH2}</h2></div></div>
 {h.payloadNote&&<p class="payload-note">{h.payloadNote}</p>}
-<div class="track-tabs" id="track-tabs" role="tablist" aria-label={h.tabsLabel} data-active={track.id}>{tracks.map(t=><button class="track-tab" type="button" role="tab" id={'tab-'+t.id} aria-controls="track-panel" data-track={t.id} aria-selected={t.id===track.id?'true':'false'} tabindex={t.id===track.id?0:-1}><strong>{tt(t.title)}</strong><small>{t.dataset} · {h.tabParticipants(t.subjects)}</small></button>)}</div>
+<div class="track-tabs" id="track-tabs" role="tablist" aria-label={h.tabsLabel} data-active={track.id}>{tracks.map(t=><a class="track-tab" role="tab" id={'tab-'+t.id} href={hrefFor(`/protocols/${t.id}/`,locale)} aria-controls="track-panel" data-track={t.id} aria-selected={t.id===track.id?'true':'false'} tabindex={t.id===track.id?0:-1}><strong>{tt(t.title)}</strong><small>{t.dataset} · {h.tabParticipants(t.subjects)}</small></a>)}</div>
 <div id="track-panel" role="tabpanel" aria-labelledby={'tab-'+track.id}><div class="context"><div><h2 id="track-title" lang={payloadLang}>{track.subtitle}</h2><p id="track-meta">{track.dataset} · {track.subjects} {h.subjects} · <span lang={payloadLang}>{track.observations} · {track.exposure}</span></p></div><button class="button" id="open-protocol">{h.viewProtocol}</button></div>
 <div class="results-panel"><div class="table-panel"><div class="toolbar"><div><p class="eyebrow">{h.measuredHere}</p><h3>{h.atAGlance}</h3></div><div class="controls"><label>{h.familyControl}<select id="family-filter"><option value="all">{h.allFamilies}</option><option value="foundation">{familyLabel('foundation',locale)}</option><option value="small">{familyLabel('small',locale)}</option><option value="classical">{familyLabel('classical',locale)}</option></select></label><label>{h.sortControl}<select id="sort-results"><option value="name">{h.sortName}</option><option value="y-desc">{h.sortPrimary}</option><option id="secondary-sort" value="x-asc">{h.sortSecondary}</option></select></label><a id="download-results" class="button" href={'/data/'+track.id+'-results.csv'} download>{h.csv}</a></div></div>
-<div class="scroll" tabindex="0" role="region" aria-label={h.tableRegion}><table><thead><tr><th>{h.colModel}</th><th id="metric-y-heading">{ml(track.yLabel)}</th><th id="metric-x-heading">{ml(track.xLabel)}</th><th>{h.colCompute}</th></tr></thead><tbody id="result-rows">{[...track.rows.filter(r=>!r.added),...fm0.core].map(r=>{const own='release' in r?undefined:payloadLang;return <tr><td><button class="model-name" data-model={r.id}>{r.name} ↗</button><small lang={payloadLang}>{r.mode} · {r.channels} ch</small></td><td><strong>{r.y.toFixed(1)}%</strong><small lang={own}>{r.yDetail}</small>{chanceNote(r)&&<span class="flag">{chanceNote(r)}</span>}{seedNote(r.name)&&<span class="flag seed">{seedNote(r.name)}</span>}</td><td><strong>{track.type==='tradeoff'?r.x.toFixed(1)+'%':r.x.toFixed(3)}</strong><small lang={own}>{r.xDetail}</small></td><td>{r.seconds==null?'—':r.seconds.toFixed(1)+'s'}</td></tr>;})}{fmMatrix0.length>0&&<tr class="fm-group"><th colspan="4" scope="colgroup"><span class="fm-group-label">{h.fmGroup(fmMatrix0.length,fmMatrix0.filter(r=>r.status!=='complete').length)} <a href={`${fm0.protocolHref}#${FM_ANCHOR}`}>{h.fmGroupLink}</a></span></th></tr>}{fmMatrix0.map(r=><FmHomeRow r={r} h={h} payloadLang={payloadLang} chance={fmChance(r)} tradeoff={track.type==='tradeoff'}/>)}<tr class="fm-group eegpt-group"><th colspan="4" scope="colgroup"><span class="fm-group-label">{track.type==='tradeoff'?h.eegptGroupIdle:h.eegptGroup} <a href={`${fm0.protocolHref}#${EEGPT_ANCHOR}`}>{h.eegptGroupLink}</a></span></th></tr><FmHomeRow r={fm0.eegpt} h={h} payloadLang={payloadLang} chance={fmChance(fm0.eegpt)} tradeoff={track.type==='tradeoff'} eegpt={true}/></tbody></table></div><p class="scroll-hint" id="scroll-hint">{h.scrollHint}</p>
+<div class="scroll" tabindex="0" role="region" aria-label={h.tableRegion}><table><thead><tr><th>{h.colModel}</th><th id="metric-y-heading">{ml(track.yLabel)}</th><th id="metric-x-heading">{ml(track.xLabel)}</th><th>{h.colCompute}</th></tr></thead><tbody id="result-rows">{[...track.rows.filter(r=>!r.added),...fm0.core].map(r=>{const own='release' in r?undefined:payloadLang;const mHref=methodPage(r.id);return <tr><td>{mHref?<a class="model-name" href={mHref} data-model={r.id}>{r.name} ↗</a>:<button class="model-name" data-model={r.id}>{r.name} ↗</button>}<small lang={payloadLang}>{r.mode} · {r.channels} ch</small></td><td><strong>{r.y.toFixed(1)}%</strong><small lang={own}>{r.yDetail}</small>{chanceNote(r)&&<span class="flag">{chanceNote(r)}</span>}{seedNote(r.name)&&<span class="flag seed">{seedNote(r.name)}</span>}</td><td><strong>{track.type==='tradeoff'?r.x.toFixed(1)+'%':r.x.toFixed(3)}</strong><small lang={own}>{r.xDetail}</small></td><td>{r.seconds==null?'—':r.seconds.toFixed(1)+'s'}</td></tr>;})}{fmMatrix0.length>0&&<tr class="fm-group"><th colspan="4" scope="colgroup"><span class="fm-group-label">{h.fmGroup(fmMatrix0.length,fmMatrix0.filter(r=>r.status!=='complete').length)} <a href={`${fm0.protocolHref}#${FM_ANCHOR}`}>{h.fmGroupLink}</a></span></th></tr>}{fmMatrix0.map(r=><FmHomeRow r={r} h={h} payloadLang={payloadLang} chance={fmChance(r)} tradeoff={track.type==='tradeoff'}/>)}<tr class="fm-group eegpt-group"><th colspan="4" scope="colgroup"><span class="fm-group-label">{track.type==='tradeoff'?h.eegptGroupIdle:h.eegptGroup} <a href={`${fm0.protocolHref}#${EEGPT_ANCHOR}`}>{h.eegptGroupLink}</a></span></th></tr><FmHomeRow r={fm0.eegpt} h={h} payloadLang={payloadLang} chance={fmChance(fm0.eegpt)} tradeoff={track.type==='tradeoff'} eegpt={true}/></tbody></table></div><p class="scroll-hint" id="scroll-hint">{h.scrollHint}</p>
 <p class="fm-download"><a id="download-fm" href={'/data/'+fm0.file} download>{h.fmCsv}</a> · <a id="download-eegpt" href={'/data/'+EEGPT_JSON} download>{h.eegptJson}</a></p>
 <p class="fm-terms-home" id="fm-terms">{fmTermsSentence(fmModels,locale)} <a id="fm-terms-link" href={`${fm0.protocolHref}#v9-licences`}>{h.fmTermsLink}</a></p>
 <p class="fm-terms-home eegpt-terms-home" id="eegpt-terms">{h.eegptTerms} <a id="eegpt-terms-link" href={`${fm0.protocolHref}#eegpt-terms`}>{h.eegptTermsLink}</a></p>
-<details class="fm-ablation-home" id="ablation-panel"><summary>{h.fmAblation}</summary><p>{h.fmAblationLede}</p><div class="scroll" tabindex="0" role="region" aria-label={h.fmAblation}><table><tbody id="ablation-rows">{fmAblation0.map(r=><FmHomeRow r={r} h={h} payloadLang={payloadLang} chance={fmChance(r)} tradeoff={track.type==='tradeoff'} reference={r.panel==='matrix'}/>)}</tbody></table></div></details>
+<details class="fm-ablation-home" id="ablation-panel"><summary>{h.fmAblation}</summary><p>{h.fmAblationLede}</p><div class="scroll" tabindex="0" role="region" aria-label={h.fmAblation}><table><thead><tr><th>{h.colModel}</th><th>{ml(track.yLabel)}</th><th>{ml(track.xLabel)}</th><th>{h.colCompute}</th></tr></thead><tbody id="ablation-rows">{fmAblation0.map(r=><FmHomeRow r={r} h={h} payloadLang={payloadLang} chance={fmChance(r)} tradeoff={track.type==='tradeoff'} reference={r.panel==='matrix'}/>)}</tbody></table></div></details>
 <p class="caption">{h.tableCaption}</p></div>
-<aside><p class="eyebrow">{h.visualEyebrow}</p><h3 id="chart-title">{h.chartTitle}</h3><div id="result-chart" class="chart"></div><ol id="chart-legend" class="legend"></ol><p id="chart-note"></p></aside></div>
+<aside><p class="eyebrow">{h.visualEyebrow}</p><h3 id="chart-title">{h.chartTitle}</h3><div id="result-chart" class="chart wb-chart"><WorkbenchChart locale={locale} rows={firstChartRows} chance={chance} tradeoff={track.type==='tradeoff'} yLabel={ml(track.yLabel)} xLabel={ml(track.xLabel)}/></div><ol id="chart-legend" class="legend"></ol><p id="chart-note"></p></aside></div>
 <div class="source-strip"><span id="track-rights"><span lang={payloadLang}>{track.license}</span> · {h.rights}</span><a id="track-source" href={track.source} target="_blank" rel="noreferrer">{h.originalDataset}</a><a href="/data-use/">{h.usePrivacy}</a><a href="/data-use/#corrections">{h.reportResult}</a></div><div class="evidence"><strong>{h.readWithCare}</strong><p id="track-limitation" lang={payloadLang}>{track.limitation}</p><a href="#methods">{h.methodsLink}</a></div></div></section>
 
 <section id="topics" class="topic-entry"><div class="section-heading"><div><p class="eyebrow">{h.topicsEyebrow}</p><h2>{h.topicsH2}</h2></div><p>{h.topicsLede}</p></div>
@@ -270,7 +324,7 @@ const oldAnchor:Record<string,string|undefined>={methods:'models',datasets:'data
 <div class="directory-grid">{directory.map(d=><a class="directory-card" id={oldAnchor[d.key]} href={d.href}>{d.key==='methods'&&<span id="news"></span>}<span class="family">{d.title}</span><strong class="directory-count"><span data-count={d.key}>{d.n}</span> {d.count}</strong><p>{d.body}</p></a>)}</div></section>
 
 <section id="methods" class="section methods"><div><p class="eyebrow">{h.methodsEyebrow}</p><h2>{h.methodsH2}</h2>{h.evidencePolicyLocal?<><p>{h.evidencePolicyLocal}</p><p class="note-original" lang="en">{data.evidencePolicy}</p></>:<p lang={payloadLang}>{data.evidencePolicy}</p>}<a class="button" href="/data/experiments.json" download>{h.downloadAll}</a></div><div class="method-grid">{h.principles.map(([title,body],i)=><article><span>0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section>
-</main><footer><a class="brand" href={hrefFor('/',locale)}>{site.name}</a><p>{t.footerTagline}</p><a href="/data-use/#corrections">{t.footerReport}{t.englishMark}</a><a href={hrefFor('/releases/',locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#overview">{t.footerBack}</a><FooterElsewhere locale={locale}/></footer>
+</main><footer><a class="brand" href={hrefFor('/',locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={hrefFor('/explore/',locale)}>{t.nav.explore}</a><a href={hrefFor('/start/',locale)}>{t.nav.start}</a><a href={hrefFor('/glossary/',locale)}>{t.nav.glossary}</a><a href={hrefFor('/api/',locale)}>{t.nav.api}</a><a href={hrefFor('/releases/',locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="/data-use/#corrections">{t.footerReport}{t.englishMark}</a><a href="#overview">{t.footerBack}</a><FooterElsewhere locale={locale}/></footer>
 <dialog id="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="eyebrow">{h.dialogEyebrow}</p><button id="close-dialog" aria-label={h.closeDialog}>×</button></div><h2 id="dialog-title"></h2><div id="dialog-body"></div></dialog>
 <script type="application/json" id="fm-rows" is:inline set:html={fmJson}></script>
 <script>import '../../scripts/workbench';</script>

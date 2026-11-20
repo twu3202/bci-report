@@ -1,237 +1,365 @@
-/* ---------------------------------------------------------------------------
-   BCI Report — base palette, typography and the per-protocol workbench.
+@import './fonts.css';
 
-   The look is a printed field report rather than a product dashboard: warm
-   paper ground, a rust accent, serif headings, hairline rules and near-square
-   corners. Numbers are set in a monospace face so columns line up and a score
-   reads as an instrument reading, not as marketing copy.
+/* ---------------------------------------------------------------------------
+   BCI Report — Modern Scientific Publication design system.
+
+   Warm paper ground, elevated ivory surfaces, deep espresso ink, terracotta
+   rust for editorial emphasis, pine-teal for compact neural architectures,
+   warm bronze-ink for classical pipelines, and slate blue reserved strictly
+   for chance/reference lines.
    --------------------------------------------------------------------------- */
 
 :root{
-  /* Ground and ink — warm throughout; no cool grey anywhere. */
-  --paper:#fbf7f2;
-  --panel:#fffdfa;
-  --ink:#241c15;
-  --muted:#77665a;
-  --line:#e7dccd;
-  --rule:#d4c5b0;
-  --soft:#f4ebdf;
+  --paper:#faf6f0;
+  --panel:#fffdf9;
+  --ink:#1f1812;
+  --muted:#68594c;
+  --line:#e6dccf;
+  --rule:#cfc0ab;
+  --soft:#f2ebe1;
 
-  /* Rust for anything interactive or emphatic; amber for fills and bars. */
   --accent:#b3450e;
-  --accent-deep:#8a3409;
-  --accent-bright:#dd7218;
-  --wash:#fbeadb;
+  --accent-deep:#863208;
+  --accent-bright:#d4651c;
+  --wash:#f9eadb;
 
-  /* Status. Olive rather than mint — mint is the dashboard tell. */
-  --good:#4a6b33;
-  --good-bg:#eef2e3;
-  --warn-ink:#7c4a06;
-  --warn-bg:#fbeeda;
+  --fam-foundation:#b3450e;
+  --fam-small:#24685b;
+  --fam-classical:#5d4f43;
+  --chance:#2c5d75;
 
-  --serif:"Iowan Old Style",Charter,Georgia,"Source Serif 4","Songti SC",serif;
-  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --good:#3d6b38;
+  --good-bg:#ebf2e5;
+  --warn-ink:#7c4706;
+  --warn-bg:#fbedd9;
 
-  font:16px/1.6 var(--sans);
+  --shadow-sm:0 1px 2px #1f18120c, 0 2px 8px #1f181207;
+  --shadow-md:0 6px 24px #1f181212, 0 1px 3px #1f18120a;
+  --radius:4px;
+  --radius-sm:3px;
+
+  --serif:"Newsreader","Iowan Old Style",Charter,Georgia,"Songti SC",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+
+  font:16px/1.62 var(--sans);
   color:var(--ink);
   scroll-behavior:smooth;
+  scroll-padding-top:96px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper)}
-a{color:inherit;text-decoration:none}
+body{margin:0;background:var(--paper);border-top:2px solid var(--accent)}
+a{color:inherit;text-decoration:none;transition:color .15s ease,border-color .15s ease,background-color .15s ease}
 a:hover{color:var(--accent)}
-button,select{font:inherit;color:inherit}
+button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none}
-button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-/* Links inside running text. Accent on muted prose is 1.02:1, so a link in a
-   sentence differed from the words around it by hue alone — WCAG 1.4.1, and
-   invisible to red-green colour blindness. Standalone links (buttons, cards,
-   navigation, headings, table cells) carry no underline; they are not inside
-   a sentence. The matrix note draws its own rule under its one link. */
-:where(main p:not(.matrix-note)) a:not(.button),:where(.citation-list,.entity-links,.source-strip) a{
-  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:#e4c3a5;
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px;
 }
-:where(main p:not(.matrix-note)) a:not(.button):hover,:where(.citation-list,.entity-links,.source-strip) a:hover{text-decoration-color:currentColor}
+
+/* Inline links inside running prose carry a warm underline so colour alone
+   never distinguishes a link from surrounding text (WCAG 1.4.1). */
+:where(main p:not(.matrix-note)) a:not(.button):not(.glossary-term),:where(.citation-list,.entity-links,.source-strip) a{
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:#dfbe9f;
+}
+:where(main p:not(.matrix-note)) a:not(.button):not(.glossary-term):hover,:where(.citation-list,.entity-links,.source-strip) a:hover{
+  text-decoration-color:currentColor;
+}
 
 h1,h2,h3,p{margin:0}
-h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.005em}
-h1{font-size:2.15rem;line-height:1.22}
-h2{font-size:1.5rem;line-height:1.3}
-h3{font-size:1.02rem;font-weight:640}
+h1,h2{font-family:var(--serif);font-optical-sizing:auto;font-weight:560;letter-spacing:-.014em;color:var(--ink)}
+h1{font-size:clamp(2.1rem,3.6vw,3rem);line-height:1.12;letter-spacing:-.022em;font-weight:560}
+h2{font-size:clamp(1.38rem,2vw,1.62rem);line-height:1.25}
+h3{font-size:1.02rem;font-weight:600;color:var(--ink)}
 p{color:var(--muted)}
-small{display:block;color:var(--muted);font-size:.75rem}
-/* The released English behind a translated licence or rights-review note on a
-   Chinese page: beside the Chinese, marked lang="en", and quieter than it. */
-.note-original{display:block;margin-top:3px;padding-left:8px;border-left:2px solid var(--line);
-  font-size:.9em;line-height:1.45;color:var(--muted)}
-.note-original-inline{font-size:.9em;color:var(--muted)}
-/* Anchor targets clear the sticky masthead. On the scroll container rather than
-   on section[id]: release entries are <article id> and table groups are
-   <section id>, and every one of them used to land under the header. */
-:root{scroll-padding-top:96px}
+small{display:block;color:var(--muted);font-size:.76rem}
 
-/* --- Masthead bar ---------------------------------------------------------
-   Solid, not translucent: a blurred sticky bar is the single strongest
-   "AI product" signal and it also muddies the paper ground underneath.
-   Scoped to .site-header, never to bare `header` or `nav`: those also match the
-   date row of every release entry (which became a second sticky bar painted
-   over the navigation) and the topic switcher. check-workbench.mjs fails the
-   build if a bare `header{` or `nav{` rule returns. */
+.note-original{
+  display:block;margin-top:4px;padding-left:9px;border-left:2px solid var(--line);
+  font-size:.9em;line-height:1.48;color:var(--muted);
+}
+.note-original-inline{font-size:.9em;color:var(--muted)}
+
+/* --- Masthead bar (.site-header) ------------------------------------------
+   Solid warm paper with a single crisp bottom hairline. Scoped strictly to
+   .site-header (never bare header or nav). Stays on one airy row down to
+   960px, supporting both legacy (.brand + nav + .lang) and upgraded
+   (.brand + nav + .header-right > .header-util + .lang) layouts. */
 .site-header{
-  min-height:64px;display:flex;align-items:center;gap:40px;
-  padding:11px max(26px,calc((100vw - 1360px)/2));
+  min-height:62px;display:flex;align-items:center;gap:28px;
+  padding:10px max(26px,calc((100vw - 1360px)/2));
   background:var(--paper);
-  border-bottom:3px double var(--rule);
+  border-bottom:1px solid var(--line);
   position:sticky;top:0;z-index:10;
 }
-.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:1.22rem;font-weight:600;white-space:nowrap}
-/* The mark is public/logo.svg. Empty alt: the name beside it is the link text. */
-.mark{display:block;width:30px;height:30px;flex:none}
-.site-header nav{display:flex;gap:26px;font-size:.875rem}
-.site-header nav a[aria-current]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.brand{
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--serif);font-optical-sizing:auto;font-size:1.24rem;font-weight:580;
+  letter-spacing:-.01em;white-space:nowrap;color:var(--ink);
+}
+.mark{display:block;width:29px;height:29px;flex:none}
+.site-header nav{display:flex;align-items:center;gap:22px;font-size:.875rem;font-weight:480}
+.site-header nav a{position:relative;padding:6px 0;color:var(--muted);white-space:nowrap}
+.site-header nav a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;
+  transition:transform .18s ease,opacity .18s ease;opacity:0;
+}
+.site-header nav a:hover{color:var(--ink)}
+.site-header nav a:hover::after{transform:scaleX(1);opacity:.4}
+.site-header nav a[aria-current]{color:var(--accent);font-weight:560}
+.site-header nav a[aria-current]::after{transform:scaleX(1);opacity:1}
 
-/* Language switcher. Pushed to the trailing edge with `margin-left:auto` rather
-   than a fixed width, so it stays put whichever locale's nav is longer — the
-   Chinese labels are visibly narrower than the English ones. */
+.header-right{
+  margin-left:auto;display:flex;align-items:center;gap:18px;
+  min-width:0;white-space:nowrap;
+}
+.header-util{
+  display:flex;align-items:center;gap:14px;
+  font-size:.8125rem;color:var(--muted);white-space:nowrap;
+  padding-right:16px;border-right:1px solid var(--line);
+}
+.header-util a{color:var(--muted);padding:4px 0}
+.header-util a:hover,.header-util a[aria-current]{color:var(--accent)}
+
 .lang{
   margin-left:auto;display:flex;align-items:center;gap:9px;
   font-size:.8125rem;white-space:nowrap;
 }
-.lang a{color:var(--muted);border-bottom:1px solid transparent}
+.header-right .lang{margin-left:0}
+.lang a{color:var(--muted);border-bottom:1px solid transparent;padding-bottom:1px}
 .lang a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .lang-on{color:var(--ink);font-weight:600}
-.lang-on::before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;
-  border-radius:50%;background:var(--accent);vertical-align:middle}
+.lang-on::before{
+  content:"";display:inline-block;width:5px;height:5px;margin-right:6px;
+  border-radius:50%;background:var(--accent);vertical-align:middle;
+}
 
 main{max-width:1412px;margin:auto;padding:0 26px}
 
-/* --- Standing head --------------------------------------------------------
-   Deliberately short. The point of the page is the results table below it, so
-   the opening block is sized to leave that table visible without scrolling. */
-.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:30px 0 20px}
-.masthead>div{max-width:760px}
-.masthead h1{margin:6px 0 9px}
-.lede{font-size:.9375rem;max-width:660px}
+/* --- Editorial hero & standing head --------------------------------------- */
+.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:38px 0 26px}
+.masthead:not(.hero-band)>div{max-width:780px}
+.masthead.hero-band{display:block;max-width:none;padding:38px 0 30px}
+.hero-top{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,470px);
+  gap:32px 52px;align-items:end;width:100%;max-width:none;
+}
+.hero-top>div:first-child{max-width:740px;min-width:0}
+.masthead h1,.hero-band h1{margin:8px 0 14px}
+.masthead.hero-band h1{font-size:clamp(2.2rem,3.4vw,3.05rem);line-height:1.1}
+.masthead.hero-band .start-paths{margin:28px 0 6px}
+.lede{font-size:1.02rem;line-height:1.65;max-width:64ch;color:var(--muted)}
 .eyebrow{
-  font-family:var(--sans);font-size:.6875rem;letter-spacing:.15em;font-weight:650;
-  text-transform:uppercase;color:var(--accent);margin-bottom:7px;
+  font-family:var(--sans);font-size:.6875rem;letter-spacing:.14em;font-weight:650;
+  text-transform:uppercase;color:var(--accent);margin-bottom:8px;
+}
+.hero-meta{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+  margin-top:14px;font-size:.84rem;color:var(--muted);
+}
+.hero-meta a,.hero-inline-link{color:var(--accent);font-weight:520;white-space:nowrap}
+
+/* --- Start paths (3-column editorial entry cards) ------------------------- */
+.start-paths{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;margin:8px 0 34px;
+}
+a.start-card,.start-card{
+  position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;
+  padding:22px 22px 20px;
+  background:var(--panel);border:1px solid var(--line);
+  border-top:3px solid var(--card-accent,var(--accent));
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  color:inherit;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+a.start-card:hover{
+  transform:translateY(-2px);box-shadow:var(--shadow-md);
+  border-color:var(--rule);border-top-color:var(--card-accent,var(--accent));
+  color:inherit;
+}
+.start-card[data-tone=foundation]{--card-accent:var(--fam-foundation)}
+.start-card[data-tone=small]{--card-accent:var(--fam-small)}
+.start-card[data-tone=classical]{--card-accent:var(--fam-classical)}
+.start-card[data-tone=chance]{--card-accent:var(--chance)}
+.start-card .start-kicker{
+  font-family:var(--mono);font-size:.6875rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--card-accent,var(--accent));font-weight:500;
+}
+.start-card h2,.start-card h3,.start-card strong{
+  display:block;font-family:var(--serif);font-optical-sizing:auto;font-size:1.25rem;
+  font-weight:560;line-height:1.26;color:var(--ink);letter-spacing:-.01em;
+}
+.start-card p{font-size:.875rem;line-height:1.55;color:var(--muted)}
+.start-card .start-cta{
+  margin-top:auto;padding-top:10px;font-size:.8125rem;font-weight:600;
+  color:var(--accent);display:inline-flex;align-items:center;gap:5px;
+}
+a.start-card:hover .start-cta{color:var(--accent-deep)}
+
+/* --- Explore teaser banner (/explore/) ------------------------------------ */
+.explore-banner{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px;
+  margin:28px 0 36px;padding:24px 28px;
+  background:linear-gradient(135deg,var(--panel) 0%,var(--wash) 100%);
+  border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+}
+.explore-banner-copy{min-width:0;max-width:64ch}
+.explore-banner-copy h2,.explore-banner-copy h3{
+  font-family:var(--serif);font-optical-sizing:auto;font-size:1.42rem;
+  font-weight:560;line-height:1.25;margin:4px 0 8px;color:var(--ink);
+}
+.explore-banner-copy p{font-size:.9rem;line-height:1.58;color:var(--muted)}
+.explore-banner-aside{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.explore-banner-preview{
+  width:240px;height:132px;flex:none;display:block;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:8px;
 }
 
-/* The four counts, set as a rule-separated rail — an almanac header, not cards.
-   They are the core matrix's, and a visible caption says so; the whole site's
-   counts sit on one quiet line beneath. The newest release date is in the
-   eyebrow (the rail's own "Updated" entry went on 2026-10-02: one date, once).
-   Since 2026-10-06 a line under the rail counts the v9 encoders on the same
-   protocols, apart from the core counts and never added to them. */
-.stat-block{flex:0 1 auto;min-width:0}
-.stat-caption{font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;font-weight:650;color:var(--ink);
-  margin:0 0 6px;padding-left:20px}
-.stat-rail{display:flex;gap:0;margin:0;border-left:1px solid var(--rule)}
-.stat-rail>div{padding:2px 20px;border-right:1px solid var(--rule)}
-.stat-rail dt{font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.stat-rail dd{margin:1px 0 0;font-family:var(--mono);font-size:1.5rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.stat-added,.site-counts{margin-top:9px;padding-left:20px;font-size:.78rem}
-.stat-added+.site-counts{margin-top:3px}
+/* --- Quiet horizontal metrics strip & legacy stat rail -------------------- */
+.stat-strip{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:14px 28px;margin:20px 0 10px;padding:15px 20px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+}
+.stat-strip-items{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0;padding:0}
+.stat-strip-items>div{display:flex;align-items:baseline;gap:8px}
+.stat-strip-items dt{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:550}
+.stat-strip-items dd{margin:0;font-family:var(--mono);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat-strip-note{font-size:.78rem;color:var(--muted)}
+.stat-strip-note span{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+
+.stat-block{
+  flex:0 1 auto;min-width:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 22px 16px;box-shadow:var(--shadow-sm);
+}
+.stat-caption{
+  font-size:.6875rem;letter-spacing:.1em;text-transform:uppercase;font-weight:650;
+  color:var(--accent);margin:0 0 10px;padding-left:0;
+}
+.stat-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.stat-rail>div{padding:0 14px;border-right:1px solid var(--line)}
+.stat-rail>div:first-child{padding-left:0}
+.stat-rail>div:last-child{border-right:0;padding-right:0}
+.stat-rail dt{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat-rail dd{margin:3px 0 0;font-family:var(--mono);font-size:1.45rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ink)}
+.stat-added,.site-counts{margin-top:11px;padding-left:0;font-size:.8rem;line-height:1.5}
+.stat-added a{color:var(--accent);font-weight:520}
+.stat-added+.site-counts{margin-top:5px}
 :is(.stat-added,.site-counts) span{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
 .masthead .eyebrow time{font-variant-numeric:tabular-nums}
 
-/* --- Protocol selector ----------------------------------------------------
-   A dropdown hid seven of the eight protocols behind a click. auto-fit wraps
-   them into as many rows as the width needs, so none ends up behind a sideways
-   scroll either. The selected state is an inset shadow rather than a border, so
-   switching protocols does not shift the row below it. */
+/* --- Protocol selector ---------------------------------------------------- */
 .track-tabs{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  border:1px solid var(--line);border-width:1px 0 0 1px;background:var(--panel);
+  border:1px solid var(--line);border-width:1px 0 0 1px;
+  border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);box-shadow:var(--shadow-sm);
 }
-/* Explicit counts rather than auto-fit: with exactly eight protocols, auto-fit
-   lands on 7 + 1 at common desktop widths. 8 / 4+4 / 2+2+2+2 always balance. */
 @media(min-width:1280px){.track-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:700px){.track-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .track-tab{
-  text-align:left;padding:10px 14px 11px;
+  text-align:left;padding:11px 14px 12px;
   border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  transition:background-color .14s ease,color .14s ease;
 }
-.track-tab strong{display:block;font-size:.875rem;font-weight:620;line-height:1.35}
+.track-tab strong{display:block;font-size:.875rem;font-weight:600;line-height:1.35;color:var(--ink)}
 .track-tab small{margin-top:2px}
 .track-tab:hover{background:var(--soft)}
 .track-tab[aria-selected=true]{background:var(--wash);box-shadow:inset 0 -3px var(--accent)}
 .track-tab[aria-selected=true] strong{color:var(--accent-deep)}
 
-.context{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0 16px}
-.context h2{font-size:1.2rem}
-.context p{font-size:.8125rem;margin-top:4px}
+.context{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0 16px}
+.context h2{font-size:1.25rem}
+.context p{font-size:.84rem;margin-top:4px}
 
 .button{
-  border:1px solid var(--rule);border-radius:2px;padding:7px 12px;
-  display:inline-flex;align-items:center;justify-content:center;
-  font-size:.8125rem;white-space:nowrap;min-height:36px;background:var(--panel);
+  border:1px solid var(--rule);border-radius:var(--radius-sm);padding:8px 14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:.8125rem;font-weight:520;white-space:nowrap;min-height:36px;
+  background:var(--panel);color:var(--ink);
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
 }
 .button:hover{border-color:var(--accent);color:var(--accent);background:var(--wash)}
+.button.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.button.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
 
-/* --- Deployment-question entry ------------------------------------------
-   The main matrix remains the stable 39-comparison snapshot. These cards lead
-   to compatible-protocol views of the reviewed extension instead of folding
-   repeated conditions into an invented cross-task leaderboard. */
-.topic-entry{padding:30px 0 38px;border-top:3px double var(--rule);border-bottom:3px double var(--rule)}
-/* The questions in three groups (TopicGroups.astro). Each group's grid has as
-   many columns as it has cards, up to four (cols-N), so no card stands alone in
-   a desktop row; two columns when narrow, where an odd last card spans its row
-   rather than standing beside an empty cell; one on a phone. */
-.topic-group+.topic-group{margin-top:26px}
-.topic-group-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-bottom:10px}
-.topic-group-head :is(h2,h3){font-family:var(--serif);font-size:1.18rem;font-weight:600}
-.topic-group-head p{font-size:.82rem;max-width:720px}
-.topic-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-width:1px 0 0 1px;background:var(--panel)}
+/* --- Deployment-question entry & holds ------------------------------------ */
+.topic-entry{padding:40px 0 44px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.topic-group+.topic-group{margin-top:30px}
+.topic-group-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}
+.topic-group-head :is(h2,h3){font-family:var(--serif);font-size:1.22rem;font-weight:560}
+.topic-group-head p{font-size:.85rem;max-width:70ch}
+
+.topic-entry-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid var(--line);border-width:1px 0 0 1px;
+  border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);box-shadow:var(--shadow-sm);
+}
 .topic-entry-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .topic-entry-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .topic-entry-grid.cols-1{grid-template-columns:minmax(0,1fr)}
-.topic-entry-card{position:relative;min-width:0;padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;min-height:230px}
+.topic-entry-card{
+  position:relative;min-width:0;padding:20px;
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:224px;
+  transition:background-color .15s ease;
+}
 .topic-entry-card:hover{background:var(--wash);color:inherit}
-.topic-entry-card .topic-number{position:absolute;right:16px;top:12px;font-family:var(--mono);font-size:.72rem;color:var(--rule)}
+.topic-entry-card .topic-number{position:absolute;right:16px;top:14px;font-family:var(--mono);font-size:.72rem;color:var(--rule)}
 .topic-entry-card .family{align-self:flex-start;padding-right:28px}
-.topic-entry-card :is(h3,h4){font-family:var(--serif);font-size:1.25rem;font-weight:600;margin:14px 0 7px}
-.topic-entry-card p{font-size:.82rem;line-height:1.55}
+.topic-entry-card :is(h3,h4){font-family:var(--serif);font-size:1.24rem;font-weight:560;line-height:1.26;margin:12px 0 8px}
+.topic-entry-card p{font-size:.84rem;line-height:1.56}
 .topic-entry-card small{margin-top:12px}
-.topic-entry-card>strong{margin-top:auto;padding-top:17px;color:var(--accent);font-size:.78rem}
-/* The compact transfer-coverage map under the cards; the full one is on /topics/. */
-.topic-map{margin-top:30px}
-.topic-map-more{margin-top:10px;font-size:.82rem}
+.topic-entry-card>strong{margin-top:auto;padding-top:16px;color:var(--accent);font-size:.8rem;font-weight:600}
+
+.topic-map{margin-top:34px}
+.topic-map-more{margin-top:10px;font-size:.84rem}
 .topic-map-more a{color:var(--accent)}
-/* Holds: what a batch could not publish. Same card grammar as the topic
-   cards, with the state word carrying the weight instead of a number. Each
-   card is a link: to the page that explains the hold, or to its register row. */
-.holds{padding:46px 0;border-top:1px solid var(--rule)}
-.hold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:20px}
-.hold-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-top:3px solid var(--accent-deep);background:var(--panel);padding:14px 15px}
-.hold-card:hover{background:var(--wash);color:inherit}
+
+.holds{padding:48px 0;border-top:1px solid var(--rule)}
+.hold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
+.hold-card{
+  display:flex;flex-direction:column;min-width:0;
+  border:1px solid var(--line);border-top:3px solid var(--accent-deep);
+  border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow-sm);
+  padding:16px 17px;
+  transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+.hold-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);background:var(--wash);color:inherit}
 .hold-card .state{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-deep)}
-.hold-card h3{font-family:var(--serif);font-size:1.02rem;line-height:1.35;margin:5px 0 6px}
-.hold-card p{font-size:.78rem;line-height:1.5}
-.hold-card small{display:block;margin-top:auto;padding-top:9px;font-size:.72rem;color:var(--muted)}
-.holds-more{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:14px;font-size:.85rem}
+.hold-card h3{font-family:var(--serif);font-size:1.06rem;font-weight:560;line-height:1.34;margin:6px 0 7px}
+.hold-card p{font-size:.8rem;line-height:1.54}
+.hold-card small{display:block;margin-top:auto;padding-top:10px;font-size:.72rem;color:var(--muted)}
+.holds-more{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:16px;font-size:.85rem}
 .holds-more a{color:var(--accent)}
 
-/* --- Transfer-coverage map (TransferMap.astro) ------------------------------
-   Rows are what changes between training and test, columns the state of the
-   evidence. Cohort sizes and links only: no colour scale, because a state says
-   whether evidence exists, not whether transfer works. Below 900px the table
-   is restacked, one block per row, each entry under its state word, so no part
-   of it scrolls sideways. */
-.tmap-frame{border:1px solid var(--line);background:var(--panel)}
-.tmap{width:100%;border-collapse:collapse;white-space:normal;font-size:.82rem;table-layout:fixed}
-.tmap caption{text-align:left;padding:11px 16px;color:var(--muted);font-size:.75rem;border-bottom:1px solid var(--line)}
-.tmap th,.tmap td{min-width:0;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+/* --- Transfer-coverage map (TransferMap.astro) ---------------------------- */
+.tmap-frame{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.tmap{width:100%;border-collapse:collapse;white-space:normal;font-size:.825rem;table-layout:fixed}
+.tmap caption{text-align:left;padding:12px 16px;color:var(--muted);font-size:.76rem;border-bottom:1px solid var(--line)}
+.tmap th,.tmap td{min-width:0;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
 .tmap th:first-child,.tmap td:first-child{min-width:0;padding-left:16px}
 .tmap thead th{width:auto}
 .tmap thead th:first-child{width:17%}
 .tmap tbody th{background:var(--soft);text-transform:none;letter-spacing:0;font-size:.84rem;color:var(--ink);border-top:0}
 .tmap tbody th small{font-weight:400;margin-top:3px;line-height:1.45}
 .tmap tbody tr:last-child :is(th,td){border-bottom:0}
-.tmap td+td,.tmap th+td{border-left:1px solid #f1e8db}
+.tmap td+td,.tmap th+td{border-left:1px solid #f0e7da}
 .tmap ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.tmap li{line-height:1.45;overflow-wrap:anywhere}
+.tmap li{line-height:1.48;overflow-wrap:anywhere}
 .tmap li a{color:var(--accent)}
 .tmap-label{color:var(--ink)}
 .tmap-n{margin-left:6px;font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
@@ -240,280 +368,335 @@ main{max-width:1412px;margin:auto;padding:0 26px}
 .tmap-tag.tmap-with{border-style:dashed}
 .tmap li small{margin-top:2px;font-size:.72rem;line-height:1.45}
 .tmap-none{color:var(--rule)}
-.tmap-legend{padding:10px 16px;font-size:.74rem;border-top:1px solid var(--line);background:var(--soft)}
+.tmap-legend{padding:11px 16px;font-size:.75rem;border-top:1px solid var(--line);background:var(--soft);color:var(--muted)}
 :lang(zh-Hans) .tmap-tag,:lang(zh-Hans) .tmap li small,:lang(zh-Hans) .tmap caption,:lang(zh-Hans) .tmap-legend{font-size:.75rem}
 :lang(zh-Hans) .tmap td::before{font-size:.75rem;letter-spacing:0;text-transform:none}
 @media(max-width:900px){
   .tmap,.tmap tbody,.tmap tr,.tmap th,.tmap td{display:block;width:auto}
-  /* Hidden visually, not removed: screen readers keep the column headers (roles are explicit in the markup). */
   .tmap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .tmap caption{display:block}
   .tmap tbody tr{border-bottom:1px solid var(--rule)}
   .tmap tbody tr:last-child{border-bottom:0}
-  .tmap tbody th{padding:9px 14px;border-bottom:1px solid var(--line)}
+  .tmap tbody th{padding:10px 14px;border-bottom:1px solid var(--line)}
   .tmap td,.tmap td:first-child{padding:8px 14px;border:0}
   .tmap td+td,.tmap th+td{border-left:0}
   .tmap td::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;font-weight:650;color:var(--muted)}
   .tmap td.tmap-empty{display:none}
 }
 
-/* --- Per-protocol panel --------------------------------------------------- */
-.results-panel{display:grid;grid-template-columns:minmax(0,1fr) 330px;border:1px solid var(--line);background:var(--panel)}
+/* --- Per-protocol panel & horizontal workbench chart ---------------------- */
+.results-panel{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,430px);
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);overflow:hidden;
+}
 .table-panel{min-width:0}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 18px;flex-wrap:wrap}
-.toolbar .eyebrow{margin-bottom:1px}
-.controls{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
-.controls label{display:block;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toolbar .eyebrow{margin-bottom:2px}
+.controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.controls label{display:block;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:550}
 select{
-  display:block;max-width:152px;border:1px solid var(--rule);border-radius:2px;
-  background:var(--panel);padding:7px 24px 7px 9px;font-size:.8125rem;min-height:36px;
+  display:block;max-width:158px;border:1px solid var(--rule);border-radius:var(--radius-sm);
+  background:var(--panel);padding:7px 24px 7px 10px;font-size:.8125rem;min-height:36px;
 }
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:.875rem}
 th{
   font-size:.6875rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
-  font-weight:600;background:var(--soft);padding:9px 15px;
+  font-weight:600;background:var(--soft);padding:10px 15px;
   border-top:1px solid var(--line);border-bottom:1px solid var(--rule);
   white-space:normal;min-width:120px;
 }
 th:first-child,td:first-child{padding-left:18px;min-width:225px}
-td{padding:12px 15px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
-td strong{display:block;font-family:var(--mono);font-weight:600;font-size:1.02rem;letter-spacing:-.02em}
+td{padding:13px 15px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+td strong{display:block;font-family:var(--mono);font-weight:600;font-size:1rem;letter-spacing:-.02em;color:var(--ink)}
 tbody tr:last-child td{border-bottom:0}
-tr:hover td{background:#fdf8f1}
-.model-name{font-size:.9375rem;font-weight:640;padding:0;border:0;text-align:left}
+tr:hover td{background:#f8f2e9}
+.model-name{font-size:.9375rem;font-weight:600;padding:0;border:0;text-align:left;color:var(--ink)}
 .model-name:hover{color:var(--accent)}
 td small{margin-top:3px}
-.caption{padding:12px 18px;font-size:.75rem;border-top:1px solid var(--line)}
+.caption{padding:12px 18px;font-size:.76rem;border-top:1px solid var(--line);color:var(--muted)}
 
-aside{border-left:1px solid var(--line);padding:18px;background:var(--soft)}
-aside h3{font-size:.98rem}
-.chart{min-height:210px;display:flex;align-items:center}
-.chart svg{width:100%;height:auto;overflow:visible}
-/* User units. The aside is 288px wide between 861 and 1180px, which drew
-   10.5-unit text at about 9.5px; 12.5 keeps it near 11px at that width. */
-.chart text{font-family:var(--mono);font-size:12.5px;fill:var(--muted)}
-/* With the v9 rows a protocol can have 18 bars: their numbers shrink rather than overlap. */
+.results-panel>aside{border-left:1px solid var(--line);padding:20px;background:var(--soft)}
+.results-panel>aside h3{font-family:var(--serif);font-size:1.08rem;font-weight:560}
+.chart,.wb-chart{min-height:220px;display:flex;align-items:center}
+.wb-chart{flex-direction:column;align-items:stretch;justify-content:center;margin-top:10px}
+.chart svg,.wb-chart svg{width:100%;height:auto;overflow:visible;display:block}
+.chart text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
 .chart text.dense{font-size:7.5px}
-aside>p:last-child{font-size:.8125rem;margin-top:13px}
-/* Numbered, because the bars are: the x axis prints 1..n and the palette has
-   neighbours a colour-blind reader cannot tell apart. The number, not the
-   swatch, is what ties a bar or a point to its name. */
-.legend{display:flex;flex-wrap:wrap;gap:7px 13px;font-size:.75rem;color:var(--muted);margin:4px 0 0;padding:0;list-style:none}
-.legend li{display:inline-flex;align-items:center;gap:5px}
-.legend .n{font-family:var(--mono);font-weight:650;color:var(--ink)}
-.legend i{width:8px;height:8px;display:inline-block}
 
-.source-strip{display:flex;flex-wrap:wrap;gap:7px 20px;font-size:.8125rem;padding:12px 2px;color:var(--muted)}
-.source-strip a{color:var(--accent)}
-/* The protocol's limitation, under the panel: a footnote with its label, not a warning box. */
-.evidence{
-  display:flex;gap:16px;padding:2px 0 2px 14px;border-left:2px solid var(--rule);
-  margin-top:12px;font-size:.8125rem;align-items:baseline;
+/* Horizontal dot-and-interval workbench SVG styling. */
+.wb-chart text,.wb-svg text{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.wb-chart .wb-label,.wb-svg .wb-name,.wb-svg .wb-scatter-lbl{font-family:var(--sans);font-size:11px;fill:var(--ink);font-weight:520}
+.wb-chart .wb-val,.wb-svg .wb-val{font-family:var(--mono);font-size:10.5px;fill:var(--ink);font-weight:560}
+.wb-svg .wb-tick{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.wb-svg .wb-axis-lbl{font-family:var(--sans);font-size:10px;fill:var(--muted);font-weight:500}
+.wb-svg .wb-chance-lbl{font-family:var(--mono);font-size:10px;fill:var(--chance);font-weight:600}
+.wb-svg .wb-split-lbl{font-family:var(--sans);font-size:9.5px;fill:var(--muted);letter-spacing:.04em}
+.wb-chart .wb-grid,.wb-svg .wb-grid{stroke:var(--line);stroke-width:1}
+.wb-svg .wb-lane{stroke:#efe7dc;stroke-width:.75}
+.wb-svg .wb-callout{stroke:var(--rule);stroke-width:1}
+.wb-chart .chance-line,.wb-svg .wb-chance{stroke:var(--chance);stroke-width:1.4;stroke-dasharray:4 3}
+.wb-chart .chance-label{fill:var(--chance);font-family:var(--mono);font-size:10.5px;font-weight:500}
+.legend .legend-chance{display:inline-flex;align-items:center;gap:6px;color:var(--chance)}
+.legend .swatch-line{width:18px;height:8px;display:inline-block;flex:none}
+.wb-chart .wb-row{cursor:pointer}
+.wb-chart .wb-row-bg{fill:transparent}
+.wb-chart .wb-row:hover .wb-row-bg,.wb-chart .wb-row[data-active=true] .wb-row-bg{fill:var(--wash)}
+.wb-chart .wb-ci{stroke-width:2.2;stroke-linecap:round;fill:none}
+.wb-chart .wb-ci.fam-foundation{stroke:var(--fam-foundation)}
+.wb-chart .wb-ci.fam-small{stroke:var(--fam-small)}
+.wb-chart .wb-ci.fam-classical{stroke:var(--fam-classical)}
+.wb-chart .wb-dot{stroke:var(--panel);stroke-width:1.5}
+.wb-chart .wb-dot.fam-foundation{fill:var(--fam-foundation);stroke:var(--panel)}
+.wb-chart .wb-dot.fam-small{fill:var(--fam-small);stroke:var(--panel)}
+.wb-chart .wb-dot.fam-classical{fill:var(--fam-classical);stroke:var(--panel)}
+
+aside>p:last-child{font-size:.8125rem;line-height:1.55;margin-top:14px}
+
+.legend,.wb-legend{
+  display:flex;flex-wrap:wrap;gap:7px 14px;font-size:.75rem;color:var(--muted);
+  margin:8px 0 0;padding:0;list-style:none;
 }
-.evidence>strong{white-space:nowrap;font-weight:620}
+.legend li,.wb-legend li{display:inline-flex;align-items:center;gap:6px}
+.legend .n{font-family:var(--mono);font-weight:650;color:var(--ink)}
+.legend i{width:8px;height:8px;display:inline-block;border-radius:1.5px;flex:none}
+.wb-legend i{width:9px;height:9px;display:inline-block;border-radius:50%;flex:none}
+
+.source-strip{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.82rem;padding:14px 2px;color:var(--muted)}
+.source-strip a{color:var(--accent)}
+.evidence{
+  display:flex;gap:16px;padding:3px 0 3px 14px;border-left:2px solid var(--rule);
+  margin-top:12px;font-size:.825rem;align-items:baseline;
+}
+.evidence>strong{white-space:nowrap;font-weight:600;color:var(--ink)}
 .evidence>a{white-space:nowrap;margin-left:auto;color:var(--accent)}
 
+/* --- Multi-column editorial footer (.site-footer) & legacy footer --------- */
 footer{
-  border-top:3px double var(--rule);width:calc(100% - 52px);max-width:1360px;margin:64px auto 0;
-  padding:22px 0 36px;display:flex;justify-content:space-between;gap:12px 24px;
+  border-top:1px solid var(--rule);width:calc(100% - 52px);max-width:1360px;margin:72px auto 0;
+  padding:26px 0 40px;display:flex;justify-content:space-between;gap:14px 24px;
   align-items:center;font-size:.8125rem;flex-wrap:wrap;
 }
-footer .brand{font-size:1rem}
-/* The project's other homes, on a row of their own under the site links. A div,
-   not a p: narrow screens hide the footer's tagline paragraph. */
+footer .brand{font-size:1.05rem}
 .footer-elsewhere{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:.78rem}
 .footer-elsewhere a{color:var(--muted);border-bottom:1px solid var(--line)}
 .footer-elsewhere a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 
+footer.site-footer{
+  display:block;border-top:1px solid var(--rule);
+  width:calc(100% - 52px);max-width:1360px;margin:76px auto 0;
+  padding:38px 0 46px;font-size:.82rem;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(140px,1fr)) minmax(180px,1.1fr);
+  gap:28px 36px;align-items:start;
+}
+.footer-brand p{margin-top:10px;font-size:.83rem;line-height:1.6;max-width:34ch;color:var(--muted)}
+.footer-col h2,.footer-col h3,.footer-heading{
+  font-family:var(--sans);font-size:.6875rem;font-weight:650;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;
+}
+.footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.footer-col a{color:var(--ink)}
+.footer-col a:hover{color:var(--accent)}
+.footer-bottom{
+  margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:10px 24px;font-size:.78rem;color:var(--muted);
+}
+.footer-bottom .footer-elsewhere{flex-basis:auto}
+
 /* --- Dialogs -------------------------------------------------------------- */
 dialog{
-  border:1px solid var(--rule);border-radius:2px;padding:26px;background:var(--panel);
+  border:1px solid var(--rule);border-radius:var(--radius);padding:26px;background:var(--panel);
   max-width:min(680px,calc(100vw - 32px));max-height:85vh;width:100%;
-  color:var(--ink);box-shadow:0 18px 60px #241c1526;
+  color:var(--ink);box-shadow:0 20px 64px #1f18122b;
 }
-dialog::backdrop{background:#241c1566}
+dialog::backdrop{background:#1f181260}
 .dialog-top{display:flex;justify-content:space-between;align-items:center}
-.dialog-top button{border:0;font-size:1.6rem;width:40px;height:40px;line-height:1}
+.dialog-top button{border:0;font-size:1.55rem;width:38px;height:38px;line-height:1;border-radius:var(--radius-sm)}
+.dialog-top button:hover{background:var(--soft)}
 .dialog-top .eyebrow{margin:0}
 dialog h2{margin:10px 0 16px}
 dialog p,dialog li{font-size:.9375rem;color:var(--muted)}
 dialog li{margin:9px 0}
 dialog ol{padding-left:22px}
 .detail-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.detail-metrics>div{background:var(--soft);padding:14px;border-left:2px solid var(--rule)}
-.detail-metrics strong{display:block;font-family:var(--mono);font-size:1.4rem;letter-spacing:-.03em}
-dialog code{font-family:var(--mono);font-size:.75rem;overflow-wrap:anywhere;white-space:normal}
+.detail-metrics>div{background:var(--soft);padding:14px;border-left:2px solid var(--rule);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.detail-metrics strong{display:block;font-family:var(--mono);font-size:1.38rem;letter-spacing:-.03em;color:var(--ink)}
+dialog code{font-family:var(--mono);font-size:.76rem;overflow-wrap:anywhere;white-space:normal}
 dialog .button{margin-top:18px;max-width:100%}
 
-.skip{position:absolute;top:-100px;background:var(--accent);color:var(--paper);padding:12px;z-index:100}
+.skip{position:absolute;top:-100px;background:var(--accent);color:var(--paper);padding:12px 16px;z-index:100;border-radius:0 0 var(--radius) 0}
 .skip:focus{top:0}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .empty{padding:28px!important;white-space:normal;color:var(--muted)}
 
 /* --- Policy pages --------------------------------------------------------- */
-.policy-page{max-width:900px;padding-top:36px}
-.policy-page h1{margin-bottom:14px;font-size:1.95rem}
-.policy-page h2{margin-bottom:10px;font-size:1.3rem}
-.policy-page h3{margin-top:22px}
+.policy-page{max-width:880px;padding-top:40px}
+.policy-page h1{margin-bottom:14px;font-size:clamp(1.85rem,3vw,2.45rem)}
+.policy-page h2{margin-bottom:10px;font-size:1.35rem}
+.policy-page h3{margin-top:24px}
 .policy-page td code{overflow-wrap:anywhere}
-.policy-page section{margin-top:32px}
+.policy-page section{margin-top:34px}
 .policy-page p{margin:10px 0}
 .policy-page li{margin:8px 0;color:var(--muted)}
 .policy-page a{color:var(--accent)}
 .policy-page table{white-space:normal}
 .policy-page td{vertical-align:top}
-.policy-page .policy-summary{padding:18px;background:var(--wash);border-left:3px solid var(--accent);margin-top:22px}
+.policy-page .policy-summary{
+  padding:20px 22px;background:var(--wash);
+  border:1px solid #ead4be;border-left:3px solid var(--accent);
+  border-radius:var(--radius);margin-top:22px;
+}
 
-/* --- Horizontal-overflow affordance + keyboard access ---------------------
-   macOS hides overlay scrollbars until a scroll happens, so a table wider than
-   its panel looked complete while a whole column sat off-screen. The right-edge
-   shadow appears only while there is more to reveal (background-attachment
-   :local pins the "cover" layers to the scrolled content). */
+/* --- Horizontal-overflow affordance + keyboard access --------------------- */
 .scroll[tabindex]{
   background:
-    linear-gradient(to right,var(--panel) 30%,#fffdfa00) left center / 34px 100% no-repeat local,
-    linear-gradient(to left,var(--panel) 30%,#fffdfa00) right center / 34px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%,#241c1524,#241c1500) left center / 13px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%,#241c1524,#241c1500) right center / 13px 100% no-repeat scroll;
+    linear-gradient(to right,var(--panel) 30%,#fffdf900) left center / 34px 100% no-repeat local,
+    linear-gradient(to left,var(--panel) 30%,#fffdf900) right center / 34px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%,#1f18121f,#1f181200) left center / 13px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%,#1f18121f,#1f181200) right center / 13px 100% no-repeat scroll;
 }
 .scroll[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .scroll-hint{display:none;padding:0 18px 10px;font-size:.75rem;color:var(--muted)}
 .scroll-hint[data-overflow]{display:block}
 
-/* Inline caveat chips, used where a headline number needs its condition next to
-   it rather than only inside a dialog (abstention, single-seed sensitivity). */
+/* Inline caveat chips and additional-encoder wrapping rules. */
 .flag{
-  display:inline-block;margin-top:4px;padding:1px 6px;border-radius:2px;
+  display:inline-block;margin-top:4px;padding:1px 7px;border-radius:var(--radius-sm);
   font-size:.6875rem;line-height:1.5;white-space:normal;
-  background:var(--warn-bg);color:var(--warn-ink);font-family:var(--sans);
+  background:var(--warn-bg);color:var(--warn-ink);font-family:var(--sans);font-weight:500;
 }
-.flag.seed{background:#ece6db;color:#5b4f3f}
-/* Pretraining exposure beside a v9 row (2026-10-04): in the authors' list, or unknown. */
+.flag.seed{background:#ebe4d8;color:#574b3d}
 .fm-badge[data-exposure=exposed]{background:#f4e2cf;color:#7a3a0c}
-.fm-badge[data-exposure=unknown]{background:#ece6db;color:#5b4f3f}
+.fm-badge[data-exposure=unknown]{background:#ebe4d8;color:#574b3d}
 .fm-research-use{display:block;margin-top:4px;font-size:.7rem;color:var(--warn-ink)}
-/* The v9 rows' long names and ZUNA 1.1's sentence wrap (review of 2026-10-05): under the table's nowrap they
-   widened the first column until no score fitted a 375 px screen, and the table overflowed at 1280 px. */
+/* Preserve exact wrapping rules pinned by check-workbench.mjs. */
 .fm-research-use,.fm-row .model-name,.fm-row td:first-child small{white-space:normal}
 .fm-row .model-name{text-align:left}
 td .flag{margin-top:6px}
 
+/* --- Responsive breakpoints (1180 / 960 / 860 / 640 / 560) ---------------- */
 @media(max-width:1180px){
+  .site-header{gap:18px}
+  .site-header nav{gap:15px}
   .topic-entry-grid,.topic-entry-grid:is(.cols-3,.cols-4){grid-template-columns:1fr 1fr}
-  /* An odd last card in two columns takes the whole row rather than standing alone. */
   .topic-entry-grid:not(.cols-1) .topic-entry-card:last-child:nth-child(odd){grid-column:1/-1}
-  /* Brand and language switcher share the first row; the navigation takes a
-     full-width row of its own. One row was never going to hold all three: the
-     eight English links plus the switcher need ~1000px, and between 700 and
-     1000px the header ran up to 108px off the screen on every English page. */
-  .site-header{flex-wrap:wrap;row-gap:6px}
-  .lang{order:1}
-  .site-header nav{order:2;flex-basis:100%;flex-wrap:wrap;row-gap:4px}
-  .results-panel{grid-template-columns:minmax(0,1fr) 288px}
+  .results-panel{grid-template-columns:minmax(0,1.1fr) minmax(290px,360px)}
   .toolbar{display:block}
   .controls{margin-top:14px}
-  footer{margin:60px 26px 0;width:auto}
+  footer,footer.site-footer{margin:60px 26px 0;width:auto}
+}
+@media(max-width:1040px){
+  .hero-top{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:960px){
+  /* Header stays on one airy row down to 960px; wraps gracefully below. */
+  .site-header{flex-wrap:wrap;row-gap:6px}
+  .header-right,.lang{order:1}
+  .site-header nav{order:2;flex-basis:100%;flex-wrap:wrap;row-gap:4px}
+  .explore-banner{grid-template-columns:1fr;gap:18px}
+  .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:860px){
-  .site-header{gap:18px;padding:11px 20px}
+  .site-header{gap:16px;padding:11px 20px}
   .site-header nav{column-gap:15px}
   main{padding:0 20px}
-  .masthead{display:block;padding:24px 0 18px}
-  .masthead h1{font-size:1.7rem}
-  /* The caption and the site line sit flush with the counts once the rail
-     wraps under the heading, as the old update date had to be told to. */
-  .stat-caption{margin-top:20px;padding-left:0}
-  .stat-rail{flex-wrap:wrap;border-left:0;border-top:1px solid var(--rule)}
-  .stat-rail>div{padding:8px 18px 8px 0;border-right:0;flex:1 0 auto}
+  .masthead,.hero-top{display:block;padding:28px 0 20px}
+  .hero-top{padding:0}
+  .masthead.hero-band{padding:28px 0 20px}
+  .start-paths{grid-template-columns:1fr;gap:14px}
+  .stat-block{margin-top:18px;padding:16px 18px}
+  .stat-caption{margin-top:0;padding-left:0}
+  .stat-rail{border-left:0}
+  .stat-rail>div{padding:0 10px}
+  .stat-rail>div:first-child{padding-left:0}
+  .stat-rail>div:last-child{padding-right:0}
   .stat-added,.site-counts{padding-left:0}
   .results-panel{grid-template-columns:1fr}
-  aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
-  aside .eyebrow,aside h3{grid-column:1}
-  .chart{grid-column:2;grid-row:1/6;min-height:170px}
-  .legend{margin-top:14px}
+  .results-panel>aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+  .results-panel>aside .eyebrow,.results-panel>aside h3{grid-column:1}
+  .chart,.wb-chart{grid-column:2;grid-row:1/6;min-height:170px}
+  .legend,.wb-legend{margin-top:14px}
   .evidence{flex-wrap:wrap;gap:5px 15px}
   .evidence p{flex-basis:100%}
   .evidence>a{margin:0}
-  footer p{display:none}
+  footer:not(.site-footer) p{display:none}
 }
 @media(max-width:560px){
-  /* Eight links do not fit one row on a phone. They used to scroll sideways
-     in a single row, which hid the last ones behind the edge; since 2026-10-02
-     they wrap, two rows at 375px (Questions … Datasets / Releases, API, Data
-     use; 问题 … API / 数据使用 in Chinese). Brand, language switcher and two
-     link rows stand about 110px tall, too much to hold on screen for a whole
-     page, so on a phone the header scrolls away with the page instead of
-     sticking, and anchor targets no longer leave room for it. */
   :root{scroll-padding-top:12px}
   .site-header{position:static;flex-wrap:wrap;padding:12px 16px;gap:10px}
   .site-header nav{width:100%;flex-wrap:wrap;column-gap:14px;row-gap:3px;font-size:.8125rem}
-  /* Only the way out is needed on a phone: the page's own language is evident
-     from the page. Dropping the current-language label lets the switcher sit
-     beside the brand instead of taking a row of its own. */
+  .header-util{padding-right:10px;gap:10px}
   .lang-on{display:none}
-  .brand{font-size:1.1rem}
+  .brand{font-size:1.12rem}
   main{padding:0 16px}
-  .masthead h1{font-size:1.45rem}
-  .lede{font-size:.875rem}
-  /* One tight row of counts. */
-  .stat-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-  .stat-rail>div{padding:6px 6px 4px 0}
-  .stat-rail dt{font-size:.5625rem;letter-spacing:.04em}
-  .stat-rail dd{font-size:1.2rem}
+  .masthead h1,.hero-band h1{font-size:1.75rem}
+  .lede{font-size:.9375rem}
+  .explore-banner{padding:18px 18px}
+  .explore-banner-preview{width:100%;max-width:220px}
+  .stat-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px 0}
+  .stat-rail>div{padding:9px 12px 9px 0;border-right:0}
+  .stat-rail>div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px;padding-left:0}
+  .stat-rail>div:nth-child(even){padding-left:14px;padding-right:0}
+  .stat-rail>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .stat-rail dt{font-size:.66rem;letter-spacing:.06em;white-space:nowrap}
+  .stat-rail dd{font-size:1.28rem}
+  .stat-strip{padding:14px 16px}
   .context{display:block}
   .context .button{margin-top:11px}
   .controls label{flex:1}
   select{max-width:none;width:100%}
-  aside{display:block}
-  .chart{max-width:350px;margin:4px auto}
+  .results-panel>aside{display:block}
+  .chart,.wb-chart{max-width:360px;margin:6px auto}
   .toolbar{padding:15px}
   td,th{padding:11px}
   .detail-metrics{grid-template-columns:1fr}
-  footer{margin:48px 16px 0;flex-wrap:wrap}
+  footer,footer.site-footer{margin:48px 16px 0}
+  .footer-grid{grid-template-columns:1fr;gap:22px}
   .policy-page{padding-top:24px}
   .topic-entry-grid,.topic-entry-grid:is(.cols-2,.cols-3,.cols-4){grid-template-columns:minmax(0,1fr)}
   .topic-entry-card{min-height:0}
 }
-@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+}
 
-/* --- Chinese pages --------------------------------------------------------
-   The display type above is tuned for Latin: tight leading and negative
-   tracking read as confident in Iowan, and as glyphs colliding in Songti.
-   CJK carries no ascenders or descenders to hide inside tight leading, so a
-   wrapped heading at 1.02 puts one line's strokes on top of the next.
-   Numerals stay tight — the mono figures are the same in both languages. */
-:lang(zh-Hans) h1,:lang(zh-Hans) h2,:lang(zh-Hans) h3{letter-spacing:0}
-/* Chinese may break between any two characters, which split 协议 across the
-   masthead's two lines. keep-all breaks headings only at punctuation and
-   spaces; overflow-wrap is the escape hatch when a run cannot fit at all. */
-:lang(zh-Hans) :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-:lang(zh-Hans) h1{line-height:1.32}
-:lang(zh-Hans) .topic-hero h1{line-height:1.2;letter-spacing:.01em}
-:lang(zh-Hans) body,:lang(zh-Hans) p{line-height:1.75}
-/* Same cause, smaller scale: a Latin label's narrowest width is its longest
-   word, a Chinese label's is one character. The flex rail shrank 协议 to 18px
-   and set it one character per line. Two- and three-character labels always fit. */
-:lang(zh-Hans) :is(.stat-rail dt,.track-tab strong,.family,.status,.eyebrow){white-space:nowrap}
-/* Section eyebrows can run long in Chinese ("明确的非控制状态 · 20 名被试 · …") and pushed
-   two topic pages 40-60px past a 375px viewport. On phones they wrap; short labels stay whole. */
-@media(max-width:560px){:lang(zh-Hans) main p.eyebrow{white-space:normal}}   /* (0,2,2): outranks the :is() rule above */
-/* Size floors for Chinese. A Latin label stays legible at 9-11px because its
-   letters are simple; a Chinese character that small loses strokes. Labels go
-   to 12px and small running text to 14px. Tracking and uppercase only widened
-   Chinese labels (and capitalised embedded Latin, "JEV-STYLE"), so they go.
-   One selector per element rather than :is(), which would lend every element
-   in the list the specificity of the most specific one. */
+/* --- Chinese typographic polish (:lang(zh-Hans)) --------------------------
+   Calibrated for clean modern CJK publication reading: Inter + PingFang SC /
+   Noto Sans SC for crisp body text, dignified Noto Serif CJK / PingFang SC
+   heading hierarchy (avoiding clunky synthetic SimSun bold), generous line
+   height, and 12px minimum label floors so CJK strokes never blur. */
+:lang(zh-Hans){
+  --serif:"Newsreader","Noto Serif CJK SC","Source Han Serif SC","PingFang SC","Noto Sans SC","Microsoft YaHei",serif;
+  --sans:"Inter","PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+:lang(zh-Hans) h1,:lang(zh-Hans) h2,:lang(zh-Hans) h3{
+  letter-spacing:0;font-weight:600;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+}
+:lang(zh-Hans) h1{line-height:1.28}
+:lang(zh-Hans) .topic-hero h1{line-height:1.22;letter-spacing:.005em}
+:lang(zh-Hans) body,:lang(zh-Hans) p{line-height:1.78}
+:lang(zh-Hans) :is(.stat-rail dt,.track-tab strong,.family,.status,.eyebrow,.start-kicker){white-space:nowrap}
+@media(max-width:560px){:lang(zh-Hans) main p.eyebrow{white-space:normal}}
+
 :lang(zh-Hans) .eyebrow,:lang(zh-Hans) .family,:lang(zh-Hans) .status,:lang(zh-Hans) .source,
 :lang(zh-Hans) .flag,:lang(zh-Hans) th,:lang(zh-Hans) .controls label,:lang(zh-Hans) .stat-rail dt,
+:lang(zh-Hans) .stat-strip-items dt,:lang(zh-Hans) .start-kicker,:lang(zh-Hans) .footer-heading,
+:lang(zh-Hans) .toc-title,:lang(zh-Hans) .provenance-strip,:lang(zh-Hans) .rg-count,
 :lang(zh-Hans) .dataset-row dt,:lang(zh-Hans) .parameter span,:lang(zh-Hans) .card-footer,
-:lang(zh-Hans) .hold-card .state,:lang(zh-Hans) .short-answer h2,:lang(zh-Hans) .topic-switcher small,
-:lang(zh-Hans) .topic-table .subhead th,:lang(zh-Hans) .topic-table th small,:lang(zh-Hans) .topic-table .interval,
+:lang(zh-Hans) .hold-card .state,:lang(zh-Hans) .short-answer h2,:lang(zh-Hans) .short-version h2,
+:lang(zh-Hans) .topic-switcher small,:lang(zh-Hans) .topic-table .subhead th,
+:lang(zh-Hans) .topic-table th small,:lang(zh-Hans) .topic-table .interval,
 :lang(zh-Hans) .ip-label small,:lang(zh-Hans) .matrix .colhead small,:lang(zh-Hans) .inline-key{
   font-size:.75rem;letter-spacing:0;text-transform:none;
 }
 :lang(zh-Hans) .code-label{letter-spacing:0;text-transform:none}
-/* The 2026-10-02 home sections and the Questions hub, held to the same floors. */
 :lang(zh-Hans) .stat-caption,:lang(zh-Hans) .switcher-group>p{font-size:.75rem;letter-spacing:0;text-transform:none}
 :lang(zh-Hans) .stat-added,:lang(zh-Hans) .site-counts,:lang(zh-Hans) .hold-card p,:lang(zh-Hans) .topic-group-head p,:lang(zh-Hans) .topic-map-more,
 :lang(zh-Hans) .directory-card p,:lang(zh-Hans) .tmap{font-size:.875rem}
@@ -521,47 +704,31 @@ td .flag{margin-top:6px}
 :lang(zh-Hans) .citation-list p,:lang(zh-Hans) .literature-grid p,:lang(zh-Hans) .citation-note,
 :lang(zh-Hans) .interval-plot figcaption,:lang(zh-Hans) .entity-group-meta,:lang(zh-Hans) .topic-entry-download p,
 :lang(zh-Hans) .topic-entry-card p,:lang(zh-Hans) .chart-row,:lang(zh-Hans) .ip-label,:lang(zh-Hans) .protocol-note{font-size:.875rem}
-/* Measure. These widths were set for Latin and gave 49-67 Chinese characters
-   a line; about 38 is comfortable. em, so it follows each element's size. */
-:lang(zh-Hans) :is(.roadmap-p,.release-meta,.release-summary,.short-answer p,.entity-profile p,.matrix-caveat,.payload-note){max-width:38em}
-/* No face in the Latin serif list has Chinese glyphs, so on Windows the
-   headings fell back to SimSun, which has no bold and was bolded synthetically.
-   The CSP allows only self-hosted fonts, so the list names what systems ship.
-   Long Chinese passages read better in the sans than in a fallback serif. */
-:lang(zh-Hans){--serif:"Iowan Old Style",Charter,Georgia,"Source Serif 4","Songti SC","Noto Serif CJK SC","Source Han Serif SC","Microsoft YaHei",serif}
+:lang(zh-Hans) :is(.roadmap-p,.release-meta,.release-summary,.short-answer p,.short-version p,.entity-profile p,.matrix-caveat,.payload-note){max-width:38em}
 :lang(zh-Hans) .topic-dek,:lang(zh-Hans) .short-answer p{font-family:var(--sans)}
-/* Underlines clear CJK glyphs, which sit lower in the em box than Latin. */
-:lang(zh-Hans) :where(main p:not(.matrix-note)) a:not(.button),:lang(zh-Hans) :where(.citation-list,.entity-links,.source-strip) a{text-underline-offset:.3em}
-/* Release prose kept in English sits inside a Chinese page; give it back the
-   Latin rhythm rather than the CJK leading inherited from its parent. */
+:lang(zh-Hans) :where(main p:not(.matrix-note)) a:not(.button):not(.glossary-term),:lang(zh-Hans) :where(.citation-list,.entity-links,.source-strip) a{text-underline-offset:.3em}
 :lang(zh-Hans) [lang="en"]{line-height:1.6}
 
-/* The one sentence that tells a Chinese reader why some text stayed English. */
 .payload-note{
-  margin:-6px 0 16px;padding:9px 13px;max-width:820px;
-  font-size:.8125rem;color:var(--muted);background:var(--soft);
-  border-left:3px solid var(--rule);
+  margin:-4px 0 18px;padding:10px 14px;max-width:820px;
+  font-size:.82rem;color:var(--muted);background:var(--soft);
+  border-left:3px solid var(--rule);border-radius:0 var(--radius-sm) var(--radius-sm) 0;
 }
-/* The Jev-style card (JevCard.astro): under the core matrix on the home page and on the Questions hub. It carries
-   the definition of "Jev-style" beside the name. */
-.jev-card{display:flex;flex-direction:column;gap:6px;margin:22px 0 0;padding:16px 18px;max-width:820px;
-  border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel);color:inherit}
-.jev-card:hover{background:var(--wash);color:inherit}
-.jev-card-eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-.jev-card-title{font-family:var(--serif);font-size:1.15rem;font-weight:600}
-.jev-card-body{font-size:.82rem;line-height:1.55;color:var(--muted)}
-.jev-card-link{font-size:.78rem;color:var(--accent);font-weight:600}
 
-/* --- Stacked tables (phones) ----------------------------------------------
-   Below 640px a table of four or more columns becomes one block per row: the
-   row's name across the top and, in the result tables, the figure the row
-   leads with beside it. Every other cell sits under its column's name in two
-   columns, and a sentence-long cell takes the full width. The names and marks
-   come from scripts/stack-tables.ts; without the script the table scrolls
-   sideways as before. Narrower tables stay tables but drop the column floors
-   that made them wider than a phone. Nothing here applies above 640px. */
+.jev-card{
+  display:flex;flex-direction:column;gap:7px;margin:20px 0 0;padding:18px 24px;max-width:none;
+  border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow-sm);color:inherit;
+  transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+.jev-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);background:var(--wash);color:inherit}
+.jev-card-eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.jev-card-title{font-family:var(--serif);font-size:1.18rem;font-weight:560}
+.jev-card-body{font-size:.84rem;line-height:1.58;color:var(--muted)}
+.jev-card-link{font-size:.8rem;color:var(--accent);font-weight:600}
+
+/* --- Stacked tables (phones <=640px) -------------------------------------- */
 @media(max-width:640px){
-  /* A hash, a path or a DOI in running text has no break point of its own: on /data-use/ they pushed the page to 638px. */
   main{overflow-wrap:break-word}
   main :is(p,li) code,table[data-stack] :is(th,td){overflow-wrap:anywhere}
   .scroll table{white-space:normal}
@@ -570,8 +737,7 @@ td .flag{margin-top:6px}
   table[data-stack]>caption{display:block}
   table[data-stack]>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   table[data-stack]>tbody{display:block}
-  /* Six tracks: a cell takes half the block, a short one a third, a sentence-long one all of it. */
-  table[data-stack]>tbody>tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 14px;padding:11px 14px;border-bottom:1px solid var(--line)}
+  table[data-stack]>tbody>tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 14px;padding:12px 14px;border-bottom:1px solid var(--line)}
   table[data-stack] small[data-repeat]{display:none}
   table[data-stack]>tbody>tr:last-child{border-bottom:0}
   table[data-stack]>tbody>tr>*{display:block;grid-column:span 3;min-width:0;padding:0;border:0;background:none}
@@ -579,7 +745,6 @@ td .flag{margin-top:6px}
   table[data-stack]>tbody>tr>:first-child,table[data-stack] [data-wide]{grid-column:1/-1}
   table[data-stack]>tbody>tr:has(>[data-lead])>:first-child{grid-column:1/4;grid-row:1}
   table[data-stack]>tbody>tr>[data-lead]{grid-column:4/7;grid-row:1;text-align:right}
-  /* A lead figure with a sentence under it takes two thirds, so the sentence is not a narrow column. */
   table[data-stack]>tbody>tr:has(>[data-lead] .row-note)>:first-child{grid-column:1/3}
   table[data-stack]>tbody>tr>[data-lead]:has(.row-note){grid-column:3/7}
   table[data-stack] [data-label]::before{
@@ -587,7 +752,6 @@ td .flag{margin-top:6px}
     font:600 .625rem/1.35 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
   }
   :lang(zh-Hans) table[data-stack] [data-label]::before{font-size:.75rem;letter-spacing:0;text-transform:none}
-  /* A short cell ("15", "0.2 s") sits on one line after its column's name. */
   table[data-stack] td[data-short]:not([data-lead]){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px}
   table[data-stack] td[data-short]:not([data-lead])::before{display:inline;margin:0}
   table[data-stack] td[data-short]:not([data-lead])>:is(strong,.metric,.interval){display:inline}
@@ -595,44 +759,57 @@ td .flag{margin-top:6px}
   table[data-stack]>tbody>tr[data-group]>*{padding:10px 14px;background:var(--soft)}
   table[data-stack] tbody tr:hover>*{background:none}
   table[data-stack] tbody tr[data-group]:hover>*{background:var(--soft)}
-  /* The home table's two selects shared a row with the CSV button and cut their own labels ("All familie…"). */
   .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .controls .button{grid-column:1/-1;justify-self:start}
 }
 
-/* --- Open register (/datasets/register/, /methods/register/; components/RegisterTable.astro) ------------------
-   The step badge is styled by its class alone, rg-l1 … rg-l5, a deeper wash at each step, and the step list under
-   #levels uses the same classes. A cell's notes (who states its terms, the host's facts, aliases) sit on their own
-   lines under its value. A row or a group that the filter hides stays hidden on a phone, where the stacked table's
-   display rules above would otherwise show it again (scripts/register-filter.ts sets only `hidden`). */
+/* --- Open register (RegisterTable.astro) ---------------------------------- */
 .rg-count-list{margin:0;padding-left:18px;display:grid;gap:10px;max-width:920px;font-size:.9rem}
 .rg-count-list .num,.rg-group .num{font-family:var(--mono);font-weight:600}
-.rg-query{margin-top:16px;max-width:920px;font-size:.8125rem;color:var(--muted)}
+.rg-query{margin-top:16px;max-width:920px;font-size:.82rem;color:var(--muted)}
 .rg-query summary{cursor:pointer;color:var(--ink)}
 .rg-query p{margin-top:6px}
-.rg-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:920px}
+.rg-steps{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:920px}
 .rg-steps>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:baseline;font-size:.875rem}
 .rg-steps dd{margin:0}
-.rg-rules-heading{margin-top:24px;font-size:1rem}
-.rg-rules{margin:8px 0 0;padding-left:18px;display:grid;gap:5px;max-width:920px;font-size:.875rem}
-.rg-badge{display:inline-block;padding:1px 7px;border:1px solid var(--rule);border-radius:2px;background:var(--panel);
-  font:600 .72rem/1.45 var(--sans);color:var(--ink);white-space:normal}
-.rg-l2{background:#faf2e8}
-.rg-l3{background:var(--warn-bg);border-color:#e6cda5}
-.rg-l4{background:var(--wash);border-color:#e4c3a5}
-.rg-l5{background:var(--good-bg);border-color:#c8d3b3;color:var(--good)}
-.rg-filter{margin:0 0 14px}
-.rg-filter fieldset{margin:0;padding:10px 14px 12px;border:1px solid var(--line);background:var(--panel);
-  display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
-.rg-filter legend{padding:0 4px;font-size:.75rem;color:var(--muted)}
-.rg-filter label{display:grid;gap:3px;font-size:.75rem;color:var(--muted)}
-.rg-filter select{max-width:none;min-width:9em;color:var(--ink)}
-.rg-filter .rg-check{display:flex;align-items:center;gap:6px;min-height:36px;font-size:.8125rem;color:var(--ink)}
-.rg-empty{margin:8px 0 0;font-size:.875rem;color:var(--muted)}
+.rg-rules-heading{margin-top:26px;font-size:1rem}
+.rg-rules{margin:8px 0 0;padding-left:18px;display:grid;gap:6px;max-width:920px;font-size:.875rem}
+.rg-badge{
+  display:inline-block;padding:1px 8px;border:1px solid var(--rule);border-radius:var(--radius-sm);
+  background:var(--panel);font:600 .72rem/1.45 var(--sans);color:var(--ink);white-space:normal;
+}
+.rg-l2{background:#f9f0e4}
+.rg-l3{background:var(--warn-bg);border-color:#e4caa2}
+.rg-l4{background:var(--wash);border-color:#e2bfa0}
+.rg-l5{background:var(--good-bg);border-color:#c2d2b4;color:var(--good)}
+
+.rg-filter{margin:0 0 16px}
+.rg-filter fieldset{
+  margin:0;padding:12px 16px 14px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+  display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;
+}
+.rg-filter legend{padding:0 6px;font-size:.75rem;font-weight:550;color:var(--muted)}
+.rg-filter label{display:grid;gap:4px;font-size:.75rem;color:var(--muted)}
+.rg-filter select{max-width:13.5em;min-width:7.5em;color:var(--ink)}
+.rg-search{
+  display:block;min-width:170px;width:100%;min-height:36px;
+  padding:7px 11px;border:1px solid var(--rule);border-radius:var(--radius-sm);
+  background:var(--paper);color:var(--ink);font-size:.84rem;
+  transition:border-color .15s ease,background-color .15s ease;
+}
+.rg-search::placeholder{color:var(--muted);opacity:.85}
+.rg-search:focus{background:var(--panel);border-color:var(--accent)}
+.rg-count{
+  margin:10px 0 0;font-family:var(--mono);font-size:.76rem;
+  font-variant-numeric:tabular-nums;color:var(--muted);
+}
+.rg-filter .rg-check{display:flex;align-items:center;gap:6px;min-height:36px;font-size:.82rem;color:var(--ink)}
+.rg-empty{margin:10px 0 0;font-size:.875rem;color:var(--muted)}
 .rg-table [hidden]{display:none!important}
 .rg-table :is(th,td){white-space:normal}
 .rg-table th[scope=row]{min-width:220px;max-width:320px;overflow-wrap:anywhere;vertical-align:top}
-.rg-table th[scope=row] a{color:var(--accent-deep);font-weight:620}
+.rg-table th[scope=row] a{color:var(--accent-deep);font-weight:600}
 .rg-table td{min-width:150px}
 .rg-table td:last-child{min-width:250px}
 .rg-table small{display:block;margin-top:3px;font-size:.75rem;line-height:1.5;color:var(--muted)}
@@ -641,7 +818,7 @@ td .flag{margin-top:6px}
 .rg-table .rg-main+.rg-main{margin-top:2px}
 .rg-table code{font-family:var(--mono);font-size:.78rem}
 .rg-table tr:target>*{background:var(--wash)}
-.rg-group th{text-transform:none;letter-spacing:0;font-size:.875rem;color:var(--ink);background:#efe3d4;padding:11px 18px}
+.rg-group th{text-transform:none;letter-spacing:0;font-size:.875rem;color:var(--ink);background:#efe4d6;padding:11px 18px}
 .rg-table .rg-note{max-width:920px;font-weight:400;font-size:.78rem}
 .rg-list{margin:0;padding-left:16px;display:grid;gap:4px}
 .rg-links{margin-top:6px;font-size:.78rem}
@@ -651,6 +828,7 @@ td .flag{margin-top:6px}
   .rg-steps>div{grid-template-columns:1fr;gap:3px}
   .rg-table th[scope=row]{max-width:none}
   .rg-filter fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rg-filter select{width:100%;min-width:0}
+  .rg-filter select,.rg-search{width:100%;min-width:0;max-width:none}
+  .rg-filter label:has(.rg-search){grid-column:1/-1}
   .rg-filter :is(.rg-check,.button){grid-column:1/-1;justify-self:start}
 }

@@ -11,7 +11,11 @@ let track:Track=data.tracks[0];
    the colour is never the only link between a mark and its name. Kept in step
    with the .legend i.sN swatches in generated.css. */
 const colors=['#b3450e','#1f6f63','#8a6d1f','#7a4a8c','#3b3029','#b5487a','#5c7a2e','#6b3f5e'];
-const CHANCE_LINE='#2f5f74';
+const FAM_COLOR:Record<string,string>={foundation:'#b3450e',small:'#24685b',classical:'#5d4f43'};
+const CHANCE_LINE='#2c5d75';
+const colorOf=(family:string)=>FAM_COLOR[family]??FAM_COLOR.classical;
+const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+const trunc=(s:string,max:number)=>s.length>max?s.slice(0,max-1)+'…':s;
 const pct=(v:number)=>v.toFixed(1)+'%';
 
 /* Interface strings this script generates. It cannot import src/data/i18n.ts:
@@ -63,7 +67,11 @@ const S={
       eegptFrozen:'Frozen probe: the same runs as the published LaBraM and CBraMod rows, with only the encoder swapped.',
       eegptFrozenIdle:'Frozen probe: the same run as the published LaBraM row, with only the encoder swapped.',
       coreRecipe:'Recipe: ',coreBackend:'Hardware: ',coreRelease:'Release: ',coreRows:'How these rows were run →',coreNoTime:'Scoring time is not recorded for these rows.',
-      stop:'. ',coreExposureLead:'LaBraM and CBraMod: ',coreExposureTail:'Absence from a list is not proof that the recordings were never seen. The released sentence above predates this check.'},
+      stop:'. ',coreExposureLead:'LaBraM and CBraMod: ',coreExposureTail:'Absence from a list is not proof that the recordings were never seen. The released sentence above predates this check.',
+      famFoundation:'Foundation model',famSmall:'Compact model',famClassical:'Classical method',
+      frozenEncoders:'Frozen encoders',chanceShort:(c:number)=>'Chance '+c+'%',
+      tipInterval:(n:string,v:string,lo:string,hi:string)=>n+': '+v+' (95% interval '+lo+'–'+hi+')',
+      matrixShown:(shown:number,total:number)=>'Showing '+shown+' of '+total+' methods'},
   zh:{subjects:' 名被试',rights:'聚合研究结果',secondaryUp:'次指标 ↑',secondaryDown:'次指标 ↓',
       empty:'该协议下没有这一类别的已评测模型。请换一个类别。',noResults:'无可显示的结果',
       licence:'许可：',licenceLink:'许可 ↗',
@@ -101,7 +109,11 @@ const S={
       eegptFrozen:'冻结探针：与已发布的 LaBraM、CBraMod 各行出自同一批运行，只替换编码器。',
       eegptFrozenIdle:'冻结探针：与已发布的 LaBraM 一行出自同一次运行，只替换编码器。',
       coreRecipe:'方案：',coreBackend:'硬件：',coreRelease:'发布：',coreRows:'这些行的运行方式 →',coreNoTime:'这些行不记录评分耗时。',
-      stop:'。',coreExposureLead:'LaBraM 与 CBraMod：',coreExposureTail:'不在清单中并不证明这些记录从未被模型见过。上面那句话来自已发布的协议文件，早于这次核查。'},
+      stop:'。',coreExposureLead:'LaBraM 与 CBraMod：',coreExposureTail:'不在清单中并不证明这些记录从未被模型见过。上面那句话来自已发布的协议文件，早于这次核查。',
+      famFoundation:'基础模型',famSmall:'轻量模型',famClassical:'经典方法',
+      frozenEncoders:'冻结编码器',chanceShort:(c:number)=>'随机 '+c+'%',
+      tipInterval:(n:string,v:string,lo:string,hi:string)=>n+'：'+v+'（95% 区间 '+lo+'–'+hi+'）',
+      matrixShown:(shown:number,total:number)=>'当前显示 '+shown+' / '+total+' 种方法'},
 }[LANG];
 const metric=(label:string)=>S.metric[label]??label;
 /* The v9 foundation-model rows (2026-10-04). The page embeds them as JSON
@@ -280,8 +292,9 @@ $('#result-rows').innerHTML=rows.length||fm.length||eg.length?rows.map(r=>{const
 $('#ablation-rows').innerHTML=ablationHtml();
 $<HTMLAnchorElement>('#download-fm').href='/data/'+fmOf(track.id).file;
 $<HTMLAnchorElement>('#fm-terms-link').href=fmOf(track.id).protocolHref+'#v9-licences';
-draw([...rows.map(r=>({name:r.name,y:r.y,x:r.x,interval:(r as Partial<{interval:number[]|null}>).interval??null})),
-      ...[...fm,...eg].filter(r=>r.y!==null&&r.x!==null).map(r=>({name:r.name,y:r.y as number,x:r.x as number,interval:r.interval}))],rows.length);
+draw([...rows.map(r=>({name:r.name,family:r.family,y:r.y,x:r.x,interval:(r as Partial<{interval:number[]|null}>).interval??null,group:'core' as const})),
+      ...fm.filter(r=>r.y!==null&&r.x!==null).map(r=>({name:r.name,family:'foundation',y:r.y as number,x:r.x as number,interval:r.interval,group:'fm' as const})),
+      ...eg.filter(r=>r.y!==null&&r.x!==null).map(r=>({name:r.name,family:'foundation',y:r.y as number,x:r.x as number,interval:r.interval,group:'eegpt' as const}))],rows.length);
 hint();
 }
 /* Only advertise horizontal scrolling when there is something to reach. */
@@ -290,44 +303,110 @@ const box=$('.table-panel .scroll'),el=$('#scroll-hint');
 if(box.scrollWidth>box.clientWidth+1)el.setAttribute('data-overflow','');else el.removeAttribute('data-overflow');
 }
 window.addEventListener('resize',hint);
-/* `rows` are the marks in table order: the released rows, then the v9 rows; `split`
-   is where the v9 group starts. With more than ten bars the printed values move to
-   the table and the tooltips, or the labels would overlap. */
-type Mark={name:string;y:number;x:number;interval:number[]|null};
+/* `rows` are the marks in table order: the core matrix rows, then the frozen
+   foundation-encoder rows; `split` is where the frozen encoder group starts.
+   Accuracy protocols render a horizontal dot-and-interval plot; the idle
+   tradeoff protocol renders a 2D scatter with collision-avoided direct labels. */
+type Mark={name:string;family:string;y:number;x:number;interval:number[]|null;group?:'core'|'fm'|'eegpt'};
 function draw(rows:Mark[],split=rows.length){
 const tradeoff=track.type==='tradeoff';
 $('#chart-title').textContent=tradeoff?S.tradeoffTitle:S.accuracyTitle;
 const chanceNote=chanceOf(track);
 $('#chart-note').textContent=tradeoff?S.tradeoffNote:S.accuracyNote+(chanceNote!==null?S.chanceLine(chanceNote):S.chanceSee);
-// A class rather than style="background:…": the Content-Security-Policy in
-// public/_headers allows no inline style at all, and an innerHTML-injected
-// style attribute is blocked by it.
-$('#chart-legend').innerHTML=rows.map((r,i)=>'<li><i class="s'+(i%colors.length)+'"></i><span class="n">'+(i+1)+'</span> '+esc(r.name)+'</li>').join('');
-if(!rows.length){$('#result-chart').innerHTML='<p class="empty">'+S.noResults+'</p>';return;}
-const x0=38,y0=176,w=210,h=145;
-let svg='<svg viewBox="0 0 280 220" role="img" aria-label="'+esc(S.chartLabel(metric(track.yLabel),metric(track.xLabel)))+'">';
-[0,25,50,75,100].forEach(v=>{const y=y0-h*v/100;svg+='<line x1="'+x0+'" x2="'+(x0+w)+'" y1="'+y+'" y2="'+y+'" stroke="#e7dccd"/><text x="29" y="'+(y+4)+'" text-anchor="end">'+v+'</text>';});
-if(tradeoff){const maxX=Math.max(5,...rows.map(r=>r.x))*1.2;
-[0,maxX/2,maxX].forEach(v=>{const x=x0+w*v/maxX;svg+='<text x="'+x+'" y="195" text-anchor="middle">'+v.toFixed(1)+'%</text>';});
-rows.forEach((r,i)=>{const x=x0+w*r.x/maxX,y=y0-h*r.y/100;svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[i%colors.length]+'" stroke="#fffdfa" stroke-width="1.5"><title>'+esc(S.tipTradeoff(r.name,pct(r.y),pct(r.x)))+'</title></circle><text x="'+(x+8)+'" y="'+(y+4)+'">'+(i+1)+'</text>';});
-svg+='<text x="145" y="216" text-anchor="middle">'+S.axisFa+'</text><text x="38" y="16">'+S.axisDetect+'</text>';
-}else{const gap=w/rows.length,chance=chanceOf(track);
-// Without this line a 10.8% on a 40-class task and a 49.4% on a 2-class task
-// look equally unremarkable against 0/25/50/75/100 gridlines.
-// Named in the note rather than on the line: at 2.5% chance the label would sit
-// on top of the bars, and the note has room to say what the line means.
-if(chance!==null){const cy=y0-h*chance/100;
-svg+='<line x1="'+x0+'" x2="'+(x0+w)+'" y1="'+cy+'" y2="'+cy+'" stroke="'+CHANCE_LINE+'" stroke-width="1.2" stroke-dasharray="5 3"/>';}
-const dense=rows.length>10;
-if(split>0&&split<rows.length){const sx=x0+gap*split;svg+='<line class="fm-split" x1="'+sx+'" x2="'+sx+'" y1="'+(y0-h)+'" y2="'+y0+'" stroke="#9c8a76" stroke-width="1" stroke-dasharray="2 3"/>';}
-rows.forEach((r,i)=>{const x=x0+gap*(i+.5),height=h*r.y/100;svg+='<rect x="'+(x-gap*.25)+'" y="'+(y0-height)+'" width="'+gap*.5+'" height="'+height+'" rx="2" fill="'+colors[i%colors.length]+'"><title>'+esc(S.tip(r.name,pct(r.y)))+'</title></rect>'+(dense?'':'<text x="'+x+'" y="'+(y0-height-7)+'" text-anchor="middle">'+r.y.toFixed(1)+'</text>')+'<text x="'+x+'" y="195" text-anchor="middle"'+(dense?' class="dense"':'')+'>'+(i+1)+'</text>';if(Array.isArray(r.interval)){const [a,b]=r.interval;const w=Math.min(4,gap*.25);svg+='<path d="M'+x+','+(y0-h*a/100)+'V'+(y0-h*b/100)+' M'+(x-w)+','+(y0-h*a/100)+'h'+(2*w)+' M'+(x-w)+','+(y0-h*b/100)+'h'+(2*w)+'" stroke="#241c15" stroke-width="1"/>';}});
-svg+='<text x="38" y="16">'+S.axisBa+'</text><text x="145" y="216" text-anchor="middle">'+S.axisOrder+'</text>';
-}$('#result-chart').innerHTML=svg+'</svg>';
+// Semantic 3-family key using generated.css swatches (s0 foundation, s1 compact, s4 classical)
+// plus a dashed chance-line key when applicable. No inline styles (strict CSP).
+const legendItems=[
+  '<li><i class="s0"></i><span class="n">1</span> '+esc(S.famFoundation)+'</li>',
+  '<li><i class="s1"></i><span class="n">2</span> '+esc(S.famSmall)+'</li>',
+  '<li><i class="s4"></i><span class="n">3</span> '+esc(S.famClassical)+'</li>',
+];
+if(!tradeoff&&chanceNote!==null){
+  legendItems.push('<li class="legend-chance"><svg class="swatch-line" viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><line x1="0" y1="4" x2="16" y2="4" stroke="'+CHANCE_LINE+'" stroke-width="1.6" stroke-dasharray="4 2.5"/></svg> '+esc(S.chanceShort(chanceNote))+'</li>');
 }
+$('#chart-legend').innerHTML=legendItems.join('');
+if(!rows.length){$('#result-chart').innerHTML='<p class="empty">'+S.noResults+'</p>';return;}
+const aria=esc(S.chartLabel(metric(track.yLabel),metric(track.xLabel)));
+if(tradeoff){
+  const scW=440,scH=304,scX0=56,scYTop=34,scY0=248,scPlotW=356,scPlotH=scY0-scYTop;
+  const maxX=Math.max(5,...rows.map(r=>r.x))*1.18;
+  let svg='<svg class="wb-svg wb-scatter" viewBox="0 0 '+scW+' '+scH+'" role="img" aria-label="'+aria+'">';
+  [0,25,50,75,100].forEach(v=>{const y=scY0-scPlotH*v/100;svg+='<line class="wb-grid" x1="'+scX0+'" x2="'+(scX0+scPlotW)+'" y1="'+y+'" y2="'+y+'" stroke="#e7dccd" stroke-width="1"/><text class="wb-tick" x="'+(scX0-8)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>';});
+  [0,maxX/2,maxX].forEach(v=>{const x=scX0+scPlotW*v/maxX;svg+='<line class="wb-grid" x1="'+x+'" x2="'+x+'" y1="'+scYTop+'" y2="'+scY0+'" stroke="#f0e7da" stroke-width="1"/><text class="wb-tick" x="'+x+'" y="'+(scY0+18)+'" text-anchor="middle">'+v.toFixed(1)+'%</text>';});
+  svg+='<line class="wb-axis-line" x1="'+scX0+'" x2="'+(scX0+scPlotW)+'" y1="'+scY0+'" y2="'+scY0+'" stroke="#d4c5b0" stroke-width="1"/>';
+  svg+='<line class="wb-axis-line" x1="'+scX0+'" x2="'+scX0+'" y1="'+scYTop+'" y2="'+scY0+'" stroke="#d4c5b0" stroke-width="1"/>';
+  svg+='<text class="wb-axis-lbl" x="'+scX0+'" y="18">'+esc(S.axisDetect)+'</text><text class="wb-axis-lbl" x="'+(scX0+scPlotW/2)+'" y="'+(scH-12)+'" text-anchor="middle">'+esc(S.axisFa)+'</text>';
+  const pts=rows.map(row=>({row,px:scX0+clamp(row.x,0,maxX)/maxX*scPlotW,py:scY0-clamp(row.y,0,100)/100*scPlotH}));
+  const order=pts.map((_,i)=>i).sort((a,b)=>pts[a].py-pts[b].py||pts[a].px-pts[b].px);
+  const candidates:[number,number,'start'|'end'][]=[[9,4,'start'],[-9,4,'end'],[9,-9,'start'],[9,16,'start'],[-9,-9,'end'],[-9,16,'end'],[12,-21,'start'],[12,28,'start'],[-12,-21,'end'],[-12,28,'end']];
+  const boxes:{x1:number;y1:number;x2:number;y2:number}[]=[];
+  const overlapArea=(a:{x1:number;y1:number;x2:number;y2:number},b:{x1:number;y1:number;x2:number;y2:number})=>Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1));
+  for(const idx of order){
+    const {row,px,py}=pts[idx],short=trunc(row.name,14),estW=short.length*6.4+4,estH=13;
+    let chosen=candidates[0],bestBox={x1:px+9,y1:py-9,x2:px+9+estW,y2:py+4},minPen=Infinity;
+    for(const [dx,dy,anchor] of candidates){
+      const lx=px+dx,ly=py+dy;
+      const box=anchor==='start'?{x1:lx,y1:ly-estH+2,x2:lx+estW,y2:ly+2}:{x1:lx-estW,y1:ly-estH+2,x2:lx,y2:ly+2};
+      let pen=0;
+      if(box.x1<scX0+2)pen+=(scX0+2-box.x1)*30;
+      if(box.x2>scW-6)pen+=(box.x2-(scW-6))*30;
+      if(box.y1<scYTop-6)pen+=(scYTop-6-box.y1)*30;
+      if(box.y2>scY0+2)pen+=(box.y2-(scY0+2))*30;
+      for(const b of boxes)pen+=overlapArea(box,b)*12;
+      for(const p of pts){if(p.px>=box.x1-5&&p.px<=box.x2+5&&p.py>=box.y1-5&&p.py<=box.y2+5)pen+=180;}
+      pen+=Math.hypot(dx,dy)*0.15;
+      if(pen<minPen){minPen=pen;chosen=[dx,dy,anchor];bestBox=box;}
+    }
+    boxes.push(bestBox);
+    const lx=px+chosen[0],ly=py+chosen[1],anchor=chosen[2],col=colorOf(row.family);
+    const callout=Math.hypot(chosen[0],chosen[1]-4)>14;
+    svg+='<g class="wb-point">';
+    if(callout)svg+='<line class="wb-callout" x1="'+px+'" y1="'+py+'" x2="'+(anchor==='start'?lx-2:lx+2)+'" y2="'+(ly-3)+'" stroke="#c4b5a2" stroke-width="0.9"/>';
+    svg+='<circle class="wb-dot" cx="'+px+'" cy="'+py+'" r="5" fill="'+col+'" stroke="#fffdf9" stroke-width="1.5"><title>'+esc(S.tipTradeoff(row.name,pct(row.y),pct(row.x)))+'</title></circle>';
+    svg+='<text class="wb-scatter-lbl" x="'+lx+'" y="'+ly+'" text-anchor="'+anchor+'" fill="#1f1812">'+esc(short)+'</text></g>';
+  }
+  $('#result-chart').innerHTML=svg+'</svg>';
+  return;
+}
+const W=440,x0=152,plotW=226,x1=x0+plotW,xVal=434,topPad=24,bottomPad=42,rowH=24,splitGap=18;
+const hasSplit=split>0&&split<rows.length;
+const rowY=(i:number)=>topPad+i*rowH+rowH/2+(hasSplit&&i>=split?splitGap:0);
+const splitY=hasSplit?topPad+split*rowH+splitGap/2:0;
+const plotBottom=topPad+rows.length*rowH+(hasSplit?splitGap:0);
+const accH=plotBottom+bottomPad;
+const xOfPct=(v:number)=>x0+clamp(v,0,100)/100*plotW;
+const chance=chanceOf(track);
+let svg='<svg class="wb-svg wb-dotplot" viewBox="0 0 '+W+' '+accH+'" role="img" aria-label="'+aria+'">';
+svg+='<text class="wb-axis-lbl" x="'+(x0+plotW/2)+'" y="'+(accH-8)+'" text-anchor="middle">'+esc(metric(track.yLabel)+' %')+'</text>';
+[0,25,50,75,100].forEach(v=>{const gx=xOfPct(v);svg+='<line class="wb-grid" x1="'+gx+'" x2="'+gx+'" y1="'+topPad+'" y2="'+plotBottom+'" stroke="'+(v===0?'#d4c5b0':'#e7dccd')+'" stroke-width="1"/><text class="wb-tick" x="'+gx+'" y="'+(plotBottom+16)+'" text-anchor="middle">'+v+'%</text>';});
+if(chance!==null){
+  const cx=xOfPct(chance),cAnchor=chance<16?'start':chance>84?'end':'middle';
+  svg+='<g class="wb-chance-group"><line class="wb-chance" x1="'+cx+'" x2="'+cx+'" y1="'+(topPad-3)+'" y2="'+(plotBottom+2)+'" stroke="'+CHANCE_LINE+'" stroke-width="1.4" stroke-dasharray="4 3"/><text class="wb-chance-lbl" x="'+cx+'" y="'+(topPad-7)+'" text-anchor="'+cAnchor+'" fill="'+CHANCE_LINE+'">'+esc(S.chanceShort(chance))+'</text></g>';
+}
+if(hasSplit){
+  svg+='<g class="wb-split-group"><line class="wb-split" x1="4" x2="'+xVal+'" y1="'+splitY+'" y2="'+splitY+'" stroke="#d4c5b0" stroke-width="1" stroke-dasharray="2 3"/><text class="wb-split-lbl" x="'+(x0-8)+'" y="'+(splitY+4)+'" text-anchor="end" fill="#68594c">'+esc(S.frozenEncoders)+'</text></g>';
+}
+rows.forEach((r,i)=>{
+  const cy=rowY(i),px=xOfPct(r.y),col=colorOf(r.family);
+  const hasIv=Array.isArray(r.interval)&&r.interval.length>=2;
+  const tip=hasIv?S.tipInterval(r.name,pct(r.y),pct(r.interval![0]),pct(r.interval![1])):S.tip(r.name,pct(r.y));
+  svg+='<g class="wb-row" data-family="'+esc(r.family)+'"><line class="wb-lane" x1="'+x0+'" x2="'+x1+'" y1="'+cy+'" y2="'+cy+'" stroke="#f3ece2" stroke-width="1"/>';
+  svg+='<text class="wb-name" x="'+(x0-8)+'" y="'+(cy+4)+'" text-anchor="end" fill="#1f1812">'+esc(trunc(r.name,18))+'<title>'+esc(r.name)+'</title></text>';
+  if(hasIv){svg+='<line class="wb-ci" x1="'+xOfPct(r.interval![0])+'" x2="'+xOfPct(r.interval![1])+'" y1="'+cy+'" y2="'+cy+'" stroke="'+col+'" stroke-opacity="0.48" stroke-width="2.4" stroke-linecap="round"/>';}
+  svg+='<circle class="wb-dot" cx="'+px+'" cy="'+cy+'" r="4.5" fill="'+col+'" stroke="#fffdf9" stroke-width="1.4"><title>'+esc(tip)+'</title></circle>';
+  svg+='<text class="wb-val" x="'+xVal+'" y="'+(cy+4)+'" text-anchor="end" fill="#1f1812">'+pct(r.y)+'</text></g>';
+});
+$('#result-chart').innerHTML=svg+'</svg>';
+}
+// Helper: let Ctrl/Cmd/Shift/Alt or non-primary clicks follow progressive-enhancement links normally.
+const isModified=(e:Event)=>{const m=e as MouseEvent;return !!(m.metaKey||m.ctrlKey||m.shiftKey||m.altKey||(typeof m.button==='number'&&m.button!==0));};
 // The panel is named by its tab (aria-labelledby, set in syncTabs); an
 // aria-label beside it was ignored by every reader and only drifted.
 function selectTrack(id:string){const found=data.tracks.find(t=>t.id===id);if(!found)throw new Error('Unknown track');track=found;render();}
-$('#track-tabs').addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('.track-tab');if(b?.dataset.track)selectTrack(b.dataset.track);});
+$('#track-tabs').addEventListener('click',e=>{
+  if(isModified(e))return;
+  const b=(e.target as HTMLElement)?.closest?.<HTMLElement>('.track-tab');
+  if(b?.dataset?.track){e.preventDefault?.();selectTrack(b.dataset.track);}
+});
 $('#track-tabs').addEventListener('keydown',e=>{
   const key=(e as KeyboardEvent).key,at=tabs.findIndex(b=>b.dataset.track===track.id);
   const next=key==='ArrowRight'||key==='ArrowDown'?at+1:key==='ArrowLeft'||key==='ArrowUp'?at-1:key==='Home'?0:key==='End'?tabs.length-1:-1;
@@ -337,11 +416,53 @@ $('#track-tabs').addEventListener('keydown',e=>{
   if(!target?.dataset.track)return;
   selectTrack(target.dataset.track);target.focus();
 });
-/* A column heading in the coverage matrix links to that protocol's own page
-   (/protocols/<id>/), with or without JavaScript. The handler also switches the
-   panel below to it, so a Back navigation restored from the page cache shows the
-   protocol last opened. */
-$('#overview').addEventListener('click',e=>{const a=(e.target as HTMLElement).closest<HTMLElement>('[data-jump]');if(a?.dataset.jump)selectTrack(a.dataset.jump);});
+/* Coverage matrix interactions:
+   1) Family filter chips (button[data-matrix-family]) toggle tbody tr[data-family] via .hidden.
+   2) Column headings ([data-jump]) link to /protocols/<id>/ without JS and switch the panel below with JS.
+   3) Hovering a protocol column toggles data-col="active" on cells in that column. */
+const overviewEl=document.querySelector<HTMLElement>('#overview');
+if(overviewEl){
+  overviewEl.addEventListener('click',e=>{
+    const chip=(e.target as HTMLElement)?.closest?.<HTMLElement>('button[data-matrix-family]');
+    const fam=chip?.dataset?.matrixFamily;
+    if(fam){
+      e.preventDefault?.();
+      const chips=typeof overviewEl.querySelectorAll==='function'?[...overviewEl.querySelectorAll<HTMLElement>('button[data-matrix-family]')]:[];
+      for(const c of chips)c.setAttribute('aria-pressed',c.dataset.matrixFamily===fam?'true':'false');
+      const bodyRows=typeof overviewEl.querySelectorAll==='function'?[...overviewEl.querySelectorAll<HTMLElement>('tbody tr[data-family]')]:[];
+      let shown=0;
+      for(const tr of bodyRows){
+        const hide=fam!=='all'&&tr.dataset.family!==fam;
+        tr.hidden=hide;
+        if(!hide)shown++;
+      }
+      const statusEl=typeof overviewEl.querySelector==='function'?(overviewEl.querySelector<HTMLElement>('#matrix-filter-status,[data-matrix-status]')):null;
+      if(statusEl)statusEl.textContent=S.matrixShown(shown,bodyRows.length);
+      return;
+    }
+    const a=(e.target as HTMLElement)?.closest?.<HTMLElement>('[data-jump]');
+    if(a?.dataset?.jump)selectTrack(a.dataset.jump);
+  });
+  const matrixTable=typeof overviewEl.querySelector==='function'?overviewEl.querySelector<HTMLTableElement>('table.matrix'):null;
+  if(matrixTable&&typeof matrixTable.querySelectorAll==='function'){
+    let activeCol=-1;
+    const setActiveCol=(col:number)=>{
+      if(col===activeCol)return;
+      for(const cell of matrixTable.querySelectorAll<HTMLElement>('[data-col]'))cell.removeAttribute('data-col');
+      activeCol=col;
+      if(col<1)return;
+      for(const row of matrixTable.querySelectorAll<HTMLTableRowElement>('tr')){
+        const cell=row.cells?.[col] as HTMLElement|undefined;
+        if(cell)cell.setAttribute('data-col','active');
+      }
+    };
+    matrixTable.addEventListener('mouseover',e=>{
+      const cell=(e.target as HTMLElement)?.closest?.<HTMLTableCellElement>('th,td');
+      setActiveCol(cell&&cell.cellIndex>=1?cell.cellIndex:-1);
+    });
+    matrixTable.addEventListener('mouseleave',()=>setActiveCol(-1));
+  }
+}
 $('#family-filter').addEventListener('change',render);$('#sort-results').addEventListener('change',render);
 $('#open-protocol').addEventListener('click',()=>show(titleOf(track)+S.protocol,
 '<p'+EN+'>'+esc(track.subtitle)+'</p><ol'+EN+'>'+track.protocol.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+
@@ -392,11 +513,15 @@ function coreExposureNote(){
   if(!c.coreExposure)return '';
   return '<p class="detail-note fm-core-exposure">'+S.coreExposureLead+esc(c.coreExposure.text)+S.stop+c.coreExposure.urls.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noreferrer">'+S.fmSource+'</a>').join(' ')+' '+S.coreExposureTail+'</p>';
 }
-$('#result-rows').addEventListener('click',e=>{const button=(e.target as HTMLElement).closest<HTMLElement>('[data-model]');if(!button)return;
+$('#result-rows').addEventListener('click',e=>{
+if(isModified(e))return;
+const button=(e.target as HTMLElement)?.closest?.<HTMLElement>('[data-model]');if(!button)return;
+e.preventDefault?.();
 const fmId=button.dataset.model?.startsWith('fm:')?button.dataset.model.slice(3):null;
 if(fmId!==null){const f=fmOf(track.id).rows.find(x=>x.id===fmId);if(f)fmDialog(f);return;}
 if(button.dataset.model?.startsWith('eegpt:')){const f=fmOf(track.id).eegpt;if(f)eegptDialog(f);return;}
-const r=mergedRows().find(r=>r.id===button.dataset.model)!;
+const r=mergedRows().find(r=>r.id===button.dataset.model);
+if(!r)return;
 if(isCore(r)){show(r.name+' · '+titleOf(track),
 '<p><span'+EN+'>'+esc(r.mode)+'</span> · '+r.channels+' ch · '+r.subjects+S.participants+'</p><div class="detail-metrics"><div><small>'+esc(metric(track.yLabel))+'</small><strong>'+pct(r.y)+'</strong><small>'+esc(r.yDetail)+'</small></div><div><small>'+esc(metric(track.xLabel))+'</small><strong>'+xValue(r)+'</strong><small>'+esc(r.xDetail)+'</small></div></div>'+
 '<p>'+S.coreRecipe+esc(r.recipe)+(r.role?' · '+esc(r.role):'')+'</p><p>'+S.coreBackend+'<span lang="en">'+esc(r.backend)+'</span></p>'+(r.note?'<p lang="en">'+esc(r.note)+'</p>':'')+
@@ -405,8 +530,12 @@ show(r.name+' · '+titleOf(track),
 '<p><span'+EN+'>'+esc(r.mode)+'</span> · '+r.channels+' ch · '+r.subjects+S.participants+'</p><div class="detail-metrics"><div><small>'+esc(metric(track.yLabel))+'</small><strong>'+pct(r.y)+'</strong><small'+EN+'>'+esc(r.yDetail)+'</small></div><div><small>'+esc(metric(track.xLabel))+'</small><strong>'+xValue(r)+'</strong><small'+EN+'>'+esc(r.xDetail)+'</small></div></div><p lang="en">'+esc(r.note)+'</p>'+
 (r.abstain!==null?'<p class="detail-note">'+S.abstainNote(r.subjects,r.abstain)+'</p>':'')+
 '<p class="detail-note" lang="en">'+esc(r.modelRights)+'</p><p class="detail-note" lang="en">'+esc(track.limitation)+'</p><p class="detail-note">'+S.cohortOnly+'</p>');});
-$('#ablation-rows').addEventListener('click',e=>{const button=(e.target as HTMLElement).closest<HTMLElement>('[data-model]');const id=button?.dataset.model?.startsWith('fm:')?button.dataset.model.slice(3):null;
-const f=id===null?undefined:fmOf(track.id).rows.find(x=>x.id===id);if(f)fmDialog(f);});
+$('#ablation-rows').addEventListener('click',e=>{
+if(isModified(e))return;
+const button=(e.target as HTMLElement)?.closest?.<HTMLElement>('[data-model]');if(!button)return;
+const id=button.dataset.model?.startsWith('fm:')?button.dataset.model.slice(3):null;
+const f=id===null?undefined:fmOf(track.id).rows.find(x=>x.id===id);
+if(f){e.preventDefault?.();fmDialog(f);}});
 $('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 render();
 const context=(document as Document & {modelContext?:{registerTool:(tool:object,options:object)=>unknown}}).modelContext;

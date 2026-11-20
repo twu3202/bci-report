@@ -1,0 +1,45 @@
+---
+/**
+ * On-This-Page table of contents for long editorial and evidence pages.
+ *
+ * When `items` are supplied at build time, the list is fully server-rendered
+ * and works without JavaScript. When `items` is empty, a hidden placeholder
+ * (`data-toc-auto`) is rendered so `toc-spy.ts` can auto-populate it on pages
+ * with four or more major headings.
+ *
+ * Strictly CSP-safe: zero inline style attributes, zero inline executable code.
+ */
+import type { Locale } from '../data/i18n';
+
+export interface TocItem {
+  id: string;
+  label: string;
+}
+
+export interface Props {
+  locale: Locale;
+  items?: TocItem[];
+}
+
+const { locale, items = [] } = Astro.props;
+const label = locale === 'zh' ? '本页目录' : 'On this page';
+const isAuto = items.length === 0;
+---
+<nav
+  class="toc-nav"
+  aria-label={label}
+  data-toc-auto={isAuto ? '' : undefined}
+  hidden={isAuto ? true : undefined}
+>
+  <details class="toc-box" open>
+    <summary class="toc-summary">{label}</summary>
+    <ol class="toc-list">
+      {items.map(item => (
+        <li>
+          <a href={`#${item.id}`} data-toc-link={item.id}>{item.label}</a>
+        </li>
+      ))}
+    </ol>
+  </details>
+</nav>
+<script>import '../scripts/toc-spy';</script>

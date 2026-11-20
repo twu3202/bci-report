@@ -20,6 +20,7 @@
  * the exports are checked against them here, and the page refuses to build without them.
  */
 import TopicLayout from '../../../components/TopicLayout.astro';
+import TopicGapCharts from '../../../components/TopicGapCharts.astro';
 import Fig from '../../../components/Fig.astro';
 import Parts from '../../../components/Parts.astro';
 import { chrome, hrefFor, localeOf, localeParams, registerCopy, topicCards, topicChrome } from '../../../data/i18n';
@@ -440,6 +441,7 @@ const holdOf = (h: typeof kimHold) => h!;
 >
   <section class="topic-section" id={DQ_ANCHOR.shin} aria-labelledby="shin-heading" data-dq="shin2022">
     <div class="topic-heading"><div><p class="eyebrow">{copy.shinEyebrow}</p><h2 id="shin-heading">{copy.shinH2}</h2></div><p><Parts p={copy.shinLede()}/></p></div>
+    <TopicGapCharts locale={locale} topic="data-quality"/>
     <div class="topic-table scroll topic-table-spaced" tabindex="0" role="region" aria-label={copy.armsRegion}>
       <table data-dq-table="arms">
         <caption><Parts p={copy.armsCaption()}/></caption>

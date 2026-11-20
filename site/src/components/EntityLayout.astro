@@ -14,6 +14,7 @@ import ShareImage from './ShareImage.astro';
 import CiteMeta from './CiteMeta.astro';
 import CitePage from './CitePage.astro';
 import FooterElsewhere from './FooterElsewhere.astro';
+import PageToc from './PageToc.astro';
 import '../styles/global.css';
 import '../styles/topics.css';
 
@@ -35,7 +36,9 @@ interface Props {
    */
   name?: string;
   structured?: object | null;
-  active: Extract<NavKey, 'methods' | 'datasets' | 'protocols' | 'topics' | 'api'>;
+  active: NavKey;
+  /** Optional extra CSS class on <main>, e.g. "explore-page" for full-bleed visualizations. */
+  mainClass?: string;
   /**
    * Pages that print figures (one dataset, one method) get a "Cite this page"
    * block and citation_* tags naming the releases those figures come from.
@@ -43,7 +46,7 @@ interface Props {
    */
   cite?: { files: string[]; upstream: 'page' | 'dataset' | 'datasets' };
 }
-const { locale, path, documentTitle, h1, description, eyebrow, dek, crumbs, structured, active, name, cite } = Astro.props;
+const { locale, path, documentTitle, h1, description, eyebrow, dek, crumbs, structured, active, name, cite, mainClass } = Astro.props;
 const nameLang = locale === 'zh' ? 'en' : undefined;
 const at = name && nameLang ? h1.indexOf(name) : -1;
 const t = chrome[locale];
@@ -90,16 +93,16 @@ const crumbLd = locale === 'en'
 <body>
   <a class="skip" href="#entity-content">{t.skipToEvidence}</a>
   <SiteHeader locale={locale} path={path} active={active}/>
-  <main class="topic-page entity-page" id="entity-content">
+  <main class={mainClass ? `topic-page entity-page ${mainClass}` : 'topic-page entity-page'} id="entity-content">
     <nav class="breadcrumbs" aria-label={tc.breadcrumb}><ol>{crumbs.map((c, i) => <li aria-current={i === crumbs.length - 1 ? 'page' : undefined} lang={c.en ? nameLang : undefined}>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}</ol></nav>
     <section class="topic-hero">
       <p class="eyebrow">{eyebrow}</p>
       <h1>{at < 0 ? h1 : <>{h1.slice(0, at)}<span lang={nameLang}>{name}</span>{h1.slice(at + name!.length)}</>}</h1>
       <p class="topic-dek">{dek}</p>
     </section>
-    <slot />
+    {mainClass === 'explore-page' ? <slot /> : <div class="reading-shell"><PageToc locale={locale} /><div class="reading-main"><slot /></div></div>}
     {cite && <CitePage locale={locale} title={h1} canonical={canonical} files={cite.files} upstream={cite.upstream}/>}
   </main>
-  <footer><a class="brand" href={hrefFor('/', locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={hrefFor('/releases/', locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#entity-content">{t.footerTop}</a><FooterElsewhere locale={locale}/></footer>
+  <footer><a class="brand" href={hrefFor('/', locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={hrefFor('/explore/', locale)}>{t.nav.explore}</a><a href={hrefFor('/start/', locale)}>{t.nav.start}</a><a href={hrefFor('/glossary/', locale)}>{t.nav.glossary}</a><a href={hrefFor('/api/', locale)}>{t.nav.api}</a><a href={hrefFor('/releases/', locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#entity-content">{t.footerTop}</a><FooterElsewhere locale={locale}/></footer>
 </body>
 </html>

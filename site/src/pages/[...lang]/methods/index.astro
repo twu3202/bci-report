@@ -7,6 +7,7 @@ import { familyLabel, hrefFor, localeOf, localeParams, modelStatus, registerCopy
 import { site } from '../../../data/site';
 import ModelDirectory from '../../../components/ModelDirectory.astro';
 import FieldNotes from '../../../components/FieldNotes.astro';
+import FmOverviewPanel from '../../../components/FmOverviewPanel.astro';
 import Fig from '../../../components/Fig.astro';
 import { regFig, register, registerBuilt } from '../../../data/open-register';
 import { protocolCopy } from '../../../data/entity-copy';
@@ -17,6 +18,7 @@ import { NEUROLM_PANEL_PATH } from '../../../data/neurolm-eegmat';
 import { NEURORVQ_PANEL_PATH } from '../../../data/neurorvq';
 import { TEN_SECOND_PANEL_PATH } from '../../../data/eegmat-ten-second';
 import '../../../styles/directory.css';
+import '../../../styles/guidance.css';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -88,6 +90,7 @@ const structured = {
       </table>
     </div>
   </section>
+  <FmOverviewPanel locale={locale}/>
   <section class="topic-section" aria-labelledby="other-evaluated">
     <div class="topic-heading"><div><h2 id="other-evaluated">{c.methodsOther}</h2></div><p>{c.methodsOtherLede}</p></div>
     <ul class="entity-links">{otherEvaluated.map(m => <li><span lang="en">{m.name}</span> · {familyLabel(m.family, locale)}</li>)}</ul>

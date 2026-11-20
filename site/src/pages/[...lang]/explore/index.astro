@@ -1,0 +1,967 @@
+---
+/**
+ * /explore/ (EN) and /zh/explore/ (ZH):
+ * Interactive 2D Method Profile Map, Free Protocol × Protocol Scatter,
+ * 7×7 Protocol Agreement Matrix, and Pick-Two Protocol Comparator.
+ *
+ * Strictly honors D67 (explorable without a composite leaderboard), strict CSP
+ * (zero inline styles, zero inline style blocks, zero inline handlers, zero network requests), and full
+ * no-JS + Agent Markdown fallback (server-rendered SVGs and semantic tables
+ * with <thead> for every visualization).
+ */
+import EntityLayout from '../../../components/EntityLayout.astro';
+import PickTwoCompare from '../../../components/PickTwoCompare.astro';
+import {
+  ACCURACY_PROTOCOL_IDS,
+  buildClientPayload,
+  methodMapData,
+  type AccuracyProtocolId,
+  type MethodFamily,
+} from '../../../data/method-map';
+import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import '../../../styles/fonts.css';
+import '../../../styles/explore.css';
+
+export const getStaticPaths = localeParams;
+
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const data = methodMapData;
+const diag = data.diagnostics;
+const payloadJson = JSON.stringify(buildClientPayload()).replace(/</g, '\\u003c');
+
+const fmt1 = (v: number) => v.toFixed(1);
+const fmt2 = (v: number) => (v < 0 ? `−${Math.abs(v).toFixed(2)}` : v.toFixed(2));
+const fmtSigned2 = (v: number) =>
+  Math.abs(v) < 0.005 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`;
+
+const familyLabel: Record<MethodFamily, string> = zh
+  ? { foundation: '基础模型', compact: '轻量神经网络', classical: '经典方法' }
+  : { foundation: 'Foundation models', compact: 'Compact neural nets', classical: 'Classical methods' };
+
+const familyCounts: Record<MethodFamily, number> = {
+  foundation: data.completeMethods.filter(m => m.family === 'foundation').length,
+  compact: data.completeMethods.filter(m => m.family === 'compact').length,
+  classical: data.completeMethods.filter(m => m.family === 'classical').length,
+};
+
+const protoById = Object.fromEntries(data.accuracyProtocols.map(p => [p.id, p]));
+const pointById = Object.fromEntries(data.points.map(p => [p.id, p]));
+const methodById = Object.fromEntries(data.methods.map(m => [m.id, m]));
+
+const flatNames = diag.flatProfileIds.map(id => methodById[id]?.name ?? id);
+
+// Default server-rendered inspector method (EEGNet — clear contrasting profile)
+const defaultInspectId = 'eegnet';
+const defaultInspectMethod = methodById[defaultInspectId] ?? data.completeMethods[0];
+const defaultInspectPoint = pointById[defaultInspectMethod.id];
+
+// Default server-rendered Protocol × Protocol Scatter: mi-rest vs sleep-scalp
+const SCAT_X: AccuracyProtocolId = 'mi-rest';
+const SCAT_Y: AccuracyProtocolId = 'sleep-scalp';
+const scatProtoX = protoById[SCAT_X];
+const scatProtoY = protoById[SCAT_Y];
+const scatMethods = data.methods.filter(m => m.cells[SCAT_X] && m.cells[SCAT_Y]);
+const scatAgree = data.agreement[ACCURACY_PROTOCOL_IDS.indexOf(SCAT_X)][ACCURACY_PROTOCOL_IDS.indexOf(SCAT_Y)];
+
+const SC_W = 720;
+const SC_H = 440;
+const SC_PL = 68;
+const SC_PR = 34;
+const SC_PT = 28;
+const SC_PB = 56;
+const scX = (pct: number) => SC_PL + (Math.max(0, Math.min(100, pct)) / 100) * (SC_W - SC_PL - SC_PR);
+const scY = (pct: number) => SC_H - SC_PB - (Math.max(0, Math.min(100, pct)) / 100) * (SC_H - SC_PT - SC_PB);
+const scTicks = [0, 20, 40, 60, 80, 100];
+
+// Closest and most distant 7D profile pairs for the server-rendered distance table
+const sortedPairs = [...data.pairwiseDistances].sort((a, b) => a.d7 - b.d7);
+const closestPairs = sortedPairs.slice(0, 10);
+const furthestPairs = sortedPairs.slice(-10).reverse();
+
+const minPairA = protoById[data.agreementSummary.minPair[0]];
+const minPairB = protoById[data.agreementSummary.minPair[1]];
+const maxPairA = protoById[data.agreementSummary.maxOffDiagPair[0]];
+const maxPairB = protoById[data.agreementSummary.maxOffDiagPair[1]];
+
+const copy = zh
+  ? {
+      docTitle: '方法轮廓探索',
+      eyebrow: '交互式方法探索',
+      h1: '在七个协议上探索解码方法如何分化',
+      dek: '这里没有单一总分。通过去除整体水平后的二维方法轮廓图、任意双协议散点图、七协议一致性矩阵与两两配对对比器，直接观察方法在不同 EEG 范式间的行为模式与不确定性。',
+      desc: '交互式二维方法轮廓图、双协议误差棒散点图、七协议斯皮尔曼一致性矩阵与两两协议对比器，全部基于已发布的 EEG 评测结果与 95% 区间。',
+      crumbHome: '首页',
+      crumbExplore: '探索',
+      subnavLabel: '探索视图导航',
+      navMap: '二维方法轮廓图',
+      navScatter: '双协议散点图',
+      navAgreement: '协议一致性矩阵',
+      navPickTwo: '两两协议对比',
+
+      mapEyebrow: '视图一 · 去除整体水平的二维轮廓映射',
+      mapTitle: '二维方法轮廓图',
+      mapDek: '先将 7 个准确率协议分别标准化，再减去每个方法自身的七协议均值，从而彻底去除整体高低，只保留方法在不同任务间的相对行为形状。距离越近，表示跨范式的相对强弱模式越相似。',
+      filterAll: `全部 (${diag.completeCount})`,
+      toggleExposure: '预训练数据重合',
+      toggleClouds: '80% 不确定性轮廓',
+      toggleBiplot: '协议方向向量',
+      copyView: '复制视图链接',
+      tourStart: '五步导览',
+      tourBack: '上一步',
+      tourNext: '下一步',
+      tourExit: '退出导览',
+      tourStepOf: '第 1 / 5 步',
+      legendSolid: '实心点：跨协议轮廓清晰',
+      legendHollow: '空心点：轮廓较平，位置参考意义较弱',
+      legendRing: '外圈弧度：二维保留的 7 维近邻比例',
+      inspectorDefaultHint: '悬停或使用方向键聚焦任意节点以查看七协议轮廓；点击两个节点可立即展开并排对比。',
+      inspectorProfileHeading: '七协议平衡准确率与相对轮廓',
+      inspectorNnHeading: '真实 7 维空间中最近的 3 个方法',
+      inspectorOpenPage: '查看方法页 →',
+      inspectorPin: '固定用于对比',
+      statComplete: '完整覆盖方法',
+      statVariance: '二维保留方差',
+      statDistCorr: '距离相关 r',
+      statNn: '3-近邻保留率',
+      flatNoteLead: '轮廓较平的方法（空心点）：',
+      flatNoteBody: '以下方法的跨协议相对波动小于其 95% 区间重采样标准差的 1.5 倍，因此在二维轮廓图上的具体落点参考意义较弱：',
+      partialNoteLead: `部分覆盖方法（未纳入七协议轮廓图，共 ${diag.partialCount} 个）：`,
+      partialNoteBody: '本图不做缺失值填补。下列仅在部分协议上评测的方法保留在下方的双协议散点图与两两协议对比器中：',
+      coordTableSummary: `查看完整轮廓坐标与七协议原始分数表（${diag.completeCount} 个完整方法 + ${diag.partialCount} 个部分覆盖方法）`,
+      distTableSummary: '查看 7 维轮廓距离最近与最远的方法对（各 10 对）',
+      colMethod: '方法',
+      colFamily: '类别',
+      colAxis1: '轴 1',
+      colAxis2: '轴 2',
+      colNn: '3-近邻保留',
+      colFlat: '轮廓状态',
+      colPairA: '方法 A',
+      colPairB: '方法 B',
+      colD7: '7 维轮廓距离',
+      colD2: '2 维投影距离',
+      colGroup: '分组',
+      flatWord: '较平',
+      clearWord: '清晰',
+      closestWord: '最接近轮廓',
+      furthestWord: '差异最大轮廓',
+
+      scatterEyebrow: '视图二 · 任意双协议十字误差棒',
+      scatterTitle: '自由双协议散点图',
+      scatterDek: '任选两个准确率协议作为横纵坐标，每个点同时画出横轴与纵轴的 95% 区间以及蓝灰色随机水平参考线。完整覆盖与部分覆盖方法只要在两个协议上都有发布数据，均会显示。',
+      xAxisLabel: '横轴协议（X）',
+      yAxisLabel: '纵轴协议（Y）',
+      swapAxes: '交换 X / Y',
+      scatterStats: (rho: number, n: number) => `斯皮尔曼相关 ρ = ${fmtSigned2(rho)} · 共同方法 n = ${n}`,
+      scatterHint: '悬停或点击散点查看具体区间；点击下方一致性矩阵单元格也可直接切换至此处的双协议组合。',
+      scatterTableSummary: (xName: string, yName: string, n: number) =>
+        `查看当前散点数据表：${xName} × ${yName}（共 ${n} 个方法）`,
+
+      agreeEyebrow: '视图三 · 为何不设单一综合分',
+      agreeTitle: '不同协议是否偏好相同的方法？',
+      agreeDek: `下表展示每对准确率协议在共同评测方法上的斯皮尔曼相关系数 ρ 与分歧度（1 − ρ）。任意两项不同协议之间的中位相关为 ${fmtSigned2(data.agreementSummary.medianOffDiagRho)}，范围从 ${minPairA.shortZh} 与 ${minPairB.shortZh} 的 ${fmtSigned2(data.agreementSummary.minRho)} 到 ${maxPairA.shortZh} 与 ${maxPairB.shortZh} 的 ${fmtSigned2(data.agreementSummary.maxOffDiagRho)}。点击任意非对角单元格即可在上方散点图中打开对应协议对。`,
+      agreeLegendLow: '低一致 / 负相关 (ρ < 0)',
+      agreeLegendMid: '中等一致 (0.25–0.75)',
+      agreeLegendHigh: '高一致 (ρ ≥ 0.75)',
+      agreeCaption: '每个单元格显示斯皮尔曼相关 ρ、分歧度 1 − ρ 及共同方法数 n。',
+      chanceWord: '随机',
+    }
+  : {
+      docTitle: 'Explore method profiles',
+      eyebrow: 'Interactive explorer',
+      h1: 'How EEG decoding methods separate across seven protocols',
+      dek: 'There is no single composite score here. Inspect the level-removed 2D method profile map, free protocol-by-protocol error-bar scatter, 7×7 protocol agreement matrix, and pick-two paired comparator directly from published intervals.',
+      desc: 'Interactive level-removed 2D method profile map, protocol-by-protocol confidence interval scatter, 7×7 Spearman agreement matrix, and pick-two paired comparator built from published BCI Report intervals.',
+      crumbHome: 'Home',
+      crumbExplore: 'Explore',
+      subnavLabel: 'Explorer views',
+      navMap: '2D Method Map',
+      navScatter: 'Protocol Scatter',
+      navAgreement: 'Agreement Matrix',
+      navPickTwo: 'Pick-Two Compare',
+
+      mapEyebrow: 'View 1 · Level-removed 2D profile embedding',
+      mapTitle: '2D Method Profile Map',
+      mapDek: 'Each of the seven accuracy protocols is standardized across all complete methods, then each method’s own mean across the seven standardized scores is subtracted. That removes overall level completely so position reflects behavioral profile shape alone: nearby points share similar relative strengths across paradigms.',
+      filterAll: `All (${diag.completeCount})`,
+      toggleExposure: 'Pretraining exposure',
+      toggleClouds: '80% uncertainty clouds',
+      toggleBiplot: 'Protocol vectors',
+      copyView: 'Copy link',
+      tourStart: 'Guided tour (5 steps)',
+      tourBack: 'Back',
+      tourNext: 'Next',
+      tourExit: 'Close tour',
+      tourStepOf: 'Step 1 of 5',
+      legendSolid: 'Solid dot: distinct cross-protocol profile',
+      legendHollow: 'Hollow dot: flatter profile (position less informative)',
+      legendRing: 'Outer arc: share of 3 nearest 7D neighbours kept in 2D',
+      inspectorDefaultHint: 'Hover or arrow-key to any node to inspect its 7-protocol profile. Click two nodes to compare them side by side.',
+      inspectorProfileHeading: '7-protocol accuracy & relative profile',
+      inspectorNnHeading: '3 nearest neighbours in true 7D profile space',
+      inspectorOpenPage: 'Open method page →',
+      inspectorPin: 'Pin to compare',
+      statComplete: 'Complete methods',
+      statVariance: '2D variance retained',
+      statDistCorr: 'Distance correlation r',
+      statNn: '3-NN preserved',
+      flatNoteLead: 'Flatter profiles (drawn hollow):',
+      flatNoteBody: 'The following methods have cross-protocol profile variation smaller than 1.5× their interval resampling SD, so their exact position on the map is less informative:',
+      partialNoteLead: `Partial-coverage methods (excluded from the 7-protocol map, ${diag.partialCount} total):`,
+      partialNoteBody: 'The map performs no imputation. Methods evaluated on a subset of protocols remain available in the Protocol Scatter and Pick-Two Comparator below:',
+      coordTableSummary: `Full profile coordinates & 7-protocol scores table (${diag.completeCount} complete + ${diag.partialCount} partial methods)`,
+      distTableSummary: 'Closest & most distant pairs in true 7D profile space (10 each)',
+      colMethod: 'Method',
+      colFamily: 'Family',
+      colAxis1: 'Axis 1',
+      colAxis2: 'Axis 2',
+      colNn: '3-NN kept',
+      colFlat: 'Profile clarity',
+      colPairA: 'Method A',
+      colPairB: 'Method B',
+      colD7: '7D distance',
+      colD2: '2D distance',
+      colGroup: 'Group',
+      flatWord: 'Less informative',
+      clearWord: 'Clear',
+      closestWord: 'Closest profiles',
+      furthestWord: 'Most distinct profiles',
+
+      scatterEyebrow: 'View 2 · Free protocol × protocol comparison',
+      scatterTitle: 'Protocol × Protocol 2D Scatter',
+      scatterDek: 'Choose any two accuracy protocols for the horizontal and vertical axes. Every method scored on both protocols appears with 2D crosshair 95% intervals and slate dashed chance reference lines.',
+      xAxisLabel: 'Horizontal axis (X)',
+      yAxisLabel: 'Vertical axis (Y)',
+      swapAxes: 'Swap X / Y',
+      scatterStats: (rho: number, n: number) => `Spearman ρ = ${fmtSigned2(rho)} · shared methods n = ${n}`,
+      scatterHint: 'Hover or click any point for exact intervals. Clicking any cell in the Agreement Matrix below also loads that protocol pair here.',
+      scatterTableSummary: (xName: string, yName: string, n: number) =>
+        `Current scatter table: ${xName} × ${yName} (${n} methods)`,
+
+      agreeEyebrow: 'View 3 · Why one overall score distorts the evidence',
+      agreeTitle: 'Do protocols reward the same methods?',
+      agreeDek: `Each cell reports the Spearman correlation ρ and disagreement (1 − ρ) across all methods shared by two accuracy protocols. Off-diagonal correlation has median ${fmtSigned2(data.agreementSummary.medianOffDiagRho)}, ranging from ${fmtSigned2(data.agreementSummary.minRho)} (${minPairA.shortEn} vs. ${minPairB.shortEn}) to ${fmtSigned2(data.agreementSummary.maxOffDiagRho)} (${maxPairA.shortEn} vs. ${maxPairB.shortEn}). Select any off-diagonal cell to inspect that pair in the scatter above.`,
+      agreeLegendLow: 'Low / negative agreement (ρ < 0)',
+      agreeLegendMid: 'Moderate (0.25–0.75)',
+      agreeLegendHigh: 'Strong (ρ ≥ 0.75)',
+      agreeCaption: 'Each cell shows Spearman correlation ρ, disagreement (1 − ρ), and shared method count n.',
+      chanceWord: 'Chance',
+    };
+
+const crumbs = [
+  { label: copy.crumbHome, href: hrefFor('/', locale) },
+  { label: copy.crumbExplore },
+];
+---
+<EntityLayout
+  locale={locale}
+  path="/explore/"
+  documentTitle={copy.docTitle}
+  h1={copy.h1}
+  description={copy.desc}
+  eyebrow={copy.eyebrow}
+  dek={copy.dek}
+  crumbs={crumbs}
+  active="explore"
+  mainClass="explore-page"
+>
+  <nav class="explore-subnav" aria-label={copy.subnavLabel}>
+    <a href="#method-map">{copy.navMap}</a>
+    <a href="#protocol-scatter">{copy.navScatter}</a>
+    <a href="#protocol-agreement">{copy.navAgreement}</a>
+    <a href="#pick-two">{copy.navPickTwo}</a>
+  </nav>
+
+  {/* ========================================================================
+      SECTION 1: 2D METHOD PROFILE MAP
+      ======================================================================== */}
+  <section class="explore-section" id="method-map" data-explore-map-root data-locale={locale}>
+    <div class="explore-section-head">
+      <div>
+        <p class="eyebrow">{copy.mapEyebrow}</p>
+        <h2>{copy.mapTitle}</h2>
+      </div>
+      <p class="explore-section-dek">{copy.mapDek}</p>
+    </div>
+
+    {/* Gallery Control Bar */}
+    <div class="map-toolbar" role="toolbar" aria-label={copy.mapTitle}>
+      <div class="chip-group" role="group" aria-label={zh ? '按方法族筛选' : 'Filter by family'}>
+        <button type="button" class="chip is-active" data-family-filter="all" aria-pressed="true">
+          {copy.filterAll}
+        </button>
+        <button type="button" class="chip chip-foundation" data-family-filter="foundation" aria-pressed="false">
+          <span class="swatch swatch-foundation" aria-hidden="true"></span>
+          {`${familyLabel.foundation} (${familyCounts.foundation})`}
+        </button>
+        <button type="button" class="chip chip-compact" data-family-filter="compact" aria-pressed="false">
+          <span class="swatch swatch-compact" aria-hidden="true"></span>
+          {`${familyLabel.compact} (${familyCounts.compact})`}
+        </button>
+        <button type="button" class="chip chip-classical" data-family-filter="classical" aria-pressed="false">
+          <span class="swatch swatch-classical" aria-hidden="true"></span>
+          {`${familyLabel.classical} (${familyCounts.classical})`}
+        </button>
+      </div>
+
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn is-on" data-toggle-clouds aria-pressed="true">
+          {copy.toggleClouds}
+        </button>
+        <button type="button" class="toggle-btn" data-toggle-biplot aria-pressed="false">
+          {copy.toggleBiplot}
+        </button>
+        <button type="button" class="toggle-btn" data-toggle-exposure aria-pressed="false">
+          {copy.toggleExposure}
+        </button>
+        <button type="button" class="toggle-btn toggle-tour" data-tour-start aria-pressed="false">
+          {copy.tourStart}
+        </button>
+        <button type="button" class="toggle-btn" data-map-copy-link>
+          {copy.copyView}
+        </button>
+      </div>
+    </div>
+
+    {/* 5-Step Story Mode Bar (shown when tour is active) */}
+    <div class="story-bar" data-story-bar hidden>
+      <div class="story-meta">
+        <span class="story-badge" data-story-step-label>{copy.tourStepOf}</span>
+        <div class="story-dots" role="tablist" aria-label={copy.tourStart}>
+          {[0, 1, 2, 3, 4].map(idx => (
+            <button
+              type="button"
+              class={idx === 0 ? 'story-dot is-current' : 'story-dot'}
+              data-story-jump={idx}
+              aria-label={zh ? `第 ${idx + 1} 步` : `Step ${idx + 1}`}
+            >
+              {idx + 1}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="story-body">
+        <strong class="story-title" data-story-title></strong>
+        <p class="story-text" data-story-text></p>
+      </div>
+      <div class="story-actions">
+        <button type="button" class="button" data-story-prev>{copy.tourBack}</button>
+        <button type="button" class="button primary" data-story-next>{copy.tourNext}</button>
+        <button type="button" class="button" data-story-exit>{copy.tourExit}</button>
+      </div>
+    </div>
+
+    {/* Split Gallery Canvas: SVG Map + Right Inspector Drawer */}
+    <div class="map-stage-grid">
+      <div class="map-canvas-card">
+        <svg
+          class="mds-svg"
+          viewBox={`0 0 ${data.svg.width} ${data.svg.height}`}
+          role="application"
+          aria-label={zh
+            ? '二维方法轮廓图：27 个完整覆盖方法在去除整体水平后的行为轮廓位置'
+            : '2D Method Profile Map showing 27 complete methods positioned by level-removed profile shape'}
+          data-mds-svg
+        >
+          {/* Warm card border frame & origin crosshairs */}
+          <rect x="1" y="1" width={data.svg.width - 2} height={data.svg.height - 2} rx="4" class="mds-frame" />
+          <line x1="28" y1={data.svg.cy.toFixed(1)} x2={data.svg.width - 28} y2={data.svg.cy.toFixed(1)} class="mds-axis-line" />
+          <line x1={data.svg.cx.toFixed(1)} y1="30" x2={data.svg.cx.toFixed(1)} y2={data.svg.height - 34} class="mds-axis-line" />
+
+          {/* Semantic axis end labels */}
+          <text x="18" y={(data.svg.cy - 8).toFixed(1)} text-anchor="start" class="mds-axis-end">
+            {`← ${zh ? data.axisSemantics.xNegZh : data.axisSemantics.xNegEn}`}
+          </text>
+          <text x={data.svg.width - 18} y={(data.svg.cy - 8).toFixed(1)} text-anchor="end" class="mds-axis-end">
+            {`${zh ? data.axisSemantics.xPosZh : data.axisSemantics.xPosEn} →`}
+          </text>
+          <text x={data.svg.cx.toFixed(1)} y="20" text-anchor="middle" class="mds-axis-end">
+            {`↑ ${zh ? data.axisSemantics.yPosZh : data.axisSemantics.yPosEn}`}
+          </text>
+          <text x={data.svg.cx.toFixed(1)} y={data.svg.height - 12} text-anchor="middle" class="mds-axis-end">
+            {`↓ ${zh ? data.axisSemantics.yNegZh : data.axisSemantics.yNegEn}`}
+          </text>
+
+          {/* 80% Resampling Uncertainty Clouds */}
+          <g class="mds-clouds-layer" data-mds-clouds>
+            {data.points.map(pt =>
+              pt.hullPath ? (
+                <path
+                  d={pt.hullPath}
+                  class={`mds-hull fam-${pt.family}`}
+                  data-hull-id={pt.id}
+                  data-family={pt.family}
+                />
+              ) : null,
+            )}
+          </g>
+
+          {/* Protocol Biplot Vectors (hidden until toggled or Story Step 3) */}
+          <g class="mds-biplot-layer" data-mds-biplot hidden>
+            {data.biplot.map(vec => (
+              <g class="mds-biplot-vec" data-biplot-protocol={vec.protocol}>
+                <line
+                  x1={data.svg.cx.toFixed(1)}
+                  y1={data.svg.cy.toFixed(1)}
+                  x2={vec.tx.toFixed(1)}
+                  y2={vec.ty.toFixed(1)}
+                  class="mds-biplot-line"
+                />
+                <circle cx={vec.tx.toFixed(1)} cy={vec.ty.toFixed(1)} r="3.2" class="mds-biplot-tip" />
+                <text
+                  x={vec.lx.toFixed(1)}
+                  y={vec.ly.toFixed(1)}
+                  text-anchor={vec.rx > 0.15 ? 'start' : vec.rx < -0.15 ? 'end' : 'middle'}
+                  class="mds-biplot-label"
+                >
+                  {zh ? vec.shortZh : vec.shortEn}
+                </text>
+              </g>
+            ))}
+          </g>
+
+          {/* Dynamic connector line when 2 nodes are compared */}
+          <line x1="0" y1="0" x2="0" y2="0" class="mds-compare-link" data-mds-compare-line hidden />
+
+          {/* 27 Complete Method Nodes */}
+          <g class="mds-nodes-layer" data-mds-nodes>
+            {data.points.map(pt => {
+              const ringCirc = 2 * Math.PI * 10;
+              const ringDash = ((pt.neighboursKept / 3) * ringCirc).toFixed(1);
+              const ringGap = (ringCirc - (pt.neighboursKept / 3) * ringCirc).toFixed(1);
+              return (
+                <g
+                  class={`mds-node fam-${pt.family}${pt.flatProfile ? ' is-flat' : ''}${pt.id === defaultInspectId ? ' is-inspected' : ''}`}
+                  tabindex="0"
+                  role="button"
+                  aria-label={zh
+                    ? `${pt.name}（${familyLabel[pt.family]}），二维保留 ${pt.neighboursKept}/3 个 7 维近邻${pt.flatProfile ? '，轮廓较平' : ''}`
+                    : `${pt.name} (${familyLabel[pt.family]}), ${pt.neighboursKept} of 3 nearest 7D neighbours preserved${pt.flatProfile ? ', flatter profile' : ''}`}
+                  data-node-id={pt.id}
+                  data-family={pt.family}
+                  data-exposed={pt.anyExposed ? '1' : '0'}
+                  data-unknown={pt.anyUnknownExposure ? '1' : '0'}
+                  data-flat={pt.flatProfile ? '1' : '0'}
+                  data-sx={pt.sx.toFixed(2)}
+                  data-sy={pt.sy.toFixed(2)}
+                >
+                  <circle cx={pt.sx.toFixed(1)} cy={pt.sy.toFixed(1)} r="14" class="mds-hit" />
+                  <circle
+                    cx={pt.sx.toFixed(1)}
+                    cy={pt.sy.toFixed(1)}
+                    r="10"
+                    class="mds-nn-ring"
+                    stroke-dasharray={`${ringDash} ${ringGap}`}
+                  />
+                  {(pt.anyExposed || pt.anyUnknownExposure) && (
+                    <circle
+                      cx={pt.sx.toFixed(1)}
+                      cy={pt.sy.toFixed(1)}
+                      r="12.5"
+                      class={pt.anyExposed ? 'mds-exp-ring is-exposed' : 'mds-exp-ring is-unknown'}
+                    />
+                  )}
+                  <circle cx={pt.sx.toFixed(1)} cy={pt.sy.toFixed(1)} r="6" class="mds-dot" />
+                  <text
+                    x={pt.lx.toFixed(1)}
+                    y={pt.ly.toFixed(1)}
+                    text-anchor={pt.labelAnchor}
+                    class="mds-label"
+                  >
+                    {pt.shortName}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+
+        <div class="map-legend-strip">
+          <span><i class="leg-dot leg-solid" aria-hidden="true"></i>{copy.legendSolid}</span>
+          <span><i class="leg-dot leg-hollow" aria-hidden="true"></i>{copy.legendHollow}</span>
+          <span><i class="leg-dot leg-ring" aria-hidden="true"></i>{copy.legendRing}</span>
+        </div>
+      </div>
+
+      {/* Right-Hand Inspector & Quick Compare Drawer */}
+      <aside class="map-inspector" data-map-inspector aria-live="polite">
+        <div class="inspector-inner" data-inspector-body>
+          <p class="inspector-hint">{copy.inspectorDefaultHint}</p>
+          <div class="inspector-head">
+            <div>
+              <span class={`fam-badge fam-${defaultInspectMethod.family}`}>
+                {familyLabel[defaultInspectMethod.family]}
+              </span>
+              <h3>{defaultInspectMethod.name}</h3>
+              <p class="inspector-mode">
+                {zh ? defaultInspectMethod.modeZh : defaultInspectMethod.modeEn}
+              </p>
+            </div>
+            {defaultInspectMethod.pageHref && (
+              <a class="inspector-link" href={hrefFor(defaultInspectMethod.pageHref, locale)}>
+                {copy.inspectorOpenPage}
+              </a>
+            )}
+          </div>
+
+          <p class="inspector-subhead">{copy.inspectorProfileHeading}</p>
+          <div class="spark-list">
+            {data.accuracyProtocols.map(p => {
+              const cell = defaultInspectMethod.cells[p.id as AccuracyProtocolId]!;
+              const prof = defaultInspectPoint.profile[p.id as AccuracyProtocolId];
+              const xLo = (cell.lo / 100) * 160;
+              const xHi = (cell.hi / 100) * 160;
+              const xPt = (cell.ba / 100) * 160;
+              const xCh = ((p.chance ?? 0) / 100) * 160;
+              return (
+                <div class="spark-row">
+                  <span class="spark-name">{zh ? p.shortZh : p.shortEn}</span>
+                  <svg class={`spark-svg fam-${defaultInspectMethod.family}`} viewBox="0 0 160 16" aria-hidden="true">
+                    <line x1="0" y1="8" x2="160" y2="8" class="spark-track" />
+                    <line x1={xCh.toFixed(1)} y1="1" x2={xCh.toFixed(1)} y2="15" class="spark-chance" />
+                    <line x1={xLo.toFixed(1)} y1="8" x2={xHi.toFixed(1)} y2="8" class="spark-ci" />
+                    <circle cx={xPt.toFixed(1)} cy="8" r="3.2" class="spark-dot" />
+                  </svg>
+                  <span class="spark-val">{`${fmt1(cell.ba)}%`}</span>
+                  <span class={prof >= 0 ? 'spark-z is-pos' : 'spark-z is-neg'}>
+                    {`${fmtSigned2(prof)}σ`}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <p class="inspector-subhead">{copy.inspectorNnHeading}</p>
+          <ul class="nn-list">
+            {defaultInspectPoint.trueNeighbours.map(nid => {
+              const nm = methodById[nid];
+              const kept = defaultInspectPoint.mapNeighbours.includes(nid);
+              return (
+                <li>
+                  <button type="button" class="nn-chip" data-jump-node={nid}>
+                    <span>{nm.shortName}</span>
+                    <small>{kept ? (zh ? '二维保留' : 'kept in 2D') : (zh ? '仅 7 维' : '7D only')}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    {/* Diagnostics Rail */}
+    <dl class="explore-diag-rail">
+      <div>
+        <dt>{copy.statComplete}</dt>
+        <dd>{`${diag.completeCount}`}</dd>
+        <small>{zh ? `另 ${diag.partialCount} 个部分覆盖` : `+ ${diag.partialCount} partial`}</small>
+      </div>
+      <div>
+        <dt>{copy.statVariance}</dt>
+        <dd>{`${fmt1(diag.varianceRetainedPct)}%`}</dd>
+        <small>{zh ? `轴 1：${fmt1(diag.axis1VariancePct)}% · 轴 2：${fmt1(diag.axis2VariancePct)}%` : `Axis 1: ${fmt1(diag.axis1VariancePct)}% · Axis 2: ${fmt1(diag.axis2VariancePct)}%`}</small>
+      </div>
+      <div>
+        <dt>{copy.statDistCorr}</dt>
+        <dd>{fmt2(diag.distanceCorrelation)}</dd>
+        <small>{zh ? '2D 与真实 7D 轮廓距离' : '2D vs. true 7D distances'}</small>
+      </div>
+      <div>
+        <dt>{copy.statNn}</dt>
+        <dd>{`${fmt1(diag.nnRetentionPct)}%`}</dd>
+        <small>{zh ? `${diag.draws} 次区间重采样` : `${diag.draws} interval resamples`}</small>
+      </div>
+    </dl>
+
+    {/* Methodological transparency callouts */}
+    <div class="explore-notes-grid">
+      <div class="explore-note-card">
+        <p>
+          <strong>{copy.flatNoteLead}</strong> {copy.flatNoteBody}{' '}
+          <span class="mono-list">{flatNames.join(zh ? '、' : ', ')}</span>.
+        </p>
+      </div>
+      <div class="explore-note-card">
+        <p>
+          <strong>{copy.partialNoteLead}</strong> {copy.partialNoteBody}{' '}
+          <span class="mono-list">
+            {data.partialMethods
+              .map(m => `${m.name} (${m.coveredCount}/7)`)
+              .join(zh ? '、' : ', ')}
+          </span>.
+        </p>
+      </div>
+    </div>
+
+    {/* Full Auditable Server-Rendered Tables (No-JS & Agent Markdown) */}
+    <details class="explore-table-details">
+      <summary>{copy.coordTableSummary}</summary>
+      <div class="topic-table scroll" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{copy.colMethod}</th>
+              <th scope="col">{copy.colFamily}</th>
+              <th scope="col">{copy.colAxis1}</th>
+              <th scope="col">{copy.colAxis2}</th>
+              <th scope="col">{copy.colNn}</th>
+              <th scope="col">{copy.colFlat}</th>
+              {data.accuracyProtocols.map(p => (
+                <th scope="col">{zh ? p.shortZh : p.shortEn}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.methods.map(m => {
+              const pt = pointById[m.id];
+              return (
+                <tr>
+                  <th scope="row">
+                    {m.pageHref ? (
+                      <a href={hrefFor(m.pageHref, locale)}>{m.name}</a>
+                    ) : (
+                      m.name
+                    )}
+                  </th>
+                  <td>{familyLabel[m.family]}</td>
+                  <td class="num-cell">{pt ? fmtSigned2(pt.x) : '—'}</td>
+                  <td class="num-cell">{pt ? fmtSigned2(pt.y) : '—'}</td>
+                  <td class="num-cell">{pt ? `${pt.neighboursKept}/3` : '—'}</td>
+                  <td>{pt ? (pt.flatProfile ? copy.flatWord : copy.clearWord) : `${m.coveredCount}/7`}</td>
+                  {data.accuracyProtocols.map(p => {
+                    const c = m.cells[p.id as AccuracyProtocolId];
+                    return (
+                      <td class="num-cell">
+                        {c ? (
+                          <>
+                            <span>{`${fmt1(c.ba)}%`}</span>
+                            <small>{`${fmt1(c.lo)}–${fmt1(c.hi)}%`}</small>
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="explore-table-details">
+      <summary>{copy.distTableSummary}</summary>
+      <div class="topic-table scroll" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{copy.colGroup}</th>
+              <th scope="col">{copy.colPairA}</th>
+              <th scope="col">{copy.colPairB}</th>
+              <th scope="col">{copy.colD7}</th>
+              <th scope="col">{copy.colD2}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {closestPairs.map(pr => (
+              <tr>
+                <td>{copy.closestWord}</td>
+                <td>{methodById[pr.a].name}</td>
+                <td>{methodById[pr.b].name}</td>
+                <td class="num-cell">{fmt2(pr.d7)}</td>
+                <td class="num-cell">{fmt2(pr.d2)}</td>
+              </tr>
+            ))}
+            {furthestPairs.map(pr => (
+              <tr>
+                <td>{copy.furthestWord}</td>
+                <td>{methodById[pr.a].name}</td>
+                <td>{methodById[pr.b].name}</td>
+                <td class="num-cell">{fmt2(pr.d7)}</td>
+                <td class="num-cell">{fmt2(pr.d2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  {/* ========================================================================
+      SECTION 2: FREE PROTOCOL × PROTOCOL 2D SCATTER
+      ======================================================================== */}
+  <section class="explore-section" id="protocol-scatter" data-scatter-root data-locale={locale}>
+    <div class="explore-section-head">
+      <div>
+        <p class="eyebrow">{copy.scatterEyebrow}</p>
+        <h2>{copy.scatterTitle}</h2>
+      </div>
+      <p class="explore-section-dek">{copy.scatterDek}</p>
+    </div>
+
+    <div class="scatter-toolbar" role="group" aria-label={copy.scatterTitle}>
+      <div class="pt-field">
+        <label for="scatter-x">{copy.xAxisLabel}</label>
+        <select id="scatter-x" data-scatter-x>
+          {data.accuracyProtocols.map(p => (
+            <option value={p.id} selected={p.id === SCAT_X}>
+              {zh ? `${p.titleZh}（${p.dataset}）` : `${p.titleEn} (${p.dataset})`}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div class="pt-swap-wrap">
+        <button type="button" class="button pt-swap-btn" data-scatter-swap aria-label={copy.swapAxes}>⇄</button>
+      </div>
+      <div class="pt-field">
+        <label for="scatter-y">{copy.yAxisLabel}</label>
+        <select id="scatter-y" data-scatter-y>
+          {data.accuracyProtocols.map(p => (
+            <option value={p.id} selected={p.id === SCAT_Y}>
+              {zh ? `${p.titleZh}（${p.dataset}）` : `${p.titleEn} (${p.dataset})`}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p class="scatter-stat-pill" data-scatter-stats>
+        {copy.scatterStats(scatAgree.rho, scatMethods.length)}
+      </p>
+    </div>
+
+    <div class="scatter-stage-grid">
+      <div class="map-canvas-card">
+        <svg
+          class="scatter-svg"
+          viewBox={`0 0 ${SC_W} ${SC_H}`}
+          role="img"
+          aria-label={zh
+            ? `${scatProtoX.titleZh} 与 ${scatProtoY.titleZh} 双协议散点图`
+            : `Protocol scatter plot of ${scatProtoX.titleEn} versus ${scatProtoY.titleEn}`}
+          data-scatter-svg
+        >
+          <rect x="1" y="1" width={SC_W - 2} height={SC_H - 2} rx="4" class="mds-frame" />
+
+          {/* Gridlines and axis ticks */}
+          <g class="sc-grid">
+            {scTicks.map(t => (
+              <g>
+                <line x1={scX(t).toFixed(1)} y1={SC_PT} x2={scX(t).toFixed(1)} y2={SC_H - SC_PB} class="sc-grid-line" />
+                <text x={scX(t).toFixed(1)} y={SC_H - SC_PB + 18} text-anchor="middle" class="sc-tick">{`${t}%`}</text>
+                <line x1={SC_PL} y1={scY(t).toFixed(1)} x2={SC_W - SC_PR} y2={scY(t).toFixed(1)} class="sc-grid-line" />
+                <text x={SC_PL - 10} y={(scY(t) + 4).toFixed(1)} text-anchor="end" class="sc-tick">{`${t}%`}</text>
+              </g>
+            ))}
+          </g>
+
+          {/* Axis titles */}
+          <text x={((SC_PL + SC_W - SC_PR) / 2).toFixed(1)} y={SC_H - 12} text-anchor="middle" class="sc-axis-title" data-scatter-x-title>
+            {`${zh ? scatProtoX.titleZh : scatProtoX.titleEn} (${zh ? '平衡准确率 %' : 'Balanced accuracy %'})`}
+          </text>
+          <text
+            x="18"
+            y={((SC_PT + SC_H - SC_PB) / 2).toFixed(1)}
+            text-anchor="middle"
+            transform={`rotate(-90 18 ${((SC_PT + SC_H - SC_PB) / 2).toFixed(1)})`}
+            class="sc-axis-title"
+            data-scatter-y-title
+          >
+            {`${zh ? scatProtoY.titleZh : scatProtoY.titleEn} (%)`}
+          </text>
+
+          {/* Slate dashed chance reference lines */}
+          <g class="sc-chance-layer" data-scatter-chance>
+            {scatProtoX.chance !== null && (
+              <g>
+                <line
+                  x1={scX(scatProtoX.chance).toFixed(1)}
+                  y1={SC_PT}
+                  x2={scX(scatProtoX.chance).toFixed(1)}
+                  y2={SC_H - SC_PB}
+                  class="sc-chance-line"
+                />
+                <text x={(scX(scatProtoX.chance) + 5).toFixed(1)} y={SC_PT + 13} class="sc-chance-label">
+                  {`${copy.chanceWord} ${fmt1(scatProtoX.chance)}%`}
+                </text>
+              </g>
+            )}
+            {scatProtoY.chance !== null && (
+              <g>
+                <line
+                  x1={SC_PL}
+                  y1={scY(scatProtoY.chance).toFixed(1)}
+                  x2={SC_W - SC_PR}
+                  y2={scY(scatProtoY.chance).toFixed(1)}
+                  class="sc-chance-line"
+                />
+                <text x={SC_W - SC_PR - 4} y={(scY(scatProtoY.chance) - 5).toFixed(1)} text-anchor="end" class="sc-chance-label">
+                  {`${copy.chanceWord} ${fmt1(scatProtoY.chance)}%`}
+                </text>
+              </g>
+            )}
+          </g>
+
+          {/* Crosshair 95% intervals + points */}
+          <g class="sc-points-layer" data-scatter-points>
+            {scatMethods.map(m => {
+              const cxCell = m.cells[SCAT_X]!;
+              const cyCell = m.cells[SCAT_Y]!;
+              const px = scX(cxCell.ba);
+              const py = scY(cyCell.ba);
+              return (
+                <g
+                  class={`sc-pt fam-${m.family}`}
+                  tabindex="0"
+                  role="button"
+                  data-scatter-id={m.id}
+                  aria-label={`${m.name}: ${fmt1(cxCell.ba)}% × ${fmt1(cyCell.ba)}%`}
+                >
+                  <line x1={scX(cxCell.lo).toFixed(1)} y1={py.toFixed(1)} x2={scX(cxCell.hi).toFixed(1)} y2={py.toFixed(1)} class="sc-err" />
+                  <line x1={px.toFixed(1)} y1={scY(cyCell.lo).toFixed(1)} x2={px.toFixed(1)} y2={scY(cyCell.hi).toFixed(1)} class="sc-err" />
+                  <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="12" class="mds-hit" />
+                  <circle cx={px.toFixed(1)} cy={py.toFixed(1)} r="5" class="sc-dot" />
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
+
+      <aside class="scatter-inspector" data-scatter-inspector aria-live="polite">
+        <p class="inspector-hint">{copy.scatterHint}</p>
+        <div data-scatter-detail>
+          <span class={`fam-badge fam-${defaultInspectMethod.family}`}>
+            {familyLabel[defaultInspectMethod.family]}
+          </span>
+          <h3>{defaultInspectMethod.name}</h3>
+          <dl class="scatter-dl">
+            <div>
+              <dt>{zh ? scatProtoX.titleZh : scatProtoX.titleEn}</dt>
+              <dd>{`${fmt1(defaultInspectMethod.cells[SCAT_X]!.ba)}%`}</dd>
+              <small>{`95%: ${fmt1(defaultInspectMethod.cells[SCAT_X]!.lo)}–${fmt1(defaultInspectMethod.cells[SCAT_X]!.hi)}%`}</small>
+            </div>
+            <div>
+              <dt>{zh ? scatProtoY.titleZh : scatProtoY.titleEn}</dt>
+              <dd>{`${fmt1(defaultInspectMethod.cells[SCAT_Y]!.ba)}%`}</dd>
+              <small>{`95%: ${fmt1(defaultInspectMethod.cells[SCAT_Y]!.lo)}–${fmt1(defaultInspectMethod.cells[SCAT_Y]!.hi)}%`}</small>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+
+    <details class="explore-table-details">
+      <summary>
+        {copy.scatterTableSummary(
+          zh ? scatProtoX.shortZh : scatProtoX.shortEn,
+          zh ? scatProtoY.shortZh : scatProtoY.shortEn,
+          scatMethods.length,
+        )}
+      </summary>
+      <div class="topic-table scroll" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{copy.colMethod}</th>
+              <th scope="col">{copy.colFamily}</th>
+              <th scope="col">{zh ? scatProtoX.titleZh : scatProtoX.titleEn}</th>
+              <th scope="col">{zh ? scatProtoY.titleZh : scatProtoY.titleEn}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {scatMethods.map(m => {
+              const cxCell = m.cells[SCAT_X]!;
+              const cyCell = m.cells[SCAT_Y]!;
+              return (
+                <tr>
+                  <th scope="row">{m.name}</th>
+                  <td>{familyLabel[m.family]}</td>
+                  <td class="num-cell">{`${fmt1(cxCell.ba)}% (${fmt1(cxCell.lo)}–${fmt1(cxCell.hi)}%)`}</td>
+                  <td class="num-cell">{`${fmt1(cyCell.ba)}% (${fmt1(cyCell.lo)}–${fmt1(cyCell.hi)}%)`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  {/* ========================================================================
+      SECTION 3: 7×7 PROTOCOL AGREEMENT MATRIX
+      ======================================================================== */}
+  <section class="explore-section" id="protocol-agreement">
+    <div class="explore-section-head">
+      <div>
+        <p class="eyebrow">{copy.agreeEyebrow}</p>
+        <h2>{copy.agreeTitle}</h2>
+      </div>
+      <p class="explore-section-dek">{copy.agreeDek}</p>
+    </div>
+
+    <div class="hm-legend" aria-hidden="true">
+      <span><i class="hm-swatch hm-0"></i>{copy.agreeLegendLow}</span>
+      <span><i class="hm-swatch hm-2"></i>{copy.agreeLegendMid}</span>
+      <span><i class="hm-swatch hm-4"></i>{copy.agreeLegendHigh}</span>
+    </div>
+
+    <div class="topic-table scroll hm-frame" tabindex="0">
+      <table class="hm-table" data-agreement-table>
+        <caption>{copy.agreeCaption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '协议' : 'Protocol'}</th>
+            {data.accuracyProtocols.map(p => (
+              <th scope="col">{zh ? p.shortZh : p.shortEn}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.agreement.map((row, ri) => {
+            const rp = data.accuracyProtocols[ri];
+            return (
+              <tr>
+                <th scope="row">{zh ? rp.shortZh : rp.shortEn}</th>
+                {row.map((cell, ci) => (
+                  <td class={`hm-cell hm-${cell.bucket}`}>
+                    {ri === ci ? (
+                      <div class="hm-inner hm-diag">
+                        <strong>1.00</strong>
+                        <small>{`n=${cell.sharedCount}`}</small>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        class="hm-btn"
+                        data-agree-x={cell.row}
+                        data-agree-y={cell.col}
+                        aria-label={zh
+                          ? `在散点图中查看 ${protoById[cell.row].shortZh} 与 ${protoById[cell.col].shortZh}，ρ = ${fmtSigned2(cell.rho)}，n = ${cell.sharedCount}`
+                          : `Open ${protoById[cell.row].shortEn} vs ${protoById[cell.col].shortEn} in scatter, rho = ${fmtSigned2(cell.rho)}, n = ${cell.sharedCount}`}
+                      >
+                        <strong>{fmtSigned2(cell.rho)}</strong>
+                        <small>{`1−ρ ${fmt2(cell.disagreement)} · n=${cell.sharedCount}`}</small>
+                      </button>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {/* ========================================================================
+      SECTION 4: PICK-TWO PROTOCOL COMPARATOR
+      ======================================================================== */}
+  <section class="explore-section" id="pick-two">
+    <PickTwoCompare locale={locale} embedData={false} />
+  </section>
+
+  <script type="application/json" id="explore-data" is:inline set:html={payloadJson}></script>
+  <script>import '../../../scripts/explore-map';</script>
+</EntityLayout>

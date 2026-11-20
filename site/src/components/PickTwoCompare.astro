@@ -1,0 +1,446 @@
+---
+/**
+ * Reusable Pick-Two Protocol Comparator component.
+ * Works both inside /explore/ and embedded standalone on /protocols/[id]/.
+ *
+ * Strict CSP: zero inline styles, zero inline style blocks, zero inline event handlers, zero form submission.
+ * No-JS & Agent Markdown fallback: server-renders the default SVG comparison strip,
+ * default numeric summary, and a full <table> (with <thead>) of published paired
+ * contrasts inside <details>.
+ */
+import {
+  buildClientPayload,
+  lookupPairedContrast,
+  methodMapData,
+  type AccuracyProtocolId,
+  type AnyProtocolId,
+  type MethodFamily,
+  type MethodRecord,
+} from '../data/method-map';
+import { hrefFor, type Locale } from '../data/i18n';
+import '../styles/explore.css';
+
+interface Props {
+  locale: Locale;
+  /** Lock or pre-select a protocol. If omitted, shows a protocol selector across all 8 protocols. */
+  protocolId?: AnyProtocolId;
+  /** Compact visual chrome when embedded inside a protocol page. */
+  compact?: boolean;
+  /** Set false on /explore/ where #explore-data is already embedded once on the page. */
+  embedData?: boolean;
+}
+
+const { locale, protocolId, compact = false, embedData = true } = Astro.props;
+const zh = locale === 'zh';
+const fixedProtocol = Boolean(protocolId);
+const initialProtocol: AnyProtocolId = protocolId ?? 'mi-rest';
+
+const DEFAULT_PAIRS: Record<AnyProtocolId, [string, string]> = {
+  'mi-rest': ['shallowfbcspnet', 'eegnet'],
+  'beta-8ch': ['fbcca', 'cca'],
+  'beta-4ch': ['fbcca', 'cca'],
+  'arithmetic-rest': ['ts-lr', 'spectral-ridge'],
+  'p300-target': ['xdawncov-ts-lr', 'temporal-ridge'],
+  'semantic-target': ['xdawncov-ts-lr', 'temporal-ridge'],
+  'sleep-scalp': ['shallowfbcspnet', 'eegnet'],
+  idle: ['csp-lda', 'labram'],
+};
+
+const proto = methodMapData.protocols.find(p => p.id === initialProtocol)!;
+const availableMethods: MethodRecord[] = methodMapData.methods.filter(m =>
+  initialProtocol === 'idle'
+    ? Boolean(m.idle)
+    : Boolean(m.cells[initialProtocol as AccuracyProtocolId]),
+);
+
+const [rawDefaultA, rawDefaultB] = DEFAULT_PAIRS[initialProtocol];
+const methodA = availableMethods.find(m => m.id === rawDefaultA) ?? availableMethods[0];
+const methodB =
+  availableMethods.find(m => m.id === rawDefaultB && m.id !== methodA.id) ??
+  availableMethods.find(m => m.id !== methodA.id) ??
+  availableMethods[0];
+
+const familyOrder: MethodFamily[] = ['foundation', 'compact', 'classical'];
+const familyTitle: Record<MethodFamily, string> = zh
+  ? { foundation: '基础模型', compact: '轻量神经网络', classical: '经典方法' }
+  : { foundation: 'Foundation models', compact: 'Compact neural nets', classical: 'Classical methods' };
+
+const groupedAvailable = familyOrder
+  .map(fam => ({
+    fam,
+    label: familyTitle[fam],
+    items: availableMethods.filter(m => m.family === fam),
+  }))
+  .filter(g => g.items.length > 0);
+
+const isIdle = initialProtocol === 'idle';
+const cellA = isIdle ? null : methodA.cells[initialProtocol as AccuracyProtocolId]!;
+const cellB = isIdle ? null : methodB.cells[initialProtocol as AccuracyProtocolId]!;
+const idleA = isIdle ? methodA.idle! : null;
+const idleB = isIdle ? methodB.idle! : null;
+
+const contrast = isIdle
+  ? null
+  : lookupPairedContrast(initialProtocol as AccuracyProtocolId, methodA.id, methodB.id);
+
+// Server-rendered SVG geometry (viewBox 0 0 640 132)
+const SVG_W = 640;
+const SVG_H = 132;
+const X0 = 166;
+const X1 = 516;
+const xOf = (pct: number) => X0 + (Math.max(0, Math.min(100, pct)) / 100) * (X1 - X0);
+const ticks = [0, 25, 50, 75, 100];
+
+const fmtPct = (v: number) => `${v.toFixed(1)}%`;
+const fmtSignedPp = (v: number) => {
+  const abs = Math.abs(v).toFixed(1);
+  if (abs === '0.0') return '0.0 pp';
+  return `${v > 0 ? '+' : '−'}${abs} pp`;
+};
+const fmtBound = (v: number) => {
+  const abs = Math.abs(v).toFixed(1);
+  if (abs === '0.0') return '0.0';
+  return `${v > 0 ? '+' : '−'}${abs}`;
+};
+
+const contrastsForTable = fixedProtocol
+  ? methodMapData.contrasts.filter(c => c.protocol === initialProtocol)
+  : methodMapData.contrasts;
+
+const protocolNameById = Object.fromEntries(
+  methodMapData.protocols.map(p => [p.id, zh ? p.titleZh : p.titleEn]),
+);
+
+const standaloneJson = embedData
+  ? JSON.stringify(buildClientPayload()).replace(/</g, '\\u003c')
+  : null;
+
+const copy = zh
+  ? {
+      eyebrow: '两两协议对比',
+      heading: fixedProtocol
+        ? `在「${proto.titleZh}」上对比任意两个方法`
+        : '选择任意两个方法逐协议对比',
+      dek: '查看同一协议下两个方法的点估计与 95% 区间；仅当数据已发布配对差值区间时才显示差值检验。下拉菜单按方法族与字母顺序排列，不按分数排序。',
+      protocolLabel: '协议',
+      methodALabel: '方法 A（左项）',
+      methodBLabel: '方法 B（右项）',
+      swapBtn: '对调 A / B',
+      copyBtn: '复制对比链接',
+      copied: '已复制链接',
+      csvLink: '下载该协议 CSV',
+      protocolPageLink: '查看完整协议页',
+      chanceLabel: '随机水平',
+      pairedHeading: '已发布的配对差值',
+      noPaired: '这一对方法未发布配对差值区间；各自边际区间是否重叠不能作为检验。',
+      idleNoPaired: '空闲与指令协议不提供配对差值区间；仅报告 4 名被试汇总试次下的检出率与误触发率。',
+      sameMethodNote: '请选择两个不同的方法进行对比。',
+      participantsWord: (n: number) => `n = ${n} 名被试`,
+      withinTwoText: '在零上下 2 pp 以内，方向未定',
+      excludesZero: '配对区间不含零',
+      includesZero: '配对区间包含零',
+      exposureExposed: '预训练清单含该数据集',
+      exposureUnknown: '预训练清单未公开',
+      detailsSummary: (n: number) => `查看已发布的配对差值表（共 ${n} 对）`,
+      colProtocol: '协议',
+      colPair: '对比（左减右）',
+      colDiff: '配对均值差',
+      colInterval: '主区间',
+      colAdjustment: '区间口径与说明',
+      colN: '被试数',
+      detLabel: '指令检出 ≤3 秒',
+      faLabel: '空闲误触发',
+    }
+  : {
+      eyebrow: 'Pick-two protocol comparison',
+      heading: fixedProtocol
+        ? `Compare any two methods on ${proto.titleEn}`
+        : 'Compare any two methods on one protocol',
+      dek: 'Inspect point estimates and 95% intervals side by side on a shared axis. Paired differences appear only where a paired interval is published. Dropdowns are grouped by family alphabetically — never ordered by score.',
+      protocolLabel: 'Protocol',
+      methodALabel: 'Method A (left)',
+      methodBLabel: 'Method B (right)',
+      swapBtn: 'Swap A / B',
+      copyBtn: 'Copy link',
+      copied: 'Link copied',
+      csvLink: 'Download protocol CSV',
+      protocolPageLink: 'Open protocol page',
+      chanceLabel: 'Chance',
+      pairedHeading: 'Published paired contrast',
+      noPaired: 'No paired interval is published for this pair; overlapping marginal intervals are not a test.',
+      idleNoPaired: 'No paired interval is published on the idle protocol; compare summed trial rates (n = 4 cohort fact) directly.',
+      sameMethodNote: 'Select two distinct methods to inspect a paired contrast.',
+      participantsWord: (n: number) => `n = ${n} participants`,
+      withinTwoText: 'Within two points of zero; direction unresolved',
+      excludesZero: 'Paired interval excludes zero',
+      includesZero: 'Paired interval includes zero',
+      exposureExposed: 'Dataset in published pretraining list',
+      exposureUnknown: 'Pretraining list unpublished',
+      detailsSummary: (n: number) => `Published paired contrasts table (${n} pairs)`,
+      colProtocol: 'Protocol',
+      colPair: 'Pair (left minus right)',
+      colDiff: 'Mean difference',
+      colInterval: 'Governing interval',
+      colAdjustment: 'Adjustment & notes',
+      colN: 'Participants',
+      detLabel: 'Command detection ≤3 s',
+      faLabel: 'Idle false activation',
+    };
+
+const uid = `pt-${initialProtocol}`;
+---
+<section
+  class={compact ? 'picktwo-card picktwo-compact' : 'picktwo-card'}
+  data-picktwo-root
+  data-locale={locale}
+  data-fixed-protocol={fixedProtocol ? initialProtocol : ''}
+  data-initial-protocol={initialProtocol}
+  data-initial-a={methodA.id}
+  data-initial-b={methodB.id}
+>
+  <div class="pt-head">
+    <div>
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h3>{copy.heading}</h3>
+      <p class="pt-dek">{copy.dek}</p>
+    </div>
+    <div class="pt-head-actions">
+      <button type="button" class="button pt-copy-btn" data-pt-copy>{copy.copyBtn}</button>
+      <a class="button" href={proto.csvHref} data-pt-csv>{copy.csvLink}</a>
+      {!fixedProtocol && (
+        <a class="button" href={hrefFor(proto.pageHref, locale)} data-pt-page>{copy.protocolPageLink}</a>
+      )}
+    </div>
+  </div>
+
+  <div class="pt-controls" role="group" aria-label={copy.eyebrow}>
+    {!fixedProtocol && (
+      <div class="pt-field">
+        <label for={`${uid}-protocol`}>{copy.protocolLabel}</label>
+        <select id={`${uid}-protocol`} data-pt-protocol>
+          {methodMapData.protocols.map(p => (
+            <option value={p.id} selected={p.id === initialProtocol}>
+              {zh ? `${p.titleZh}（${p.dataset}）` : `${p.titleEn} (${p.dataset})`}
+            </option>
+          ))}
+        </select>
+      </div>
+    )}
+    <div class="pt-field">
+      <label for={`${uid}-a`}>{copy.methodALabel}</label>
+      <select id={`${uid}-a`} data-pt-a>
+        {groupedAvailable.map(g => (
+          <optgroup label={g.label}>
+            {g.items.map(m => (
+              <option value={m.id} selected={m.id === methodA.id}>{m.name}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+    <div class="pt-swap-wrap">
+      <button type="button" class="button pt-swap-btn" data-pt-swap aria-label={copy.swapBtn}>⇄</button>
+    </div>
+    <div class="pt-field">
+      <label for={`${uid}-b`}>{copy.methodBLabel}</label>
+      <select id={`${uid}-b`} data-pt-b>
+        {groupedAvailable.map(g => (
+          <optgroup label={g.label}>
+            {g.items.map(m => (
+              <option value={m.id} selected={m.id === methodB.id}>{m.name}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="pt-stage">
+    <svg
+      class="pt-svg"
+      viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+      role="img"
+      aria-label={zh
+        ? `${methodA.name} 与 ${methodB.name} 在${proto.titleZh}上的区间对比图`
+        : `Interval comparison of ${methodA.name} and ${methodB.name} on ${proto.titleEn}`}
+      data-pt-svg
+    >
+      {/* Subtle vertical gridlines */}
+      <g class="pt-grid">
+        {ticks.map(t => (
+          <g>
+            <line x1={xOf(t).toFixed(1)} y1="16" x2={xOf(t).toFixed(1)} y2="104" class="pt-grid-line" />
+            <text x={xOf(t).toFixed(1)} y="121" text-anchor="middle" class="pt-axis-tick">{`${t}%`}</text>
+          </g>
+        ))}
+      </g>
+
+      {/* Slate dashed chance reference line (accuracy protocols only) */}
+      {!isIdle && proto.chance !== null && (
+        <g class="pt-chance-group" data-pt-chance-group>
+          <line
+            x1={xOf(proto.chance).toFixed(1)}
+            y1="14"
+            x2={xOf(proto.chance).toFixed(1)}
+            y2="104"
+            class="pt-chance-line"
+          />
+          <text
+            x={Math.min(xOf(proto.chance) + 5, X1 - 60).toFixed(1)}
+            y="11"
+            class="pt-chance-label"
+          >
+            {`${copy.chanceLabel} ${fmtPct(proto.chance)}`}
+          </text>
+        </g>
+      )}
+
+      {/* Row A */}
+      <g class="pt-row-a" data-pt-row-a>
+        <text x="8" y="46" class="pt-method-label">{methodA.shortName}</text>
+        {!isIdle && cellA && (
+          <g class={`fam-${methodA.family}`}>
+            <line x1={xOf(cellA.lo).toFixed(1)} y1="42" x2={xOf(cellA.hi).toFixed(1)} y2="42" class="pt-ci-bar" />
+            <line x1={xOf(cellA.lo).toFixed(1)} y1="36" x2={xOf(cellA.lo).toFixed(1)} y2="48" class="pt-ci-cap" />
+            <line x1={xOf(cellA.hi).toFixed(1)} y1="36" x2={xOf(cellA.hi).toFixed(1)} y2="48" class="pt-ci-cap" />
+            <circle cx={xOf(cellA.ba).toFixed(1)} cy="42" r="5.5" class="pt-dot" />
+            <text x="632" y="46" text-anchor="end" class="pt-val-label">
+              {`${fmtPct(cellA.ba)} [${cellA.lo.toFixed(1)}–${cellA.hi.toFixed(1)}]`}
+            </text>
+          </g>
+        )}
+        {isIdle && idleA && (
+          <g class={`fam-${methodA.family}`}>
+            <rect x={X0.toFixed(1)} y="33" width={Math.max(2, xOf(idleA.detectionPct) - X0).toFixed(1)} height="8" rx="1.5" class="pt-idle-det" />
+            <rect x={X0.toFixed(1)} y="43" width={Math.max(2, xOf(idleA.falseActivationPct) - X0).toFixed(1)} height="6" rx="1.5" class="pt-idle-fa" />
+            <text x="632" y="45" text-anchor="end" class="pt-val-label">
+              {`${fmtPct(idleA.detectionPct)} / ${fmtPct(idleA.falseActivationPct)}`}
+            </text>
+          </g>
+        )}
+      </g>
+
+      {/* Row B */}
+      <g class="pt-row-b" data-pt-row-b>
+        <text x="8" y="84" class="pt-method-label">{methodB.shortName}</text>
+        {!isIdle && cellB && (
+          <g class={`fam-${methodB.family}`}>
+            <line x1={xOf(cellB.lo).toFixed(1)} y1="80" x2={xOf(cellB.hi).toFixed(1)} y2="80" class="pt-ci-bar" />
+            <line x1={xOf(cellB.lo).toFixed(1)} y1="74" x2={xOf(cellB.lo).toFixed(1)} y2="86" class="pt-ci-cap" />
+            <line x1={xOf(cellB.hi).toFixed(1)} y1="74" x2={xOf(cellB.hi).toFixed(1)} y2="86" class="pt-ci-cap" />
+            <circle cx={xOf(cellB.ba).toFixed(1)} cy="80" r="5.5" class="pt-dot" />
+            <text x="632" y="84" text-anchor="end" class="pt-val-label">
+              {`${fmtPct(cellB.ba)} [${cellB.lo.toFixed(1)}–${cellB.hi.toFixed(1)}]`}
+            </text>
+          </g>
+        )}
+        {isIdle && idleB && (
+          <g class={`fam-${methodB.family}`}>
+            <rect x={X0.toFixed(1)} y="71" width={Math.max(2, xOf(idleB.detectionPct) - X0).toFixed(1)} height="8" rx="1.5" class="pt-idle-det" />
+            <rect x={X0.toFixed(1)} y="81" width={Math.max(2, xOf(idleB.falseActivationPct) - X0).toFixed(1)} height="6" rx="1.5" class="pt-idle-fa" />
+            <text x="632" y="83" text-anchor="end" class="pt-val-label">
+              {`${fmtPct(idleB.detectionPct)} / ${fmtPct(idleB.falseActivationPct)}`}
+            </text>
+          </g>
+        )}
+      </g>
+    </svg>
+
+    {/* Paired contrast readout box */}
+    <div class="pt-contrast-box" data-pt-contrast aria-live="polite">
+      {isIdle ? (
+        <p class="pt-contrast-empty">{copy.idleNoPaired}</p>
+      ) : contrast ? (
+        <div class="pt-contrast-published">
+          <div class="pt-contrast-main">
+            <span class="pt-contrast-tag">{copy.pairedHeading}</span>
+            <strong class="pt-contrast-diff">
+              {`${methodA.name} − ${methodB.name}: ${fmtSignedPp(contrast.meanPp)}`}
+            </strong>
+            <span class="pt-contrast-iv">
+              {`[${fmtBound(contrast.loPp)}, ${fmtBound(contrast.hiPp)} pp]`}
+            </span>
+          </div>
+          <p class="pt-contrast-meta">
+            <span>{zh ? contrast.adjustmentZh : contrast.adjustmentEn}</span>
+            {' · '}
+            <span>{copy.participantsWord(contrast.participants)}</span>
+            {' · '}
+            <span class={contrast.reading === 'unresolved' ? 'pt-reading-unresolved' : 'pt-reading-resolved'}>
+              {contrast.withinTwoPoints
+                ? copy.withinTwoText
+                : contrast.reading === 'unresolved'
+                  ? copy.includesZero
+                  : copy.excludesZero}
+            </span>
+          </p>
+          {contrast.comparatorLabelEn && (
+            <p class="pt-contrast-caveat">
+              {zh ? contrast.comparatorLabelZh : contrast.comparatorLabelEn}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p class="pt-contrast-empty">{copy.noPaired}</p>
+      )}
+    </div>
+
+    {/* Server-rendered default summary text for screen readers & Markdown export */}
+    <p class="pt-text-summary" data-pt-summary>
+      {!isIdle && cellA && cellB
+        ? zh
+          ? `默认展示（${proto.titleZh}）：${methodA.name} 平衡准确率 ${fmtPct(cellA.ba)}（95% 区间 ${cellA.lo.toFixed(1)}–${cellA.hi.toFixed(1)}%）；${methodB.name} ${fmtPct(cellB.ba)}（95% 区间 ${cellB.lo.toFixed(1)}–${cellB.hi.toFixed(1)}%）；随机水平 ${fmtPct(proto.chance!)}。`
+          : `Default view (${proto.titleEn}): ${methodA.name} balanced accuracy ${fmtPct(cellA.ba)} (95% interval ${cellA.lo.toFixed(1)}–${cellA.hi.toFixed(1)}%); ${methodB.name} ${fmtPct(cellB.ba)} (95% interval ${cellB.lo.toFixed(1)}–${cellB.hi.toFixed(1)}%); chance ${fmtPct(proto.chance!)}.`
+        : isIdle && idleA && idleB
+          ? zh
+            ? `默认展示（${proto.titleZh}，队列 n = 4）：${methodA.name} 指令检出 ${fmtPct(idleA.detectionPct)}，空闲误触发 ${fmtPct(idleA.falseActivationPct)}；${methodB.name} 指令检出 ${fmtPct(idleB.detectionPct)}，空闲误触发 ${fmtPct(idleB.falseActivationPct)}。`
+            : `Default view (${proto.titleEn}, cohort n = 4): ${methodA.name} command detection ${fmtPct(idleA.detectionPct)}, idle false activation ${fmtPct(idleA.falseActivationPct)}; ${methodB.name} command detection ${fmtPct(idleB.detectionPct)}, idle false activation ${fmtPct(idleB.falseActivationPct)}.`
+          : ''}
+    </p>
+  </div>
+
+  {/* No-JS & Agent Markdown fallback table of all published paired contrasts */}
+  {contrastsForTable.length > 0 && (
+    <details class="pt-contrasts-details">
+      <summary>{copy.detailsSummary(contrastsForTable.length)}</summary>
+      <div class="topic-table scroll" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              {!fixedProtocol && <th scope="col">{copy.colProtocol}</th>}
+              <th scope="col">{copy.colPair}</th>
+              <th scope="col">{copy.colDiff}</th>
+              <th scope="col">{copy.colInterval}</th>
+              <th scope="col">{copy.colN}</th>
+              <th scope="col">{copy.colAdjustment}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {contrastsForTable.map(c => (
+              <tr>
+                {!fixedProtocol && <td>{protocolNameById[c.protocol]}</td>}
+                <td>
+                  <strong>{`${c.leftName} − ${c.rightName}`}</strong>
+                </td>
+                <td class="num-cell">{fmtSignedPp(c.meanPp)}</td>
+                <td class="num-cell">{`[${fmtBound(c.loPp)}, ${fmtBound(c.hiPp)} pp]`}</td>
+                <td class="num-cell">{c.participants}</td>
+                <td class="wrap-cell">
+                  {zh ? c.adjustmentZh : c.adjustmentEn}
+                  {c.comparatorLabelEn && (
+                    <small>{zh ? c.comparatorLabelZh : c.comparatorLabelEn}</small>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )}
+</section>
+
+{standaloneJson && (
+  <script type="application/json" class="picktwo-data" is:inline set:html={standaloneJson}></script>
+)}
+<script>import '../scripts/explore-map';</script>

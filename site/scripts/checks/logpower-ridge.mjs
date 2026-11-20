@@ -301,7 +301,7 @@ export function checkLogpowerRidge(distDir) {
   let files = 0;
   for (const f of htmlFiles(DIST)) {
     const rel = relative(DIST, f), h = readFileSync(f, 'utf8');
-    if (h.includes(`id="${ANCHOR}"`)) assert.ok(/^(?:zh\/)?protocols\/[a-z0-9-]+\/index\.html$/.test(rel) && PROTOCOLS.includes(rel.split('/').at(-2)), `${rel}: a #logpower-ridge section outside the seven protocol pages`);
+    if (new RegExp(`\\sid="${ANCHOR}"`).test(h)) assert.ok(/^(?:zh\/)?protocols\/[a-z0-9-]+\/index\.html$/.test(rel) && PROTOCOLS.includes(rel.split('/').at(-2)), `${rel}: a #logpower-ridge section outside the seven protocol pages`);
     if (!h.includes(`data-fig="${FILE}|`)) continue;
     files++;
     const m = rel.match(/^(?:zh\/)?(?:protocols\/([a-z0-9-]+)|(methods))\/index\.html$/);

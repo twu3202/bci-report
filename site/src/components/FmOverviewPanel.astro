@@ -1,0 +1,383 @@
+---
+/**
+ * Cross-protocol overview of all frozen foundation-encoder checkpoints across
+ * the eight core protocols, designed to mount at /methods/#foundation.
+ *
+ * Server-rendered static HTML table with <thead>, sorted alphabetically by
+ * model name (never by score), carrying every figure via Fig.astro (data-fig)
+ * from the served foundation-models CSVs/JSON and eegpt-core-update.json.
+ */
+import Fig from './Fig.astro';
+import mvp from '../data/mvp.json';
+import {
+  FM_ANCHOR,
+  FM_JSON,
+  fmAblationModels,
+  fmFileOf,
+  fmMatrixModels,
+  fmProtocols,
+  fmResearchUse,
+  fmRowsByProtocol,
+  fmTermsSentence,
+  type FmModel,
+  type FmRow,
+} from '../data/foundation-models';
+import { EEGPT_ANCHOR, EEGPT_JSON, EEGPT_SLUG, eegptCells, eegptModel } from '../data/eegpt-core';
+import { hrefFor, trackTitle, type Locale } from '../data/i18n';
+import type { Fig as FigValue } from '../data/entities';
+import '../styles/guidance.css';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+
+const trackMeta = Object.fromEntries(mvp.tracks.map((t) => [t.id, t]));
+
+interface OverviewCell {
+  status: 'complete' | 'not_run';
+  isIdle: boolean;
+  primary?: FigValue;
+  interval?: [FigValue, FigValue];
+  idleFa?: FigValue;
+  chanceFlag: 'at-or-below' | 'interval-reaches' | null;
+  exposureStatus: string;
+}
+
+interface OverviewRow {
+  id: string;
+  name: string;
+  slug: string;
+  params: FigValue;
+  note?: string;
+  cells: Record<string, OverviewCell>;
+}
+
+function fmRowToCell(r: FmRow): OverviewCell {
+  if (r.status !== 'complete') {
+    return {
+      status: 'not_run',
+      isIdle: r.protocol === 'idle',
+      chanceFlag: null,
+      exposureStatus: r.exposure.status,
+    };
+  }
+  const isIdle = r.protocol === 'idle';
+  return {
+    status: 'complete',
+    isIdle,
+    primary: r.primary,
+    interval: r.interval,
+    idleFa: isIdle ? r.secondary : undefined,
+    chanceFlag: r.chanceFlag,
+    exposureStatus: r.exposure.status,
+  };
+}
+
+function buildFmOverviewRow(m: FmModel): OverviewRow {
+  const cells: Record<string, OverviewCell> = {};
+  for (const p of fmProtocols) {
+    const row = fmRowsByProtocol[p.id].find((x) => x.model.id === m.id);
+    if (!row) throw new Error(`FmOverviewPanel: missing ${m.id} on ${p.id}`);
+    cells[p.id] = fmRowToCell(row);
+  }
+  return {
+    id: m.id,
+    name: m.name,
+    slug: m.slug,
+    params: m.params,
+    note: fmResearchUse(m) ? (zh ? '仅供研究使用' : 'Research use only') : undefined,
+    cells,
+  };
+}
+
+const eegptOverviewRow: OverviewRow = {
+  id: 'eegpt',
+  name: eegptModel.name,
+  slug: EEGPT_SLUG,
+  params: eegptModel.params,
+  note: zh ? '独立发布 · 同批运行' : 'Own release · matched run',
+  cells: Object.fromEntries(
+    fmProtocols.map((p) => {
+      const c = eegptCells[p.id];
+      if (p.id === 'idle') {
+        return [
+          p.id,
+          {
+            status: 'complete' as const,
+            isIdle: true,
+            primary: c.idle?.detection,
+            idleFa: c.idle?.falseActivation,
+            chanceFlag: null,
+            exposureStatus: c.exposure.status,
+          },
+        ];
+      }
+      return [
+        p.id,
+        {
+          status: 'complete' as const,
+          isIdle: false,
+          primary: c.primary,
+          interval: c.interval,
+          chanceFlag: c.chanceFlag,
+          exposureStatus: c.exposure.status,
+        },
+      ];
+    })
+  ),
+};
+
+const byName = (a: OverviewRow, b: OverviewRow) =>
+  a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+
+const primaryRows: OverviewRow[] = [
+  ...fmMatrixModels.map(buildFmOverviewRow),
+  eegptOverviewRow,
+].sort(byName);
+
+const ablationRows: OverviewRow[] = fmAblationModels.map(buildFmOverviewRow).sort(byName);
+
+const matrixCheckpoints = fmMatrixModels.length;
+const matrixModelFamilies = new Set(fmMatrixModels.map((m) => m.slug)).size;
+const ablationCheckpoints = fmAblationModels.length;
+const protocolCount = fmProtocols.length;
+
+const copy = zh
+  ? {
+      eyebrow: '基础模型编码器总览',
+      h2: '冻结基础模型编码器 × 核心协议',
+      lede: '全部冻结编码器在 8 个核心协议上的横向总览，按模型名称字母顺序排列，不做排序。',
+      counts: `在 ${protocolCount} 个核心协议上以冻结探针评测的 ${matrixModelFamilies} 个模型的 ${matrixCheckpoints} 个编码器检查点（另有 eeg-fm-masking 的 ${ablationCheckpoints} 个掩码消融同系列检查点），旁列来自独立发布的 EEGPT。`,
+      region: '冻结基础模型编码器跨协议总览表，可横向滚动',
+      caption: '准确类协议列示平衡准确率与描述性 95% 区间；空闲协议列示指令检出率与空闲误触发率（FA）。按模型名称字母顺序排列。',
+      colModel: '模型 / 检查点',
+      ablationHead: '掩码消融同系列检查点（eeg-fm-masking）',
+      notRun: '未运行',
+      notRunReason: '需 2 秒窗',
+      exposedBadge: '在预训练清单中',
+      unknownBadge: '预训练未知',
+      atChanceBadge: '≤ 随机',
+      reachesChanceBadge: '触及随机',
+      faPrefix: '误触发 ',
+      idleSub: '检出 / 误触发',
+      chanceSub: (c: number) => `随机 ${c}%`,
+      legendExposed: '该数据集出现在作者公开的预训练清单中',
+      legendUnknown: '作者未公开预训练数据清单',
+      legendFrozen: '所有行均为冻结编码器配合训练折内标准化的岭回归分类头。',
+      eegptLicence: 'EEGPT：检查点许可尚未厘清，不分发任何原始或转换后的权重；Apache-2.0 仅涵盖代码仓库中的代码。',
+      zunaNote: 'ZUNA 1.1 模型卡声明：仅供研究使用，不可用于诊断或临床。',
+      downloadJson: '基础模型总览 · JSON ↓',
+      downloadEegpt: 'EEGPT 各单元格 · JSON ↓',
+      csvSummary: '按协议下载各份基础模型 CSV（8 份）',
+    }
+  : {
+      eyebrow: 'Foundation encoders',
+      h2: 'Frozen foundation encoders across the core protocols',
+      lede: 'Cross-protocol overview of every frozen foundation-encoder checkpoint on the eight core protocols, sorted alphabetically by model name.',
+      counts: `${matrixCheckpoints} frozen encoder checkpoints across ${matrixModelFamilies} models on the ${protocolCount} core protocols (plus ${ablationCheckpoints} masking-ablation sibling checkpoints of eeg-fm-masking), alongside EEGPT from its own release.`,
+      region: 'Cross-protocol overview of frozen foundation encoders, scrolls horizontally',
+      caption: 'Balanced accuracy with descriptive 95% interval on accuracy protocols; command detection and idle false activation (FA) on idle. Sorted alphabetically by model name.',
+      colModel: 'Model / checkpoint',
+      ablationHead: 'Masking-ablation siblings (eeg-fm-masking)',
+      notRun: 'Not run',
+      notRunReason: '2 s window',
+      exposedBadge: 'In pretraining list',
+      unknownBadge: 'Exposure unknown',
+      atChanceBadge: '≤ chance',
+      reachesChanceBadge: 'reaches chance',
+      faPrefix: 'FA ',
+      idleSub: 'detection / FA',
+      chanceSub: (c: number) => `chance ${c}%`,
+      legendExposed: 'Dataset appears in the authors’ published pretraining list',
+      legendUnknown: 'Authors publish no pretraining corpus list',
+      legendFrozen: 'Every row evaluates a frozen encoder with a training-fold standardized ridge head.',
+      eegptLicence: 'EEGPT: checkpoint licence unresolved, no original or converted weights distributed; Apache-2.0 covers repository code only.',
+      zunaNote: 'ZUNA 1.1 model card: research use only, not for diagnosis or clinical use.',
+      downloadJson: 'Foundation-encoder overview · JSON ↓',
+      downloadEegpt: 'EEGPT cells · JSON ↓',
+      csvSummary: 'Per-protocol foundation-encoder CSV downloads (8 files)',
+    };
+
+const termsLine = fmTermsSentence([...fmMatrixModels, ...fmAblationModels], locale);
+---
+<section class="topic-section" id="foundation" aria-labelledby="foundation-heading">
+  <div class="topic-heading">
+    <div>
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="foundation-heading">{copy.h2}</h2>
+    </div>
+    <p>{copy.lede}</p>
+  </div>
+
+  <p class="fm-overview-counts">{copy.counts}</p>
+
+  <div class="topic-table scroll" tabindex="0" role="region" aria-label={copy.region}>
+    <table class="fm-overview-table">
+      <caption><span class="fm-caption-text">{copy.caption}</span></caption>
+      <thead>
+        <tr>
+          <th scope="col">{copy.colModel}</th>
+          {fmProtocols.map((p) => {
+            const tm = trackMeta[p.id];
+            const chance = (tm as { chanceLevel?: number | null })?.chanceLevel ?? null;
+            return (
+              <th scope="col">
+                <a href={hrefFor(`/protocols/${p.id}/#${FM_ANCHOR}`, locale)}>
+                  {trackTitle(p.title, locale)}
+                </a>
+                <small>
+                  {`n=${p.people} · `}
+                  {chance === null ? copy.idleSub : copy.chanceSub(chance)}
+                </small>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody>
+        {primaryRows.map((row) => (
+          <tr>
+            <th scope="row">
+              <a href={hrefFor(`/methods/${row.slug}/`, locale)} lang="en">{row.name}</a>
+              <small>
+                <Fig f={row.params} />
+                {row.note && ` · ${row.note}`}
+              </small>
+            </th>
+            {fmProtocols.map((p) => {
+              const cell = row.cells[p.id];
+              const cellCls = [
+                'fm-ov-cell',
+                cell.status === 'not_run' ? 'is-not-run' : '',
+                cell.chanceFlag === 'at-or-below' ? 'is-at-chance' : '',
+              ].filter(Boolean).join(' ');
+              return (
+                <td class={cellCls}>
+                  {cell.status === 'not_run' ? (
+                    <>
+                      <span class="metric">—</span>
+                      <small>{`${copy.notRun} (${copy.notRunReason})`}</small>
+                    </>
+                  ) : cell.isIdle ? (
+                    <>
+                      {cell.primary && <Fig f={cell.primary} cls="metric" />}
+                      {cell.idleFa && (
+                        <span class="interval">
+                          {copy.faPrefix}
+                          <Fig f={cell.idleFa} />
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {cell.primary && <Fig f={cell.primary} cls="metric" />}
+                      {cell.interval && (
+                        <span class="interval">
+                          <Fig f={cell.interval[0]} />–<Fig f={cell.interval[1]} />
+                        </span>
+                      )}
+                      {cell.chanceFlag === 'at-or-below' && (
+                        <span class="fm-ov-badge is-chance">{copy.atChanceBadge}</span>
+                      )}
+                      {cell.chanceFlag === 'interval-reaches' && (
+                        <span class="fm-ov-badge is-chance">{copy.reachesChanceBadge}</span>
+                      )}
+                    </>
+                  )}
+                  {cell.exposureStatus === 'exposed' && (
+                    <span class="fm-ov-badge is-exposed">{copy.exposedBadge}</span>
+                  )}
+                  {cell.exposureStatus === 'unknown' && (
+                    <span class="fm-ov-badge is-unknown">{copy.unknownBadge}</span>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+      <tbody>
+        <tr class="fm-ov-subhead">
+          <th scope="rowgroup" colspan={fmProtocols.length + 1}>{copy.ablationHead}</th>
+        </tr>
+        {ablationRows.map((row) => (
+          <tr>
+            <th scope="row">
+              <a href={hrefFor(`/methods/${row.slug}/`, locale)} lang="en">{row.name}</a>
+              <small><Fig f={row.params} /></small>
+            </th>
+            {fmProtocols.map((p) => {
+              const cell = row.cells[p.id];
+              const cellCls = [
+                'fm-ov-cell',
+                cell.chanceFlag === 'at-or-below' ? 'is-at-chance' : '',
+              ].filter(Boolean).join(' ');
+              return (
+                <td class={cellCls}>
+                  {cell.isIdle ? (
+                    <>
+                      {cell.primary && <Fig f={cell.primary} cls="metric" />}
+                      {cell.idleFa && (
+                        <span class="interval">
+                          {copy.faPrefix}
+                          <Fig f={cell.idleFa} />
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {cell.primary && <Fig f={cell.primary} cls="metric" />}
+                      {cell.interval && (
+                        <span class="interval">
+                          <Fig f={cell.interval[0]} />–<Fig f={cell.interval[1]} />
+                        </span>
+                      )}
+                      {cell.chanceFlag === 'at-or-below' && (
+                        <span class="fm-ov-badge is-chance">{copy.atChanceBadge}</span>
+                      )}
+                      {cell.chanceFlag === 'interval-reaches' && (
+                        <span class="fm-ov-badge is-chance">{copy.reachesChanceBadge}</span>
+                      )}
+                    </>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="fm-overview-legend">
+    <span><i class="fm-ov-badge is-exposed">{copy.exposedBadge}</i> {copy.legendExposed}</span>
+    <span><i class="fm-ov-badge is-unknown">{copy.unknownBadge}</i> {copy.legendUnknown}</span>
+    <span>{copy.legendFrozen}</span>
+  </div>
+
+  <p class="protocol-note">{termsLine} {copy.zunaNote}</p>
+  <p class="protocol-note">
+    {copy.eegptLicence}{' '}
+    <a href={hrefFor(`/protocols/${fmProtocols[0].id}/#${EEGPT_ANCHOR}`, locale)}>
+      {zh ? 'EEGPT 协议详情 →' : 'EEGPT protocol details →'}
+    </a>
+  </p>
+
+  <div class="topic-actions">
+    <a class="button" href={`/data/${FM_JSON}`} download>{copy.downloadJson}</a>
+    <a class="button" href={`/data/${EEGPT_JSON}`} download>{copy.downloadEegpt}</a>
+  </div>
+
+  <details class="rd-panel fm-overview-csvs">
+    <summary>{copy.csvSummary}</summary>
+    <div class="fm-overview-csv-list">
+      {fmProtocols.map((p) => (
+        <a class="button" href={`/data/${fmFileOf(p.id)}`} download>
+          {trackTitle(p.title, locale)} · CSV ↓
+        </a>
+      ))}
+    </div>
+  </details>
+</section>

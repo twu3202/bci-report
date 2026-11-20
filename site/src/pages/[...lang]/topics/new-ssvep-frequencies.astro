@@ -22,6 +22,7 @@
  * each caveat once, beside its evidence; no figure of the commenter's own confidence anywhere; the bet only on card 4.
  */
 import TopicLayout from '../../../components/TopicLayout.astro';
+import TopicGapCharts from '../../../components/TopicGapCharts.astro';
 import { elsewhere } from '../../../data/site';
 import QueryCards from '../../../components/ssvep/QueryCards.astro';
 import PhaseCards from '../../../components/ssvep/PhaseCards.astro';
@@ -459,6 +460,7 @@ need(scRights.datasets.beta.citation === beta.citation && fbcca.cards.every((n: 
   <section class="topic-section" id="setup" aria-labelledby="setup-heading" data-ssvep="setup">
     <div class="topic-heading"><div><p class="eyebrow">{copy.setupEyebrow}</p><h2 id="setup-heading">{copy.setupH2}</h2></div>
       <p data-ssvep-note="thread">{copy.intro[0]}<a href={thread.url} target="_blank" rel="noreferrer">{copy.intro[1]}</a>{copy.intro[2]}</p></div>
+    <TopicGapCharts locale={locale} topic="new-ssvep-frequencies"/>
     <div class="topic-table scroll" tabindex="0" role="region" aria-label={copy.endpointsRegion}>
       <table data-ssvep-table="endpoints">
         <caption>{copy.endpointsCaption}</caption>

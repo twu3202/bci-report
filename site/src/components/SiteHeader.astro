@@ -32,24 +32,26 @@ const translated = isTranslated(path);
 const switchTo = (code: Locale) => localizePath(translated ? path : '/', code);
 ---
 <header class="site-header">
-  <a class="brand" href={hrefFor('/', locale)}><img class="mark" src="/logo.svg" width="30" height="30" alt="" />{site.name}</a>
+  <a class="brand" href={hrefFor('/', locale)}><img class="mark" src="/logo.svg" width="28" height="28" alt="" /><span>{site.name}</span></a>
   <nav aria-label={t.mainNav}>
-    <a href={hrefFor('/topics/', locale)} aria-current={current('topics')}>{t.nav.questions}</a>
     <a href={anchor('overview')} aria-current={current('home')}>{t.nav.results}</a>
+    <a href={hrefFor('/explore/', locale)} aria-current={current('explore')}>{t.nav.explore}</a>
+    <a href={hrefFor('/topics/', locale)} aria-current={current('topics')}>{t.nav.questions}</a>
     <a href={hrefFor('/protocols/', locale)} aria-current={current('protocols')}>{t.nav.protocols}</a>
     <a href={hrefFor('/methods/', locale)} aria-current={current('methods')}>{t.nav.methods}</a>
     <a href={hrefFor('/datasets/', locale)} aria-current={current('datasets')}>{t.nav.datasets}</a>
-    <a href={hrefFor('/releases/', locale)} aria-current={current('releases')}>{t.nav.releases}</a>
-    <a href={hrefFor('/api/', locale)} aria-current={current('api')}>{t.nav.api}</a>
-    <a href="/data-use/" aria-current={current('data-use')}>{t.nav.dataUse}{t.englishMark}</a>
+    <a href={hrefFor('/datasets/register/', locale)} aria-current={current('register')}>{t.nav.register}</a>
   </nav>
-  <div class="lang" role="group" aria-label={t.languageLabel}>
-    {locales.map((code) => (
-      code === locale
-        ? <span class="lang-on" aria-current="true">{localeNames[code]}</span>
-        : <a href={switchTo(code)} hreflang={code === 'zh' ? 'zh-Hans' : code} lang={code === 'zh' ? 'zh-Hans' : code}
-             title={translated ? undefined : chrome[code].onlyInEnglish}>{localeNames[code]}</a>
-    ))}
+  <div class="header-right">
+    <a class="header-util" href={hrefFor('/glossary/', locale)} aria-current={current('glossary')}>{t.nav.glossary}</a>
+    <div class="lang" role="group" aria-label={t.languageLabel}>
+      {locales.map((code) => (
+        code === locale
+          ? <span class="lang-on" aria-current="true">{localeNames[code]}</span>
+          : <a href={switchTo(code)} hreflang={code === 'zh' ? 'zh-Hans' : code} lang={code === 'zh' ? 'zh-Hans' : code}
+               title={translated ? undefined : chrome[code].onlyInEnglish}>{localeNames[code]}</a>
+      ))}
+    </div>
   </div>
 </header>
 

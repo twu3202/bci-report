@@ -12,6 +12,7 @@ import ShareImage from './ShareImage.astro';
 import CiteMeta from './CiteMeta.astro';
 import CitePage from './CitePage.astro';
 import FooterElsewhere from './FooterElsewhere.astro';
+import PageToc from './PageToc.astro';
 import '../styles/global.css';
 import '../styles/topics.css';
 
@@ -121,7 +122,10 @@ const structured = locale === 'en'
       <h2 id="short-answer-heading">{c.shortAnswer}</h2>
       <p>{answerParts(answer).map(p => p.fig ? <strong class="fig">{p.text}</strong> : p.text)}</p>
     </section>}
-    <slot />
+    <div class="reading-shell">
+      <PageToc locale={locale} />
+      <div class="reading-main"><slot /></div>
+    </div>
     <nav class="topic-switcher" aria-label={c.exploreNav}>
       <p class="eyebrow">{c.keepExploring}</p>
       <div class="switcher-groups">{topicGroups.map(group => <div class="switcher-group"><p>{topicGroupLabels[locale][group].title}</p><div>{topicsIn(group).map(topic => <a href={hrefFor(`/topics/${topic.slug}/`, locale)} aria-current={topic.slug === activeSlug ? 'page' : undefined}><small>{topicCards[locale][topic.slug].kicker}</small><strong>{topicCards[locale][topic.slug].title}</strong></a>)}</div></div>)}</div>
@@ -129,6 +133,6 @@ const structured = locale === 'en'
     </nav>
     <CitePage locale={locale} title={question} canonical={canonical} files={citeFiles} upstream="page"/>
   </main>
-  <footer><a class="brand" href={hrefFor('/', locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={dataFiles[0]} download>{t.downloadData}</a><a href={hrefFor('/releases/', locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#topic-content">{t.footerTop}</a><FooterElsewhere locale={locale}/></footer>
+  <footer><a class="brand" href={hrefFor('/', locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={dataFiles[0]} download>{t.downloadData}</a><a href={hrefFor('/explore/', locale)}>{t.nav.explore}</a><a href={hrefFor('/start/', locale)}>{t.nav.start}</a><a href={hrefFor('/glossary/', locale)}>{t.nav.glossary}</a><a href={hrefFor('/api/', locale)}>{t.nav.api}</a><a href={hrefFor('/releases/', locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#topic-content">{t.footerTop}</a><FooterElsewhere locale={locale}/></footer>
 </body>
 </html>

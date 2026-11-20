@@ -2120,8 +2120,9 @@ console.log('PASS: protocol pages — both languages, every method with a score,
   // Since 2026-10-08 (owner decision) the masthead states no date and no version: the eyebrow is the
   // site's description alone, and the release log is where dates live. The stat rail carries only the
   // core matrix's counts, under a visible caption.
+  const mastOf=html=>{const i=html.search(/<section class="masthead(?:\s|")/);return i<0?'':html.slice(i,html.indexOf('</section>',i));};
   for(const [path,eyebrow] of [['','Open EEG evaluation'],['zh/','公开 EEG 评测']]){
-    const html=read(path), mast=html.slice(html.indexOf('<section class="masthead">'),html.indexOf('</section>',html.indexOf('<section class="masthead">')));
+    const html=read(path), mast=mastOf(html);
     assert.ok(mast.includes(`<p class="eyebrow">${eyebrow}</p>`)&&!/<time\b/.test(mast),(path||'/')+': the masthead eyebrow carries no date');
     assert.ok(!/class="live"/.test(mast)&&/<p class="stat-caption" id="stat-caption">[^<]+<\/p><dl class="stat-rail" aria-labelledby="stat-caption">/.test(mast),(path||'/')+': the stat rail has a visible caption and no date');
   }
@@ -2140,7 +2141,7 @@ console.log('PASS: protocol pages — both languages, every method with a score,
     const enc=v9.results['foundation-models-v9'].models.filter(m=>m.panel==='matrix').length+1;
     assert.ok(core.protocols===8&&core.datasets===7&&core.methods===14&&core.comparisons===69&&enc===14,'the masthead counts: 8 protocols, 7 datasets, 69 comparisons, 14 core methods, 13 v9 matrix encoders and EEGPT');
     for(const [path,zh] of [['',false],['zh/',true]]){
-      const html=read(path),mast=html.slice(html.indexOf('<section class="masthead">'),html.indexOf('</section>',html.indexOf('<section class="masthead">')));
+      const html=read(path),mast=mastOf(html);
       const lede=(mast.match(/<p class="lede">([\s\S]*?)<\/p>/)||[,''])[1].replace(/&#39;/g,"'").replace(/&amp;/g,'&');
       const where=(path||'/')+': the masthead lede';
       // The Chinese lede is one sentence framed by 在……上 (review of 2026-10-06: '8 个固定协议、7 个公开数据集：协议上既有' read clipped).
@@ -2151,8 +2152,8 @@ console.log('PASS: protocol pages — both languages, every method with a score,
       assert.ok(!new RegExp('(^|\\D)'+(core.methods+enc)+'(\\D|$)').test(lede),where+': no summed count of core methods and v9 encoders');
       assert.deepEqual([...mast.matchAll(/<dd>(\d+)<\/dd>/g)].map(m=>Number(m[1])),[core.protocols,core.datasets,core.comparisons,core.methods],(path||'/')+': the stat rail is the core matrix\'s four counts, in order');
       const added=mast.match(/<\/dl>\s*<p class="stat-added">([\s\S]*?)<\/p>/);
-      assert.ok(added&&added[1].includes(`<span data-count="encoders">${enc}</span>`)&&added[1].includes(`href="${zh?'/zh':''}/protocols/"`)&&!/v9|第九轮/.test(added[1]),
-        (path||'/')+': the line under the rail counts the v9 matrix encoders and EEGPT ('+enc+') and links the protocols');
+      assert.ok(added&&added[1].includes(`<span data-count="encoders">${enc}</span>`)&&added[1].includes(`href="${zh?'/zh':''}/methods/#foundation"`)&&!/v9|第九轮/.test(added[1]),
+        (path||'/')+': the line under the rail counts the v9 matrix encoders and EEGPT ('+enc+') and links /methods/#foundation');
       // It sits under 'Methods 9': no leading '+', which invited reading 9 + 13 (review of 2026-10-06).
       const addedText=added?added[1].replace(/<[^>]+>/g,'').replace(/&#43;|&plus;/g,'+').replace(/&amp;/g,'&').trim():'';
       assert.ok(!/^[+＋]/.test(addedText),(path||'/')+': the line under the rail must not open with "+", which reads as a sum with the methods above it');
@@ -2565,16 +2566,16 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
 // notes moved to /methods/, the public-data register to /datasets/. /topics/ is the Questions hub.
 {
   const releasesHtml=pageOf('releases/');
-  // Navigation: the same eight entries, in order, on every page of a language; the current one marked.
+  // Navigation: streamlined 7-link primary bar on every page of a language; the current one marked.
   const navOf=html=>{const m=html.match(/<nav aria-label="(?:Main navigation|主导航)">([\s\S]*?)<\/nav>/);assert.ok(m,'the main navigation must render');return [...m[1].matchAll(/<a href="([^"]+)"(?: aria-current="page")?>([^<]+)<\/a>/g)].map(x=>[x[1],x[2]]);};
-  const navWant={en:[['/topics/','Questions'],['/#overview','Results'],['/protocols/','Protocols'],['/methods/','Methods'],['/datasets/','Datasets'],['/releases/','Releases'],['/api/','API'],['/data-use/','Data use']],
-                 zh:[['/zh/topics/','问题'],['/zh/#overview','结果'],['/zh/protocols/','协议'],['/zh/methods/','方法'],['/zh/datasets/','数据集'],['/zh/releases/','发布记录'],['/zh/api/','API'],['/data-use/','数据使用（英文）']]};
+  const navWant={en:[['/#overview','Results'],['/explore/','Explore'],['/topics/','Questions'],['/protocols/','Protocols'],['/methods/','Methods'],['/datasets/','Datasets'],['/datasets/register/','Register']],
+                 zh:[['/zh/#overview','结果'],['/zh/explore/','图谱'],['/zh/topics/','问题'],['/zh/protocols/','协议'],['/zh/methods/','方法'],['/zh/datasets/','数据集'],['/zh/datasets/register/','登记册']]};
   for(const f of htmlPages.filter(f=>f!=='404.html'&&!/^data-use\//.test(f))){
     const html=readFileSync(new URL(f,DIST),'utf8');
     const home=f==='index.html'||f==='zh/index.html';   // on the home page itself Results is an in-page link
     assert.deepEqual(navOf(html),navWant[f.startsWith('zh/')?'zh':'en'].map(([h,l])=>[home&&/#overview$/.test(h)?'#overview':h,l]),f+': the main navigation');
   }
-  for(const [page,href] of [['api/','/api/'],['zh/api/','/zh/api/'],['topics/','/topics/'],['zh/topics/','/zh/topics/'],['methods/','/methods/'],['zh/datasets/','/zh/datasets/']])
+  for(const [page,href] of [['explore/','/explore/'],['zh/explore/','/zh/explore/'],['topics/','/topics/'],['zh/topics/','/zh/topics/'],['methods/','/methods/'],['zh/datasets/','/zh/datasets/']])
     assert.ok(pageOf(page).includes(`<a href="${href}" aria-current="page">`),page+': its own entry is marked current');
   // Breadcrumbs: Questions is the middle crumb of every topic page, and topic and entity pages emit BreadcrumbList.
   for(const [s] of topicPages) for(const [p,hub] of [['topics/'+s+'/','/topics/'],['zh/topics/'+s+'/','/zh/topics/']]){
@@ -4650,7 +4651,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     const tables=md.split('\n\n').filter(b=>b.trimStart().startsWith('|')).map(b=>b.split('\n').filter(l=>l.startsWith('|')&&!/^\|\s*---/.test(l)));
     const mdRow=(table,name)=>table.filter(l=>l.startsWith('| '+name+' — '));
     for(const [id,pick,label] of [['result-rows',ts=>ts.find(t=>t.some(l=>/\| (?:\d+ further foundation encoders, frozen|另外 \d+ 个基础模型编码器（冻结）)/.test(l))),'v9 group'],
-                                  ['ablation-rows',ts=>ts.find(t=>t.some(l=>/— (?:matrix row above|即上方的矩阵行)/.test(l))||(t.length===4&&t.every(l=>/^\| eeg-fm-masking /.test(l)))),'masking ablation']]){
+                                  ['ablation-rows',ts=>ts.find(t=>t.some(l=>/— (?:matrix row above|即上(?:方的矩阵|表中的那一)行)/.test(l))||(t.length===4&&t.every(l=>/^\| eeg-fm-masking /.test(l)))),'masking ablation']]){
       const rows=rowsOf(tbody(id)),table=pick(tables),where=pfx+'index.md, the home '+label;
       assert.ok(rows.length>0&&table,where+': the page\'s rows and the copy\'s table');
       const names=table.map(l=>l.slice(2).split(' — ')[0]).filter(n=>rows.some(r=>r.name===n));
@@ -4865,7 +4866,9 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // Route 2 (2026-10-07): its question's sections and its groups.
     /^(?:zh\/)?topics\/shared-encoder\/index\.html#(?:motor-imagery|sleep|eesm19|secondary|methods-and-limits)$/,/^(?:zh\/)?(?:datasets|methods)\/[^/]+\/index\.html#g-[^#]*shared-encoder$/,
     // 2026-11-06: the random-initialization controls print each fixed-readout pretrained value from its served v9 leaf (M41).
-    /^(?:zh\/)?topics\/does-pretraining-help\/index\.html#random-init-further$/];
+    /^(?:zh\/)?topics\/does-pretraining-help\/index\.html#random-init-further$/,
+    // Cross-protocol frozen foundation-encoder overview panel at /methods/#foundation.
+    /^(?:zh\/)?methods\/index\.html#foundation$/];
   let located=0;
   for(const f of htmlPages){const html=readFileSync(new URL(f,DIST),'utf8');
     for(const m of html.matchAll(/data-fig="(?:foundation-models-|reliable-decisions-|shared-representation-)[^"]*"/g)){

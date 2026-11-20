@@ -1,0 +1,361 @@
+---
+/**
+ * Server-rendered first-paint SVG visualization for the homepage workbench
+ * (#result-chart). Renders a horizontal dot-and-interval chart on accuracy
+ * protocols and a collision-avoided 2D scatter plot on the idle tradeoff
+ * protocol, matching the geometry and 3+1 semantic palette of workbench.ts.
+ *
+ * Strictly CSP-safe: zero inline style attributes, SVG presentation attributes
+ * and CSS classes only.
+ */
+import type { Locale } from '../data/i18n';
+
+export interface WorkbenchChartRow {
+  name: string;
+  family: string;
+  y: number;
+  x: number;
+  interval?: [number, number] | number[] | null;
+  group?: 'core' | 'fm' | 'eegpt';
+}
+
+export interface Props {
+  locale: Locale;
+  rows: WorkbenchChartRow[];
+  chance: number | null;
+  tradeoff: boolean;
+  yLabel: string;
+  xLabel: string;
+}
+
+const { locale, rows, chance, tradeoff, yLabel, xLabel } = Astro.props;
+const zh = locale === 'zh';
+
+const FAM_COLOR: Record<string, string> = {
+  foundation: '#b3450e',
+  small: '#24685b',
+  classical: '#5d4f43',
+};
+const CHANCE_COLOR = '#2c5d75';
+const colorOf = (family: string) => FAM_COLOR[family] ?? FAM_COLOR.classical;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const pct = (v: number) => `${v.toFixed(1)}%`;
+const trunc = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+
+const ariaLabel = zh ? `${yLabel}与${xLabel}图` : `${yLabel} and ${xLabel} chart`;
+const emptyText = zh ? '无可显示的结果' : 'No results to display';
+const frozenLabel = zh ? '冻结编码器' : 'Frozen encoders';
+const chanceLabel = (c: number) => (zh ? `随机 ${c}%` : `Chance ${c}%`);
+
+// --- Accuracy horizontal dot-and-interval layout ----------------------------
+const W = 440;
+const x0 = 152;
+const plotW = 226;
+const x1 = x0 + plotW;
+const xVal = 434;
+const topPad = 24;
+const bottomPad = 42;
+const rowH = 24;
+const splitGap = 18;
+
+const firstFrozenIdx = rows.findIndex(r => r.group === 'fm' || r.group === 'eegpt');
+const hasSplit = !tradeoff && firstFrozenIdx > 0 && firstFrozenIdx < rows.length;
+
+const rowY = (i: number) =>
+  topPad + i * rowH + rowH / 2 + (hasSplit && i >= firstFrozenIdx ? splitGap : 0);
+
+const splitY = hasSplit ? topPad + firstFrozenIdx * rowH + splitGap / 2 : 0;
+const plotBottom = topPad + rows.length * rowH + (hasSplit ? splitGap : 0);
+const accH = plotBottom + bottomPad;
+const xOfPct = (v: number) => x0 + (clamp(v, 0, 100) / 100) * plotW;
+
+const accTicks = [0, 25, 50, 75, 100];
+const chanceX = chance !== null ? xOfPct(chance) : null;
+const chanceAnchor =
+  chance === null ? 'middle' : chance < 16 ? 'start' : chance > 84 ? 'end' : 'middle';
+
+// --- Tradeoff 2D scatter layout with deterministic collision avoidance ------
+const scW = 440;
+const scH = 304;
+const scX0 = 56;
+const scYTop = 34;
+const scY0 = 248;
+const scPlotW = 356;
+const scPlotH = scY0 - scYTop;
+const maxX = tradeoff ? Math.max(5, ...rows.map(r => r.x)) * 1.18 : 10;
+
+interface PlacedScatter {
+  row: WorkbenchChartRow;
+  px: number;
+  py: number;
+  lx: number;
+  ly: number;
+  anchor: 'start' | 'end';
+  short: string;
+  color: string;
+  callout: boolean;
+}
+
+const scatterPlaced: PlacedScatter[] = [];
+if (tradeoff && rows.length > 0) {
+  const boxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
+  const pts = rows.map(row => ({
+    row,
+    px: scX0 + (clamp(row.x, 0, maxX) / maxX) * scPlotW,
+    py: scY0 - (clamp(row.y, 0, 100) / 100) * scPlotH,
+  }));
+  // Place labels top-to-bottom for stable, readable vertical stacking.
+  const order = pts.map((_, i) => i).sort((a, b) => pts[a].py - pts[b].py || pts[a].px - pts[b].px);
+  const candidates: [number, number, 'start' | 'end'][] = [
+    [9, 4, 'start'],
+    [-9, 4, 'end'],
+    [9, -9, 'start'],
+    [9, 16, 'start'],
+    [-9, -9, 'end'],
+    [-9, 16, 'end'],
+    [12, -21, 'start'],
+    [12, 28, 'start'],
+    [-12, -21, 'end'],
+    [-12, 28, 'end'],
+  ];
+  const overlapArea = (
+    a: { x1: number; y1: number; x2: number; y2: number },
+    b: { x1: number; y1: number; x2: number; y2: number },
+  ) => {
+    const ox = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
+    const oy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+    return ox * oy;
+  };
+  for (const idx of order) {
+    const { row, px, py } = pts[idx];
+    const short = trunc(row.name, 14);
+    const estW = short.length * 6.4 + 4;
+    const estH = 13;
+    let bestBox = { x1: px + 9, y1: py - 9, x2: px + 9 + estW, y2: py + 4 };
+    let chosen: [number, number, 'start' | 'end'] = candidates[0];
+    let minPenalty = Number.POSITIVE_INFINITY;
+    for (const [dx, dy, anchor] of candidates) {
+      const lx = px + dx;
+      const ly = py + dy;
+      const box =
+        anchor === 'start'
+          ? { x1: lx, y1: ly - estH + 2, x2: lx + estW, y2: ly + 2 }
+          : { x1: lx - estW, y1: ly - estH + 2, x2: lx, y2: ly + 2 };
+      let penalty = 0;
+      if (box.x1 < scX0 + 2) penalty += (scX0 + 2 - box.x1) * 30;
+      if (box.x2 > scW - 6) penalty += (box.x2 - (scW - 6)) * 30;
+      if (box.y1 < scYTop - 6) penalty += (scYTop - 6 - box.y1) * 30;
+      if (box.y2 > scY0 + 2) penalty += (box.y2 - (scY0 + 2)) * 30;
+      for (const b of boxes) penalty += overlapArea(box, b) * 12;
+      for (const p of pts) {
+        if (p.px >= box.x1 - 5 && p.px <= box.x2 + 5 && p.py >= box.y1 - 5 && p.py <= box.y2 + 5) {
+          penalty += 180;
+        }
+      }
+      penalty += Math.hypot(dx, dy) * 0.15;
+      if (penalty < minPenalty) {
+        minPenalty = penalty;
+        chosen = [dx, dy, anchor];
+        bestBox = box;
+      }
+    }
+    boxes.push(bestBox);
+    const lx = px + chosen[0];
+    const ly = py + chosen[1];
+    scatterPlaced.push({
+      row,
+      px,
+      py,
+      lx,
+      ly,
+      anchor: chosen[2],
+      short,
+      color: colorOf(row.family),
+      callout: Math.hypot(chosen[0], chosen[1] - 4) > 14,
+    });
+  }
+}
+---
+{rows.length === 0 ? (
+  <p class="empty">{emptyText}</p>
+) : tradeoff ? (
+  <svg
+    class="wb-svg wb-scatter"
+    viewBox={`0 0 ${scW} ${scH}`}
+    role="img"
+    aria-label={ariaLabel}
+  >
+    {[0, 25, 50, 75, 100].map(v => {
+      const y = scY0 - (scPlotH * v) / 100;
+      return (
+        <g>
+          <line class="wb-grid" x1={scX0} x2={scX0 + scPlotW} y1={y} y2={y} stroke="#e7dccd" stroke-width="1" />
+          <text class="wb-tick" x={scX0 - 8} y={y + 4} text-anchor="end">{v}</text>
+        </g>
+      );
+    })}
+    {[0, maxX / 2, maxX].map(v => {
+      const x = scX0 + (scPlotW * v) / maxX;
+      return (
+        <g>
+          <line class="wb-grid" x1={x} x2={x} y1={scYTop} y2={scY0} stroke="#f0e7da" stroke-width="1" />
+          <text class="wb-tick" x={x} y={scY0 + 18} text-anchor="middle">{`${v.toFixed(1)}%`}</text>
+        </g>
+      );
+    })}
+    <line class="wb-axis-line" x1={scX0} x2={scX0 + scPlotW} y1={scY0} y2={scY0} stroke="#d4c5b0" stroke-width="1" />
+    <line class="wb-axis-line" x1={scX0} x2={scX0} y1={scYTop} y2={scY0} stroke="#d4c5b0" stroke-width="1" />
+    <text class="wb-axis-lbl" x={scX0} y={18}>{zh ? '指令检出率 % ↑' : 'Command detection % ↑'}</text>
+    <text class="wb-axis-lbl" x={scX0 + scPlotW / 2} y={scH - 12} text-anchor="middle">
+      {zh ? '空闲误触发率 →' : 'Idle false activation rate →'}
+    </text>
+    {scatterPlaced.map(p => (
+      <g class="wb-point">
+        {p.callout && (
+          <line
+            class="wb-callout"
+            x1={p.px}
+            y1={p.py}
+            x2={p.anchor === 'start' ? p.lx - 2 : p.lx + 2}
+            y2={p.ly - 3}
+            stroke="#c4b5a2"
+            stroke-width="0.9"
+          />
+        )}
+        <circle
+          class="wb-dot"
+          cx={p.px}
+          cy={p.py}
+          r="5"
+          fill={p.color}
+          stroke="#fffdf9"
+          stroke-width="1.5"
+        >
+          <title>
+            {zh
+              ? `${p.row.name}：检出率 ${pct(p.row.y)}，误触发率 ${pct(p.row.x)}`
+              : `${p.row.name}: detection ${pct(p.row.y)}, false activation ${pct(p.row.x)}`}
+          </title>
+        </circle>
+        <text class="wb-scatter-lbl" x={p.lx} y={p.ly} text-anchor={p.anchor} fill="#1f1812">
+          {p.short}
+        </text>
+      </g>
+    ))}
+  </svg>
+) : (
+  <svg
+    class="wb-svg wb-dotplot"
+    viewBox={`0 0 ${W} ${accH}`}
+    role="img"
+    aria-label={ariaLabel}
+  >
+    <text class="wb-axis-lbl" x={x0 + plotW / 2} y={accH - 8} text-anchor="middle">{`${yLabel} %`}</text>
+    {accTicks.map(v => {
+      const gx = xOfPct(v);
+      return (
+        <g>
+          <line
+            class="wb-grid"
+            x1={gx}
+            x2={gx}
+            y1={topPad}
+            y2={plotBottom}
+            stroke={v === 0 ? '#d4c5b0' : '#e7dccd'}
+            stroke-width="1"
+          />
+          <text class="wb-tick" x={gx} y={plotBottom + 16} text-anchor="middle">{`${v}%`}</text>
+        </g>
+      );
+    })}
+    {chance !== null && chanceX !== null && (
+      <g class="wb-chance-group">
+        <line
+          class="wb-chance"
+          x1={chanceX}
+          x2={chanceX}
+          y1={topPad - 3}
+          y2={plotBottom + 2}
+          stroke={CHANCE_COLOR}
+          stroke-width="1.4"
+          stroke-dasharray="4 3"
+        />
+        <text
+          class="wb-chance-lbl"
+          x={chanceX}
+          y={topPad - 7}
+          text-anchor={chanceAnchor}
+          fill={CHANCE_COLOR}
+        >
+          {chanceLabel(chance)}
+        </text>
+      </g>
+    )}
+    {hasSplit && (
+      <g class="wb-split-group">
+        <line
+          class="wb-split"
+          x1={4}
+          x2={xVal}
+          y1={splitY}
+          y2={splitY}
+          stroke="#d4c5b0"
+          stroke-width="1"
+          stroke-dasharray="2 3"
+        />
+        <text class="wb-split-lbl" x={x0 - 8} y={splitY + 4} text-anchor="end" fill="#68594c">
+          {frozenLabel}
+        </text>
+      </g>
+    )}
+    {rows.map((r, i) => {
+      const cy = rowY(i);
+      const px = xOfPct(r.y);
+      const col = colorOf(r.family);
+      const hasIv = Array.isArray(r.interval) && r.interval.length >= 2;
+      const tip = hasIv
+        ? zh
+          ? `${r.name}：${pct(r.y)}（95% 区间 ${pct(r.interval![0])}–${pct(r.interval![1])}）`
+          : `${r.name}: ${pct(r.y)} (95% interval ${pct(r.interval![0])}–${pct(r.interval![1])})`
+        : zh
+          ? `${r.name}：${pct(r.y)}`
+          : `${r.name}: ${pct(r.y)}`;
+      return (
+        <g class="wb-row" data-family={r.family}>
+          <line class="wb-lane" x1={x0} x2={x1} y1={cy} y2={cy} stroke="#f3ece2" stroke-width="1" />
+          <text class="wb-name" x={x0 - 8} y={cy + 4} text-anchor="end" fill="#1f1812">
+            {trunc(r.name, 18)}
+            <title>{r.name}</title>
+          </text>
+          {hasIv && (
+            <line
+              class="wb-ci"
+              x1={xOfPct(r.interval![0])}
+              x2={xOfPct(r.interval![1])}
+              y1={cy}
+              y2={cy}
+              stroke={col}
+              stroke-opacity="0.48"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          )}
+          <circle
+            class="wb-dot"
+            cx={px}
+            cy={cy}
+            r="4.5"
+            fill={col}
+            stroke="#fffdf9"
+            stroke-width="1.4"
+          >
+            <title>{tip}</title>
+          </circle>
+          <text class="wb-val" x={xVal} y={cy + 4} text-anchor="end" fill="#1f1812">
+            {pct(r.y)}
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+)}

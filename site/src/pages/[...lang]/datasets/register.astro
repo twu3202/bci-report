@@ -47,7 +47,7 @@ const catalog = catalogRows('dataset');
 // Every Dataset item carries its row's name, url and description (Google requires the description).
 const structured = registerCatalog('dataset', `${site.name}: ${registerCopy.en.datasets.title}`, registerCopy.en.datasets.lede, catalog);
 ---
-<EntityLayout locale={locale} path={path} active="datasets"
+<EntityLayout locale={locale} path={path} active="register"
   documentTitle={C.datasets.title} h1={C.datasets.h1} description={description}
   eyebrow={zh ? '开放登记册' : 'Open register'} dek={C.datasets.lede}
   crumbs={[{ label: E.home, href: hrefFor('/', locale) }, { label: E.datasetsTitle, href: hrefFor('/datasets/', locale) }, { label: zh ? '开放登记册' : 'Open register' }]}

@@ -15,7 +15,7 @@
 [![Code licence](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23123296.svg)](https://doi.org/10.5281/zenodo.23123296)
 
-[Website](https://bci.report) · [中文](https://bci.report/zh/) · [Dataset](https://huggingface.co/datasets/Twu31/bci-report) · [Data use & privacy](https://bci.report/data-use/)
+[Website](https://bci.report) · [Explore](https://bci.report/explore/) · [Start here](https://bci.report/start/) · [Glossary](https://bci.report/glossary/) · [中文](https://bci.report/zh/) · [Dataset](https://huggingface.co/datasets/Twu31/bci-report) · [Data use & privacy](https://bci.report/data-use/)
 
 </div>
 
@@ -96,11 +96,19 @@ measured on it wherever it appears on the site:
 [datasets](https://bci.report/datasets/) (BETA, EESM19, the wearable dry/wet
 SSVEP set, the Mobile BCI set, …) ·
 [methods](https://bci.report/methods/) (EEGNet, LaBraM, CBraMod, EEGPT, CCA,
-FBCCA, eTRCA, …). So does each core-matrix protocol:
+FBCCA, eTRCA, …, plus the cross-protocol [frozen foundation-encoder overview](https://bci.report/methods/#foundation)).
+So does each core-matrix protocol:
 [protocols](https://bci.report/protocols/) gives each one its cohort, split,
-electrodes, window, training mode, chance level and every method's score.
-Those pages add no number of their own; the site's checks re-read every figure
-on them from the download it came from.
+electrodes, window, training mode, chance level, every method's score, and an
+inline pick-two comparator. To inspect how methods separate across protocols
+without collapsing them into an overall score, [explore](https://bci.report/explore/)
+provides a level-removed 2D method profile map, a free protocol-by-protocol
+interval scatter, a 7×7 Spearman agreement matrix, and a paired pick-two
+comparator; [start here](https://bci.report/start/) and the
+[glossary](https://bci.report/glossary/) introduce EEG paradigms, chance levels,
+and descriptive intervals for new readers. Those pages add no number of their
+own; the site's checks re-read every figure on them from the download it came
+from.
 
 For assistants and agents: [llms.txt](https://bci.report/llms.txt) indexes every
 page with its short answer, [llms-full.txt](https://bci.report/llms-full.txt)
@@ -195,6 +203,7 @@ carries its own source, licence and attribution.
 |---|---|
 | Aggregate results: the result tables and protocol descriptors in `site/public/data/`, served under `bci.report/data/` (see the [data API](https://bci.report/api/)) and mirrored on Hugging Face | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) — see [LICENSE-DATA](LICENSE-DATA) |
 | Code: the site, the publication pipeline and their scripts | [MIT](LICENSE) |
+| Self-hosted web fonts (`Newsreader`, `Inter`, `IBM Plex Mono` in `site/public/fonts/`) | [SIL OFL 1.1](https://openfontlicense.org/) |
 | The EEG recordings the results were computed from | Their authors' own terms. Not in this repository; each [dataset page](https://bci.report/datasets/) names the source and its licence |
 
 CC BY 4.0 covers the measurements this project produced — it does not and

@@ -15,6 +15,7 @@
 import { formatFig } from '../data/entities';
 import { registerCopy, type Locale } from '../data/i18n';
 import { filterChoices, registerGroups, ui, type Ladder } from '../data/open-register';
+import '../styles/guidance.css';
 
 interface Props { locale: Locale; ladder: Ladder }
 const { locale, ladder } = Astro.props;
@@ -24,16 +25,21 @@ const columns = ladder === 'dataset' ? C.datasetColumns : C.modelColumns;
 const choices = filterChoices(ladder, locale);
 const region = zh ? `${C[ladder === 'dataset' ? 'datasets' : 'methods'].title}，可横向滚动` : `${C[ladder === 'dataset' ? 'datasets' : 'methods'].title}, scrolls horizontally`;
 const rowsWord = (n: number) => (zh ? ` ${C.rows}` : n === 1 ? ' row' : ` ${C.rows}`);
+const searchLabel = zh ? '按名称搜索' : 'Search by name';
+const searchPlaceholder = zh ? '输入名称、别名、任务或条款…' : 'Name, alias, task or terms…';
+const countTpl = zh ? '显示 {shown} / {total} 行' : 'Showing {shown} of {total} rows';
 ---
 <form class="rg-filter" data-register-filter={ladder} hidden>
   <fieldset>
     <legend>{U.filter.legend}</legend>
+    <label class="rg-search-field">{searchLabel}<input type="search" name="q" placeholder={searchPlaceholder} autocomplete="off" spellcheck="false"/></label>
     <label>{U.filter.group}<select name="g"><option value="">{U.filter.all}</option>{choices.groups.map(o => <option value={o.value}>{o.label}</option>)}</select></label>
     <label>{U.filter.step}<select name="step"><option value="">{U.filter.all}</option>{choices.steps.map(o => <option value={o.value}>{o.label}</option>)}</select></label>
     <label>{U.filter.terms}<select name="terms"><option value="">{U.filter.all}</option><option value="1">{U.filter.stated}</option><option value="0">{U.filter.unstated}</option></select></label>
     <label class="rg-check"><input type="checkbox" name="gap" value="1"/>{U.filter.gap}</label>
     <button type="reset" class="button">{U.filter.reset}</button>
   </fieldset>
+  <p class="rg-count" data-register-count data-count-tpl={countTpl} aria-live="polite" hidden></p>
   <p class="rg-empty" data-register-empty hidden>{U.filter.empty}</p>
 </form>
 <div class="topic-table scroll rg-frame" tabindex="0" role="region" aria-label={region}>

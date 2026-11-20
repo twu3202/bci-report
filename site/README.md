@@ -15,17 +15,30 @@ independent review, and the site never computes a score of its own.
    deliberately has no cross-task score.
 2. **Per-protocol panel** (`#benchmarks`) — all eight protocols as tabs, each
    with its cohort, electrode layout, training budget, source terms, limitations,
-   chart and per-protocol CSV.
-3. Model directory, dataset register, field notes and method notes.
-4. **Questions** (`/topics/`) — seventeen question pages, each reading its own
+   horizontal dot-and-interval chart and per-protocol CSV.
+3. **Interactive explorer** (`/explore/`, `/zh/explore/`) — deterministic
+   build-time level-removed 2D method profile map (Classical MDS with 200
+   interval resamples and Procrustes clouds, zero imputation), free
+   protocol-by-protocol error-bar scatter, 7×7 Spearman agreement matrix, and
+   reusable pick-two paired comparator (also embedded on every `/protocols/[id]/`
+   page).
+4. **Field guide & glossary** (`/start/`, `/glossary/`) — visual introduction to
+   EEG paradigms, chance levels, and descriptive intervals with six
+   data-derived guess-then-reveal checks and a 36-term searchable bilingual
+   glossary with progressive `[popover]` definitions.
+5. **Directories & open register** (`/methods/`, `/datasets/`, `/datasets/register/`,
+   `/methods/register/`) — method pages, the cross-protocol frozen
+   foundation-encoder overview (`/methods/#foundation`), dataset register, live
+   register search, field notes and method notes.
+6. **Questions** (`/topics/`) — seventeen question pages, each reading its own
    reviewed export(s) in `src/data/`, with a byte-identical download in
    `public/data/`; each batch has its own manifest and export audit in
    `research/publication_review_*`.
-5. **When not to act** (`/topics/when-not-to-act/`) — the idle protocol read
+7. **When not to act** (`/topics/when-not-to-act/`) — the idle protocol read
    with command detection and false activation together, and the decision-model
    roadmap, whose three routes have run (`src/data/decision-research.ts` keeps
    each route's status; `/jev-style/` gathers them).
-6. **Releases** (`/releases/`, `/releases/archive/`) — the index shows the three
+8. **Releases** (`/releases/`, `/releases/archive/`) — the index shows the three
    newest release days and one line per earlier release, the corrections and the
    holds register; the archive keeps every release as released, with each
    download's SHA-256 computed at build time. Atom feed at `/releases.xml`.

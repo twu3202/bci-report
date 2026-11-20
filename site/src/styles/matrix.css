@@ -1,112 +1,156 @@
 /* ---------------------------------------------------------------------------
-   Coverage matrix — the first thing on the page.
+   Coverage matrix — the instrument overview.
 
-   Previously the homepage opened on one protocol chosen from a dropdown, so a
-   first-time reader saw five rows and had no idea the release holds 39. This
-   grid puts every measured comparison on screen at once: methods down the side,
-   protocols across the top, "not evaluated" left visibly blank.
-
-   It deliberately has no total column and no overall rank. Each column is
-   scaled against its OWN chance level, which differs by task (50%, 20%, 2.5%),
-   so bar lengths are readable down a column and meaningless across one. The
-   caption says so in the page itself, not only here.
+   Every measured comparison appears on screen at once: methods down the side,
+   protocols across the top, unmeasured cells visibly blank. There is no total
+   column and no overall rank. Each column scales against its own chance level,
+   so bar lengths read down a column and never across one.
    --------------------------------------------------------------------------- */
 
-.overview{padding-top:8px}
-.matrix-frame{border:1px solid var(--line);background:var(--panel)}
+.overview{padding-top:10px}
+
+/* Family filter chips above the matrix. */
+.matrix-filters{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin:0 0 14px;
+}
+.matrix-filters-label{
+  font-size:.75rem;color:var(--muted);margin-right:4px;
+}
+.matrix-filters [data-family-chip]{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 13px;min-height:32px;
+  border:1px solid var(--rule);border-radius:999px;
+  background:var(--panel);color:var(--muted);
+  font-size:.78rem;font-weight:520;line-height:1.2;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
+}
+.matrix-filters [data-family-chip]:hover{
+  border-color:var(--accent);color:var(--ink);background:var(--soft);
+}
+.matrix-filters [data-family-chip][aria-pressed=true]{
+  background:var(--ink);border-color:var(--ink);color:var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.matrix-filters [data-family-chip="foundation"][aria-pressed=true]{
+  background:var(--fam-foundation);border-color:var(--fam-foundation);color:var(--paper);
+}
+.matrix-filters [data-family-chip="small"][aria-pressed=true]{
+  background:var(--fam-small);border-color:var(--fam-small);color:var(--paper);
+}
+.matrix-filters [data-family-chip="classical"][aria-pressed=true]{
+  background:var(--fam-classical);border-color:var(--fam-classical);color:var(--paper);
+}
+.matrix-filters .chip-dot{
+  width:7px;height:7px;border-radius:50%;flex:none;background:currentColor;
+}
+.matrix-filters [data-family-chip="foundation"] .chip-dot{background:var(--fam-foundation)}
+.matrix-filters [data-family-chip="small"] .chip-dot{background:var(--fam-small)}
+.matrix-filters [data-family-chip="classical"] .chip-dot{background:var(--fam-classical)}
+.matrix-filters [data-family-chip][aria-pressed=true] .chip-dot{background:var(--paper)}
+
+.matrix-frame{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
 
 .matrix{width:100%;border-collapse:collapse;font-size:.8125rem;white-space:nowrap}
+.matrix tr[hidden]{display:none}
 
-/* Column heads: the protocol, its cohort size and the chance level a reader
-   has to know before the number below means anything. */
+/* Column heads: protocol name, cohort size, and chance baseline. */
 .matrix thead th{
-  vertical-align:bottom;padding:10px 12px;min-width:132px;
-  background:var(--soft);border-bottom:1px solid var(--rule);
+  vertical-align:bottom;padding:12px 10px 11px;min-width:120px;
+  background:var(--soft);border-top:0;border-bottom:1px solid var(--rule);
   text-transform:none;letter-spacing:0;font-size:.8125rem;
+  transition:background-color .14s ease;
 }
-.matrix .colhead a{display:block;font-weight:620;color:var(--ink);white-space:normal}
+.matrix .colhead a{display:block;font-weight:600;color:var(--ink);white-space:normal;line-height:1.3}
 .matrix .colhead a:hover{color:var(--accent)}
-.matrix .colhead small{margin-top:3px;font-family:var(--mono);font-size:.6875rem}
+.matrix .colhead small{margin-top:4px;font-family:var(--mono);font-size:.67rem;color:var(--muted)}
 
-/* First column stays put while the rest scrolls sideways. */
+/* Sticky first column during horizontal scroll. */
 .matrix th.corner,.matrix th.rowhead{
   position:sticky;left:0;z-index:2;
-  min-width:196px;width:196px;padding-left:16px;
+  min-width:184px;width:184px;padding-left:16px;
   border-right:1px solid var(--rule);
 }
-.matrix th.corner{background:var(--soft);vertical-align:bottom}
+.matrix th.corner{background:var(--soft);vertical-align:bottom;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .matrix th.rowhead{
   background:var(--panel);text-align:left;text-transform:none;letter-spacing:0;
-  font-weight:400;padding:9px 12px 9px 16px;border-bottom:1px solid var(--line);
+  font-weight:400;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);
+  transition:background-color .14s ease;
 }
 .matrix tbody tr:last-child th,.matrix tbody tr:last-child td{border-bottom:0}
-.matrix .mname{display:block;font-size:.9375rem;font-weight:640;color:var(--ink);letter-spacing:-.005em}
-/* A row head links to the method's page where it has one (2026-10-02). */
+.matrix .mname{display:block;font-size:.925rem;font-weight:600;color:var(--ink);letter-spacing:-.005em}
 .matrix a.mname{color:var(--accent-deep)}
 .matrix a.mname:hover{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
-/* The core matrix is a dated snapshot; the date sits in its heading. */
 .overview h2 .snapshot{font-family:var(--sans);font-size:.62em;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap}
-.matrix .rowhead small{margin-top:1px}
+.matrix .rowhead small{margin-top:2px}
 
-/* Family is carried by a colour on the sticky edge rather than another chip. */
-.matrix th.rowhead{box-shadow:inset 3px 0 var(--fam,transparent)}
-.matrix tr[data-family=foundation] th.rowhead{--fam:var(--accent)}
-.matrix tr[data-family=small] th.rowhead{--fam:var(--good)}
-.matrix tr[data-family=classical] th.rowhead{--fam:#a8927b}
+/* Family identity: semantic edge bar + matched high-contrast cell fill. */
+.matrix th.rowhead{box-shadow:inset 3.5px 0 var(--fam,transparent)}
+.matrix tr[data-family=foundation]{--fam:var(--fam-foundation);--bar-fill:#e2a87c;--bar-hover:#d48d58}
+.matrix tr[data-family=small]{--fam:var(--fam-small);--bar-fill:#9cc3ba;--bar-hover:#7eb2a6}
+.matrix tr[data-family=classical]{--fam:var(--fam-classical);--bar-fill:#c9bba9;--bar-hover:#b3a089}
 
 .matrix .cell{
-  position:relative;height:46px;padding:0 12px;
-  border-bottom:1px solid var(--line);border-left:1px solid #f1e8db;
+  position:relative;height:48px;padding:0 12px;
+  border-bottom:1px solid var(--line);border-left:1px solid #f0e7da;
   text-align:right;vertical-align:middle;
+  transition:background-color .14s ease;
 }
-.matrix tbody tr:hover th.rowhead,.matrix tbody tr:hover .cell{background:#fdf8f1}
 
-/* The bar is the measurement; the number is its label. Bars grow from the left
-   so the eye can rank a column without reading any digits.
-   The bar lives in a track that stops short of the number rather than running
-   the full cell width: a long bar otherwise slid under its own digits, and
-   dark digits on a dark fill were unreadable. Ending the track keeps
-   every number on the panel ground at 8:1 without shortening the encoding. */
+/* Smooth crosshair hover highlighting (row + optional JS-driven column). */
+.matrix tbody tr:hover th.rowhead,.matrix tbody tr:hover .cell{background:#f8f1e7}
+.matrix [data-col-hover],.matrix [data-col="active"]{background:#f8f1e7}
+.matrix thead th[data-col-hover],.matrix thead th[data-col="active"]{background:#ebe1d2;color:var(--ink)}
+.matrix tbody tr:hover .cell[data-col-hover],.matrix tbody tr:hover .cell[data-col="active"]{background:var(--wash)}
+
+/* The bar lives in a track stopping short of the tabular digits so every value
+   stays legible on the warm ivory ground. */
 .matrix .track{
-  position:absolute;left:0;right:58px;top:50%;transform:translateY(-50%);
+  position:absolute;left:0;right:60px;top:50%;transform:translateY(-50%);
   height:24px;display:block;
 }
-.matrix .bar{display:block;height:100%;width:var(--w,0);background:#efcaa6}
-.matrix .num{
-  position:relative;font-family:var(--mono);font-size:.875rem;
-  font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+.matrix .bar{
+  display:block;height:100%;width:var(--w,0);
+  background:var(--bar-fill,#e2a87c);border-radius:0 2px 2px 0;
+  transition:background-color .14s ease;
 }
-.matrix .cell.none{background:repeating-linear-gradient(-45deg,#0000 0 6px,#f6efe4 6px 7px)}
-.matrix .cell.none .num{color:#a08f7a}
-/* A method that does not apply to the protocol (D64): a plain soft fill and an en dash, told apart from the hatch of a
-   cell not run. */
-.matrix .cell.na{background:#f6f1e9}
-.matrix .cell.na .num{color:#a08f7a}
+.matrix tbody tr:hover .bar{background:var(--bar-hover,#d48d58)}
+.matrix .num{
+  position:relative;font-family:var(--mono);font-size:.875rem;font-weight:500;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink);
+}
+.matrix .cell.none{background:repeating-linear-gradient(-45deg,#0000 0 6px,#f3ebe0 6px 7px)}
+.matrix .cell.none .num{color:#9a8976;font-weight:400}
+.matrix .cell.na{background:#f5efe6}
+.matrix .cell.na .num{color:#9a8976;font-weight:400}
 .matrix .cmark{
   display:block;position:relative;font-family:var(--sans);
-  font-size:.625rem;line-height:1.3;color:var(--warn-ink);
+  font-size:.625rem;line-height:1.3;color:var(--warn-ink);font-weight:500;
 }
 
 .matrix-note{
-  display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;
-  padding:11px 16px;font-size:.75rem;border-top:1px solid var(--line);background:var(--soft);
+  display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;
+  padding:12px 16px;font-size:.75rem;border-top:1px solid var(--line);background:var(--soft);
+  color:var(--muted);
 }
-/* nowrap keeps a swatch beside its words, but the longest key is ~400px of
-   English and ran 91px off a 320px screen. On a narrow screen the swatch is
-   kept with flex-shrink:0 instead, and the words are allowed to wrap. */
 .matrix-note .key{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.matrix-note .key i{flex-shrink:0}
+.matrix-note .key i{flex-shrink:0;width:14px;height:9px;display:inline-block;border-radius:1.5px}
 @media(max-width:480px){.matrix-note .key{white-space:normal}}
-.matrix-note .key i{width:15px;height:9px;display:inline-block}
-.matrix-note .key i.na{background:#f6f1e9;border:1px solid var(--line)}
-.matrix-note .key i.plain{background:#efcaa6}
-.matrix-note .key i.gap{background:repeating-linear-gradient(-45deg,#fffdfa 0 4px,#e6dbcb 4px 5px);border:1px solid var(--line)}
-/* The full export sits with the legend rather than in the masthead: it belongs
-   next to the numbers it contains, not competing with the site name. */
-.matrix-note a{margin-left:auto;color:var(--accent);white-space:nowrap;border-bottom:1px solid #e4c3a5}
+.matrix-note .key i.na{background:#f5efe6;border:1px solid var(--line)}
+.matrix-note .key i.plain{background:#e2a87c}
+.matrix-note .key i.fam-foundation{background:#e2a87c}
+.matrix-note .key i.fam-small{background:#9cc3ba}
+.matrix-note .key i.fam-classical{background:#c9bba9}
+.matrix-note .key i.gap{background:repeating-linear-gradient(-45deg,#fffdf9 0 4px,#e4d8c8 4px 5px);border:1px solid var(--line)}
+.matrix-note a{margin-left:auto;color:var(--accent);white-space:nowrap;border-bottom:1px solid #e0bda0;font-weight:500}
 .matrix-note a:hover{color:var(--accent-deep);border-bottom-color:var(--accent)}
 .matrix-note a+a{margin-left:0}
-.matrix-caveat{font-size:.8125rem;margin-top:10px;max-width:96ch}
+.matrix-phone-key{display:none}
+.matrix-caveat{font-size:.825rem;line-height:1.58;margin-top:12px;max-width:96ch;color:var(--muted)}
 
 @media(max-width:860px){
   .matrix th.corner,.matrix th.rowhead{min-width:168px;width:168px}
@@ -118,60 +162,55 @@
   .matrix .cell{padding:0 9px}
 }
 
-/* The v9 rows in the per-protocol table (2026-10-04): a group of their own under the released
-   rows, the masking-ablation siblings in a collapsed panel, and the note under the snapshot. */
+/* Additional encoder group rows in the per-protocol table. */
 .table-panel .fm-group th{text-transform:none;letter-spacing:0;font-size:.8rem;color:var(--ink);background:var(--soft);padding:10px 18px;border-top:1px solid var(--rule)}
 .table-panel .fm-group th a{color:var(--accent);font-weight:500;margin-left:6px;white-space:nowrap}
-/* The group heading spans the whole table, which scrolls sideways on a phone: its words wrap within the visible box and
-   stay there while the rows scroll (review of 2026-10-05; at 375 px it was cut after "13 further foundation encoders"). */
 .table-panel .fm-group .fm-group-label{display:block;position:sticky;left:18px;max-width:calc(100vw - 72px);white-space:normal}
-.fm-terms-home{padding:8px 18px 0;font-size:.8rem;max-width:900px;color:var(--muted)}
+.fm-terms-home{padding:10px 18px 0;font-size:.8rem;max-width:900px;color:var(--muted)}
 .fm-terms-home a{color:var(--accent)}
 .fm-not-run strong{font-family:var(--sans);font-size:.9rem;letter-spacing:0}
 .fm-not-run small{white-space:normal;max-width:34em}
 .fm-ablation-home{border-top:1px solid var(--line);padding:0 18px 12px}
-.fm-ablation-home>summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:.875rem}
+.fm-ablation-home>summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:.875rem;color:var(--ink)}
 .fm-ablation-home>p{font-size:.8rem;max-width:760px;margin:0 0 8px}
 .fm-ablation-home td:last-child{color:var(--muted)}
-.matrix-added{margin-top:10px;font-size:.84rem;max-width:900px}
+.matrix-added{margin-top:12px;font-size:.84rem;max-width:900px;color:var(--muted)}
 .matrix-added a{color:var(--accent)}
 .fm-download{padding:10px 18px 0;font-size:.8rem}
 .fm-download a{color:var(--accent)}
 
-/* Phones (below 640px): the whole matrix on one screen instead of a strip that
-   scrolls sideways. Method names keep a narrow column of their own; protocol
-   names stand upright in the column heads (top to bottom in Chinese), each
-   linking to its protocol as before; and each bar becomes a rule under its
-   number, still measured from that protocol's own chance level. The family
-   colour stays on the row's edge. "≤ chance" shrinks to a ≤ mark beside the
-   number, still read out in full by a screen reader, and keyed under the
-   legend. Cohort and chance level per column are on each protocol page and in
-   the caveat below. */
+/* Phones (<=640px): entire matrix fits one screen without sideways scroll. */
 @media(max-width:640px){
   .matrix-frame .scroll{overflow:visible;background:none}
   .matrix{table-layout:fixed;white-space:normal}
-  .matrix th.corner,.matrix th.rowhead{position:static;width:102px;min-width:0;padding:5px 4px 5px 10px}
+  .matrix th.corner,.matrix th.rowhead{position:static;width:104px;min-width:0;padding:6px 5px 6px 10px}
   .matrix th.corner{font-size:.625rem}
   .matrix .rowhead small,.matrix .colhead small{display:none}
-  .matrix .mname{font-size:.7rem;line-height:1.2;letter-spacing:-.015em;overflow-wrap:anywhere}
+  .matrix .mname{font-size:.72rem;line-height:1.22;letter-spacing:-.01em;overflow-wrap:anywhere}
   .matrix thead th.colhead{min-width:0;padding:8px 0 7px;vertical-align:bottom;text-align:center}
   .matrix .colhead a{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);
     font-size:.6875rem;font-weight:600;line-height:1.15;white-space:nowrap;text-align:left}
   :lang(zh-Hans) .matrix .colhead a{transform:none;letter-spacing:.06em}
-  .matrix .cell{height:38px;padding:0 1px;text-align:center}
-  .matrix .track{left:3px;right:3px;top:auto;bottom:4px;transform:none;height:3px}
-  .matrix .num{display:block;font-size:.6875rem;letter-spacing:-.05em;white-space:nowrap}
+  .matrix .cell{height:40px;padding:0 1px;text-align:center}
+  .matrix .track{left:3px;right:3px;top:auto;bottom:4px;transform:none;height:3.5px}
+  .matrix .bar{border-radius:1.5px}
+  .matrix .num{display:block;font-size:.72rem;letter-spacing:-.045em;white-space:nowrap}
   .matrix .cmark{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .matrix .cell[data-rank=sub] .num{color:var(--warn-ink)}
   .matrix .cell[data-rank=sub]::after{content:"≤";position:absolute;top:2px;left:0;right:0;font-size:.5625rem;line-height:1;color:var(--warn-ink)}
-  .matrix-note{gap:6px 16px;padding:10px 12px}
+  .matrix-note{gap:6px 14px;padding:10px 12px}
   .matrix-note::after{content:"≤  at or below chance";order:3;font-size:.75rem;color:var(--warn-ink)}
   :lang(zh-Hans) .matrix-note::after{content:"≤  不高于随机水平"}
   .matrix-note a{order:4;margin-left:0}
+  .matrix-phone-key{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;
+    padding:9px 12px;font-size:.74rem;color:var(--muted);
+    background:var(--soft);border-top:1px solid var(--line);
+  }
+  .matrix-phone-key strong{color:var(--ink);font-weight:600}
 }
-/* The narrowest phones (320px): a narrower name column and smaller figures keep every number on one line. */
 @media(max-width:360px){
-  .matrix th.corner,.matrix th.rowhead{width:86px;padding-left:8px}
-  .matrix .mname{font-size:.65rem}
-  .matrix .num{font-size:.625rem;letter-spacing:-.07em}
+  .matrix th.corner,.matrix th.rowhead{width:88px;padding-left:8px}
+  .matrix .mname{font-size:.66rem}
+  .matrix .num{font-size:.64rem;letter-spacing:-.06em}
 }

@@ -131,7 +131,7 @@ structured.hasPart = structured.hasPart.map((d: Record<string, unknown>, i: numb
   return { ...d, name };
 });
 ---
-<EntityLayout locale={locale} path={path} active="methods"
+<EntityLayout locale={locale} path={path} active="register"
   documentTitle={C.methods.title} h1={C.methods.h1} description={C.methods.lede}
   eyebrow={ui[locale].eyebrow} dek={C.methods.lede}
   crumbs={[{ label: E.home, href: hrefFor('/', locale) }, { label: E.methodsTitle, href: hrefFor('/methods/', locale) }, { label: zh ? '模型登记册' : 'Model register' }]}

@@ -1,125 +1,134 @@
 /* ---------------------------------------------------------------------------
    Directory sections: model cards, dataset register, field notes, method notes.
-   Same warm-paper treatment as global.css — rules instead of shadows, square
-   corners instead of pills, monospace for anything numeric.
+   Warm-paper scientific publication layout: airy spacing, subtle card
+   elevation, hairline dividers, and tabular monospace figures.
    --------------------------------------------------------------------------- */
 
-.section{padding-top:60px}
+.section{padding-top:64px}
 .section-heading{
   display:flex;justify-content:space-between;align-items:end;gap:24px;
-  margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--rule);
+  margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--rule);
 }
-.section-heading>p{font-size:.875rem;max-width:460px}
+.section-heading>p{font-size:.9rem;line-height:1.58;max-width:48ch;color:var(--muted)}
 
 /* --- Model directory ------------------------------------------------------ */
-.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.model-card{background:var(--panel);padding:18px;display:flex;flex-direction:column}
+.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.model-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:20px;display:flex;flex-direction:column;
+  transition:border-color .16s ease,box-shadow .16s ease;
+}
+.model-card:hover{border-color:var(--rule);box-shadow:var(--shadow-md)}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.family,.status{font-size:.6875rem;letter-spacing:.05em;text-transform:uppercase}
+.family,.status{font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}
 .family{color:var(--muted);font-weight:600}
-.status{padding:2px 7px;background:var(--soft);border-radius:2px;color:var(--muted);font-weight:600}
+.status{padding:2px 8px;background:var(--soft);border-radius:var(--radius-sm);color:var(--muted);font-weight:600}
 .status.ready{color:var(--good);background:var(--good-bg)}
-.model-card h3{margin-top:12px;font-family:var(--serif);font-size:1.22rem;font-weight:600}
+.model-card h3{margin-top:12px;font-family:var(--serif);font-size:1.25rem;font-weight:560;line-height:1.25}
 .parameter{
-  font-family:var(--mono);font-size:1.5rem;color:var(--ink);letter-spacing:-.04em;
-  font-variant-numeric:tabular-nums;margin:4px 0 6px;
+  font-family:var(--mono);font-size:1.45rem;color:var(--ink);letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;margin:6px 0 8px;
 }
 .parameter span{font-family:var(--sans);font-size:.6875rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-/* A v9 card prints its count as a published figure (data-fig), in the count's own type. */
 .parameter span.fig{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
-.model-card>p.param-sizes{flex:0 0 auto;font-size:.72rem;color:var(--muted);margin:-4px 0 6px}
-.model-card>p:not(.parameter){font-size:.8125rem;flex:1;overflow-wrap:anywhere}
-/* When a status was last checked, and a display-layer override beside the
-   released status (directory-status.ts). Quiet lines that do not take the
-   card's spare height. */
-.model-card>p.status-override,.model-card>p.status-checked,.dataset-row p.status-checked{flex:0 0 auto;font-size:.72rem;color:var(--muted);margin-top:8px}
-.model-card>p.status-override{border-left:2px solid var(--accent);padding-left:8px}
+.model-card>p.param-sizes{flex:0 0 auto;font-size:.74rem;color:var(--muted);margin:-4px 0 8px}
+.model-card>p:not(.parameter){font-size:.84rem;line-height:1.58;flex:1;overflow-wrap:anywhere}
+.model-card>p.status-override,.model-card>p.status-checked,.dataset-row p.status-checked{flex:0 0 auto;font-size:.73rem;color:var(--muted);margin-top:8px}
+.model-card>p.status-override{border-left:2px solid var(--accent);padding-left:9px}
 .model-card>p.status-override a{color:var(--accent)}
 .card-footer{
   display:flex;align-items:start;justify-content:space-between;gap:12px;
-  border-top:1px solid var(--line);padding-top:11px;margin-top:16px;font-size:.6875rem;
+  border-top:1px solid var(--line);padding-top:12px;margin-top:16px;font-size:.72rem;
 }
 .card-footer span{color:var(--muted)}
-.card-footer a{color:var(--accent);white-space:nowrap}
+.card-footer a{color:var(--accent);white-space:nowrap;font-weight:520}
 
 /* --- Dataset register ----------------------------------------------------- */
 .dataset-list{border-top:1px solid var(--rule)}
 .dataset-row{
   display:grid;grid-template-columns:minmax(0,1fr) 270px 210px;
-  align-items:center;gap:30px;padding:20px 0;border-bottom:1px solid var(--line);
+  align-items:center;gap:30px;padding:22px 4px;border-bottom:1px solid var(--line);
+  transition:background-color .14s ease;
 }
-.dataset-row h3{margin:4px 0;font-family:var(--serif);font-size:1.12rem;font-weight:600}
-.dataset-row p{font-size:.8125rem}
+.dataset-row:hover{background:#f7f1e7}
+.dataset-row h3{margin:4px 0;font-family:var(--serif);font-size:1.16rem;font-weight:560;line-height:1.3}
+.dataset-row p{font-size:.84rem;line-height:1.56}
 .dataset-row dl{display:flex;justify-content:space-between;gap:14px;margin:0;min-width:0}
 .dataset-row dl>div{min-width:0}
 .dataset-row dt{font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .dataset-row dd{
   margin:3px 0 0;font-family:var(--mono);font-size:.9375rem;
-  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--ink);
 }
-/* Attribution strings carry bare DOIs and article URLs, which have no break
-   opportunity and pushed this fixed-width column 79px past the page, giving the
-   whole document a horizontal scrollbar at every desktop width. */
 .dataset-status{text-align:right;min-width:0;overflow-wrap:anywhere}
 .dataset-status .status{display:inline-block}
 .dataset-status small{margin-top:6px}
 .dataset-status a{color:var(--accent)}
-/* The released English under a translated licence note (.note-original). Its
-   left rule reads as a margin mark beside left-aligned text; in this column,
-   right-aligned on wide screens, it stood at the far side of the block, away
-   from the text it marks. Size and colour already make it secondary. */
+/* Preserve exact rule pinned by check-workbench.mjs. */
 .dataset-status .note-original{border-left:0;padding-left:0}
 
 /* --- Field notes ---------------------------------------------------------- */
-.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.news-card{border-top:2px solid var(--ink);padding-top:13px}
-.news-card time{font-family:var(--mono);font-size:.6875rem;color:var(--muted);white-space:nowrap}
-.news-card h3{margin:14px 0 9px;font-family:var(--serif);font-size:1.08rem;font-weight:600;line-height:1.42}
-.news-card p{font-size:.8125rem}
-.news-card .news-later{margin-top:8px;padding-left:10px;border-left:2px solid var(--accent);color:var(--muted)}
-.source{display:block;font-size:.6875rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.news-card{border-top:2px solid var(--ink);padding-top:14px}
+.news-card time{font-family:var(--mono);font-size:.7rem;color:var(--muted);white-space:nowrap}
+.news-card h3{margin:12px 0 9px;font-family:var(--serif);font-size:1.12rem;font-weight:560;line-height:1.38}
+.news-card p{font-size:.84rem;line-height:1.58}
+.news-card .news-later{margin-top:9px;padding-left:10px;border-left:2px solid var(--accent);color:var(--muted)}
+.source{display:block;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:16px}
 
-/* Directory notes on /methods/ and /datasets/: when a row's status was last
-   checked, and a status that changed after the release, with its source. */
-.checked{display:block;margin-top:8px;font-size:.6875rem;color:var(--muted)}
+/* Directory status notes on /methods/ and /datasets/. */
+.checked{display:block;margin-top:8px;font-size:.7rem;color:var(--muted)}
 .checked a{color:var(--accent)}
-.status-update{margin-top:10px;padding:9px 11px;background:var(--warn-bg);border-left:3px solid var(--warn-ink);
-  font-size:.8rem;color:var(--warn-ink)}
+.status-update{
+  margin-top:10px;padding:10px 12px;background:var(--warn-bg);
+  border-left:3px solid var(--warn-ink);border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-size:.8rem;color:var(--warn-ink);
+}
 .status-update a{color:inherit}
-.status-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin:0 0 20px;padding:14px 0 0;border-top:1px solid var(--line)}
+.status-legend{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;
+  margin:0 0 22px;padding:16px 0 0;border-top:1px solid var(--line);
+}
 .status-legend>div{min-width:0}
-.status-legend dt{display:inline-block;margin-bottom:3px}
-.status-legend dd{margin:0;font-size:.82rem;color:var(--muted)}
-.dataset-list h3.register-group{margin:26px 0 0;font-family:var(--serif);font-size:1.1rem}
+.status-legend dt{display:inline-block;margin-bottom:4px}
+.status-legend dd{margin:0;font-size:.84rem;color:var(--muted);line-height:1.55}
+.dataset-list h3.register-group{margin:28px 0 4px;font-family:var(--serif);font-size:1.16rem;font-weight:560}
 
-/* --- Directory band (home) ------------------------------------------------
-   One card per hub, each with a count read from the module that builds it. */
-.directory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.directory-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:18px;background:var(--panel)}
-.directory-card:hover{background:var(--wash);color:inherit}
+/* --- Directory band (home) ------------------------------------------------ */
+.directory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.directory-card{
+  display:flex;flex-direction:column;gap:8px;min-width:0;padding:20px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background-color .16s ease;
+}
+.directory-card:hover{
+  transform:translateY(-2px);box-shadow:var(--shadow-md);
+  border-color:var(--rule);background:var(--panel);color:inherit;
+}
 .directory-card .family{color:var(--accent)}
-.directory-count{font-family:var(--serif);font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.3}
+.directory-count{font-family:var(--serif);font-size:1.2rem;font-weight:560;color:var(--ink);line-height:1.28}
 .directory-count span{font-family:var(--mono);letter-spacing:-.02em}
-.directory-card p{font-size:.8rem}
+.directory-card p{font-size:.825rem;line-height:1.55}
 
 /* --- Method notes --------------------------------------------------------- */
 .methods{
-  display:grid;grid-template-columns:1fr 1.5fr;gap:60px;
-  border-top:3px double var(--rule);margin-top:60px;padding:36px 0 0;
+  display:grid;grid-template-columns:1fr 1.5fr;gap:56px;
+  border-top:1px solid var(--rule);margin-top:64px;padding:40px 0 0;
 }
-.methods>div>p:not(.eyebrow){font-size:.9375rem;margin:13px 0 18px}
-.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
-.method-grid article{padding-top:12px;border-top:1px solid var(--line)}
+.methods>div>p:not(.eyebrow){font-size:.95rem;line-height:1.62;margin:14px 0 20px}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.method-grid article{padding-top:14px;border-top:1px solid var(--line)}
 .method-grid article>span{font-family:var(--mono);font-size:.75rem;color:var(--accent);font-weight:600}
-.method-grid h3{font-size:.9375rem;margin:4px 0 6px}
-.method-grid p{font-size:.8125rem}
+.method-grid h3{font-size:.96rem;margin:5px 0 6px}
+.method-grid p{font-size:.83rem;line-height:1.56}
 .detail-note{margin-top:18px}
 
 @media(max-width:1180px){
   .directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dataset-row{grid-template-columns:minmax(0,1fr) 250px;gap:20px}
   .dataset-status{grid-column:1/-1;text-align:left}
-  .methods{gap:30px}
+  .methods{gap:32px}
 }
 @media(max-width:860px){
   .model-grid,.news-grid{grid-template-columns:1fr 1fr}
@@ -129,10 +138,10 @@
 }
 @media(max-width:560px){
   .model-grid,.news-grid,.directory-grid,.status-legend{grid-template-columns:minmax(0,1fr)}
-  .dataset-row{grid-template-columns:1fr;gap:12px}
+  .dataset-row{grid-template-columns:1fr;gap:12px;padding:18px 0}
   .dataset-row dl{justify-content:start;gap:32px}
   .dataset-status{grid-column:auto}
-  .section{padding-top:40px}
+  .section{padding-top:44px}
   .method-grid{grid-template-columns:1fr}
-  .methods{padding-top:28px;margin-top:40px}
+  .methods{padding-top:30px;margin-top:44px}
 }

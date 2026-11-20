@@ -1,0 +1,381 @@
+---
+import EntityLayout from '../../../components/EntityLayout.astro';
+import Fig from '../../../components/Fig.astro';
+import IntervalPlot from '../../../components/IntervalPlot.astro';
+import { glossaryById, glossaryCopy } from '../../../data/glossary';
+import { chrome, hrefFor, localeOf, localeParams, topicChrome } from '../../../data/i18n';
+import { site } from '../../../data/site';
+import { illustrativeSlices, startPageCopy, startQuizQuestions } from '../../../data/start-page';
+import '../../../styles/guidance.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const c = startPageCopy[locale];
+const tc = topicChrome[locale];
+const gc = glossaryCopy[locale];
+const zh = locale === 'zh';
+
+const popoverIds = ['eeg', 'bci', 'ssvep', 'p300-erp', 'participant-disjoint', 'balanced-accuracy', 'chance-level', 'descriptive-interval'];
+const glossaryJson = JSON.stringify({
+  fullEntryLabel: gc.fullEntry,
+  closeLabel: gc.closePopover,
+  entries: Object.fromEntries(
+    popoverIds
+      .filter((id) => glossaryById[id])
+      .map((id) => [
+        id,
+        {
+          term: glossaryById[id].term[locale],
+          short: glossaryById[id].short[locale],
+          href: hrefFor(`/glossary/#${id}`, locale),
+        },
+      ])
+  ),
+}).replace(/</g, '\\u003c');
+
+const ssvepPlotRows = illustrativeSlices.ssvep.rows.map((r) => ({
+  label: r.label,
+  labelLang: zh ? 'en' : undefined,
+  note: r.note[locale],
+  value: r.value,
+  interval: r.interval,
+  fig: r.fig,
+  tone: r.tone,
+}));
+
+const p300PlotRows = illustrativeSlices.p300.rows.map((r) => ({
+  label: r.label,
+  labelLang: zh ? 'en' : undefined,
+  note: r.note[locale],
+  value: r.value,
+  interval: r.interval,
+  fig: r.fig,
+  tone: r.tone,
+}));
+
+const allIllustrative = [...illustrativeSlices.ssvep.rows, ...illustrativeSlices.p300.rows];
+
+const structured = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: c.docTitle,
+  description: c.dek,
+  url: new URL('/start/', site.origin).href,
+  publisher: { '@type': 'Organization', name: site.name, url: site.origin },
+};
+---
+<EntityLayout
+  locale={locale}
+  path="/start/"
+  active="start"
+  documentTitle={c.docTitle}
+  h1={c.h1}
+  description={c.dek}
+  eyebrow={c.eyebrow}
+  dek={c.dek}
+  crumbs={[
+    { label: tc.home, href: hrefFor('/', locale) },
+    { label: chrome[locale].nav.start },
+  ]}
+  structured={structured}
+>
+  <ul class="guide-toc" aria-label={zh ? '本页导航' : 'On this page'}>
+    {c.toc.map((item) => (
+      <li>
+        <a href={`#${item.id}`}>
+          <span class="toc-step">{item.step}</span>
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {/* --- Section 1: What EEG decoding is and what this site checks --- */}
+  <section class="topic-section" id="what-it-checks" aria-labelledby="h-what-it-checks">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{c.s1.eyebrow}</p>
+        <h2 id="h-what-it-checks">{c.s1.h2}</h2>
+      </div>
+      <p>
+        {zh ? (
+          <>点击带虚线的术语（如 <a href={hrefFor('/glossary/#eeg', locale)} data-term="eeg">EEG</a>、<a href={hrefFor('/glossary/#ssvep', locale)} data-term="ssvep">SSVEP</a>、<a href={hrefFor('/glossary/#p300-erp', locale)} data-term="p300-erp">P300 / ERP</a>）可随时查看简短解释。</>
+        ) : (
+          <>Tap any dotted term — such as <a href={hrefFor('/glossary/#eeg', locale)} data-term="eeg">EEG</a>, <a href={hrefFor('/glossary/#ssvep', locale)} data-term="ssvep">SSVEP</a>, or <a href={hrefFor('/glossary/#p300-erp', locale)} data-term="p300-erp">P300 / ERP</a> — for an inline definition.</>
+        )}
+      </p>
+    </div>
+
+    <p class="guide-prose">{c.s1.p1}</p>
+    <p class="guide-prose">{c.s1.p2}</p>
+
+    <div class="paradigm-grid">
+      {c.s1.paradigms.map((p) => (
+        <article class="paradigm-card">
+          {p.id === 'ssvep' && (
+            <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
+              <line x1="0" y1="18" x2="180" y2="18" stroke="#e7dccd" stroke-width="1" />
+              <path
+                d="M2,18 Q9,4 16,18 T30,18 T44,18 T58,18 T72,18 T86,18 T100,18 T114,18 T128,18 T142,18 T156,18 T170,18"
+                fill="none"
+                stroke="#b3450e"
+                stroke-width="2"
+              />
+            </svg>
+          )}
+          {p.id === 'erp' && (
+            <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
+              <line x1="0" y1="22" x2="180" y2="22" stroke="#e7dccd" stroke-width="1" />
+              <line x1="48" y1="4" x2="48" y2="32" stroke="#2c5d75" stroke-width="1.2" stroke-dasharray="3 2" />
+              <path
+                d="M4,22 L46,22 L58,24 L74,20 L92,5 L108,26 L124,20 L176,22"
+                fill="none"
+                stroke="#24685b"
+                stroke-width="2"
+              />
+            </svg>
+          )}
+          {p.id === 'mi' && (
+            <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
+              <line x1="0" y1="18" x2="180" y2="18" stroke="#e7dccd" stroke-width="1" />
+              <path
+                d="M4,18 Q12,5 20,18 T36,18 T52,18 T68,18 Q76,12 84,18 T100,18 T116,18 T132,18 Q140,6 148,18 T164,18 T176,18"
+                fill="none"
+                stroke="#5d4f43"
+                stroke-width="2"
+              />
+            </svg>
+          )}
+          {p.id === 'sleep' && (
+            <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
+              <line x1="0" y1="28" x2="180" y2="28" stroke="#e7dccd" stroke-width="1" />
+              <polyline
+                points="4,8 30,8 30,15 58,15 58,22 90,22 90,30 124,30 124,18 148,18 148,11 176,11"
+                fill="none"
+                stroke="#2c5d75"
+                stroke-width="2"
+              />
+            </svg>
+          )}
+          <span class="paradigm-tag">{p.tag}</span>
+          <h3>{p.title}</h3>
+          <p>{p.body}</p>
+          <span class="paradigm-meta">{p.meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* --- Section 2: How a fixed protocol works --- */}
+  <section class="topic-section" id="fixed-protocol" aria-labelledby="h-fixed-protocol">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{c.s2.eyebrow}</p>
+        <h2 id="h-fixed-protocol">{c.s2.h2}</h2>
+      </div>
+      <p>
+        {zh ? (
+          <>了解 <a href={hrefFor('/glossary/#participant-disjoint', locale)} data-term="participant-disjoint">被试不重叠划分</a> 与固定配方如何防止把任务难度与方法差异相互混杂。</>
+        ) : (
+          <>See how a <a href={hrefFor('/glossary/#participant-disjoint', locale)} data-term="participant-disjoint">participant-disjoint split</a> and locked recipe keep method comparisons clean.</>
+        )}
+      </p>
+    </div>
+
+    <p class="guide-prose">{c.s2.p1}</p>
+    <p class="guide-prose">{c.s2.p2}</p>
+
+    <div class="protocol-pillars">
+      {c.s2.pillars.map((pl) => (
+        <article class="pillar-card">
+          <span class="pillar-num">{pl.num}</span>
+          <h3>{pl.title}</h3>
+          <p>{pl.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* --- Section 3: Reading a result (Chance + 95% interval) --- */}
+  <section class="topic-section" id="reading-a-result" aria-labelledby="h-reading-a-result">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{c.s3.eyebrow}</p>
+        <h2 id="h-reading-a-result">{c.s3.h2}</h2>
+      </div>
+      <p>
+        {zh ? (
+          <>结合 <a href={hrefFor('/glossary/#balanced-accuracy', locale)} data-term="balanced-accuracy">平衡准确率</a>、<a href={hrefFor('/glossary/#chance-level', locale)} data-term="chance-level">随机水平</a> 与 <a href={hrefFor('/glossary/#descriptive-interval', locale)} data-term="descriptive-interval">描述性 95% 区间</a> 一起阅读。</>
+        ) : (
+          <>Read <a href={hrefFor('/glossary/#balanced-accuracy', locale)} data-term="balanced-accuracy">balanced accuracy</a>, <a href={hrefFor('/glossary/#chance-level', locale)} data-term="chance-level">chance level</a>, and the <a href={hrefFor('/glossary/#descriptive-interval', locale)} data-term="descriptive-interval">descriptive 95% interval</a> together.</>
+        )}
+      </p>
+    </div>
+
+    <p class="guide-prose">{c.s3.p1}</p>
+    <p class="guide-prose">{c.s3.p2}</p>
+
+    <div class="chance-compare">
+      <div class="chance-panel">
+        <div class="chance-panel-head">
+          <h3>{c.s3.ssvepTitle}</h3>
+          <span class="chance-badge">{c.s3.ssvepChanceBadge}</span>
+        </div>
+        <IntervalPlot
+          rows={ssvepPlotRows}
+          domain={[0, 100]}
+          ticks={['0%', '25%', '50%', '75%', '100%']}
+          reference={illustrativeSlices.ssvep.chance}
+          caption={c.s3.ssvepCaption}
+          legend={c.s3.ssvepLegend}
+        />
+        <p class="chance-takeaway"><strong>{zh ? '关键读法：' : 'Key reading: '}</strong>{c.s3.ssvepTakeaway}</p>
+      </div>
+
+      <div class="chance-panel">
+        <div class="chance-panel-head">
+          <h3>{c.s3.p300Title}</h3>
+          <span class="chance-badge">{c.s3.p300ChanceBadge}</span>
+        </div>
+        <IntervalPlot
+          rows={p300PlotRows}
+          domain={[0, 100]}
+          ticks={['0%', '25%', '50%', '75%', '100%']}
+          reference={illustrativeSlices.p300.chance}
+          caption={c.s3.p300Caption}
+          legend={c.s3.p300Legend}
+        />
+        <p class="chance-takeaway"><strong>{zh ? '关键读法：' : 'Key reading: '}</strong>{c.s3.p300Takeaway}</p>
+      </div>
+    </div>
+
+    <div class="topic-table scroll chance-table-wrap" tabindex="0" role="region" aria-label={c.s3.tableCaption}>
+      <table>
+        <caption>{c.s3.tableCaption}</caption>
+        <thead>
+          <tr>
+            {c.s3.tableCols.map((col) => (
+              <th scope="col">{col}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {allIllustrative.map((r) => (
+            <tr>
+              <td>{r.protocol[locale]}</td>
+              <th scope="row" lang={zh ? 'en' : undefined}>{r.label}</th>
+              <td><Fig f={r.fig} cls="metric" /></td>
+              <td>{`${r.interval[0].toFixed(1)}–${r.interval[1].toFixed(1)}%`}</td>
+              <td>{`${r.chance.toFixed(1)}%`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {/* --- Section 4: Interactive "Guess then Reveal" Mini-Challenge --- */}
+  <section class="topic-section" id="check-your-intuition" aria-labelledby="h-check-your-intuition">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{c.s4.eyebrow}</p>
+        <h2 id="h-check-your-intuition">{c.s4.h2}</h2>
+      </div>
+      <p>{c.s4.p1}</p>
+    </div>
+
+    <div class="quiz-grid">
+      {startQuizQuestions.map((q, idx) => (
+        <article class="quiz-card" id={q.id} data-quiz-card data-published={q.publishedChoiceId}>
+          <div class="quiz-meta">
+            <span class="quiz-num">{`0${idx + 1} / 0${startQuizQuestions.length}`}</span>
+            <span class="quiz-tag">{q.tag[locale]}</span>
+          </div>
+          <h3 class="quiz-prompt">{q.prompt[locale]}</h3>
+
+          {/* Static choice list shown when JS is disabled and preserved in Markdown export */}
+          <ul class="quiz-choices" data-quiz-static>
+            {q.choices.map((ch) => (
+              <li class="quiz-choice-static">
+                <strong>{ch.key}.</strong> {ch.label[locale]}
+              </li>
+            ))}
+          </ul>
+
+          {/* Interactive choice buttons revealed progressively by start-quiz.ts */}
+          <div class="quiz-choices" data-quiz-interactive hidden>
+            {q.choices.map((ch) => (
+              <button type="button" class="quiz-choice-btn" data-choice={ch.id} aria-pressed="false">
+                <span class="quiz-choice-key" aria-hidden="true">{ch.key}</span>
+                <span>{ch.label[locale]}</span>
+              </button>
+            ))}
+          </div>
+
+          <details class="quiz-reveal" data-quiz-reveal>
+            <summary>{c.s4.showResult}</summary>
+            <div class="quiz-answer">
+              <span
+                class="quiz-status-line"
+                data-quiz-status
+                data-match-label={c.s4.matchesLabel}
+                data-published-label={c.s4.publishedLabel}
+                hidden
+              ></span>
+              <p class="quiz-figure">{q.figureLine[locale]}</p>
+              <p class="quiz-takeaway">{q.takeaway[locale]}</p>
+              <a class="quiz-link" href={hrefFor(q.href, locale)}>{q.linkLabel[locale]}</a>
+            </div>
+          </details>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* --- Section 5: Why there is no overall score --- */}
+  <section class="topic-section" id="no-overall-score" aria-labelledby="h-no-overall-score">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{c.s5.eyebrow}</p>
+        <h2 id="h-no-overall-score">{c.s5.h2}</h2>
+      </div>
+    </div>
+
+    <p class="guide-prose">{c.s5.p1}</p>
+    <p class="guide-prose">{c.s5.p2}</p>
+
+    <div class="topic-actions">
+      <a class="button primary" href={hrefFor('/explore/', locale)}>{c.s5.exploreCta}</a>
+      <a class="button" href={hrefFor('/methods/#foundation', locale)}>{c.s5.fmCta}</a>
+    </div>
+  </section>
+
+  {/* --- Section 6: Where to go next --- */}
+  <section class="topic-section" id="where-next" aria-labelledby="h-where-next">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{c.s6.eyebrow}</p>
+        <h2 id="h-where-next">{c.s6.h2}</h2>
+      </div>
+    </div>
+
+    <div class="next-routes">
+      {c.s6.routes.map((r) => (
+        <a class="next-route-card" href={hrefFor(r.href, locale)}>
+          <span class="route-kicker">{r.kicker}</span>
+          <h3>{r.title}</h3>
+          <p>{r.body}</p>
+          <strong>{r.cta}</strong>
+        </a>
+      ))}
+    </div>
+
+    <p class="citation-note">
+      <a href={hrefFor('/glossary/', locale)}>{c.s6.glossaryPrompt}</a>
+    </p>
+  </section>
+</EntityLayout>
+
+<script type="application/json" is:inline data-glossary-json set:html={glossaryJson}></script>
+<script>import '../../../scripts/start-quiz';</script>
+<script>import '../../../scripts/glossary-ui';</script>

@@ -1,0 +1,143 @@
+---
+import EntityLayout from '../../../components/EntityLayout.astro';
+import { glossaryCategories, glossaryCopy, glossaryEntries } from '../../../data/glossary';
+import { chrome, hrefFor, localeOf, localeParams, topicChrome } from '../../../data/i18n';
+import { site } from '../../../data/site';
+import '../../../styles/guidance.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const c = glossaryCopy[locale];
+const tc = topicChrome[locale];
+const zh = locale === 'zh';
+
+const grouped = glossaryCategories.map((cat) => {
+  const items = glossaryEntries
+    .filter((e) => e.category === cat.id)
+    .sort((a, b) => a.term.en.localeCompare(b.term.en));
+  return { ...cat, items };
+});
+
+const structured = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: c.docTitle,
+  url: new URL('/glossary/', site.origin).href,
+  description: c.dek,
+  hasDefinedTerm: glossaryEntries.map((e) => ({
+    '@type': 'DefinedTerm',
+    name: e.term.en,
+    termCode: e.abbrev ?? e.id,
+    description: e.short.en,
+    url: new URL(`/glossary/#${e.id}`, site.origin).href,
+  })),
+};
+---
+<EntityLayout
+  locale={locale}
+  path="/glossary/"
+  active="glossary"
+  documentTitle={c.docTitle}
+  h1={c.h1}
+  description={c.dek}
+  eyebrow={c.eyebrow}
+  dek={c.dek}
+  crumbs={[
+    { label: tc.home, href: hrefFor('/', locale) },
+    { label: chrome[locale].nav.glossary },
+  ]}
+  structured={structured}
+>
+  <ul class="guide-toc" aria-label={zh ? '按分类跳转' : 'Jump to category'}>
+    {grouped.map((g, i) => (
+      <li>
+        <a href={`#cat-${g.id}`}>
+          <span class="toc-step">0{i + 1}</span>
+          {g.title[locale]} ({g.items.length})
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="glossary-controls" data-glossary-controls hidden>
+    <div class="glossary-control-row">
+      <div class="glossary-pills" role="group" aria-label={zh ? '按分类筛选' : 'Filter by category'}>
+        <button type="button" class="glossary-pill" data-glossary-cat="all" aria-pressed="true">
+          {c.allCategory} ({glossaryEntries.length})
+        </button>
+        {grouped.map((g) => (
+          <button type="button" class="glossary-pill" data-glossary-cat={g.id} aria-pressed="false">
+            {g.title[locale]} ({g.items.length})
+          </button>
+        ))}
+      </div>
+      <label class="glossary-search-wrap">
+        <span class="glossary-search-label">{c.searchLabel}</span>
+        <input
+          type="search"
+          class="glossary-search-input"
+          data-glossary-search
+          placeholder={c.searchPlaceholder}
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </label>
+    </div>
+    <p class="glossary-status" data-glossary-status data-count-tpl={c.countTpl} aria-live="polite"></p>
+  </div>
+
+  <p class="glossary-empty" data-glossary-empty hidden>{c.empty}</p>
+
+  {grouped.map((g) => (
+    <section class="glossary-group" id={`cat-${g.id}`} data-glossary-group aria-labelledby={`heading-${g.id}`}>
+      <div class="glossary-group-head">
+        <h2 id={`heading-${g.id}`}>{g.title[locale]}</h2>
+        <p>{g.lede[locale]}</p>
+      </div>
+      <dl class="glossary-list">
+        {g.items.map((e) => {
+          const searchIndex = [
+            e.term.en,
+            e.term.zh,
+            e.abbrev ?? '',
+            e.short[locale],
+            e.detail[locale],
+          ].join(' ');
+          return (
+            <div
+              class="glossary-entry"
+              id={e.id}
+              data-glossary-entry
+              data-category={e.category}
+              data-search={searchIndex}
+            >
+              <dt>
+                <span class="glossary-term">{e.term[locale]}</span>
+                {e.abbrev && <span class="glossary-abbrev" lang="en">{e.abbrev}</span>}
+                <a class="glossary-anchor" href={`#${e.id}`} aria-label={`${c.permalinkLabel}: ${e.term[locale]}`}>#</a>
+              </dt>
+              <dd>
+                <p class="glossary-short">{e.short[locale]}</p>
+                <p class="glossary-detail">{e.detail[locale]}</p>
+                {e.links.length > 0 && (
+                  <div class="glossary-links">
+                    <span>{c.whereItMatters}</span>
+                    {e.links.map((l) => (
+                      <a href={hrefFor(l.href, locale)}>{l.label[locale]}</a>
+                    ))}
+                  </div>
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  ))}
+
+  <p class="citation-note">
+    <a href={hrefFor('/start/', locale)}>{c.startLink}</a>
+  </p>
+</EntityLayout>
+
+<script>import '../../../scripts/glossary-ui';</script>

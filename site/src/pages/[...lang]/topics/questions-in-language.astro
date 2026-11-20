@@ -17,6 +17,7 @@
  * against the export below, and the page refuses to build if the numbers stop supporting them.
  */
 import TopicLayout from '../../../components/TopicLayout.astro';
+import TopicGapCharts from '../../../components/TopicGapCharts.astro';
 import Fig from '../../../components/Fig.astro';
 import Parts from '../../../components/Parts.astro';
 import BoasGaps from '../../../components/BoasGaps.astro';
@@ -637,6 +638,7 @@ const followUps = [ssvepFollowUpLine(locale), zh ? `${followQ} →` : `${followQ
       <div class="finding-number"><strong><Fig f={pp(t0.estimate)}/></strong><span>{copy.p1Label}</span></div>
       <div class="finding-copy"><h3>{copy.p1FindH3}</h3><p><Parts p={copy.p1Find()}/></p></div>
     </div>
+    <TopicGapCharts locale={locale} topic="questions-in-language"/>
     <div class="topic-table scroll" tabindex="0" role="region" aria-label={copy.p1Region}>
       <table data-ql-table="p1">
         <caption><Parts p={copy.p1Caption()}/></caption>
