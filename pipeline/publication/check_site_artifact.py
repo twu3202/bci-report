@@ -87,8 +87,8 @@ def release_1028_pages(root):
     pointers.setdefault(ts['placement']['pointer_from'], []).append(f"{ts['placement']['page']}#{ts['placement']['anchor']}")
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | set(dc['placement']['dataset_pages'].values()) | {'/releases/archive/', *registers}
-    # The register pages link the newest dated file; since 2026-11-06 that is release_1106_pages' check.
-    newest = RELEASE_1106[-1][0]
+    # The register pages link the newest dated file; since 2026-11-22 that is open-register-20261122.json.
+    newest = RELEASE_1122[-1][0]
     checked = []
     for lang in ('', '/zh'):
         for page in sorted(pages):
@@ -126,6 +126,16 @@ RELEASE_1106 = (
     ('eldbeta-cohort-update.json', 'eldbeta-cohort-export-audit.json', 'eldbeta-cohort-release-manifest.json'),
     ('clinical-aseeg-update.json', 'clinical-aseeg-export-audit.json', 'clinical-aseeg-release-manifest.json'),
     ('open-register-20261106.json', 'register/open-register-export-audit.json', 'register/open-register-release-manifest.json'))
+
+REVIEW_1122 = PROJECT/'research/publication_review_20261122'
+RELEASE_1122 = (
+    ('core-matrix-20261122.json', 'core-matrix-export-audit.json', 'core-matrix-release-manifest.json'),
+    ('foundation-probes-20261122.json', 'foundation-probes-export-audit.json', 'foundation-probes-release-manifest.json'),
+    ('beta-curves-20261122.json', 'beta-curves-export-audit.json', 'beta-curves-release-manifest.json'),
+    ('online-streaming-20261122.json', 'online-streaming-export-audit.json', 'online-streaming-release-manifest.json'),
+    ('cvep-thielen2021-20261122.json', 'cvep-thielen2021-export-audit.json', 'cvep-thielen2021-release-manifest.json'),
+    ('deployment-checks-20261122.json', 'deployment-checks-export-audit.json', 'deployment-checks-release-manifest.json'),
+    ('open-register-20261122.json', 'register/open-register-export-audit.json', 'register/open-register-release-manifest.json'))
 SWITCHED_1106 = {'signal-jepa-eegsimpleconv-update.json', 'nsp-components-update.json'}
 # The one measured value of the day that the thread rule's figure pattern also matches (orchestrator's decision): the
 # random-initialization mean of ST-EEGFormer Large on motor imagery and rest. Exactly that leaf, nothing else.
@@ -284,7 +294,7 @@ def release_1106_pages(root):
         add(page, aid)
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | {'/releases/archive/', '/data-use/', *registers}
-    newest = 'open-register-20261106.json'
+    newest = RELEASE_1122[-1][0]
     checked = []
     english_only = {'/data-use/'}   # src/pages/data-use.astro has no Chinese route
     for lang in ('', '/zh'):
@@ -611,6 +621,29 @@ def check(root):
     assert sha(root/'data/open-register-20261028.csv') == prev['csv_sha256'], 'Register CSV 20261028 changed'
     assert json.loads((root/'data/open-register-20261106.json').read_text())['status'] == 'frozen', 'Register 20261106: not frozen'
     pages_1106 = release_1106_pages(root)
+    # The 2026-11-22 release: seven result/register exports, eight core-matrix CSVs and the 20261122 register CSV.
+    for served, audit_path, manifest_path in RELEASE_1122:
+        audit = json.loads((REVIEW_1122/audit_path).read_text())
+        payload = (root/'data'/served).read_bytes()
+        doc = json.loads(payload)
+        assert audit['status'] == 'pass', f'{served}: its audit did not pass'
+        assert sha(root/'data'/served) == audit['export_sha256'], f'Unreviewed download {served}'
+        assert sha(REVIEW_1122/manifest_path) == audit['manifest_sha256'], f'{served}: manifest is not the audited one'
+        assert (PROJECT/'site/src/data'/served).read_bytes() == payload, f'{served}: source/download drift'
+        assert audit['release_id'] == doc['release_id'] and audit['release_id'].endswith('-20261122'), served
+        expected.add(served)
+    cm22_audit = json.loads((REVIEW_1122/'core-matrix-export-audit.json').read_text())
+    for name, digest in cm22_audit['csv_sha256'].items():
+        assert sha(root/'data'/name) == digest, f'Unreviewed core-matrix-20261122 CSV {name}'
+        expected.add(name)
+    reg_1122 = json.loads((REVIEW_1122/'register/open-register-export-audit.json').read_text())
+    assert sha(root/'data/open-register-20261122.csv') == reg_1122['csv_sha256'], 'Unreviewed register CSV (20261122)'
+    expected.add('open-register-20261122.csv')
+    assert json.loads((root/'data/open-register-20261122.json').read_text())['status'] == 'frozen', 'Register 20261122: not frozen'
+    for lang in ('', '/zh'):
+        for page in ('/topics/online-streaming/', '/topics/code-modulated-vep/', '/topics/pretraining-exposure/'):
+            html = root/(lang + page).lstrip('/')/'index.html'
+            assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261122: no page {lang}{page}'
     assert {p.name for p in (root/'data').iterdir()} == expected, 'Unexpected download route'
     files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: str(p))
     # Path roots, not one machine's spellings. The list used to name this

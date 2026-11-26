@@ -27,14 +27,19 @@ chance level, training budget and known limitations that produced each number â€
 and refuses to collapse them into one ranking, because the protocols do not
 share a scale.
 
-The core matrix scores 14 methods on eight fixed protocols drawn from seven
-public datasets, 69 comparisons in all; cells that do not apply to a protocol
-are marked apart from cells not run. Around it, seventeen questions each read
-their own reviewed export: deployment conditions, clinical groups, foundation
-models as frozen probes and adapted, when a decoder should not act, questions
-asked in words, data quality checked end to end, measurements beyond scalp EEG
-and small pilots. They are kept apart rather than summed, because they measure
-different things. Research results, not diagnosis. No raw EEG, no
+The core matrix scores 14 baseline methods on eight fixed protocols drawn from
+seven public datasets with zero remaining unrun cells (86 filled, 26 not
+applicable, 0 not run), extended with cross-subject Group eTRCA and TDCA,
+three-seed means for core compact networks, six modern supervised architectures
+from `braindecode 2.0.0`, and 17 frozen EEG foundation encoders (including
+PhysioWave-T and the four-size ST-EEGFormer ladder). Around it, twenty bilingual
+questions each read their own reviewed export: deployment conditions, causal
+online streaming and single-machine CPU latency, code-modulated VEP
+(`Thielen2021`, n=30), pretraining exposure provenance, clinical groups,
+foundation models as frozen probes and adapted, when a decoder should not act,
+questions asked in words, data quality checked end to end, measurements beyond
+scalp EEG and small pilots. They are kept apart rather than summed, because they
+measure different things. Research results, not diagnosis. No raw EEG, no
 per-participant scores, no model weights.
 
 ## Get the data

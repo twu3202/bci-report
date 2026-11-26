@@ -1,0 +1,7 @@
+track,method,name,experiment,family,channels,subjects,balanced_accuracy_pct,ci95_lo_pct,ci95_hi_pct,macro_f1,n_seeds,parameters,backend,idle_command_pct,idle_false_activation_pct
+semantic-target,ts-lr,TS+LR,e1_core_fill,classical,26,30,54.38888888888888,52.72222222222223,56.08333333333333,0.5271282588776699,,,Local Ubuntu / CPU,,
+semantic-target,mdm,MDM,e1_core_fill,classical,26,30,52.916666666666664,50.94444444444445,55.08333333333333,0.4621607629467753,,,Local Ubuntu / CPU,,
+semantic-target,eegnex,EEGNeX,e9_modern_architectures,small,26,30,60.685185185185176,58.49074074074074,62.95370370370371,0.5998211889726599,3,,Local Ubuntu / CUDA,,
+semantic-target,atcnet,ATCNet,e9_modern_architectures,small,26,30,57.58333333333334,55.35162037037037,59.82407407407406,0.5662965313223479,3,,Local Ubuntu / CUDA,,
+semantic-target,eegconformer,EEGConformer,e9_modern_architectures,small,26,30,60.18518518518518,57.91666666666665,62.52777777777776,0.5917387476405497,3,,Local Ubuntu / CUDA,,
+semantic-target,eeginceptionerp,EEGInceptionERP,e9_modern_architectures,small,26,30,61.58333333333332,59.416666666666664,63.80555555555555,0.608278611343334,3,,Local Ubuntu / CUDA,,

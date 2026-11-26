@@ -1,0 +1,217 @@
+{
+  "schema_version": "bci-report-deployment-checks-v1",
+  "release_id": "deployment-checks-update-20261122",
+  "release_date": "2026-11-22",
+  "backend_label": "Local Ubuntu / CPU",
+  "e10_p300_posture": {
+    "dataset": {
+      "name": "P300 Sitting vs. Supine Posture Dataset",
+      "zenodo_record": "23851102",
+      "doi": "10.5281/zenodo.23851102",
+      "licence": "CC BY 4.0",
+      "participants_total": 10,
+      "task": "Oddball visual P300 target vs. non-target (within-person same-posture vs. cross-posture transfer)",
+      "chance_pct": 50.0
+    },
+    "arms": {
+      "7ch_all10": {
+        "participants": 10,
+        "channels": [
+          "Fz",
+          "Cz",
+          "P3",
+          "Pz",
+          "P4",
+          "PO7",
+          "PO8"
+        ],
+        "note": "All 10 participants on the 7 intact channels common to both postures (Oz dropped because one participant lacked Oz in supine).",
+        "methods": {
+          "xdawn-lda": {
+            "sit_to_sit_ba_pct": 74.85413893307302,
+            "sup_to_sup_ba_pct": 73.03428964676033,
+            "sit_to_sup_ba_pct": 72.59758477789707,
+            "sup_to_sit_ba_pct": 72.86403022212278,
+            "same_posture_ba_pct": 73.94421428991669,
+            "same_posture_ci95_pct": [
+              69.65621560069958,
+              78.97873520806287
+            ],
+            "cross_posture_ba_pct": 72.73080750000992,
+            "cross_posture_ci95_pct": [
+              68.19458301779126,
+              78.08323367464145
+            ],
+            "cross_minus_same_pp": -1.2134067899067635,
+            "cross_minus_same_ci95_pp": [
+              -2.3743476789730495,
+              0.051066738050947635
+            ],
+            "same_posture_auroc": 0.8503766109817681,
+            "cross_posture_auroc": 0.8370821521123123
+          },
+          "xdawncov-ts-lr": {
+            "sit_to_sit_ba_pct": 78.70378434019747,
+            "sup_to_sup_ba_pct": 76.80082240783526,
+            "sit_to_sup_ba_pct": 76.03005925125557,
+            "sup_to_sit_ba_pct": 76.8671175107918,
+            "same_posture_ba_pct": 77.75230337401636,
+            "same_posture_ci95_pct": [
+              74.03467979273127,
+              82.09824812332567
+            ],
+            "cross_posture_ba_pct": 76.44858838102368,
+            "cross_posture_ci95_pct": [
+              72.1969738699576,
+              81.2226061569998
+            ],
+            "cross_minus_same_pp": -1.3037149929926852,
+            "cross_minus_same_ci95_pp": [
+              -2.7529448113819113,
+              0.02087439267148606
+            ],
+            "same_posture_auroc": 0.8508716715231074,
+            "cross_posture_auroc": 0.8388079972756526
+          },
+          "temporal-ridge": {
+            "sit_to_sit_ba_pct": 79.07102112284589,
+            "sup_to_sup_ba_pct": 76.51285152367724,
+            "sit_to_sup_ba_pct": 76.13677053013234,
+            "sup_to_sit_ba_pct": 76.44692432402438,
+            "same_posture_ba_pct": 77.79193632326155,
+            "same_posture_ci95_pct": [
+              73.99406062814789,
+              82.07775440689599
+            ],
+            "cross_posture_ba_pct": 76.29184742707837,
+            "cross_posture_ci95_pct": [
+              71.70979444166501,
+              81.129265828993
+            ],
+            "cross_minus_same_pp": -1.5000888961832017,
+            "cross_minus_same_ci95_pp": [
+              -2.8628713407724513,
+              -0.3022918748941139
+            ],
+            "same_posture_auroc": 0.8505590234491901,
+            "cross_posture_auroc": 0.8330279771600761
+          }
+        }
+      },
+      "8ch_intact9": {
+        "participants": 9,
+        "channels": [
+          "Fz",
+          "Cz",
+          "P3",
+          "Pz",
+          "P4",
+          "PO7",
+          "PO8",
+          "Oz"
+        ],
+        "note": "The 9 participants with all 8 channels intact across sitting and supine postures (including occipital Oz).",
+        "methods": {
+          "xdawn-lda": {
+            "sit_to_sit_ba_pct": 80.04920826350603,
+            "sup_to_sup_ba_pct": 75.17716585915896,
+            "sit_to_sup_ba_pct": 72.49825309662216,
+            "sup_to_sit_ba_pct": 75.37157142443294,
+            "same_posture_ba_pct": 77.6131870613325,
+            "same_posture_ci95_pct": [
+              73.10163510592949,
+              82.59851660437985
+            ],
+            "cross_posture_ba_pct": 73.93491226052755,
+            "cross_posture_ci95_pct": [
+              69.19393212251144,
+              79.26632391469795
+            ],
+            "cross_minus_same_pp": -3.6782748008049433,
+            "cross_minus_same_ci95_pp": [
+              -5.272118162222619,
+              -1.9551128557909216
+            ],
+            "same_posture_auroc": 0.8735119386513625,
+            "cross_posture_auroc": 0.8342141039189703
+          },
+          "xdawncov-ts-lr": {
+            "sit_to_sit_ba_pct": 82.97908062319839,
+            "sup_to_sup_ba_pct": 77.96923309473716,
+            "sit_to_sup_ba_pct": 74.66725439738077,
+            "sup_to_sit_ba_pct": 79.65544149104498,
+            "same_posture_ba_pct": 80.47415685896777,
+            "same_posture_ci95_pct": [
+              76.33145571358504,
+              85.03235991461253
+            ],
+            "cross_posture_ba_pct": 77.16134794421288,
+            "cross_posture_ci95_pct": [
+              72.3717531064455,
+              82.28343759449798
+            ],
+            "cross_minus_same_pp": -3.312808914754897,
+            "cross_minus_same_ci95_pp": [
+              -5.415250778835501,
+              -1.099937094779693
+            ],
+            "same_posture_auroc": 0.8741546253126535,
+            "cross_posture_auroc": 0.8451917545262613
+          },
+          "temporal-ridge": {
+            "sit_to_sit_ba_pct": 81.83805448199377,
+            "sup_to_sup_ba_pct": 77.93945745986589,
+            "sit_to_sup_ba_pct": 75.39737851365376,
+            "sup_to_sit_ba_pct": 78.22108196774361,
+            "same_posture_ba_pct": 79.88875597092985,
+            "same_posture_ci95_pct": [
+              75.78130986222865,
+              84.31840424527192
+            ],
+            "cross_posture_ba_pct": 76.8092302406987,
+            "cross_posture_ci95_pct": [
+              71.88528570799008,
+              81.94936391166816
+            ],
+            "cross_minus_same_pp": -3.079525730231155,
+            "cross_minus_same_ci95_pp": [
+              -4.710070150520398,
+              -1.5465178681856617
+            ],
+            "same_posture_auroc": 0.8700164851940344,
+            "cross_posture_auroc": 0.8387027392147899
+          }
+        }
+      }
+    }
+  },
+  "e11_muse_fault_screen": {
+    "dataset": {
+      "name": "Muse S Athena Headset-Fault Recordings (v2.1)",
+      "zenodo_record": "23744414",
+      "doi": "10.5281/zenodo.23744414",
+      "licence": "CC BY 4.0",
+      "participants": 2,
+      "channels": 4,
+      "window_s": 2.0,
+      "step_s": 1.0
+    },
+    "d45_d58_note": "Cohort has two participants (n=2). Per site disclosure policy (D45/D58), only one pooled window share across all combined recordings is reported; no per-person or per-recording counts or intervals are exported.",
+    "rule": "Flag a 2-s window if any channel has peak-to-peak > 400 uV, SD < 0.5 uV, 50/60 Hz mains share > 35% of 1-70 Hz power, or delivery gap > 80 ms.",
+    "cohort_fact": "2 adults, 3 raw 4-channel 256 Hz EEG recordings combined (no per-person or per-recording breakdown per D45/D58)",
+    "pooled": {
+      "inside_documented_faults_flagged": 316,
+      "inside_documented_faults_total": 350,
+      "inside_documented_faults_pct": 90.28571428571429,
+      "outside_documented_faults_flagged": 3,
+      "outside_documented_faults_total": 225,
+      "outside_documented_faults_pct": 1.3333333333333333
+    }
+  },
+  "placement": {
+    "e10_page": "/topics/on-the-move/",
+    "e10_anchor": "p300-posture-20261122",
+    "e11_page": "/topics/data-quality/",
+    "e11_anchor": "muse-fault-screen-20261122"
+  }
+}

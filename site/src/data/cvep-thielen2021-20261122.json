@@ -1,0 +1,524 @@
+{
+  "schema_version": "bci-report-cvep-thielen2021-v1",
+  "release_id": "cvep-thielen2021-update-20261122",
+  "release_date": "2026-11-22",
+  "backend_label": "Local Ubuntu / CPU",
+  "dataset": {
+    "name": "Thielen2021",
+    "doi": "10.34973/9txv-z787",
+    "licence": "CC0-1.0",
+    "participants": 30,
+    "channels": [
+      "Fpz",
+      "T7",
+      "O1",
+      "POz",
+      "Oz",
+      "Iz",
+      "O2",
+      "T8"
+    ],
+    "n_classes": 20,
+    "chance_pct": 5.0,
+    "blocks_per_person": 5,
+    "trials_per_block": 20,
+    "code_cycle_s": 2.1,
+    "presentation_rate_hz": 60,
+    "gaze_shift_s_for_itr": 0.5
+  },
+  "itr_note": "Derived Wolpaw ITR (bits/min) is computed from cohort-mean balanced accuracy with 20 classes and a 0.5 s gaze-shift time; it is not the mean of per-person ITRs.",
+  "primary": {
+    "1cycle_2.1s": {
+      "window_s": 2.1,
+      "samples_120hz": 252,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 87.9,
+          "interval_95_pct": [
+            81.49916666666667,
+            93.2
+          ],
+          "macro_f1": 0.8758545343545344,
+          "participants": 30,
+          "derived_itr_bpm": 75.593084907228,
+          "regime": "within_person_lobo_5fold"
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 56.733333333333334,
+          "interval_95_pct": [
+            46.53333333333333,
+            66.7675
+          ],
+          "macro_f1": 0.5596578493359688,
+          "participants": 30,
+          "derived_itr_bpm": 34.548761635653655,
+          "regime": "within_person_lobo_5fold"
+        },
+        "within_class_template": {
+          "balanced_accuracy_pct": 24.499999999999996,
+          "interval_95_pct": [
+            16.53333333333333,
+            33.5
+          ],
+          "macro_f1": 0.22682862629573158,
+          "participants": 30,
+          "derived_itr_bpm": 7.188141287570576,
+          "regime": "within_person_lobo_5fold"
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 60.86666666666666,
+          "interval_95_pct": [
+            51.56666666666667,
+            70.16666666666667
+          ],
+          "macro_f1": 0.6031864459070342,
+          "participants": 30,
+          "derived_itr_bpm": 39.09041202086137,
+          "regime": "cross_subject_5fold_zero_training"
+        },
+        "cross_group_rridge": {
+          "balanced_accuracy_pct": 49.8,
+          "interval_95_pct": [
+            40.13333333333333,
+            59.46666666666667
+          ],
+          "macro_f1": 0.49156663617886526,
+          "participants": 30,
+          "derived_itr_bpm": 27.44953903222588,
+          "regime": "cross_subject_5fold_zero_training"
+        },
+        "cross_temporal_ridge": {
+          "balanced_accuracy_pct": 55.00000000000001,
+          "interval_95_pct": [
+            46.33333333333334,
+            63.53333333333332
+          ],
+          "macro_f1": 0.5373840492082214,
+          "participants": 30,
+          "derived_itr_bpm": 32.71352907346017,
+          "regime": "cross_subject_5fold_zero_training"
+        }
+      }
+    },
+    "2cycle_4.2s": {
+      "window_s": 4.2,
+      "samples_120hz": 504,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 94.63333333333334,
+          "interval_95_pct": [
+            90.73333333333335,
+            97.73416666666667
+          ],
+          "macro_f1": 0.946304834054834,
+          "participants": 30,
+          "derived_itr_bpm": 48.410845569650824,
+          "regime": "within_person_lobo_5fold"
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 69.63333333333334,
+          "interval_95_pct": [
+            58.43333333333334,
+            79.83333333333333
+          ],
+          "macro_f1": 0.6937114911504617,
+          "participants": 30,
+          "derived_itr_bpm": 27.398900128349407,
+          "regime": "within_person_lobo_5fold"
+        },
+        "within_class_template": {
+          "balanced_accuracy_pct": 28.33333333333333,
+          "interval_95_pct": [
+            19.03333333333333,
+            38.63333333333333
+          ],
+          "macro_f1": 0.2644395136097855,
+          "participants": 30,
+          "derived_itr_bpm": 5.331408432362217,
+          "regime": "within_person_lobo_5fold"
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 74.46666666666667,
+          "interval_95_pct": [
+            65.8,
+            82.53333333333332
+          ],
+          "macro_f1": 0.7397985116735117,
+          "participants": 30,
+          "derived_itr_bpm": 30.86385017884601,
+          "regime": "cross_subject_5fold_zero_training"
+        },
+        "cross_group_rridge": {
+          "balanced_accuracy_pct": 61.700000000000024,
+          "interval_95_pct": [
+            50.90000000000001,
+            71.86749999999999
+          ],
+          "macro_f1": 0.6138197980210365,
+          "participants": 30,
+          "derived_itr_bpm": 22.146875189219145,
+          "regime": "cross_subject_5fold_zero_training"
+        }
+      }
+    }
+  },
+  "window_curve": [
+    {
+      "window_s": 0.5,
+      "samples_120hz": 60,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 46.166666666666664,
+          "interval_95_pct": [
+            39.46666666666667,
+            53.2
+          ],
+          "macro_f1": 0.45278634060870904,
+          "participants": 30,
+          "derived_itr_bpm": 62.36227203543737
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 25.16666666666667,
+          "interval_95_pct": [
+            19.53333333333333,
+            31.43333333333333
+          ],
+          "macro_f1": 0.23529284663037747,
+          "participants": 30,
+          "derived_itr_bpm": 19.749196873558112
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 24.000000000000004,
+          "interval_95_pct": [
+            19.03333333333333,
+            29.83333333333333
+          ],
+          "macro_f1": 0.227793198473926,
+          "participants": 30,
+          "derived_itr_bpm": 17.90777431714293
+        }
+      }
+    },
+    {
+      "window_s": 1.0,
+      "samples_120hz": 120,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 71.26666666666667,
+          "interval_95_pct": [
+            63.26666666666667,
+            78.63333333333333
+          ],
+          "macro_f1": 0.7076536704036704,
+          "participants": 30,
+          "derived_itr_bpm": 89.44421377740267
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 44.266666666666666,
+          "interval_95_pct": [
+            34.73250000000001,
+            53.89999999999999
+          ],
+          "macro_f1": 0.43253181631108517,
+          "participants": 30,
+          "derived_itr_bpm": 38.5568794627018
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 43.56666666666668,
+          "interval_95_pct": [
+            34.86666666666667,
+            52.26666666666666
+          ],
+          "macro_f1": 0.42626740803056595,
+          "participants": 30,
+          "derived_itr_bpm": 37.466246405124295
+        }
+      }
+    },
+    {
+      "window_s": 1.5,
+      "samples_120hz": 180,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 81.36666666666667,
+          "interval_95_pct": [
+            74.16666666666669,
+            87.79999999999998
+          ],
+          "macro_f1": 0.8099937562437561,
+          "participants": 30,
+          "derived_itr_bpm": 85.09979560062537
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 53.43333333333333,
+          "interval_95_pct": [
+            42.9325,
+            63.6
+          ],
+          "macro_f1": 0.526594563644322,
+          "participants": 30,
+          "derived_itr_bpm": 40.41641283266431
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 53.033333333333346,
+          "interval_95_pct": [
+            43.96583333333333,
+            62.16666666666666
+          ],
+          "macro_f1": 0.5218748612355423,
+          "participants": 30,
+          "derived_itr_bpm": 39.884239494173215
+        }
+      }
+    },
+    {
+      "window_s": 2.1,
+      "samples_120hz": 252,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 88.1,
+          "interval_95_pct": [
+            82.16666666666667,
+            93.10000000000002
+          ],
+          "macro_f1": 0.8781999296999298,
+          "participants": 30,
+          "derived_itr_bpm": 75.92181166195427
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 60.63333333333334,
+          "interval_95_pct": [
+            50.000000000000014,
+            70.73333333333333
+          ],
+          "macro_f1": 0.6012839659858551,
+          "participants": 30,
+          "derived_itr_bpm": 38.82774399362755
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 60.46666666666667,
+          "interval_95_pct": [
+            51.000000000000014,
+            69.89999999999999
+          ],
+          "macro_f1": 0.5992603415103415,
+          "participants": 30,
+          "derived_itr_bpm": 38.64058900168127
+        }
+      }
+    },
+    {
+      "window_s": 3.15,
+      "samples_120hz": 378,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 92.9,
+          "interval_95_pct": [
+            88.2,
+            96.56666666666666
+          ],
+          "macro_f1": 0.9287174677174677,
+          "participants": 30,
+          "derived_itr_bpm": 60.01119154200163
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 66.06666666666665,
+          "interval_95_pct": [
+            54.766666666666666,
+            76.50000000000001
+          ],
+          "macro_f1": 0.6568058537924638,
+          "participants": 30,
+          "derived_itr_bpm": 32.158115677016234
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 70.2,
+          "interval_95_pct": [
+            61.5,
+            78.3
+          ],
+          "macro_f1": 0.6956302814832226,
+          "participants": 30,
+          "derived_itr_bpm": 35.789808311845704
+        }
+      }
+    },
+    {
+      "window_s": 4.2,
+      "samples_120hz": 504,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 94.63333333333334,
+          "interval_95_pct": [
+            90.73333333333335,
+            97.73416666666667
+          ],
+          "macro_f1": 0.946304834054834,
+          "participants": 30,
+          "derived_itr_bpm": 48.410845569650824
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 69.63333333333334,
+          "interval_95_pct": [
+            58.43333333333334,
+            79.83333333333333
+          ],
+          "macro_f1": 0.6937114911504617,
+          "participants": 30,
+          "derived_itr_bpm": 27.398900128349407
+        },
+        "cross_group_rcca": {
+          "balanced_accuracy_pct": 74.46666666666667,
+          "interval_95_pct": [
+            65.8,
+            82.53333333333332
+          ],
+          "macro_f1": 0.7397985116735117,
+          "participants": 30,
+          "derived_itr_bpm": 30.86385017884601
+        }
+      }
+    }
+  ],
+  "calibration_curve": [
+    {
+      "train_blocks": 1,
+      "train_trials_per_person": 20,
+      "train_flash_seconds": 42.0,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 85.03333333333333,
+          "interval_95_pct": [
+            77.63333333333333,
+            91.26666666666667
+          ],
+          "macro_f1": 0.8459101269101269,
+          "participants": 30
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 46.93333333333334,
+          "interval_95_pct": [
+            36.2,
+            57.633333333333326
+          ],
+          "macro_f1": 0.46249572491955504,
+          "participants": 30
+        },
+        "within_class_template": {
+          "balanced_accuracy_pct": 16.599999999999998,
+          "interval_95_pct": [
+            11.833333333333334,
+            22.299999999999997
+          ],
+          "macro_f1": 0.1609269075151428,
+          "participants": 30
+        }
+      }
+    },
+    {
+      "train_blocks": 2,
+      "train_trials_per_person": 40,
+      "train_flash_seconds": 84.0,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 86.53333333333333,
+          "interval_95_pct": [
+            79.5,
+            92.26666666666667
+          ],
+          "macro_f1": 0.8623185795685797,
+          "participants": 30
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 52.66666666666667,
+          "interval_95_pct": [
+            42.233333333333334,
+            62.93333333333333
+          ],
+          "macro_f1": 0.5187610955616173,
+          "participants": 30
+        },
+        "within_class_template": {
+          "balanced_accuracy_pct": 20.03333333333333,
+          "interval_95_pct": [
+            13.499166666666662,
+            27.83333333333334
+          ],
+          "macro_f1": 0.18971174494007312,
+          "participants": 30
+        }
+      }
+    },
+    {
+      "train_blocks": 3,
+      "train_trials_per_person": 60,
+      "train_flash_seconds": 126.0,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 87.26666666666667,
+          "interval_95_pct": [
+            80.8,
+            92.60000000000001
+          ],
+          "macro_f1": 0.8693195138195138,
+          "participants": 30
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 55.06666666666666,
+          "interval_95_pct": [
+            44.900000000000006,
+            65.00083333333333
+          ],
+          "macro_f1": 0.5437560593574525,
+          "participants": 30
+        },
+        "within_class_template": {
+          "balanced_accuracy_pct": 21.733333333333334,
+          "interval_95_pct": [
+            14.466666666666667,
+            30.33333333333333
+          ],
+          "macro_f1": 0.19913108975647678,
+          "participants": 30
+        }
+      }
+    },
+    {
+      "train_blocks": 4,
+      "train_trials_per_person": 80,
+      "train_flash_seconds": 168.0,
+      "methods": {
+        "within_rcca": {
+          "balanced_accuracy_pct": 87.9,
+          "interval_95_pct": [
+            81.49916666666667,
+            93.2
+          ],
+          "macro_f1": 0.8758545343545344,
+          "participants": 30
+        },
+        "within_rridge": {
+          "balanced_accuracy_pct": 56.733333333333334,
+          "interval_95_pct": [
+            46.53333333333333,
+            66.7675
+          ],
+          "macro_f1": 0.5596578493359688,
+          "participants": 30
+        },
+        "within_class_template": {
+          "balanced_accuracy_pct": 24.499999999999996,
+          "interval_95_pct": [
+            16.53333333333333,
+            33.5
+          ],
+          "macro_f1": 0.22682862629573158,
+          "participants": 30
+        }
+      }
+    }
+  ],
+  "placement": {
+    "page": "/topics/code-modulated-vep/"
+  }
+}

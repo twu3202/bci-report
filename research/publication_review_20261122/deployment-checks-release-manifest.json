@@ -1,0 +1,20 @@
+{
+  "schema_version": "bci-report-release-manifest-v1",
+  "release_id": "deployment-checks-update-20261122",
+  "release_date": "2026-11-22",
+  "payload": {
+    "file": "deployment-checks-20261122.json",
+    "sha256": "6c452e1328ef1534f030cbf4d937495892debc3aa04346e22a12cd59268a8602",
+    "served": [
+      "site/src/data/deployment-checks-20261122.json",
+      "site/public/data/deployment-checks-20261122.json"
+    ],
+    "exporter": "pipeline/publication/export_deployment_checks_20261122.py"
+  },
+  "inputs": {
+    "e10_e11_aggregate": {
+      "path": "research/publication_review_20261122/inputs/deployment-checks/e10-e11-aggregate.json",
+      "sha256": "226c7a3315740b117b512798e056cd3fb4d47f294232596f8ee5e218d1fb8955"
+    }
+  }
+}

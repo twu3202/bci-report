@@ -1,0 +1,17 @@
+{
+  "schema_version": "bci-report-open-register-manifest-v1",
+  "release_id": "open-register-update-20261122",
+  "release_date": "2026-11-22",
+  "payload": {
+    "json": "open-register-20261122.json",
+    "csv": "open-register-20261122.csv",
+    "json_sha256": "8e1f2215753321056957b3fd2a081211ab9811d2f66c1b58832bd6dc87a870d1",
+    "csv_sha256": "a4ae151ebba2a8bd3d28918ab7ca6b0580c9dbb48b1d21599c91f84bf02d4255"
+  },
+  "previous_version": {
+    "release_id": "open-register-update-20261106",
+    "served_unchanged": true,
+    "json_sha256": "ae63e86e258afdbc96e22f502c1c239bfe4af0ac2df8f978ac90c5e3267e8638",
+    "csv_sha256": "90f407fb87285a4beb42cd2012042e37d29bfd34520da354c200915e6aff6875"
+  }
+}

@@ -1,0 +1,240 @@
+---
+/**
+ * /topics/code-modulated-vep/:
+ * New BCI paradigm — Code-Modulated VEP (c-VEP) on Thielen2021 (n=30, 8ch, 20-class Gold codes, CC0-1.0).
+ * Reads exclusively from cvep-thielen2021-20261122.json (2026-11-22 release).
+ */
+import cvData from '../../../data/cvep-thielen2021-20261122.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['code-modulated-vep'];
+
+const p1 = cvData.primary['1cycle_2.1s'];
+const p2 = cvData.primary['2cycle_4.2s'];
+const winCurve = cvData.window_curve;
+const calCurve = cvData.calibration_curve;
+
+const mLabel: Record<string, { en: string; zh: string; regimeEn: string; regimeZh: string }> = {
+  within_rcca: { en: 'Reconvolution CCA (rCCA)', zh: '重卷积 CCA（rCCA）', regimeEn: 'Within-person 5-fold LOBO', regimeZh: '个体内 5 折留一区组' },
+  within_rridge: { en: 'Reconvolution Ridge (rRidge)', zh: '重卷积前向岭回归（rRidge）', regimeEn: 'Within-person 5-fold LOBO', regimeZh: '个体内 5 折留一区组' },
+  within_class_template: { en: 'Class-average template corr', zh: '直接类平均模板相关', regimeEn: 'Within-person 5-fold LOBO', regimeZh: '个体内 5 折留一区组' },
+  cross_group_rcca: { en: 'Group rCCA (zero-training)', zh: '跨人 rCCA（零个人校准）', regimeEn: 'Cross-subject 5-fold CV', regimeZh: '跨被试 5 折交叉验证' },
+  cross_group_rridge: { en: 'Group rRidge (zero-training)', zh: '跨人 rRidge（零个人校准）', regimeEn: 'Cross-subject 5-fold CV', regimeZh: '跨被试 5 折交叉验证' },
+  cross_temporal_ridge: { en: 'Temporal ridge (no code model)', zh: '时域岭回归（无编码先验）', regimeEn: 'Cross-subject 5-fold CV', regimeZh: '跨被试 5 折交叉验证' },
+};
+
+const W = 440;
+const H = 220;
+const x0 = 52;
+const plotW = 340;
+const yTop = 18;
+const yBot = 184;
+const plotH = yBot - yTop;
+const yOf = (pct: number) => Number((yBot - (Math.max(0, Math.min(100, pct)) / 100) * plotH).toFixed(1));
+const xOf = (i: number, n: number) => Number((x0 + (i / Math.max(1, n - 1)) * plotW).toFixed(1));
+const buildPath = (vals: number[]) =>
+  vals.map((v, i) => `${i === 0 ? 'M' : 'L'}${xOf(i, vals.length).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+
+const winSeries = [
+  { id: 'within_rcca', label: zh ? '个体内 rCCA' : 'Within-person rCCA', color: '#b3450e' },
+  { id: 'within_rridge', label: zh ? '个体内 rRidge' : 'Within-person rRidge', color: '#24685b' },
+  { id: 'cross_group_rcca', label: zh ? '零校准跨人 rCCA' : 'Zero-train Group rCCA', color: '#2c5d75' },
+];
+
+const calSeries = [
+  { id: 'within_rcca', label: zh ? '重卷积 rCCA' : 'Reconvolution rCCA', color: '#b3450e' },
+  { id: 'within_rridge', label: zh ? '重卷积 rRidge' : 'Reconvolution rRidge', color: '#24685b' },
+  { id: 'within_class_template', label: zh ? '直接类模板相关' : 'Class-average template', color: '#5d4f43' },
+];
+
+const rcca21 = p1.methods.within_rcca.balanced_accuracy_pct.toFixed(1);
+const rcca42 = p2.methods.within_rcca.balanced_accuracy_pct.toFixed(1);
+const grp21 = p1.methods.cross_group_rcca.balanced_accuracy_pct.toFixed(1);
+const cal1Rcca = calCurve[0].methods.within_rcca.balanced_accuracy_pct.toFixed(1);
+const cal1Tmpl = calCurve[0].methods.within_class_template.balanced_accuracy_pct.toFixed(1);
+
+const answer = zh
+  ? `在 30 名被试、8 导联、20 目标 Gold 码 c-VEP 拼写任务（随机基线 5.0%）上，个体内重卷积 CCA（rCCA）在单个 2.1 秒码周期达到 [[${rcca21}%]]，两个周期（4.2 秒）达到 [[${rcca42}%]]；即使仅用 1 个校准区组（每类 1 次试次，42 秒），rCCA 已达 [[${cal1Rcca}%]]，远高于忽略编码结构的直接类模板相关（[[${cal1Tmpl}%]]）。完全不做个人校准的跨被试 rCCA 在 2.1 秒达到 [[${grp21}%]]。`
+  : `On the 30-participant, 8-channel, 20-target Gold-code c-VEP speller (5.0% chance), within-person reconvolution CCA (rCCA) reaches [[${rcca21}%]] in one 2.1 s code cycle and [[${rcca42}%]] in two cycles (4.2 s). With just a single calibration block (1 trial per target, 42 s), rCCA already reaches [[${cal1Rcca}%]] compared with [[${cal1Tmpl}%]] for naive class-template averaging. Zero-training cross-subject Group rCCA reaches [[${grp21}%]] at 2.1 s.`;
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/code-modulated-vep/"
+  eyebrow={card.kicker}
+  dek={zh ? '除了频率编码的 SSVEP，伪随机二进制 Gold 码调制（c-VEP）允许用极短的校准估计单个瞬态响应并重构全部 20 个目标模板。' : 'Alongside frequency-tagged SSVEP, pseudo-random binary Gold-code modulation (c-VEP) lets a decoder estimate one impulse response from brief calibration and synthesize templates for all 20 targets.'}
+  activeSlug="code-modulated-vep"
+  dataFiles={['/data/cvep-thielen2021-20261122.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="cvep-primary">
+    <p class="r22-eyebrow">{zh ? '主评测 · Thielen2021（n = 30，20 类，8 导联，CC0-1.0）' : 'Primary evaluation · Thielen2021 (n = 30, 20 classes, 8 channels, CC0-1.0)'}</p>
+    <h2 class="r22-title">{zh ? '个体内留一区组 vs. 零校准跨被试（1 周期 2.1 秒与 2 周期 4.2 秒）' : 'Within-person LOBO vs. zero-training cross-subject (2.1 s and 4.2 s)'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '所有记录统一做 2–40 Hz 四阶零相位带通滤波并重采样至 120 Hz（60 Hz 刺激刷新率的精确 2 倍）。随机基线为 5.0%，派生 ITR 按 20 类与 0.5 秒注视切换时间计算。'
+        : 'All recordings use a fixed 2–40 Hz 4th-order zero-phase Butterworth filter resampled to 120 Hz (exactly 2 samples per 60 Hz code bit). Chance is 5.0%; derived Wolpaw ITR assumes 20 classes and a 0.5 s gaze shift.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '方法' : 'Method'}</th>
+            <th>{zh ? '评估模式' : 'Regime'}</th>
+            <th>{zh ? '1 周期（2.1 秒）BA [95% CI]' : '1 cycle (2.1 s) BA [95% CI]'}</th>
+            <th>{zh ? '2.1 秒派生 ITR' : '2.1 s ITR'}</th>
+            <th>{zh ? '2 周期（4.2 秒）BA [95% CI]' : '2 cycles (4.2 s) BA [95% CI]'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.keys(p1.methods).map((mk) => {
+            const m1 = (p1.methods as Record<string, any>)[mk];
+            const m2 = (p2.methods as Record<string, any>)[mk];
+            const info = mLabel[mk];
+            return (
+              <tr>
+                <th scope="row">{info ? (zh ? info.zh : info.en) : mk}</th>
+                <td>{info ? (zh ? info.regimeZh : info.regimeEn) : ''}</td>
+                <td class="r22-num"><strong>{m1.balanced_accuracy_pct.toFixed(1)}%</strong> [{m1.interval_95_pct[0].toFixed(1)}, {m1.interval_95_pct[1].toFixed(1)}]</td>
+                <td class="r22-num">{m1.derived_itr_bpm.toFixed(1)} bpm</td>
+                <td class="r22-num">{m2 ? `${m2.balanced_accuracy_pct.toFixed(1)}% [${m2.interval_95_pct[0].toFixed(1)}, ${m2.interval_95_pct[1].toFixed(1)}]` : '—'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="cvep-curves">
+    <p class="r22-eyebrow">{zh ? '两条实用曲线 · 窗口长度与校准区组数' : 'Two deployment curves · Window length & calibration budget'}</p>
+    <h2 class="r22-title">{zh ? '重卷积结构如何支撑短窗口高 ITR 与单区组快速校准' : 'How Gold-code reconvolution enables short-window ITR and 1-block calibration'}</h2>
+
+    <div class="r22-grid-2">
+      <!-- Window-length curve -->
+      <div class="r22-card">
+        <h3 class="r22-card-title">{zh ? '窗口长度曲线（0.50 → 4.20 秒，n = 30）' : 'Window-length curve (0.50 → 4.20 s, n = 30)'}</h3>
+        <p class="r22-card-sub">{zh ? '虚线为 20 类随机基线（5.0%）' : 'Dashed line marks 20-class chance (5.0%)'}</p>
+        <svg class="r22-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? 'c-VEP 窗口长度曲线' : 'c-VEP window-length curve'}>
+          {[0, 25, 50, 75, 100].map((tk) => (
+            <g>
+              <line x1={x0} x2={x0 + plotW} y1={yOf(tk)} y2={yOf(tk)} stroke="#e6dccf" stroke-width="1" />
+              <text x={x0 - 8} y={yOf(tk) + 4} text-anchor="end" font-size="10" fill="#68594c">{tk}%</text>
+            </g>
+          ))}
+          <line x1={x0} x2={x0 + plotW} y1={yOf(5)} y2={yOf(5)} stroke="#2c5d75" stroke-dasharray="4 3" stroke-width="1" />
+          {winSeries.map((s) => {
+            const vals = winCurve.map((pt) => (pt.methods as Record<string, any>)[s.id].balanced_accuracy_pct);
+            return (
+              <g>
+                <path d={buildPath(vals)} fill="none" stroke={s.color} stroke-width="2.2" />
+                {vals.map((v, i) => <circle cx={xOf(i, vals.length)} cy={yOf(v)} r="3.2" fill={s.color} />)}
+              </g>
+            );
+          })}
+          {winCurve.map((pt, i) => (
+            <text x={xOf(i, winCurve.length)} y={yBot + 18} text-anchor="middle" font-size="10" fill="#68594c">{pt.window_s}s</text>
+          ))}
+        </svg>
+        <ul class="r22-legend">
+          {winSeries.map((s) => (
+            <li><span class={`r22-swatch ${s.id === 'within_rcca' ? 'sw-fbcca' : s.id === 'within_rridge' ? 'sw-etrca' : 'sw-tdca'}`}></span>{s.label}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Calibration curve -->
+      <div class="r22-card">
+        <h3 class="r22-card-title">{zh ? '个体内校准预算曲线（1 → 4 区组，2.1 秒）' : 'Within-person calibration curve (1 → 4 blocks at 2.1 s)'}</h3>
+        <p class="r22-card-sub">{zh ? '1 个区组 = 每类仅 1 次试次（共 20 试次，42 秒）' : '1 block = just 1 trial per class (20 trials, 42 s of flashing)'}</p>
+        <svg class="r22-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? 'c-VEP 校准预算曲线' : 'c-VEP calibration-budget curve'}>
+          {[0, 25, 50, 75, 100].map((tk) => (
+            <g>
+              <line x1={x0} x2={x0 + plotW} y1={yOf(tk)} y2={yOf(tk)} stroke="#e6dccf" stroke-width="1" />
+              <text x={x0 - 8} y={yOf(tk) + 4} text-anchor="end" font-size="10" fill="#68594c">{tk}%</text>
+            </g>
+          ))}
+          <line x1={x0} x2={x0 + plotW} y1={yOf(5)} y2={yOf(5)} stroke="#2c5d75" stroke-dasharray="4 3" stroke-width="1" />
+          {calSeries.map((s) => {
+            const vals = calCurve.map((pt) => (pt.methods as Record<string, any>)[s.id].balanced_accuracy_pct);
+            return (
+              <g>
+                <path d={buildPath(vals)} fill="none" stroke={s.color} stroke-width="2.2" />
+                {vals.map((v, i) => <circle cx={xOf(i, vals.length)} cy={yOf(v)} r="3.2" fill={s.color} />)}
+              </g>
+            );
+          })}
+          {calCurve.map((pt, i) => (
+            <text x={xOf(i, calCurve.length)} y={yBot + 18} text-anchor="middle" font-size="10" fill="#68594c">{pt.train_blocks} blk ({pt.train_flash_seconds}s)</text>
+          ))}
+        </svg>
+        <ul class="r22-legend">
+          {calSeries.map((s) => (
+            <li><span class={`r22-swatch ${s.id === 'within_rcca' ? 'sw-fbcca' : s.id === 'within_rridge' ? 'sw-etrca' : 'sw-cca'}`}></span>{s.label}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '窗口长度' : 'Window'}</th>
+            <th>{zh ? '个体内 rCCA (ITR)' : 'Within rCCA (ITR)'}</th>
+            <th>{zh ? '个体内 rRidge (ITR)' : 'Within rRidge (ITR)'}</th>
+            <th>{zh ? '零校准跨人 rCCA (ITR)' : 'Zero-train Group rCCA (ITR)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {winCurve.map((pt) => (
+            <tr>
+              <td class="r22-num"><strong>{pt.window_s.toFixed(2)} s</strong></td>
+              <td class="r22-num">{pt.methods.within_rcca.balanced_accuracy_pct.toFixed(1)}% ({pt.methods.within_rcca.derived_itr_bpm.toFixed(1)} bpm)</td>
+              <td class="r22-num">{pt.methods.within_rridge.balanced_accuracy_pct.toFixed(1)}% ({pt.methods.within_rridge.derived_itr_bpm.toFixed(1)} bpm)</td>
+              <td class="r22-num">{pt.methods.cross_group_rcca.balanced_accuracy_pct.toFixed(1)}% ({pt.methods.cross_group_rcca.derived_itr_bpm.toFixed(1)} bpm)</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '校准块数（闪烁总时长）' : 'Calibration blocks (flash duration)'}</th>
+            <th>{zh ? '重卷积 rCCA（2.1 秒）' : 'Reconvolution rCCA (2.1 s)'}</th>
+            <th>{zh ? '重卷积 rRidge（2.1 秒）' : 'Reconvolution rRidge (2.1 s)'}</th>
+            <th>{zh ? '直接类模板相关（2.1 秒）' : 'Class-average template (2.1 s)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {calCurve.map((pt) => (
+            <tr>
+              <th scope="row">{pt.train_blocks} ({pt.train_flash_seconds} s)</th>
+              <td class="r22-num">{pt.methods.within_rcca.balanced_accuracy_pct.toFixed(1)}%</td>
+              <td class="r22-num">{pt.methods.within_rridge.balanced_accuracy_pct.toFixed(1)}%</td>
+              <td class="r22-num">{pt.methods.within_class_template.balanced_accuracy_pct.toFixed(1)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="r22-note">
+      {zh ? '数据来源：' : 'Source dataset: '}
+      <a href="https://doi.org/10.34973/9txv-z787" rel="noopener noreferrer">Thielen et al. (2021/2023), Radboud DOI 10.34973/9txv-z787 (CC0-1.0)</a> ·
+      {zh ? '数据文件：' : 'Data file: '}
+      <a href="/data/cvep-thielen2021-20261122.json"><code>cvep-thielen2021-20261122.json</code></a>
+    </p>
+  </section>
+</TopicLayout>

@@ -1,0 +1,17 @@
+{
+  "status": "pass",
+  "release_id": "foundation-probes-update-20261122",
+  "export_sha256": "21ceeff6b3fa587456990aa0397257582dd6c09d1e637cdb49c7157c44e4f087",
+  "manifest_sha256": "26cf9e05666f7077f2edbb1fac2e5040060dd966aa95f5dfd02f3fe5693ad198",
+  "checks": [
+    "pinned_inputs_sha256",
+    "src_public_identical",
+    "clean_text_scan",
+    "governance_invariants"
+  ],
+  "released_files_unchanged": {
+    "foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+    "foundation-checkpoints-update.json": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04",
+    "eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26"
+  }
+}

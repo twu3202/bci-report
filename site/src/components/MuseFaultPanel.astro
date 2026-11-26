@@ -1,0 +1,68 @@
+---
+/**
+ * E11: Muse S Athena Headset-Fault Screen panel (Zenodo 23744414 v2.1, CC BY 4.0)
+ * Strictly obeys D45/D58 (n=2): prints ONLY ONE pooled share across combined recordings,
+ * zero per-person or per-recording counts or intervals.
+ * Mounted on /topics/data-quality/#muse-fault-screen-20261122
+ */
+import dc from '../data/deployment-checks-20261122.json';
+import type { Locale } from '../data/i18n';
+import '../styles/release-20261122.css';
+
+export interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const e11 = dc.e11_muse_fault_screen;
+const p = e11.pooled;
+---
+
+<section class="r22-panel" id="muse-fault-screen-20261122">
+  <p class="r22-eyebrow">
+    {zh ? '消费级头戴故障筛查 · Muse S Athena（Zenodo 23744414 v2.1，CC BY 4.0）' : 'Consumer headset fault screen · Muse S Athena (Zenodo 23744414 v2.1, CC BY 4.0)'}
+  </p>
+  <h2 class="r22-title">
+    {zh ? '免训练规则筛查能捕获 90.3% 的已知头戴硬件故障窗口' : 'A zero-training QC rule catches 90.3% of documented headset-fault windows'}
+  </h2>
+  <p class="r22-lede">
+    {zh
+      ? '在 Zenodo 23744414（v2.1）公开的 4 通道 256 Hz Muse S Athena 故障记录（共 2 名成人、3 段原始记录合并）上，我们在不训练任何模型的前提下，测试了一条简单的 2 秒窗口规则（峰峰值 > 400 µV、平线 SD < 0.5 µV、50/60 Hz 工频占比 > 35% 或传输中断 > 80 ms）。'
+      : 'On the Zenodo 23744414 (v2.1) 4-channel 256 Hz Muse S Athena failure recordings (2 adults, 3 raw recordings combined), we evaluated a single zero-training 2-second QC rule (peak-to-peak > 400 µV, flatline SD < 0.5 µV, 50/60 Hz mains share > 35% of 1–70 Hz power, or packet delivery gap > 80 ms).'}
+  </p>
+
+  <div class="r22-stat-row">
+    <div class="r22-stat">
+      <span class="r22-stat-k">{zh ? '已标注故障段内被拦截（合并占比）' : 'Flagged inside documented faults (pooled)'}</span>
+      <span class="r22-stat-v v-good">{p.inside_documented_faults_pct.toFixed(1)}%</span>
+      <span class="r22-stat-s">
+        {zh
+          ? `${p.inside_documented_faults_flagged} / ${p.inside_documented_faults_total} 个 2 秒窗口`
+          : `${p.inside_documented_faults_flagged} of ${p.inside_documented_faults_total} two-second windows`}
+      </span>
+    </div>
+    <div class="r22-stat">
+      <span class="r22-stat-k">{zh ? '正常段内误报（合并占比）' : 'Flagged outside documented faults (pooled)'}</span>
+      <span class="r22-stat-v v-accent">{p.outside_documented_faults_pct.toFixed(1)}%</span>
+      <span class="r22-stat-s">
+        {zh
+          ? `${p.outside_documented_faults_flagged} / ${p.outside_documented_faults_total} 个 2 秒窗口`
+          : `${p.outside_documented_faults_flagged} of ${p.outside_documented_faults_total} two-second windows`}
+      </span>
+    </div>
+  </div>
+
+  <div class="r22-callout-warn">
+    <strong>{zh ? '小样本披露限制（n = 2）：' : 'Small-cohort disclosure limit (n = 2): '}</strong>
+    {zh
+      ? '该公开记录仅包含 2 名被试，按本站披露原则，此处仅报告全部记录合并后的单一窗口比例，不拆分个人或单次记录结果，也不给出置信区间。'
+      : 'Because this public deposit includes only two participants, only one pooled window share across all combined recordings is published here — no per-person breakdown, no per-recording breakdown, and no confidence interval.'}
+  </div>
+
+  <p class="r22-note">
+    {zh ? '来源：' : 'Source: '}
+    <a href="https://doi.org/10.5281/zenodo.23744414" rel="noopener noreferrer">Zenodo 23744414 v2.1 (CC BY 4.0)</a> ·
+    {zh ? '数据文件：' : 'Data file: '}
+    <a href="/data/deployment-checks-20261122.json"><code>deployment-checks-20261122.json</code></a>
+  </p>
+</section>

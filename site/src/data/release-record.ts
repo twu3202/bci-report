@@ -40,6 +40,12 @@ import foundationCheckpoints from './foundation-checkpoints-update.json';
 import electrodeShift from './electrode-shift-update.json';
 import eldbetaCohort from './eldbeta-cohort-update.json';
 import clinicalAseeg from './clinical-aseeg-update.json';
+import coreMatrix22 from './core-matrix-20261122.json';
+import foundationProbes22 from './foundation-probes-20261122.json';
+import betaCurves22 from './beta-curves-20261122.json';
+import onlineStreaming22 from './online-streaming-20261122.json';
+import cvepThielen22 from './cvep-thielen2021-20261122.json';
+import deploymentChecks22 from './deployment-checks-20261122.json';
 import { NSP_PAYLOAD, nspReleased, riPayload, sjescPayload } from './release-switches';
 import { LATEST_DAYS, highlights, releaseDays, releases, type Change, type Release } from './releases';
 import { registerCopy, topicCards, translatedPaths, type Locale } from './i18n';
@@ -92,6 +98,13 @@ const payloads: Record<string, PayloadRecord> = {
   electrodeShift: { id: electrodeShift.release_id, manifest: electrodeShift.provenance.manifest_sha256 },
   eldbetaCohort: { id: eldbetaCohort.release_id, manifest: eldbetaCohort.provenance.manifest_sha256 },
   clinicalAseeg: { id: clinicalAseeg.release_id, manifest: clinicalAseeg.provenance.manifest_sha256 },
+  // 2026-11-22 Plan B major content release
+  coreMatrix20261122: { id: coreMatrix22.release_id },
+  foundationProbes20261122: { id: foundationProbes22.release_id },
+  betaCurves20261122: { id: betaCurves22.release_id },
+  onlineStreaming20261122: { id: onlineStreaming22.release_id },
+  cvepThielen2021: { id: cvepThielen22.release_id },
+  deploymentChecks20261122: { id: deploymentChecks22.release_id },
 };
 // The open register's releases: each ships one dated register file, read as served.
 const REGISTER_FILE = /^open-register-\d{8}\.json$/;
@@ -119,6 +132,7 @@ export const kib = (n: number) => n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)
 
 const hubTitle: Record<string, { en: string; zh: string }> = {
   '/protocols/': { en: 'Protocols', zh: '协议' }, '/methods/': { en: 'Methods', zh: '方法' }, '/datasets/': { en: 'Datasets', zh: '数据集' },
+  '/explore/': { en: 'Explore', zh: '探索' }, '/protocols/beta-8ch/': { en: 'BETA 8-channel SSVEP', zh: 'BETA 8 导 SSVEP' },
 };
 /** The title of a page a release names: a question, a hub, a register page, or the home page. */
 export const pageTitle = (p: string, locale: Locale) => {

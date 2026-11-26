@@ -123,13 +123,16 @@ export const topicPages = [
   { slug: 'calibration-budget', group: 'adapting' },
   { slug: 'model-adaptation', group: 'adapting' },
   { slug: 'does-pretraining-help', group: 'adapting' },
+  { slug: 'pretraining-exposure', group: 'adapting' },
   // Since 2026-10-07 (owner approval): route 2 of the decision-research plan, one model for several questions.
   { slug: 'shared-encoder', group: 'adapting' },
   // Route 3 of the decision-research plan, questions in language (owner approval of the results).
   { slug: 'questions-in-language', group: 'adapting' },
   // Owner decision D1: route 3's seven follow-ups on SSVEP frequencies the decoder never trained on, right after route 3.
   { slug: 'new-ssvep-frequencies', group: 'adapting' },
+  { slug: 'code-modulated-vep', group: 'adapting' },
   { slug: 'when-not-to-act', group: 'reliability' },
+  { slug: 'online-streaming', group: 'reliability' },
   // Since 2026-10-03 (owner decision): Dreem sleep staging, two simple baselines.
   { slug: 'sleep-staging', group: 'reliability' },
   { slug: 'clinical-groups', group: 'reliability' },

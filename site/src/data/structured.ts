@@ -231,7 +231,9 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   // 2026-10-28 the dataset checks (Kim beta-range's CCA baseline, MIND's conditional case; Damm and NeBULA held).
   'data-quality': [{ file: '/data/data-quality-update.json', release: dataQuality.release_id, generated: dataQuality.generated_at,
                      metrics: ['participant_mean_balanced_accuracy', 'pooled_balanced_accuracy', 'window_counts'] },
-                   datasetChecksExport, eldbetaCohortExport],
+                   datasetChecksExport, eldbetaCohortExport,
+                   { file: '/data/deployment-checks-20261122.json', release: 'deployment-checks-update-20261122',
+                     generated: '2026-11-22T06:30:00Z', metrics: ['pooled_fault_window_share'] }],
   // Beyond scalp EEG (owner decision, 2026-10-12): its own export only — human fNIRS, one macaque's intracortical
   // spiking and an fNIRS coverage check, each its own species, signal and metric; two sources status only.
   'beyond-scalp-eeg': { file: '/data/beyond-scalp-update.json', release: beyond.release_id, generated: beyond.generated_at,
@@ -268,16 +270,26 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   'fewer-electrodes': [{ file: '/data/evidence-update.json', release: evidence.release_id,
                          generated: evidence.generated_at,
                          metrics: ['person_mean_balanced_accuracy', 'macro_f1'] },
-                       ...fmExports(['beta-8ch', 'beta-4ch', 'sleep-scalp'], true), eegptExport, electrodeShiftExport],
+                       ...fmExports(['beta-8ch', 'beta-4ch', 'sleep-scalp'], true), eegptExport, electrodeShiftExport,
+                       { file: '/data/beta-curves-20261122.json', release: 'beta-curves-update-20261122',
+                         generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'derived_itr_bpm'] }],
   // Since 2026-10-04: the v9 frozen encoders on sleep, BETA and EEGMAT, REVE Base against Large and the
   // masking ablation (every scored core protocol's CSV), with the released rows they are read against. Since
   // 2026-10-13 also EEGPT's attribution rows, beside the published LaBraM and CBraMod rows, and its sleep and BETA rows.
   'does-pretraining-help': [...fmExports(['mi-rest', 'beta-8ch', 'beta-4ch', 'arithmetic-rest', 'p300-target', 'semantic-target', 'sleep-scalp'], true), eegptExport,
                             fcExport, riExport],
+  'pretraining-exposure': { file: '/data/foundation-probes-20261122.json', release: 'foundation-probes-update-20261122',
+                            generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1'] },
+  'code-modulated-vep': { file: '/data/cvep-thielen2021-20261122.json', release: 'cvep-thielen2021-update-20261122',
+                          generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1', 'derived_itr_bpm'] },
+  'online-streaming': { file: '/data/online-streaming-20261122.json', release: 'online-streaming-update-20261122',
+                        generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'cpu_latency_ms'] },
   'on-the-move': [{ file: '/data/evidence-update.json', release: evidence.release_id,
                     generated: evidence.generated_at,
                     metrics: ['signed_correlation_r', 'predictive_r_squared'] },
-                  contextExport(['balanced_accuracy', 'macro_f1'])],
+                  contextExport(['balanced_accuracy', 'macro_f1']),
+                  { file: '/data/deployment-checks-20261122.json', release: 'deployment-checks-update-20261122',
+                    generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'auroc', 'paired_difference_balanced_accuracy'] }],
   // The idle protocol of the core snapshot, the non-control batches, and since
   // 2026-10-04 route 1 of the roadmap, reliable decisions (its own export). The
   // roadmap section itself prints no figure and contributes nothing here.

@@ -1,0 +1,20 @@
+{
+  "schema_version": "bci-report-release-manifest-v1",
+  "release_id": "cvep-thielen2021-update-20261122",
+  "release_date": "2026-11-22",
+  "payload": {
+    "file": "cvep-thielen2021-20261122.json",
+    "sha256": "ced52baeaae61c152f22bd7d5d905a6e5852a29acc6af581acbee53caecf65fa",
+    "served": [
+      "site/src/data/cvep-thielen2021-20261122.json",
+      "site/public/data/cvep-thielen2021-20261122.json"
+    ],
+    "exporter": "pipeline/publication/export_cvep_thielen2021_20261122.py"
+  },
+  "inputs": {
+    "cvep-thielen2021-aggregate.json": {
+      "path": "research/publication_review_20261122/inputs/cvep-thielen2021/cvep-thielen2021-aggregate.json",
+      "sha256": "a71324764d015341b9942340901432f8689adbf165540b0acc47ac9dbd7d9b27"
+    }
+  }
+}

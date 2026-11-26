@@ -1,0 +1,9 @@
+{
+  "status": "pass",
+  "base": "HEAD",
+  "files_scanned": 72,
+  "skipped_ignored": [],
+  "carried_strings_skipped": {},
+  "message_checked": true,
+  "findings": []
+}

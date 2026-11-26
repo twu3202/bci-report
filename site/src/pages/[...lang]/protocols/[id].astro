@@ -14,6 +14,8 @@
 import EntityLayout from '../../../components/EntityLayout.astro';
 import Fig from '../../../components/Fig.astro';
 import IntervalPlot from '../../../components/IntervalPlot.astro';
+import BetaCurves from '../../../components/BetaCurves.astro';
+import CoreMatrix20261122Panel from '../../../components/CoreMatrix20261122Panel.astro';
 import data from '../../../data/mvp.json';
 import { protocols, versionText, type Protocol } from '../../../data/protocols';
 import { formatFig } from '../../../data/entities';
@@ -375,6 +377,8 @@ const eegptLead = locale === 'zh' && coreContrasts(path).length > 0 ? c.eegptVsL
 
   {fcOn && <FcProtocolSection protocol={p.id} locale={locale}/>}
   {sjescOn && <SjescSection protocol={p.id} locale={locale}/>}
+  <CoreMatrix20261122Panel protocol={p.id} locale={locale}/>
+  {p.id === 'beta-8ch' && <BetaCurves locale={locale} mode="full"/>}
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <h2 id="limits-heading">{c.limits}</h2>

@@ -1,0 +1,7 @@
+track,method,name,experiment,family,channels,subjects,balanced_accuracy_pct,ci95_lo_pct,ci95_hi_pct,macro_f1,n_seeds,parameters,backend,idle_command_pct,idle_false_activation_pct
+p300-target,ts-lr,TS+LR,e1_core_fill,classical,19,21,51.70634920634921,49.88095238095238,53.61111111111111,0.49414760848628336,,,Local Ubuntu / CPU,,
+p300-target,mdm,MDM,e1_core_fill,classical,19,21,49.72222222222223,48.33333333333334,51.11111111111113,0.4144936222213953,,,Local Ubuntu / CPU,,
+p300-target,eegnex,EEGNeX,e9_modern_architectures,small,19,21,49.92063492063492,49.64285714285716,50.185185185185176,0.40234195499449427,3,,Local Ubuntu / CUDA,,
+p300-target,atcnet,ATCNet,e9_modern_architectures,small,19,21,49.74867724867724,49.37830687830688,50.15873015873016,0.4121038372385799,3,,Local Ubuntu / CUDA,,
+p300-target,eegconformer,EEGConformer,e9_modern_architectures,small,19,21,50.09259259259259,49.86772486772487,50.34391534391535,0.36810194508369665,3,,Local Ubuntu / CUDA,,
+p300-target,eeginceptionerp,EEGInceptionERP,e9_modern_architectures,small,19,21,50.079365079365076,49.77513227513227,50.410052910052904,0.4150988288598305,3,,Local Ubuntu / CUDA,,

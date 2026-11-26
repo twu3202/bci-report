@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "release_id": "deployment-checks-update-20261122",
+  "export_sha256": "6c452e1328ef1534f030cbf4d937495892debc3aa04346e22a12cd59268a8602",
+  "manifest_sha256": "215e5d5f68a1df95a0fe4dbe20cd525156e6aacf78a4f33ff6e34e2027efb68f",
+  "checks": [
+    "pinned_inputs_sha256",
+    "src_public_identical",
+    "clean_text_scan",
+    "governance_invariants"
+  ]
+}

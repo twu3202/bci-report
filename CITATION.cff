@@ -55,8 +55,8 @@ identifiers:
     value: "https://bci.report/releases/"
     description: "The release log, one line per release; every release's full record, with the SHA-256 of each file it ships, is at https://bci.report/releases/archive/"
 license: CC-BY-4.0
-version: "open-register-update-20261106"
-date-released: "2026-11-06"
+version: "open-register-update-20261122"
+date-released: "2026-11-22"
 keywords:
   - EEG
   - electroencephalography

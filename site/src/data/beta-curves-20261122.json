@@ -1,0 +1,1153 @@
+{
+  "schema_version": "bci-report-beta-curves-v1",
+  "release_id": "beta-curves-update-20261122",
+  "release_date": "2026-11-22",
+  "dataset": {
+    "name": "BETA SSVEP (Liu et al. 2020)",
+    "participants": 70,
+    "classes": 40,
+    "chance_pct": 2.5,
+    "sampling_rate_hz": 250,
+    "gaze_shift_s_for_itr": 0.5
+  },
+  "backend_label": "Local Ubuntu / CPU",
+  "itr_note": "Derived ITR (bits/min) is computed from the cohort mean balanced accuracy using Wolpaw's formula with 40 classes and a 0.5 s gaze-shift time; it is not the mean of per-person ITRs.",
+  "regime_note": "Group eTRCA and Group TDCA are evaluated under the exact core-matrix 5-fold cross-subject protocol (56 training subjects, 14 held-out test subjects per fold, zero personal calibration). Calibrated eTRCA and Calibrated TDCA are evaluated within-person via 4-fold leave-one-block-out CV (3 blocks train, 1 block test per participant) and are shown strictly in their own calibrated companion regime.",
+  "e2_group_vs_calibrated": {
+    "beta-8ch": {
+      "participants": 70,
+      "chance_pct": 2.5,
+      "window_s": 2.0,
+      "group_cross_subject": {
+        "cca": {
+          "balanced_accuracy_pct": 64.29464285714288,
+          "interval_95_pct": [
+            58.39263392857143,
+            70.17879464285713
+          ],
+          "macro_f1": 0.6372246237604712
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 78.85714285714286,
+          "interval_95_pct": [
+            74.84799107142855,
+            82.64308035714285
+          ],
+          "macro_f1": 0.7856840662860816
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 65.61607142857143,
+          "interval_95_pct": [
+            59.9015625,
+            71.27700892857143
+          ],
+          "macro_f1": 0.6464961882540573
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 63.857142857142854,
+          "interval_95_pct": [
+            58.05357142857144,
+            69.58058035714285
+          ],
+          "macro_f1": 0.6301960833600534
+        }
+      },
+      "calibrated_within_person_4fold_lobo": {
+        "etrca_calibrated": {
+          "balanced_accuracy_pct": 84.03571428571429,
+          "interval_95_pct": [
+            79.82098214285713,
+            87.85714285714285
+          ],
+          "macro_f1": 0.8275989665096807
+        },
+        "tdca_calibrated": {
+          "balanced_accuracy_pct": 87.92857142857143,
+          "interval_95_pct": [
+            85.13392857142857,
+            90.48236607142857
+          ],
+          "macro_f1": 0.868480475873333
+        }
+      },
+      "contrasts": {
+        "etrca_minus_fbcca": {
+          "mean_pp": -13.241071428571429,
+          "interval_95_pp": [
+            -18.68794642857143,
+            -8.0625
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -19.517968749999998,
+            -7.365959821428565
+          ],
+          "participants": 70
+        },
+        "tdca_minus_fbcca": {
+          "mean_pp": -15.0,
+          "interval_95_pp": [
+            -20.767857142857142,
+            -9.455133928571431
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -21.66082589285714,
+            -8.723214285714286
+          ],
+          "participants": 70
+        },
+        "etrca_minus_cca": {
+          "mean_pp": 1.3214285714285714,
+          "interval_95_pp": [
+            -4.973214285714286,
+            7.383928571428571
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -5.9554687500000005,
+            8.267968750000007
+          ],
+          "participants": 70
+        },
+        "tdca_minus_cca": {
+          "mean_pp": -0.43749999999999933,
+          "interval_95_pp": [
+            -7.366071428571429,
+            6.339508928571427
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -8.48247767857143,
+            7.23225446428572
+          ],
+          "participants": 70
+        },
+        "etrca_cal_minus_fbcca": {
+          "mean_pp": 5.178571428571429,
+          "interval_95_pp": [
+            2.874776785714286,
+            7.348214285714286
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            2.508928571428572,
+            7.616071428571429
+          ],
+          "participants": 70
+        },
+        "tdca_cal_minus_fbcca": {
+          "mean_pp": 9.071428571428571,
+          "interval_95_pp": [
+            6.964285714285714,
+            11.258928571428571
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            6.696428571428571,
+            11.526785714285714
+          ],
+          "participants": 70
+        }
+      }
+    },
+    "beta-4ch": {
+      "participants": 70,
+      "chance_pct": 2.5,
+      "window_s": 2.0,
+      "group_cross_subject": {
+        "cca": {
+          "balanced_accuracy_pct": 58.812500000000014,
+          "interval_95_pct": [
+            52.92834821428571,
+            64.78571428571429
+          ],
+          "macro_f1": 0.5791802181378419
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 72.42857142857144,
+          "interval_95_pct": [
+            67.62500000000001,
+            77.03571428571429
+          ],
+          "macro_f1": 0.7212379546941581
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 49.13392857142856,
+          "interval_95_pct": [
+            44.13392857142856,
+            54.24107142857143
+          ],
+          "macro_f1": 0.4739858863125669
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 49.49107142857142,
+          "interval_95_pct": [
+            43.848214285714285,
+            55.24129464285713
+          ],
+          "macro_f1": 0.481655428080323
+        }
+      },
+      "calibrated_within_person_4fold_lobo": {
+        "etrca_calibrated": {
+          "balanced_accuracy_pct": 74.625,
+          "interval_95_pct": [
+            68.98191964285715,
+            79.78593750000002
+          ],
+          "macro_f1": 0.7282379536896344
+        },
+        "tdca_calibrated": {
+          "balanced_accuracy_pct": 81.69642857142857,
+          "interval_95_pct": [
+            77.4015625,
+            85.63392857142857
+          ],
+          "macro_f1": 0.8013479379514046
+        }
+      },
+      "contrasts": {
+        "etrca_minus_fbcca": {
+          "mean_pp": -23.294642857142858,
+          "interval_95_pp": [
+            -27.714285714285715,
+            -19.053348214285716
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -28.393080357142857,
+            -18.39274553571428
+          ],
+          "participants": 70
+        },
+        "tdca_minus_fbcca": {
+          "mean_pp": -22.9375,
+          "interval_95_pp": [
+            -28.3484375,
+            -17.6875
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -29.071428571428573,
+            -17.053571428571427
+          ],
+          "participants": 70
+        },
+        "etrca_minus_cca": {
+          "mean_pp": -9.678571428571429,
+          "interval_95_pp": [
+            -14.767857142857142,
+            -4.803348214285716
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -15.428794642857143,
+            -4.098214285714286
+          ],
+          "participants": 70
+        },
+        "tdca_minus_cca": {
+          "mean_pp": -9.321428571428571,
+          "interval_95_pp": [
+            -15.75,
+            -3.0446428571428568
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -16.705580357142857,
+            -2.187388392857135
+          ],
+          "participants": 70
+        },
+        "etrca_cal_minus_fbcca": {
+          "mean_pp": 2.19642857142857,
+          "interval_95_pp": [
+            -0.45535714285714346,
+            4.732366071428568
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            -0.8303571428571437,
+            5.098214285714285
+          ],
+          "participants": 70
+        },
+        "tdca_cal_minus_fbcca": {
+          "mean_pp": 9.267857142857142,
+          "interval_95_pp": [
+            6.919642857142857,
+            11.696428571428571
+          ],
+          "bonferroni_m": 2,
+          "bonferroni_interval_pp": [
+            6.61595982142857,
+            12.0
+          ],
+          "participants": 70
+        }
+      }
+    }
+  },
+  "e6_window_curves": {
+    "beta-8ch": [
+      {
+        "window_s": 0.5,
+        "samples_250hz": 125,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 5.999999999999999,
+            "interval_95_pct": [
+              5.294642857142857,
+              6.759151785714283
+            ],
+            "macro_f1": 0.049608403348972936,
+            "derived_itr_bpm": 1.572305400142362
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 8.8125,
+            "interval_95_pct": [
+              7.830357142857143,
+              9.830580357142855
+            ],
+            "macro_f1": 0.07533654942139426,
+            "derived_itr_bpm": 4.327307720273765
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 24.830357142857135,
+            "interval_95_pct": [
+              21.767857142857146,
+              27.946428571428562
+            ],
+            "macro_f1": 0.23164118905137815,
+            "derived_itr_bpm": 32.41991178489728
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 26.071428571428573,
+            "interval_95_pct": [
+              22.74977678571429,
+              29.643080357142864
+            ],
+            "macro_f1": 0.24636658188916596,
+            "derived_itr_bpm": 35.201004754282934
+          }
+        }
+      },
+      {
+        "window_s": 0.75,
+        "samples_250hz": 188,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 15.669642857142854,
+            "interval_95_pct": [
+              13.383928571428575,
+              18.07142857142857
+            ],
+            "macro_f1": 0.1459845216173609,
+            "derived_itr_bpm": 11.44233931660095
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 24.80357142857143,
+            "interval_95_pct": [
+              21.991071428571427,
+              27.741071428571434
+            ],
+            "macro_f1": 0.22875892069028833,
+            "derived_itr_bpm": 25.88853386401263
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 36.32142857142857,
+            "interval_95_pct": [
+              32.07142857142857,
+              40.660937499999996
+            ],
+            "macro_f1": 0.34627404417477947,
+            "derived_itr_bpm": 48.52514328859114
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 37.70535714285715,
+            "interval_95_pct": [
+              33.089285714285715,
+              42.535714285714285
+            ],
+            "macro_f1": 0.3630610566487668,
+            "derived_itr_bpm": 51.52661830037193
+          }
+        }
+      },
+      {
+        "window_s": 1.0,
+        "samples_250hz": 250,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 27.892857142857146,
+            "interval_95_pct": [
+              23.946205357142862,
+              31.973214285714285
+            ],
+            "macro_f1": 0.26467750955372926,
+            "derived_itr_bpm": 26.271550521919238
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 43.28571428571429,
+            "interval_95_pct": [
+              38.839285714285715,
+              47.67879464285714
+            ],
+            "macro_f1": 0.4159220785714638,
+            "derived_itr_bpm": 53.49588671475827
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 46.14285714285714,
+            "interval_95_pct": [
+              41.10691964285713,
+              51.2859375
+            ],
+            "macro_f1": 0.44511281307394757,
+            "derived_itr_bpm": 59.18633971976456
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 46.02678571428571,
+            "interval_95_pct": [
+              40.61584821428571,
+              51.419642857142854
+            ],
+            "macro_f1": 0.44824212101923083,
+            "derived_itr_bpm": 58.95145747062891
+          }
+        }
+      },
+      {
+        "window_s": 1.25,
+        "samples_250hz": 312,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 40.285714285714285,
+            "interval_95_pct": [
+              35.06227678571428,
+              45.58950892857143
+            ],
+            "macro_f1": 0.3870918528816191,
+            "derived_itr_bpm": 40.90938902401823
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 57.85714285714286,
+            "interval_95_pct": [
+              52.95535714285714,
+              62.61651785714285
+            ],
+            "macro_f1": 0.5668864655750844,
+            "derived_itr_bpm": 72.42498860695498
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 52.78571428571429,
+            "interval_95_pct": [
+              47.464285714285715,
+              58.07142857142856
+            ],
+            "macro_f1": 0.514611401320435,
+            "derived_itr_bpm": 62.698404739094464
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 52.25,
+            "interval_95_pct": [
+              46.66049107142856,
+              57.91986607142856
+            ],
+            "macro_f1": 0.5126810537637743,
+            "derived_itr_bpm": 61.7009059716084
+          }
+        }
+      },
+      {
+        "window_s": 1.5,
+        "samples_250hz": 375,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 50.76785714285714,
+            "interval_95_pct": [
+              44.91071428571429,
+              56.63459821428572
+            ],
+            "macro_f1": 0.4950431930972779,
+            "derived_itr_bpm": 51.59944363603006
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 68.16964285714285,
+            "interval_95_pct": [
+              63.24977678571428,
+              72.86607142857142
+            ],
+            "macro_f1": 0.6741306821498263,
+            "derived_itr_bpm": 82.11115759922498
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 57.08035714285715,
+            "interval_95_pct": [
+              51.58013392857141,
+              62.51785714285714
+            ],
+            "macro_f1": 0.5572109476241097,
+            "derived_itr_bpm": 62.03897864892748
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 56.51785714285714,
+            "interval_95_pct": [
+              50.83035714285715,
+              62.2859375
+            ],
+            "macro_f1": 0.5570032493961066,
+            "derived_itr_bpm": 61.080442597816315
+          }
+        }
+      },
+      {
+        "window_s": 1.75,
+        "samples_250hz": 438,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 58.66071428571428,
+            "interval_95_pct": [
+              52.651785714285715,
+              64.65178571428571
+            ],
+            "macro_f1": 0.5773558262506664,
+            "derived_itr_bpm": 57.56620910817911
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 74.42857142857142,
+            "interval_95_pct": [
+              69.94642857142857,
+              78.64285714285715
+            ],
+            "macro_f1": 0.7402417692442941,
+            "derived_itr_bpm": 84.00440483960327
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 61.86607142857143,
+            "interval_95_pct": [
+              56.16941964285714,
+              67.45558035714286
+            ],
+            "macro_f1": 0.6076061338288229,
+            "derived_itr_bpm": 62.597710917900635
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 60.62499999999999,
+            "interval_95_pct": [
+              54.92857142857144,
+              66.29486607142857
+            ],
+            "macro_f1": 0.5980607375141092,
+            "derived_itr_bpm": 60.629973514054086
+          }
+        }
+      },
+      {
+        "window_s": 2.0,
+        "samples_250hz": 500,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 64.29464285714288,
+            "interval_95_pct": [
+              58.39263392857143,
+              70.17879464285713
+            ],
+            "macro_f1": 0.6372246237604712,
+            "derived_itr_bpm": 59.869107278224845
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 78.85714285714286,
+            "interval_95_pct": [
+              74.84799107142855,
+              82.64308035714285
+            ],
+            "macro_f1": 0.7856840662860816,
+            "derived_itr_bpm": 83.04572427433868
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 65.61607142857143,
+            "interval_95_pct": [
+              59.9015625,
+              71.27700892857143
+            ],
+            "macro_f1": 0.6464961882540573,
+            "derived_itr_bpm": 61.827691943072196
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 63.857142857142854,
+            "interval_95_pct": [
+              58.05357142857144,
+              69.58058035714285
+            ],
+            "macro_f1": 0.6301960833600534,
+            "derived_itr_bpm": 59.22648231884496
+          }
+        }
+      }
+    ],
+    "beta-4ch": [
+      {
+        "window_s": 0.5,
+        "samples_250hz": 125,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 5.875,
+            "interval_95_pct": [
+              5.169642857142858,
+              6.633928571428571
+            ],
+            "macro_f1": 0.049736910335158785,
+            "derived_itr_bpm": 1.4748291362736232
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 8.705357142857142,
+            "interval_95_pct": [
+              7.723214285714287,
+              9.696428571428573
+            ],
+            "macro_f1": 0.0779343836448823,
+            "derived_itr_bpm": 4.204873248465475
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 14.848214285714286,
+            "interval_95_pct": [
+              13.151785714285714,
+              16.589285714285715
+            ],
+            "macro_f1": 0.13424215179569557,
+            "derived_itr_bpm": 12.91709565575566
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 15.839285714285717,
+            "interval_95_pct": [
+              13.678348214285716,
+              18.10714285714285
+            ],
+            "macro_f1": 0.14717950479480224,
+            "derived_itr_bpm": 14.59469859091941
+          }
+        }
+      },
+      {
+        "window_s": 0.75,
+        "samples_250hz": 188,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 14.232142857142858,
+            "interval_95_pct": [
+              12.151785714285714,
+              16.43772321428571
+            ],
+            "macro_f1": 0.12885858541592812,
+            "derived_itr_bpm": 9.526348107278707
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 21.75,
+            "interval_95_pct": [
+              19.142857142857142,
+              24.45535714285714
+            ],
+            "macro_f1": 0.2033897744443134,
+            "derived_itr_bpm": 20.665182092390452
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 22.40178571428571,
+            "interval_95_pct": [
+              19.723214285714285,
+              25.15200892857143
+            ],
+            "macro_f1": 0.20677054423167865,
+            "derived_itr_bpm": 21.749468640440767
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 23.76785714285714,
+            "interval_95_pct": [
+              20.544642857142854,
+              27.098214285714285
+            ],
+            "macro_f1": 0.22655178569096637,
+            "derived_itr_bpm": 24.076524456892685
+          }
+        }
+      },
+      {
+        "window_s": 1.0,
+        "samples_250hz": 250,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 25.40178571428571,
+            "interval_95_pct": [
+              21.7765625,
+              29.21428571428572
+            ],
+            "macro_f1": 0.23796520804223228,
+            "derived_itr_bpm": 22.461121220086433
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 36.723214285714285,
+            "interval_95_pct": [
+              32.785714285714285,
+              40.67879464285714
+            ],
+            "macro_f1": 0.3535747002308997,
+            "derived_itr_bpm": 41.15889330124732
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 30.28571428571428,
+            "interval_95_pct": [
+              26.741071428571434,
+              33.9375
+            ],
+            "macro_f1": 0.2851082943666977,
+            "derived_itr_bpm": 30.099689281819018
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 31.133928571428566,
+            "interval_95_pct": [
+              26.901562499999994,
+              35.419866071428565
+            ],
+            "macro_f1": 0.29837687297652465,
+            "derived_itr_bpm": 31.494633526180316
+          }
+        }
+      },
+      {
+        "window_s": 1.25,
+        "samples_250hz": 312,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 36.28571428571428,
+            "interval_95_pct": [
+              31.410714285714285,
+              41.3125
+            ],
+            "macro_f1": 0.3477017103828781,
+            "derived_itr_bpm": 34.606029273332915
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 50.51785714285712,
+            "interval_95_pct": [
+              45.52678571428572,
+              55.36674107142857
+            ],
+            "macro_f1": 0.4933615840895308,
+            "derived_itr_bpm": 58.51457825148916
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 36.45535714285714,
+            "interval_95_pct": [
+              32.29464285714286,
+              40.77678571428571
+            ],
+            "macro_f1": 0.3462867429605874,
+            "derived_itr_bpm": 34.86651209244295
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 37.24107142857142,
+            "interval_95_pct": [
+              32.366071428571445,
+              42.25892857142857
+            ],
+            "macro_f1": 0.3593589986970128,
+            "derived_itr_bpm": 36.080953946928304
+          }
+        }
+      },
+      {
+        "window_s": 1.5,
+        "samples_250hz": 375,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 45.794642857142854,
+            "interval_95_pct": [
+              40.240624999999994,
+              51.55357142857143
+            ],
+            "macro_f1": 0.4449634414914625,
+            "derived_itr_bpm": 43.861973990419436
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 60.65178571428574,
+            "interval_95_pct": [
+              55.46428571428572,
+              65.625
+            ],
+            "macro_f1": 0.5986641976204211,
+            "derived_itr_bpm": 68.25620199047427
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 40.99999999999999,
+            "interval_95_pct": [
+              36.44620535714285,
+              45.63415178571429
+            ],
+            "macro_f1": 0.394133532884998,
+            "derived_itr_bpm": 36.811209510024355
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 41.76785714285714,
+            "interval_95_pct": [
+              36.526562500000004,
+              47.143080357142864
+            ],
+            "macro_f1": 0.40423249521315086,
+            "derived_itr_bpm": 37.91304600204896
+          }
+        }
+      },
+      {
+        "window_s": 1.75,
+        "samples_250hz": 438,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 53.178571428571416,
+            "interval_95_pct": [
+              47.232142857142854,
+              59.27678571428571
+            ],
+            "macro_f1": 0.5192786604869151,
+            "derived_itr_bpm": 49.337185009858594
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 67.73214285714288,
+            "interval_95_pct": [
+              62.607142857142875,
+              72.65178571428571
+            ],
+            "macro_f1": 0.6719765779939466,
+            "derived_itr_bpm": 72.2445733954309
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 45.142857142857146,
+            "interval_95_pct": [
+              40.3482142857143,
+              50.000000000000014
+            ],
+            "macro_f1": 0.43420001060784996,
+            "derived_itr_bpm": 38.11534296366893
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 45.767857142857146,
+            "interval_95_pct": [
+              40.22321428571429,
+              51.40178571428571
+            ],
+            "macro_f1": 0.44401115727238016,
+            "derived_itr_bpm": 38.95241155899727
+          }
+        }
+      },
+      {
+        "window_s": 2.0,
+        "samples_250hz": 500,
+        "methods": {
+          "cca": {
+            "balanced_accuracy_pct": 58.812500000000014,
+            "interval_95_pct": [
+              52.92834821428571,
+              64.78571428571429
+            ],
+            "macro_f1": 0.5791802181378419,
+            "derived_itr_bpm": 52.020684487167884
+          },
+          "fbcca": {
+            "balanced_accuracy_pct": 72.42857142857144,
+            "interval_95_pct": [
+              67.62500000000001,
+              77.03571428571429
+            ],
+            "macro_f1": 0.7212379546941581,
+            "derived_itr_bpm": 72.36292560519577
+          },
+          "etrca": {
+            "balanced_accuracy_pct": 49.13392857142856,
+            "interval_95_pct": [
+              44.13392857142856,
+              54.24107142857143
+            ],
+            "macro_f1": 0.4739858863125669,
+            "derived_itr_bpm": 39.20803356085658
+          },
+          "tdca": {
+            "balanced_accuracy_pct": 49.49107142857142,
+            "interval_95_pct": [
+              43.848214285714285,
+              55.24129464285713
+            ],
+            "macro_f1": 0.481655428080323,
+            "derived_itr_bpm": 39.657667169648946
+          }
+        }
+      }
+    ]
+  },
+  "e7_electrode_curves": [
+    {
+      "channels": 8,
+      "channel_names": [
+        "PO5",
+        "PO3",
+        "POZ",
+        "PO4",
+        "PO6",
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "methods": {
+        "cca": {
+          "balanced_accuracy_pct": 64.29464285714288,
+          "interval_95_pct": [
+            58.39263392857143,
+            70.17879464285713
+          ],
+          "macro_f1": 0.6372246237604712
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 78.85714285714286,
+          "interval_95_pct": [
+            74.84799107142855,
+            82.64308035714285
+          ],
+          "macro_f1": 0.7856840662860816
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 65.61607142857143,
+          "interval_95_pct": [
+            59.9015625,
+            71.27700892857143
+          ],
+          "macro_f1": 0.6464961882540573
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 63.857142857142854,
+          "interval_95_pct": [
+            58.05357142857144,
+            69.58058035714285
+          ],
+          "macro_f1": 0.6301960833600534
+        }
+      }
+    },
+    {
+      "channels": 6,
+      "channel_names": [
+        "PO3",
+        "POZ",
+        "PO4",
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "methods": {
+        "cca": {
+          "balanced_accuracy_pct": 59.44642857142857,
+          "interval_95_pct": [
+            53.669642857142854,
+            65.30357142857143
+          ],
+          "macro_f1": 0.5852423345635641
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 73.83928571428572,
+          "interval_95_pct": [
+            69.1783482142857,
+            78.2328125
+          ],
+          "macro_f1": 0.7359973903590121
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 53.05357142857143,
+          "interval_95_pct": [
+            47.839285714285715,
+            58.27723214285713
+          ],
+          "macro_f1": 0.5168205715392525
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 55.08035714285714,
+          "interval_95_pct": [
+            49.37477678571429,
+            60.92901785714287
+          ],
+          "macro_f1": 0.5403889489790412
+        }
+      }
+    },
+    {
+      "channels": 4,
+      "channel_names": [
+        "POZ",
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "methods": {
+        "cca": {
+          "balanced_accuracy_pct": 58.812500000000014,
+          "interval_95_pct": [
+            52.92834821428571,
+            64.78571428571429
+          ],
+          "macro_f1": 0.5791802181378419
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 72.42857142857144,
+          "interval_95_pct": [
+            67.62500000000001,
+            77.03571428571429
+          ],
+          "macro_f1": 0.7212379546941581
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 49.13392857142856,
+          "interval_95_pct": [
+            44.13392857142856,
+            54.24107142857143
+          ],
+          "macro_f1": 0.4739858863125669
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 49.49107142857142,
+          "interval_95_pct": [
+            43.848214285714285,
+            55.24129464285713
+          ],
+          "macro_f1": 0.481655428080323
+        }
+      }
+    },
+    {
+      "channels": 3,
+      "channel_names": [
+        "O1",
+        "OZ",
+        "O2"
+      ],
+      "methods": {
+        "cca": {
+          "balanced_accuracy_pct": 55.669642857142854,
+          "interval_95_pct": [
+            49.58035714285715,
+            61.67008928571428
+          ],
+          "macro_f1": 0.5474680028481923
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 65.91964285714286,
+          "interval_95_pct": [
+            59.955133928571435,
+            71.64330357142858
+          ],
+          "macro_f1": 0.653714412227288
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 49.687500000000014,
+          "interval_95_pct": [
+            44.61607142857143,
+            54.76808035714284
+          ],
+          "macro_f1": 0.47992692712283047
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 51.124999999999986,
+          "interval_95_pct": [
+            45.63392857142857,
+            56.678794642857156
+          ],
+          "macro_f1": 0.4964954779820159
+        }
+      }
+    },
+    {
+      "channels": 2,
+      "channel_names": [
+        "POZ",
+        "OZ"
+      ],
+      "methods": {
+        "cca": {
+          "balanced_accuracy_pct": 50.17857142857143,
+          "interval_95_pct": [
+            43.964285714285715,
+            56.48214285714285
+          ],
+          "macro_f1": 0.49153017557521494
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 62.83035714285715,
+          "interval_95_pct": [
+            57.133928571428584,
+            68.31249999999999
+          ],
+          "macro_f1": 0.622064936023902
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 45.28571428571429,
+          "interval_95_pct": [
+            40.60714285714286,
+            50.00915178571429
+          ],
+          "macro_f1": 0.4341393248441568
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 44.78571428571429,
+          "interval_95_pct": [
+            40.06205357142857,
+            49.52678571428571
+          ],
+          "macro_f1": 0.4306399477666173
+        }
+      }
+    },
+    {
+      "channels": 1,
+      "channel_names": [
+        "OZ"
+      ],
+      "methods": {
+        "cca": {
+          "balanced_accuracy_pct": 45.58928571428571,
+          "interval_95_pct": [
+            39.50870535714285,
+            51.759375000000006
+          ],
+          "macro_f1": 0.4433654920662685
+        },
+        "fbcca": {
+          "balanced_accuracy_pct": 53.8392857142857,
+          "interval_95_pct": [
+            47.955357142857146,
+            59.75892857142857
+          ],
+          "macro_f1": 0.5280737612005219
+        },
+        "etrca": {
+          "balanced_accuracy_pct": 44.74107142857143,
+          "interval_95_pct": [
+            40.0,
+            49.57165178571429
+          ],
+          "macro_f1": 0.4294748317742015
+        },
+        "tdca": {
+          "balanced_accuracy_pct": 45.276785714285715,
+          "interval_95_pct": [
+            40.47299107142857,
+            50.19642857142858
+          ],
+          "macro_f1": 0.43468006546870985
+        }
+      }
+    }
+  ],
+  "placement": {
+    "pages": [
+      "/protocols/beta-8ch/",
+      "/topics/fewer-electrodes/"
+    ],
+    "anchor": "beta-curves-20261122"
+  }
+}

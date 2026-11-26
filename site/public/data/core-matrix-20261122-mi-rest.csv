@@ -1,0 +1,6 @@
+track,method,name,experiment,family,channels,subjects,balanced_accuracy_pct,ci95_lo_pct,ci95_hi_pct,macro_f1,n_seeds,parameters,backend,idle_command_pct,idle_false_activation_pct
+mi-rest,eegnex,EEGNeX,e9_modern_architectures,small,15,10,78.25,72.72222222222223,83.25,0.7729437565497083,3,,Local Ubuntu / CUDA,,
+mi-rest,atcnet,ATCNet,e9_modern_architectures,small,15,10,75.49999999999999,69.72152777777778,80.25,0.7503739449553389,3,,Local Ubuntu / CUDA,,
+mi-rest,eegconformer,EEGConformer,e9_modern_architectures,small,15,10,72.08333333333333,68.05555555555556,75.80555555555554,0.7137342287267857,3,,Local Ubuntu / CUDA,,
+mi-rest,eegtcnet,EEGTCNet,e9_modern_architectures,small,15,10,69.16666666666667,64.91666666666667,73.30555555555556,0.6893877394903715,3,,Local Ubuntu / CUDA,,
+mi-rest,ifnet,IFNet,e9_modern_architectures,small,15,10,73.05555555555556,66.77777777777779,79.22291666666666,0.7104706388209335,3,,Local Ubuntu / CUDA,,

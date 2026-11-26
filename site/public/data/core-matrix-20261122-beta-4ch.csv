@@ -1,0 +1,12 @@
+track,method,name,experiment,family,channels,subjects,balanced_accuracy_pct,ci95_lo_pct,ci95_hi_pct,macro_f1,n_seeds,parameters,backend,idle_command_pct,idle_false_activation_pct
+beta-4ch,temporal-ridge,Temporal ridge,e1_core_fill,classical,4,70,47.91071428571429,42.83013392857142,53.01785714285714,0.4569375269602515,,,Local Ubuntu / CPU,,
+beta-4ch,ts-lr,TS+LR,e1_core_fill,classical,4,70,3.5357142857142856,3.1964285714285707,3.8928571428571437,0.014344507377548738,,,Local Ubuntu / CPU,,
+beta-4ch,mdm,MDM,e1_core_fill,classical,4,70,3.1517857142857144,2.883928571428571,3.4375000000000004,0.009088563335231187,,,Local Ubuntu / CPU,,
+beta-4ch,xdawn-lda,xDAWN+LDA,e1_core_fill,classical,4,70,49.56249999999999,43.928348214285705,55.25,0.4826175874195832,,,Local Ubuntu / CPU,,
+beta-4ch,xdawncov-ts-lr,XDAWNCov+TS+LR,e1_core_fill,classical,4,70,55.544642857142854,50.366071428571445,60.68750000000001,0.5414237532116678,,,Local Ubuntu / CPU,,
+beta-4ch,etrca,Group eTRCA,e2_beta_group_template,classical,4,70,49.13392857142856,44.13392857142856,54.24107142857143,0.4739858863125669,,,Local Ubuntu / CPU,,
+beta-4ch,tdca,Group TDCA,e2_beta_group_template,classical,4,70,49.49107142857142,43.848214285714285,55.24129464285713,0.481655428080323,,,Local Ubuntu / CPU,,
+beta-4ch,eegnex,EEGNeX,e9_modern_architectures,small,4,70,33.24107142857143,28.7827380952381,37.79776785714286,0.3062228540695036,3,,Local Ubuntu / CUDA,,
+beta-4ch,atcnet,ATCNet,e9_modern_architectures,small,4,70,45.38988095238095,39.91934523809525,50.887127976190484,0.4366129109206816,3,,Local Ubuntu / CUDA,,
+beta-4ch,eegconformer,EEGConformer,e9_modern_architectures,small,4,70,26.723214285714292,23.27075892857143,30.262127976190477,0.23683286178190469,3,,Local Ubuntu / CUDA,,
+beta-4ch,eeginceptionerp,EEGInceptionERP,e9_modern_architectures,small,4,70,36.107142857142854,31.78563988095238,40.43154761904761,0.3255024289417258,3,,Local Ubuntu / CUDA,,

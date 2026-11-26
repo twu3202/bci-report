@@ -23,6 +23,7 @@ import TopicLayout from '../../../components/TopicLayout.astro';
 import TopicGapCharts from '../../../components/TopicGapCharts.astro';
 import Fig from '../../../components/Fig.astro';
 import Parts from '../../../components/Parts.astro';
+import MuseFaultPanel from '../../../components/MuseFaultPanel.astro';
 import { chrome, hrefFor, localeOf, localeParams, registerCopy, topicCards, topicChrome } from '../../../data/i18n';
 import { datasetBySlug, formatFig, type Fig as FigValue } from '../../../data/entities';
 import {
@@ -730,6 +731,8 @@ const holdOf = (h: typeof kimHold) => h!;
     <p class="roadmap-p" data-dq-note="zuco2-consent">{dqSay(zuco.consent_and_ethics.gap, locale)}{sp}<a href={here(DQ_ANCHOR.zucoSource)}>{copy.zucoSourceLink}</a></p>
     <p class="protocol-note" data-dq-hold={zucoHold!.id}><strong>{zucoHold!.item[locale]} · {zucoHold!.state[locale]}{tc.period}</strong>{sp}<a href={hrefFor(`/releases/#hold-${zucoHold!.id}`, locale)}>{copy.holdLink}</a></p>
   </section>
+
+  <MuseFaultPanel locale={locale} />
 
   {rows && <section class="topic-section" id={DQ_ANCHOR.register} aria-labelledby="register-heading" data-dq="register">
     <div class="topic-heading"><div><h2 id="register-heading">{copy.registerH2}</h2></div><p>{copy.registerLede}</p></div>

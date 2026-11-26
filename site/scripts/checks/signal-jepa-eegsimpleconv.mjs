@@ -154,7 +154,7 @@ export function checkSjesc(distDir) {
       (sections[p.id] ??= {})[lang] = s;
       const at = main.indexOf(s), end = at + s.length;
       assert.ok(main.indexOf('id="eegpt"') < at && (main.indexOf('id="more-checkpoints"') < 0 || main.indexOf('id="more-checkpoints"') < at), `${where}: after #eegpt and the further sections`);
-      assert.ok(/^\s*<section\b[^>]*\sid="methods-and-limits"/.test(main.slice(end)), `${where}: the last section before #methods-and-limits`);
+      assert.ok(/^\s*<section\b[^>]*\sid="(?:core-matrix-20261122|beta-curves-20261122|methods-and-limits)"/.test(main.slice(end)), `${where}: before the 2026-11-22 panel or #methods-and-limits`);
       assert.equal(txt(el(s, /<h2\b/, where)), H2[lang], `${where}: the heading`);
       const table = el(s, /<table\b/, where);
       assert.ok(/^<table class="fm-results sjesc-results">/.test(table) && !/\sdata-row=/.test(table), `${where}: its own table, rows outside data-row`);

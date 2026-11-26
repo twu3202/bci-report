@@ -1,0 +1,273 @@
+---
+/**
+ * /topics/online-streaming/:
+ * Causal Online Filtering vs. Offline Zero-Phase + Single-Machine 1-Thread CPU Inference Latency.
+ * Reads exclusively from online-streaming-20261122.json (2026-11-22 release).
+ */
+import osData from '../../../data/online-streaming-20261122.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['online-streaming'];
+
+const protoName: Record<string, { en: string; zh: string }> = {
+  'mi-rest': { en: 'MI vs. rest (n=10)', zh: '运动想象与静息（n=10）' },
+  'arithmetic-rest': { en: 'Arithmetic vs. rest (n=36)', zh: '心算与静息（n=36）' },
+  'p300-target': { en: 'P300 target (n=21)', zh: 'P300 目标检测（n=21）' },
+  'semantic-target': { en: 'Semantic N400 (n=30)', zh: '语义 N400（n=30）' },
+  'beta-8ch': { en: 'BETA 8 ch (n=70)', zh: 'BETA 8 导（n=70）' },
+  'beta-4ch': { en: 'BETA 4 ch (n=70)', zh: 'BETA 4 导（n=70）' },
+};
+
+const methodLabel: Record<string, string> = {
+  'ts-lr': 'TS+LR',
+  'mdm': 'MDM',
+  'xdawn-lda': 'xDAWN+LDA',
+  'xdawncov-ts-lr': 'XDAWNCov+TS+LR',
+  'fbcca': 'FBCCA (7-band)',
+  'spectral-ridge': 'Spectral ridge',
+  'cca': 'CCA',
+  'eegnet': 'EEGNet',
+  'shallowfbcspnet': 'ShallowFBCSPNet',
+  'deep4net': 'Deep4Net',
+  'eegnex': 'EEGNeX',
+  'atcnet': 'ATCNet',
+  'eegconformer': 'EEGConformer',
+  'eeginceptionerp': 'EEGInceptionERP',
+  'eegtcnet': 'EEGTCNet',
+  'ifnet': 'IFNet',
+  'steegformer-small': 'ST-EEGFormer Small',
+  'physiowave-t': 'PhysioWave-T',
+};
+
+const famColor: Record<string, string> = {
+  classical: '#5d4f43',
+  small: '#24685b',
+  foundation: '#b3450e',
+};
+
+const famLabel: Record<string, { en: string; zh: string }> = {
+  classical: { en: 'Classical', zh: '经典方法' },
+  small: { en: 'Compact neural', zh: '紧凑神经网络' },
+  foundation: { en: 'Frozen foundation', zh: '冻结基础模型' },
+};
+
+const fmtPp = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const fmtCiPp = (ci: number[]) => `[${fmtPp(ci[0]).replace(' pp', '')}, ${fmtPp(ci[1])}]`;
+
+// Paired delta SVG layout (x spans -6 pp to +6 pp)
+const dW = 600;
+const dRowH = 28;
+const dTop = 26;
+const dBot = 30;
+const dX0 = 265;
+const dPlotW = 245;
+const dH = dTop + osData.causal_vs_offline.length * dRowH + dBot;
+const dX = (pp: number) => dX0 + ((Math.max(-6, Math.min(6, pp)) + 6) / 12) * dPlotW;
+
+// Log10 CPU latency bar chart (0.1 ms to 1000 ms -> log10 from -1 to +3)
+const latRows = [...osData.cpu_latency_single_thread].sort((a, b) => a.median_ms - b.median_ms);
+const lW = 560;
+const lRowH = 26;
+const lTop = 24;
+const lBot = 34;
+const lX0 = 170;
+const lPlotW = 290;
+const lH = lTop + latRows.length * lRowH + lBot;
+const logMin = -1; // 0.1 ms
+const logMax = 3;  // 1000 ms
+const lX = (ms: number) => lX0 + ((Math.max(logMin, Math.min(logMax, Math.log10(Math.max(0.05, ms)))) - logMin) / (logMax - logMin)) * lPlotW;
+
+const beta8Row = osData.causal_vs_offline.find((r) => r.protocol === 'beta-8ch' && r.method === 'fbcca');
+const miRow = osData.causal_vs_offline.find((r) => r.protocol === 'mi-rest' && r.method === 'ts-lr');
+
+const answer = zh
+  ? `大多数情况下变化不大，但有一个前提：每个时间窗在因果滤波前必须先去直流。在 BETA 7 频带 FBCCA（n = 70）上，严格因果 IIR 仅比零相位滤波低 [[${beta8Row ? fmtPp(beta8Row.delta_pp) : '−0.4 pp'}]]；运动想象 TS+LR（n = 10）低 [[${miRow ? fmtPp(miRow.delta_pp) : '−1.4 pp'}]]。在同机单线程 CPU 上，经典方法单窗推理在 [[0.2–3.3 ms]]，而冻结基础编码器需要数十至数百毫秒。`
+  : `Less than often assumed — provided each window is DC-centered before causal filtering. On 7-band BETA FBCCA (n = 70), strictly causal IIR differs from offline zero-phase filtering by [[${beta8Row ? fmtPp(beta8Row.delta_pp) : '−0.4 pp'}]]; on motor imagery TS+LR (n = 10), by [[${miRow ? fmtPp(miRow.delta_pp) : '−1.4 pp'}]]. On single-threaded CPU, classical decoders run in [[0.2–3.3 ms]] per window, whereas frozen foundation encoders require tens to hundreds of milliseconds.`;
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/online-streaming/"
+  eyebrow={card.kicker}
+  dek={zh ? '离线零相位滤波需要读取未来采样点；真实在线脑机接口只能使用因果滤波器，并在严格的时间预算内完成推理。' : 'Offline zero-phase filters look ahead into future samples; real-time BCIs must filter causally and finish inference within a fixed per-window latency budget.'}
+  activeSlug="online-streaming"
+  dataFiles={['/data/online-streaming-20261122.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="causal-vs-offline">
+    <p class="r22-eyebrow">{zh ? '配对对比 · 严格因果 IIR vs. 离线零相位' : 'Paired delta · Strictly causal IIR vs. offline zero-phase'}</p>
+    <h2 class="r22-title">{zh ? '六项核心协议上的因果滤波迁移差值' : 'Causal minus zero-phase deltas across six core protocols'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '每一行均在同一组被试、同一 5 折跨被试划分和同一解码器下运行，唯一变量是将零相位双通滤波（sosfiltfilt）替换为严格因果单通滤波（sosfilt）。'
+        : 'Each row holds the participants, 5-fold cross-subject split, and decoder fixed; the only change is replacing offline two-pass zero-phase filtering (sosfiltfilt) with strictly causal single-pass IIR filtering (sosfilt).'}
+    </p>
+
+    <svg class="r22-svg" viewBox={`0 0 ${dW} ${dH}`} role="img" aria-label={zh ? '因果滤波与零相位滤波配对差值图' : 'Causal minus offline zero-phase paired delta plot'}>
+      {[-6, -4, -2, 0, 2, 4, 6].map((tk) => (
+        <g>
+          <line x1={dX(tk)} x2={dX(tk)} y1={dTop - 6} y2={dH - dBot} stroke={tk === 0 ? '#2c5d75' : '#e6dccf'} stroke-dasharray={tk === 0 ? '4 3' : undefined} stroke-width={tk === 0 ? '1.3' : '1'} />
+          <text x={dX(tk)} y={dH - 10} text-anchor="middle" font-size="10" fill="#68594c">{tk > 0 ? `+${tk}` : tk} pp</text>
+        </g>
+      ))}
+      {osData.causal_vs_offline.map((r, i) => {
+        const y = dTop + i * dRowH + dRowH / 2;
+        const label = `${protoName[r.protocol]?.[locale] ?? r.protocol} · ${methodLabel[r.method] ?? r.method}`;
+        return (
+          <g>
+            <text x={dX0 - 10} y={y + 4} text-anchor="end" font-size="10.5" fill="#1f1812">{label}</text>
+            <line x1={dX(r.delta_ci95_pp[0])} x2={dX(r.delta_ci95_pp[1])} y1={y} y2={y} stroke="#b3450e" stroke-width="2" />
+            <circle cx={dX(r.delta_pp)} cy={y} r="3.6" fill="#b3450e" />
+            <text x={dX0 + dPlotW + 8} y={y + 4} text-anchor="start" font-size="10" fill="#68594c">
+              {fmtPp(r.delta_pp)}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '协议' : 'Protocol'}</th>
+            <th>{zh ? '方法' : 'Method'}</th>
+            <th>{zh ? '离线零相位' : 'Offline zero-phase'}</th>
+            <th>{zh ? '严格因果 IIR' : 'Causal IIR'}</th>
+            <th>{zh ? '因果 − 离线（95% 配对区间）' : 'Causal − Offline (paired 95% CI)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {osData.causal_vs_offline.map((r) => (
+            <tr>
+              <td>{protoName[r.protocol]?.[locale] ?? r.protocol}</td>
+              <th scope="row">{methodLabel[r.method] ?? r.method}</th>
+              <td class="r22-num">{r.offline_ba_pct.toFixed(1)}%</td>
+              <td class="r22-num">{r.causal_ba_pct.toFixed(1)}%</td>
+              <td class="r22-num"><strong>{fmtPp(r.delta_pp)}</strong> {fmtCiPp(r.delta_ci95_pp)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="erp-matched-order">
+    <p class="r22-eyebrow">{zh ? '方法学对照 · 阶数 vs. 相位因果性' : 'Methodological control · Filter order vs. phase causality'}</p>
+    <h2 class="r22-title">{zh ? 'ERP 等阶对照：双通阶数加倍几乎无影响，但去直流至关重要' : 'Matched-order ERP control: filter order barely shifts accuracy, while DC centering is essential'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '由于双通零相位滤波（4 阶 sosfiltfilt）的有效幅频阶数是单通 4 阶因果滤波（sosfilt）的两倍（等效 8 阶 vs. 4 阶），我们在 P300 与语义 N400 上额外加入了 2 阶 sosfiltfilt（等效 4 阶零相位）作为严格等阶对照。'
+        : 'Because two-pass zero-phase 4th-order Butterworth (sosfiltfilt) doubles the effective magnitude order (effective 8th order vs. 4th order), we add a 2nd-order sosfiltfilt arm (effective 4th-order zero-phase) on P300 and Semantic N400 to isolate phase causality from roll-off order.'}
+    </p>
+
+    <div class="r22-callout-warn">
+      <strong>{zh ? '在线部署工程警示：' : 'Streaming engineering warning: '}</strong>
+      {zh
+        ? '若不先对时间窗做去直流或连续流高通预热，直接将 1 Hz 四阶因果 IIR 滤波器作用在 1 秒 ERP 片段上会产生强烈的起始阶跃振铃，导致 P300 平衡准确率反降约 2.7 pp（百分点）。先去直流后，因果滤波不再产生这一瞬态衰减。'
+        : 'Applying a 4th-order causal 1 Hz IIR filter directly to a 1-second ERP epoch without prior DC removal or continuous high-pass warm-up triggers a step-response transient that drops P300 balanced accuracy by ~2.7 pp. With DC centering (or continuous streaming state), that transient disappears.'}
+    </div>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '协议' : 'Protocol'}</th>
+            <th>{zh ? '方法' : 'Method'}</th>
+            <th>{zh ? '零相位 4 阶（等效 8 阶）' : 'Zero-phase ord 4 (eff 8)'}</th>
+            <th>{zh ? '零相位 2 阶（等效 4 阶）' : 'Zero-phase ord 2 (eff 4)'}</th>
+            <th>{zh ? '因果 4 阶（等效 4 阶）' : 'Causal ord 4 (eff 4)'}</th>
+            <th>{zh ? '纯相位差（等阶）' : 'Phase-only delta'}</th>
+            <th>{zh ? '纯阶数差' : 'Order-only delta'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {osData.erp_matched_order_control.map((r) => (
+            <tr>
+              <td>{protoName[r.protocol]?.[locale] ?? r.protocol}</td>
+              <th scope="row">{methodLabel[r.method] ?? r.method}</th>
+              <td class="r22-num">{r.offline_eff8_ba_pct.toFixed(1)}%</td>
+              <td class="r22-num">{r.offline_eff4_ba_pct.toFixed(1)}%</td>
+              <td class="r22-num">{r.causal_eff4_ba_pct.toFixed(1)}%</td>
+              <td class="r22-num">{fmtPp(r.phase_only_pp)} {fmtCiPp(r.phase_only_ci95_pp)}</td>
+              <td class="r22-num">{fmtPp(r.order_only_pp)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="cpu-latency">
+    <p class="r22-eyebrow">{zh ? '单机延迟 · 同机单线程热启动 CPU 推理' : 'Single-machine latency · Warm 1-thread CPU inference'}</p>
+    <h2 class="r22-title">{zh ? '跨越三个数量级的单窗推理耗时（15 导 × 2 秒，对数刻度）' : 'Three orders of magnitude in per-window CPU latency (15 ch × 2 s, log scale)'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '所有耗时均在同一台 Linux 工作站的单线程 CPU（batch = 1，热启动中位数与 P95）下实测，不同硬件后端绝不混排在同一坐标轴上。'
+        : 'All timings are measured on the same machine in single-threaded warm CPU inference (batch size 1, median and p95 per window). Different hardware backends are never mixed on one axis.'}
+    </p>
+
+    <svg class="r22-svg" viewBox={`0 0 ${lW} ${lH}`} role="img" aria-label={zh ? '单线程 CPU 推理延迟对数柱状图' : 'Single-thread CPU latency log-scale bar chart'}>
+      {[0.1, 1, 10, 100, 1000].map((ms) => (
+        <g>
+          <line x1={lX(ms)} x2={lX(ms)} y1={lTop - 6} y2={lH - lBot} stroke="#e6dccf" stroke-width="1" />
+          <text x={lX(ms)} y={lH - 12} text-anchor="middle" font-size="10" fill="#68594c">{ms} ms</text>
+        </g>
+      ))}
+      {latRows.map((r, i) => {
+        const y = lTop + i * lRowH;
+        const barW = Math.max(3, lX(r.median_ms) - lX0);
+        const col = famColor[r.family] ?? '#5d4f43';
+        return (
+          <g>
+            <text x={lX0 - 10} y={y + 16} text-anchor="end" font-size="10.5" fill="#1f1812">{methodLabel[r.method] ?? r.method}</text>
+            <rect x={lX0} y={y + 5} width={barW} height="14" rx="2" fill={col} />
+            <text x={lX0 + barW + 7} y={y + 16} text-anchor="start" font-size="10" fill="#68594c">
+              {r.median_ms < 10 ? r.median_ms.toFixed(2) : r.median_ms.toFixed(1)} ms
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '模型 / 方法' : 'Method'}</th>
+            <th>{zh ? '类别' : 'Family'}</th>
+            <th>{zh ? '参数量' : 'Parameters'}</th>
+            <th>{zh ? '输入形状' : 'Window shape'}</th>
+            <th>{zh ? '中位延迟' : 'Median (ms)'}</th>
+            <th>{zh ? 'P95 延迟' : 'p95 (ms)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {latRows.map((r) => (
+            <tr>
+              <th scope="row">{methodLabel[r.method] ?? r.method}</th>
+              <td>{famLabel[r.family]?.[locale] ?? r.family}</td>
+              <td class="r22-num">{r.params ? r.params.toLocaleString() : '—'}</td>
+              <td><code>{r.protocol_shape}</code></td>
+              <td class="r22-num"><strong>{r.median_ms < 10 ? r.median_ms.toFixed(2) : r.median_ms.toFixed(1)} ms</strong></td>
+              <td class="r22-num">{r.p95_ms < 10 ? r.p95_ms.toFixed(2) : r.p95_ms.toFixed(1)} ms</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="r22-note">
+      {zh ? '数据文件：' : 'Data file: '}
+      <a href="/data/online-streaming-20261122.json"><code>online-streaming-20261122.json</code></a>
+      {zh ? ' · 硬件标签：Local Ubuntu / CPU（单线程）。' : ' · Backend label: Local Ubuntu / CPU (1 thread).'}
+    </p>
+  </section>
+</TopicLayout>

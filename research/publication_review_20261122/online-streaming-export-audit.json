@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "release_id": "online-streaming-update-20261122",
+  "export_sha256": "a14a310788074c07660bc16df6d8a0c08892e3ab843d7313f3012747ecfe282a",
+  "manifest_sha256": "470d1c75c5385c978c7f1e00c699a4f18775b99fd2bea88ad3b584b5acc1a830",
+  "checks": [
+    "pinned_inputs_sha256",
+    "src_public_identical",
+    "clean_text_scan",
+    "governance_invariants"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "release_id": "cvep-thielen2021-update-20261122",
+  "export_sha256": "ced52baeaae61c152f22bd7d5d905a6e5852a29acc6af581acbee53caecf65fa",
+  "manifest_sha256": "c116932d642537e79f0e98f123d320f88459de0e6606c655007c46c43d4a1cf7",
+  "checks": [
+    "pinned_inputs_sha256",
+    "src_public_identical",
+    "clean_text_scan",
+    "governance_invariants"
+  ]
+}

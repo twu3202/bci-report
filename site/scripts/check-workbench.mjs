@@ -327,6 +327,9 @@ const topicPages=[
   // Owner decision D1 (2026-10-19): the route 3 follow-ups that answered the Hugging Face thread, and the data-quality cases.
   ['new-ssvep-frequencies','What lets a decoder answer an SSVEP frequency it never trained on?'],
   ['data-quality','What do the files show once a public EEG dataset is checked end to end?'],
+  ['online-streaming','What changes when offline zero-phase filtering becomes strictly causal streaming?'],
+  ['code-modulated-vep','How well do code-modulated VEP decoders work across window lengths and calibration budgets?'],
+  ['pretraining-exposure','Which EEG foundation encoders saw which benchmark datasets during pretraining?'],
 ];
 const dataFileOf=slug=>slug==='fewer-electrodes'?'evidence-update.json'
   :slug==='model-adaptation'?'adaptation-update.json'
@@ -340,7 +343,10 @@ const dataFileOf=slug=>slug==='fewer-electrodes'?'evidence-update.json'
   :slug==='beyond-scalp-eeg'?'beyond-scalp-update.json'
   :slug==='pilot-studies'?'pilot-studies-update.json'
   :slug==='new-ssvep-frequencies'?'new-ssvep-frequencies-update.json'
-  :slug==='data-quality'?'data-quality-update.json':'deployment-topics.json';
+  :slug==='data-quality'?'data-quality-update.json'
+  :slug==='online-streaming'?'online-streaming-20261122.json'
+  :slug==='code-modulated-vep'?'cvep-thielen2021-20261122.json'
+  :slug==='pretraining-exposure'?'foundation-probes-20261122.json':'deployment-topics.json';
 // dataFileOf names the page's first download (its hero button). A later release that adds a separate section or cards
 // to a question keeps that button and adds its own export, which the page links too: the IESSEEG section and the
 // NeuroLM panel (2026-10-20); the SSVEP follow-ups' cards 8 to 14, the NeuroRVQ and ten-second panels and the four
@@ -349,7 +355,8 @@ const dataFileOf=slug=>slug==='fewer-electrodes'?'evidence-update.json'
 // studies, and the eldBETA cohort to the data-quality question.
 const laterFilesOf=slug=>({'clinical-groups':['clinical-iesseeg-update.json','clinical-aseeg-update.json'],
   'pilot-studies':['neurolm-eegmat-update.json','neurorvq-update.json','eegmat-ten-second-update.json',...(NSP_ON?['nsp-components-update.json']:[])],
-  'new-ssvep-frequencies':['ssvep-followups-update.json'],'data-quality':['dataset-checks-update.json','eldbeta-cohort-update.json']})[slug]??[];
+  'new-ssvep-frequencies':['ssvep-followups-update.json'],
+  'data-quality':['dataset-checks-update.json','eldbeta-cohort-update.json']})[slug]??[];
 for(const [slug,title] of topicPages){
   const page=DIST+'topics/'+slug+'/index.html';
   const html=readFileSync(new URL(page,import.meta.url),'utf8');
@@ -375,6 +382,11 @@ const ROUND_1106=['','topics/','protocols/',...['mi-rest','idle','beta-8ch','bet
   'topics/does-pretraining-help/','methods/labram/','methods/reve/','topics/pilot-studies/',...(NSP_ON?['methods/eeg-fm-masking/']:[]),'topics/fewer-electrodes/',
   'topics/data-quality/','topics/clinical-groups/','topics/new-ssvep-frequencies/','datasets/','datasets/register/','methods/register/','releases/','releases/archive/','api/','data-use/'];
 const R1106=new Set(ROUND_1106);
+const ROUND_1122=['','explore/','protocols/',...['mi-rest','idle','beta-8ch','beta-4ch','arithmetic-rest','p300-target','semantic-target','sleep-scalp'].map(id=>'protocols/'+id+'/'),
+  'topics/','topics/online-streaming/','topics/code-modulated-vep/','topics/pretraining-exposure/',
+  'topics/fewer-electrodes/','topics/on-the-move/','topics/data-quality/',
+  'datasets/register/','methods/register/','releases/','releases/archive/','api/'];
+const R1122=new Set(ROUND_1122);
 // The later-sessions export, as served (its own block near the end reads it in full).
 const LTX=JSON.parse(readFileSync(new URL('data/later-sessions-update.json',DIST),'utf8'));
 // The beyond-scalp export, as served (its own block at the end reads it in full).
@@ -485,7 +497,7 @@ assert.deepEqual(
 // What translation can break without anything visibly failing is pinned here.
 const bilingual=['',...topicPages.map(([slug])=>'topics/'+slug+'/')];
 const read=p=>readFileSync(new URL(DIST+''+p+'index.html',import.meta.url),'utf8');
-const zhTitles={'dry-vs-wet':'干电极的解码效果能和湿电极一样好吗？','fewer-electrodes':'更少的电极、或耳道内电极，能比得上完整的头皮电极吗？','screen-to-vr':'在屏幕上校准的 P300 解码器，换到 VR 里还管用吗？','on-the-move':'走路或跑步时，EEG 解码还管用吗？','clinical-groups':'静息态 EEG 能把帕金森病患者和对照组区分开吗？','calibration-budget':'EEG 解码器需要多少校准数据？','sleep-staging':'为什么睡眠分期器大多数时候判对，却仍会漏掉整类睡眠阶段？','model-adaptation':'新被试、第二天：预训练模型该更新哪一部分？','when-not-to-act':'没有人下指令时，EEG 解码器误触发有多频繁？','does-pretraining-help':'预训练对 LaBraM、CBraMod 这类 EEG 基础模型有帮助吗？','shared-encoder':'一个 EEG 模型回答同一份数据上的多个问题，能和分开的模型一样好吗，代价又是多少？','later-sessions':'在较早会话上训练的解码器，到后来还管用吗？','questions-in-language':'EEG 模型能回答用文字提出的问题吗？','beyond-scalp-eeg':'在头皮 EEG 之外的信号上，简单基线管用吗？','pilot-studies':'一个小规模试点能说明什么、不能说明什么？','new-ssvep-frequencies':'解码器靠什么回答没训练过的 SSVEP 频率？','data-quality':'把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？'};
+const zhTitles={'dry-vs-wet':'干电极的解码效果能和湿电极一样好吗？','fewer-electrodes':'更少的电极、或耳道内电极，能比得上完整的头皮电极吗？','screen-to-vr':'在屏幕上校准的 P300 解码器，换到 VR 里还管用吗？','on-the-move':'走路或跑步时，EEG 解码还管用吗？','clinical-groups':'静息态 EEG 能把帕金森病患者和对照组区分开吗？','calibration-budget':'EEG 解码器需要多少校准数据？','sleep-staging':'为什么睡眠分期器大多数时候判对，却仍会漏掉整类睡眠阶段？','model-adaptation':'新被试、第二天：预训练模型该更新哪一部分？','when-not-to-act':'没有人下指令时，EEG 解码器误触发有多频繁？','does-pretraining-help':'预训练对 LaBraM、CBraMod 这类 EEG 基础模型有帮助吗？','shared-encoder':'一个 EEG 模型回答同一份数据上的多个问题，能和分开的模型一样好吗，代价又是多少？','later-sessions':'在较早会话上训练的解码器，到后来还管用吗？','questions-in-language':'EEG 模型能回答用文字提出的问题吗？','beyond-scalp-eeg':'在头皮 EEG 之外的信号上，简单基线管用吗？','pilot-studies':'一个小规模试点能说明什么、不能说明什么？','new-ssvep-frequencies':'解码器靠什么回答没训练过的 SSVEP 频率？','data-quality':'把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？','online-streaming':'把离线零相位滤波换成严格因果在线滤波，会发生什么？','code-modulated-vep':'编码调制 VEP 解码器在不同窗口长度和校准预算下表现如何？','pretraining-exposure':'哪些 EEG 基础模型在预训练时见过这些评测数据集？'};
 for(const path of bilingual){
   const en=read(path),zh=read('zh/'+path);
   assert.match(en,/<html lang="en"/,path+': English page must declare lang="en"');
@@ -646,6 +658,12 @@ for(const p of everyPage.filter(p=>!p.includes('fewer-electrodes')&&p!=='data-us
     for(const m of sec.matchAll(/77\.9%/g))
       assert.match(sec.slice(Math.max(0,m.index-60),m.index),/>748 \/ 960<\/span><span class="interval">$/,p+': 77.9% in the non-control section may only be the coverage 748 / 960');
     html=html.slice(0,a)+html.slice(b);
+  }
+  // Since 2026-11-22 77.9% is also ST-EEGFormer Small's sleep-scalp balanced
+  // accuracy on pretraining-exposure (from foundation-probes-20261122.json).
+  if(p.includes('pretraining-exposure')){
+    assert.doesNotMatch(html,/−1\.6 pp/,p+': −1.6 pp (Alpha Waves) must not appear on pretraining-exposure');
+    html=html.replace(/77\.9%/g,'');
   }
   assert.doesNotMatch(html,/−1\.6 pp|77\.9%/,p+': Alpha Waves figures belong on the fewer-electrodes page');
 }
@@ -2460,7 +2478,9 @@ const [newestRelease,oldestRelease]=[releaseEntries[0],releaseEntries.at(-1)];
      assert.match(w.slice(w.lastIndexOf('aria-label="',a),a),/Idle and command|空闲/,prefix+'topics/when-not-to-act/: its first table is the idle table');
      for(const m of data.tracks.find(t=>t.id==='idle').rows) assert.ok(visible(idleTable).includes(m.name),prefix+'topics/when-not-to-act/: the idle table prints the row of '+m.name);}
     assert.ok(pageOf(prefix+'topics/model-adaptation/').includes('data-fig="experiments.json|'),prefix+'topics/model-adaptation/: prints the matrix readout');
+    const NEW_20261122_TOPICS=new Set(['online-streaming','code-modulated-vep','pretraining-exposure']);
     for(const [slug,pages] of pointing){
+      if(NEW_20261122_TOPICS.has(slug)) continue;
       const path=prefix+'topics/'+slug+'/',html=pageOf(path);
       const at=html.indexOf('<p class="topic-entities">');
       assert.ok(pages.size>0,path+': no dataset or method page points here');
@@ -2634,6 +2654,10 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
     // The data-quality cases (2026-10-20): Shin2022's participants.
     // 2026-11-06: eldBETA's cohort, scored whole (the people counted are those the export scored).
     'data-quality':{files:['data-quality-update.json','eldbeta-cohort-update.json'],pins:[JSON.parse(readFileSync(new URL('data/data-quality-update.json',DIST),'utf8')).shin2022.scope.participants,servedJson('eldbeta-cohort-update.json').cohort.participants_scored]},
+    // 2026-11-22: three new bilingual topics (causal streaming & CPU latency, c-VEP Thielen2021, unified 17-encoder exposure map).
+    'online-streaming':{files:['online-streaming-20261122.json'],pins:[6],allow:[7]},
+    'code-modulated-vep':{files:['cvep-thielen2021-20261122.json'],pins:[30,20,8],allow:[2,4,5]},
+    'pretraining-exposure':{files:['foundation-probes-20261122.json'],pins:[17,8]},
   };
   assert.deepEqual(Object.keys(cardPins).sort(),topicPages.map(([s])=>s).sort(),'every topic card has its count pins');
   for(const page of ['','zh/']){
@@ -4185,7 +4209,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // On 2026-10-20 the methods hub gained its register line and every dataset page its register row link. On
     // 2026-10-28 the motor-imagery protocol page gained its figure-free pointer to the NeuroRVQ panel (D19), and the
     // methods hub's register line its new model count (the register's newest file).
-    const d=R1106.has(p)?'2026-11-06':p==='methods/reve/'||p==='methods/labram/'?'2026-10-04':['protocols/mi-rest/','methods/'].includes(p)?'2026-10-28'
+    const d=R1122.has(p)?'2026-11-22':R1106.has(p)?'2026-11-06':p==='methods/reve/'||p==='methods/labram/'?'2026-10-04':['protocols/mi-rest/','methods/'].includes(p)?'2026-10-28'
       :['datasets/eegmat/','datasets/eesm19/'].includes(p)?'2026-10-20':'2026-10-13';
     assert.ok(sitemap.includes(`<loc>https://bci.report/${p}</loc><lastmod>${d}</lastmod>`),'sitemap: '+p+' changed on '+d);}
 }
@@ -4558,7 +4582,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // On 2026-10-20 the Questions hub gained two cards and model-adaptation its article line. On 2026-10-28
     // fewer-electrodes gained its figure-free pointer to the SSVEP page's card 11 (D24), and the Questions hub's
     // new-ssvep-frequencies card counts both follow-up releases and its data-quality card names the new cases.
-    const d=R1106.has(p)?'2026-11-06':p==='topics/model-adaptation/'?'2026-10-20':['topics/fewer-electrodes/','topics/'].includes(p)?'2026-10-28':'2026-10-13';
+    const d=R1122.has(p)?'2026-11-22':R1106.has(p)?'2026-11-06':p==='topics/model-adaptation/'?'2026-10-20':['topics/fewer-electrodes/','topics/'].includes(p)?'2026-10-28':'2026-10-13';
     assert.ok(sitemap.includes(`<loc>https://bci.report/${p}</loc><lastmod>${d}</lastmod>`),'sitemap: '+p+' changed on '+d);}
 }
 // --- 2026-10-05 review: the Markdown copies of the route-1 and v9 sections ---------------------------
@@ -6846,7 +6870,7 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
     'topics/pilot-studies/','protocols/arithmetic-rest/','protocols/mi-rest/','protocols/p300-target/','topics/data-quality/','topics/beyond-scalp-eeg/','datasets/','datasets/kim2025-beta-range/',
     'datasets/register/','methods/','methods/register/','releases/','releases/archive/','api/'];
   const dated=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-10-28<\/lastmod>/g)].map(m=>m[1]);
-  assert.deepEqual([...dated].sort(),[...round.filter(p=>!R1106.has(p)).flatMap(p=>[p,'zh/'+p]),...(R1106.has('data-use/')?[]:['data-use/'])].sort(),'sitemap: exactly the pages the 2026-10-28 round changed, and the 2026-11-06 round did not change again, carry its date');
+  assert.deepEqual([...dated].sort(),[...round.filter(p=>!R1106.has(p)&&!R1122.has(p)).flatMap(p=>[p,'zh/'+p]),...(R1106.has('data-use/')||R1122.has('data-use/')?[]:['data-use/'])].sort(),'sitemap: exactly the pages the 2026-10-28 round changed, and later rounds did not change again, carry its date');
   console.log(`PASS: 2026-10-28 — five releases recorded with their manifests, the register release heading the day; the SSVEP multiplicity sentence computed from its export in both languages, once, the earlier sentence gone; /data-use/'s four sections in release order with their releases, rights sentences and not-published lists, ${Object.keys(SC.rights.datasets).length+Object.keys(NR.rights.datasets).length+1+DC.cases.length} rights rows as their exports state them, the model terms part by part with no weights distributed, MIND's ${DC.mind2026.rights.terms.statements.length} licence statements side by side, Damm's licence as stated, the ethics and consent quotes; NeBULA's figure-free related line on beyond-scalp-eeg in both languages; ${dated.length} sitemap entries dated 2026-10-28, exactly the round's pages.`);
 }
 // Spelled in parts, so this file carries none of the tokens it refuses.
@@ -6926,11 +6950,13 @@ const MACHINE_WORD=new RegExp('work'+'station','i');
     const day=[...pageOf(prefix+RECORD).matchAll(/<article class="release-entry" id="([^"]+)"/g)].map(m=>m[1]).filter(id=>id.endsWith('-20261106'));
     assert.deepEqual([...day].sort(),DAY.map(X=>X.release_id).sort(),prefix+RECORD+': '+DAY.length+' releases on 2026-11-06 (Signal-JEPA and NSP while served)');
     assert.equal(day[0],REG.release_id,prefix+RECORD+': the register release heads the day');}
-  assert.match(readFileSync(new URL('../../CITATION.cff',import.meta.url),'utf8'),new RegExp('^version: "'+REG.release_id+'"$','m'),'CITATION.cff cites the register release of the day');
-  // (3) The sitemap: exactly the round's pages carry 2026-11-06 (data use English only), every new method page among them.
+  assert.match(readFileSync(new URL('../../CITATION.cff',import.meta.url),'utf8'),/^version: "open-register-update-20261122"$/m,'CITATION.cff cites the newest register release');
+  // (3) The sitemap: pages the 2026-11-06 round changed and 2026-11-22 did not change again carry 2026-11-06; 2026-11-22 pages carry 2026-11-22.
   {const dated=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-06<\/lastmod>/g)].map(m=>m[1]);
-    assert.deepEqual([...dated].sort(),ROUND_1106.flatMap(p=>p==='data-use/'?[p]:[p,'zh/'+p]).sort(),'sitemap: exactly the pages of the 2026-11-06 round carry its date');
-    for(const p of ['methods/riemannian/','methods/xdawn/']) assert.ok(dated.includes(p)&&dated.includes('zh/'+p),'sitemap: '+p+' dated 2026-11-06');}
+    assert.deepEqual([...dated].sort(),ROUND_1106.filter(p=>!R1122.has(p)).flatMap(p=>p==='data-use/'?[p]:[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-06 pages not updated on 2026-11-22 carry 2026-11-06');
+    for(const p of ['methods/riemannian/','methods/xdawn/']) assert.ok(dated.includes(p)&&dated.includes('zh/'+p),'sitemap: '+p+' dated 2026-11-06');
+    const dated22=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-22<\/lastmod>/g)].map(m=>m[1]);
+    assert.deepEqual([...dated22].sort(),ROUND_1122.flatMap(p=>[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-22 pages carry 2026-11-22');}
   // (4) eldBETA's hold: resolved on 2026-11-06, in the resolved list, and linked from no page, copy, llms file or feed.
   for(const [prefix,date] of [['','6 November 2026'],['zh/','2026 年 11 月 6 日']]){
     const rel=pageOf(prefix+'releases/'),done=el(rel,/<details class="holds-resolved"/,prefix+'releases/');

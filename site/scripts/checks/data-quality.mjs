@@ -158,7 +158,7 @@ export function checkDataQuality(distDir) {
   const D = JSON.parse(src), S = D.shin2022, E = D.eldbeta, Z = D.zuco2;
   const DC = JSON.parse(dcSrc), K = DC['kim2025-beta-range'], M = DC.mind2026, DM = DC.damm, NB = DC.nebula;
   const EC = JSON.parse(ecSrc), ER = EC.result, ES = EC.secondary, EI = EC.intake, EM = EC.method, ECo = EC.cohort;
-  const RELEASES = [D.release_id, DC.release_id, EC.release_id];
+  const RELEASES = ['deployment-checks-update-20261122', EC.release_id, DC.release_id, D.release_id];
   assert.equal(EC.release_id, 'eldbeta-cohort-update-20261106', 'the eldBETA cohort release');
   assert.equal(D.release_id, 'data-quality-update-20261020', 'the earlier release');
   assert.equal(DC.release_id, 'dataset-checks-update-20261028', 'the dataset checks’ release');
@@ -541,7 +541,7 @@ export function checkDataQuality(distDir) {
     ok(!/\sstyle="|<style[\s>]|\son[a-z]+=/i.test(html), `${where}: no inline style or handler`);
     ok(html.includes(`hreflang="zh-Hans" href="https://bci.report/zh/${PATH}"`) && html.includes(`hreflang="en" href="https://bci.report/${PATH}"`), `${where}: reciprocal hreflang`);
     const named = el(main, /<section class="cite-page"/, where).match(/data-releases="([^"]+)"/)[1].split(' ');
-    ok(JSON.stringify(sorted(named)) === JSON.stringify(sorted(RELEASES)) && named[0] === EC.release_id, `${where}: the cite block names the three releases, the newest first (${named.join(' ')})`);
+    ok(JSON.stringify(sorted(named)) === JSON.stringify(sorted(RELEASES)) && named[0] === 'deployment-checks-update-20261122', `${where}: the cite block names the four releases, the newest first (${named.join(' ')})`);
 
     // 12. Words.
     const md = `${pfx}${PATH}index.md`;

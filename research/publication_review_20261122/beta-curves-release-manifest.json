@@ -1,0 +1,20 @@
+{
+  "schema_version": "bci-report-release-manifest-v1",
+  "release_id": "beta-curves-update-20261122",
+  "release_date": "2026-11-22",
+  "payload": {
+    "file": "beta-curves-20261122.json",
+    "sha256": "3197099ba9b2b75ea3793568b3fef3414152381f7aa3dde6eecb63c81307e628",
+    "served": [
+      "site/src/data/beta-curves-20261122.json",
+      "site/public/data/beta-curves-20261122.json"
+    ],
+    "exporter": "pipeline/publication/export_beta_curves_20261122.py"
+  },
+  "inputs": {
+    "e2_e6_e7_aggregate": {
+      "path": "research/publication_review_20261122/inputs/beta-curves/e2-e6-e7-aggregate.json",
+      "sha256": "79382825f881103db38776948e95f6fe6c068e9c81d08fecd150ca70a43c746e"
+    }
+  }
+}

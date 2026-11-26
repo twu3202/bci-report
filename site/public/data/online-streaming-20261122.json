@@ -1,0 +1,452 @@
+{
+  "schema_version": "bci-report-online-streaming-v1",
+  "release_id": "online-streaming-update-20261122",
+  "release_date": "2026-11-22",
+  "backend_label": "Local Ubuntu / CPU",
+  "latency_note": "All latencies are measured on the same machine in single-threaded warm CPU inference (1 window per call, no batching, no GPU acceleration). Different backends are never plotted on one axis.",
+  "erp_dc_note": "Each epoch is DC-centered before filtering; without per-epoch DC removal or high-pass warm-up, a 4th-order causal 1 Hz IIR step transient rings across a 1-second ERP window and lowers balanced accuracy by ~2.7 pp.",
+  "causal_vs_offline": [
+    {
+      "protocol": "mi-rest",
+      "method": "ts-lr",
+      "participants": 10,
+      "band_hz": [
+        4.0,
+        40.0
+      ],
+      "offline_ba_pct": 58.91666666666667,
+      "offline_ci95_pct": [
+        54.91666666666668,
+        63.91666666666666
+      ],
+      "causal_ba_pct": 57.50000000000001,
+      "causal_ci95_pct": [
+        53.75,
+        62.41666666666668
+      ],
+      "delta_pp": -1.4166666666666639,
+      "delta_ci95_pp": [
+        -2.833333333333331,
+        -0.08333333333332962
+      ],
+      "note": null
+    },
+    {
+      "protocol": "mi-rest",
+      "method": "mdm",
+      "participants": 10,
+      "band_hz": [
+        4.0,
+        40.0
+      ],
+      "offline_ba_pct": 53.833333333333336,
+      "offline_ci95_pct": [
+        50.75,
+        57.91666666666666
+      ],
+      "causal_ba_pct": 53.25,
+      "causal_ci95_pct": [
+        51.0,
+        55.91666666666667
+      ],
+      "delta_pp": -0.5833333333333324,
+      "delta_ci95_pp": [
+        -2.1666666666666656,
+        0.5833333333333346
+      ],
+      "note": null
+    },
+    {
+      "protocol": "arithmetic-rest",
+      "method": "ts-lr",
+      "participants": 36,
+      "band_hz": [
+        4.0,
+        40.0
+      ],
+      "offline_ba_pct": 65.50925925925924,
+      "offline_ci95_pct": [
+        59.62962962962962,
+        71.75925925925925
+      ],
+      "causal_ba_pct": 65.97222222222221,
+      "causal_ci95_pct": [
+        59.814814814814824,
+        72.31481481481481
+      ],
+      "delta_pp": 0.4629629629629626,
+      "delta_ci95_pp": [
+        -0.6481481481481466,
+        1.574074074074074
+      ],
+      "note": null
+    },
+    {
+      "protocol": "arithmetic-rest",
+      "method": "mdm",
+      "participants": 36,
+      "band_hz": [
+        4.0,
+        40.0
+      ],
+      "offline_ba_pct": 71.48148148148148,
+      "offline_ci95_pct": [
+        65.46296296296296,
+        77.82523148148147
+      ],
+      "causal_ba_pct": 71.85185185185186,
+      "causal_ci95_pct": [
+        65.64814814814814,
+        78.24074074074075
+      ],
+      "delta_pp": 0.3703703703703709,
+      "delta_ci95_pp": [
+        -0.7870370370370368,
+        1.666666666666668
+      ],
+      "note": null
+    },
+    {
+      "protocol": "p300-target",
+      "method": "xdawn-lda",
+      "participants": 21,
+      "band_hz": [
+        1.0,
+        24.0
+      ],
+      "offline_ba_pct": 57.857142857142854,
+      "offline_ci95_pct": [
+        55.992063492063494,
+        59.8015873015873
+      ],
+      "causal_ba_pct": 60.87301587301588,
+      "causal_ci95_pct": [
+        58.41269841269842,
+        63.29365079365079
+      ],
+      "delta_pp": 3.015873015873014,
+      "delta_ci95_pp": [
+        0.6349206349206323,
+        5.476190476190473
+      ],
+      "note": null
+    },
+    {
+      "protocol": "p300-target",
+      "method": "xdawncov-ts-lr",
+      "participants": 21,
+      "band_hz": [
+        1.0,
+        24.0
+      ],
+      "offline_ba_pct": 62.93650793650792,
+      "offline_ci95_pct": [
+        60.0,
+        65.67460317460318
+      ],
+      "causal_ba_pct": 64.00793650793652,
+      "causal_ci95_pct": [
+        60.276785714285694,
+        67.61904761904762
+      ],
+      "delta_pp": 1.0714285714285712,
+      "delta_ci95_pp": [
+        -1.071428571428574,
+        3.293650793650793
+      ],
+      "note": null
+    },
+    {
+      "protocol": "semantic-target",
+      "method": "xdawn-lda",
+      "participants": 30,
+      "band_hz": [
+        1.0,
+        24.0
+      ],
+      "offline_ba_pct": 55.1111111111111,
+      "offline_ci95_pct": [
+        53.80555555555555,
+        56.41666666666667
+      ],
+      "causal_ba_pct": 56.08333333333333,
+      "causal_ci95_pct": [
+        54.388888888888886,
+        57.75
+      ],
+      "delta_pp": 0.9722222222222204,
+      "delta_ci95_pp": [
+        -0.8055555555555575,
+        2.6388888888888884
+      ],
+      "note": null
+    },
+    {
+      "protocol": "semantic-target",
+      "method": "xdawncov-ts-lr",
+      "participants": 30,
+      "band_hz": [
+        1.0,
+        24.0
+      ],
+      "offline_ba_pct": 57.111111111111114,
+      "offline_ci95_pct": [
+        54.97222222222222,
+        59.36111111111111
+      ],
+      "causal_ba_pct": 60.1388888888889,
+      "causal_ci95_pct": [
+        57.86111111111112,
+        62.44444444444445
+      ],
+      "delta_pp": 3.0277777777777772,
+      "delta_ci95_pp": [
+        1.027777777777777,
+        4.944444444444444
+      ],
+      "note": null
+    },
+    {
+      "protocol": "beta-8ch",
+      "method": "fbcca",
+      "participants": 70,
+      "band_hz": null,
+      "offline_ba_pct": 78.85714285714286,
+      "offline_ci95_pct": [
+        74.84799107142855,
+        82.64308035714285
+      ],
+      "causal_ba_pct": 78.48214285714285,
+      "causal_ci95_pct": [
+        74.46428571428572,
+        82.28571428571428
+      ],
+      "delta_pp": -0.3749999999999996,
+      "delta_ci95_pp": [
+        -0.7053571428571425,
+        -0.05357142857142846
+      ],
+      "note": "Compares 7-band Chen2015 M3 Cheby1 sub-band sosfilt (causal) vs sosfiltfilt (zero-phase) on the frozen canonical 2 s BETA windows."
+    },
+    {
+      "protocol": "beta-4ch",
+      "method": "fbcca",
+      "participants": 70,
+      "band_hz": null,
+      "offline_ba_pct": 72.42857142857144,
+      "offline_ci95_pct": [
+        67.62500000000001,
+        77.03571428571429
+      ],
+      "causal_ba_pct": 72.00892857142858,
+      "causal_ci95_pct": [
+        67.20535714285714,
+        76.67857142857144
+      ],
+      "delta_pp": -0.4196428571428572,
+      "delta_ci95_pp": [
+        -0.8035714285714288,
+        -0.04464285714285738
+      ],
+      "note": "Compares 7-band Chen2015 M3 Cheby1 sub-band sosfilt (causal) vs sosfiltfilt (zero-phase) on the frozen canonical 2 s BETA windows."
+    }
+  ],
+  "erp_matched_order_control": [
+    {
+      "protocol": "p300-target",
+      "method": "xdawn-lda",
+      "participants": 21,
+      "offline_eff8_ba_pct": 57.857142857142854,
+      "offline_eff4_ba_pct": 58.05555555555555,
+      "causal_eff4_ba_pct": 60.87301587301588,
+      "phase_only_pp": 2.8174603174603168,
+      "phase_only_ci95_pp": [
+        0.39682539682539697,
+        5.317460317460316
+      ],
+      "order_only_pp": 0.19841269841269718
+    },
+    {
+      "protocol": "p300-target",
+      "method": "xdawncov-ts-lr",
+      "participants": 21,
+      "offline_eff8_ba_pct": 62.93650793650792,
+      "offline_eff4_ba_pct": 63.174603174603185,
+      "causal_eff4_ba_pct": 64.00793650793652,
+      "phase_only_pp": 0.8333333333333328,
+      "phase_only_ci95_pp": [
+        -1.309523809523808,
+        3.134920634920635
+      ],
+      "order_only_pp": 0.2380952380952383
+    },
+    {
+      "protocol": "semantic-target",
+      "method": "xdawn-lda",
+      "participants": 30,
+      "offline_eff8_ba_pct": 55.1111111111111,
+      "offline_eff4_ba_pct": 56.05555555555557,
+      "causal_eff4_ba_pct": 56.08333333333333,
+      "phase_only_pp": 0.027777777777776753,
+      "phase_only_ci95_pp": [
+        -1.6944444444444464,
+        1.6944444444444433
+      ],
+      "order_only_pp": 0.944444444444444
+    },
+    {
+      "protocol": "semantic-target",
+      "method": "xdawncov-ts-lr",
+      "participants": 30,
+      "offline_eff8_ba_pct": 57.111111111111114,
+      "offline_eff4_ba_pct": 57.8888888888889,
+      "causal_eff4_ba_pct": 60.1388888888889,
+      "phase_only_pp": 2.25,
+      "phase_only_ci95_pp": [
+        0.7777777777777776,
+        3.6111111111111116
+      ],
+      "order_only_pp": 0.7777777777777772
+    }
+  ],
+  "cpu_latency_single_thread": [
+    {
+      "method": "spectral-ridge",
+      "family": "classical",
+      "params": null,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.18,
+      "p95_ms": 0.2
+    },
+    {
+      "method": "ts-lr",
+      "family": "classical",
+      "params": null,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.48,
+      "p95_ms": 0.53
+    },
+    {
+      "method": "mdm",
+      "family": "classical",
+      "params": null,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.48,
+      "p95_ms": 0.52
+    },
+    {
+      "method": "cca",
+      "family": "classical",
+      "params": null,
+      "protocol_shape": "8ch x 2s (40 targets)",
+      "threads": 1,
+      "median_ms": 0.43,
+      "p95_ms": 0.45
+    },
+    {
+      "method": "fbcca",
+      "family": "classical",
+      "params": null,
+      "protocol_shape": "8ch x 2s (40 targets, 7 bands)",
+      "threads": 1,
+      "median_ms": 3.34,
+      "p95_ms": 3.45
+    },
+    {
+      "method": "eegnet",
+      "family": "small",
+      "params": 1826,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.38,
+      "p95_ms": 0.39
+    },
+    {
+      "method": "shallowfbcspnet",
+      "family": "small",
+      "params": 27282,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.6,
+      "p95_ms": 0.61
+    },
+    {
+      "method": "deep4net",
+      "family": "small",
+      "params": 273302,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.81,
+      "p95_ms": 0.82
+    },
+    {
+      "method": "eegnex",
+      "family": "small",
+      "params": 55250,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 3.19,
+      "p95_ms": 3.24
+    },
+    {
+      "method": "atcnet",
+      "family": "small",
+      "params": 73464,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 1.71,
+      "p95_ms": 1.74
+    },
+    {
+      "method": "eegconformer",
+      "family": "small",
+      "params": 430146,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 1.15,
+      "p95_ms": 1.17
+    },
+    {
+      "method": "eegtcnet",
+      "family": "small",
+      "params": 4166,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 0.69,
+      "p95_ms": 0.76
+    },
+    {
+      "method": "ifnet",
+      "family": "small",
+      "params": 10714,
+      "protocol_shape": "15ch x 2s (250 Hz)",
+      "threads": 1,
+      "median_ms": 1.34,
+      "p95_ms": 1.42
+    },
+    {
+      "method": "steegformer-small",
+      "family": "foundation",
+      "params": 25303552,
+      "protocol_shape": "15ch x 2s (128 Hz)",
+      "threads": 1,
+      "median_ms": 99.28,
+      "p95_ms": 99.45
+    },
+    {
+      "method": "physiowave-t",
+      "family": "foundation",
+      "params": 25990204,
+      "protocol_shape": "15ch x 2s (256 Hz -> E64_256)",
+      "threads": 1,
+      "median_ms": 126.99,
+      "p95_ms": 127.51
+    }
+  ],
+  "placement": {
+    "page": "/topics/online-streaming/"
+  }
+}

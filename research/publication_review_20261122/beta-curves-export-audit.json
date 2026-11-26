@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "release_id": "beta-curves-update-20261122",
+  "export_sha256": "3197099ba9b2b75ea3793568b3fef3414152381f7aa3dde6eecb63c81307e628",
+  "manifest_sha256": "c061b6103dcc4e2ee0bad3125aa985bdef6d91ccb5df4dbdc002aa7ae5f89880",
+  "checks": [
+    "pinned_inputs_sha256",
+    "src_public_identical",
+    "clean_text_scan",
+    "governance_invariants"
+  ]
+}

@@ -17,6 +17,8 @@
  */
 import mvp from './mvp.json';
 import cm from './core-matrix-20261106.json';
+import cm22 from './core-matrix-20261122.json';
+import fp22 from './foundation-probes-20261122.json';
 import { coreZhTable } from './core-matrix-zh';
 import { matrixTracks } from './core-matrix';
 import { coreExposure, fmRowsByProtocol } from './foundation-models';
@@ -907,6 +909,92 @@ function buildMethodMap(): MethodMapData {
         exposure: 'not_exposed',
         sourceFile: LOGPOWER_JSON,
       });
+    }
+  }
+
+  // Source 6: Core matrix 2026-11-22 (E1 gap fills, E2 Group eTRCA/TDCA, E9 modern braindecode 2.0 architectures)
+  for (const track of (cm22 as any).tracks as Array<any>) {
+    const pid = track.id as AnyProtocolId;
+    for (const row of track.rows as Array<any>) {
+      const fam = normalizeFamily(row.family);
+      const rec = ensureMethod({
+        id: row.method,
+        name: row.name,
+        family: fam,
+        modeEn: row.mode,
+        sourceGroup: 'core',
+      });
+      if (pid === 'idle') {
+        if (row.idle && !rec.idle) {
+          rec.idle = {
+            detectionPct: row.idle.correct_command_pct,
+            falseActivationPct: row.idle.idle_false_activation_pct,
+            commandsDetected: row.idle.commands_detected,
+            commandTrials: row.idle.command_trials,
+            falseActivations: row.idle.idle_false_activations,
+            idleTrials: row.idle.idle_trials,
+            cohortSize: 4,
+            exposure: 'not_exposed',
+            sourceFile: row.csv,
+          };
+        }
+      } else {
+        const accPid = pid as AccuracyProtocolId;
+        if (rec.cells[accPid]) continue;
+        const chance = chanceByProtocol.get(accPid)!;
+        const iv = row.interval_95_pct as [number, number];
+        addAccuracyCell(rec, {
+          protocol: accPid,
+          ba: row.balanced_accuracy_pct,
+          lo: iv[0],
+          hi: iv[1],
+          z: (row.balanced_accuracy_pct - chance) / (100 - chance),
+          macroF1: Number.isFinite(row.macro_f1) ? row.macro_f1 : null,
+          exposure: 'not_exposed',
+          sourceFile: row.csv,
+        });
+      }
+    }
+  }
+
+  // Source 7: Foundation probes 2026-11-22 (E3 PhysioWave-T + E5 ST-EEGFormer Small & LargeV2)
+  for (const [slug, m] of Object.entries((fp22 as any).models as Record<string, any>)) {
+    const rec = ensureMethod({
+      id: slug,
+      name: m.name,
+      family: 'foundation',
+      modeEn: 'Frozen encoder + ridge head',
+      sourceGroup: 'fc',
+    });
+    for (const pid of ACCURACY_PROTOCOL_IDS) {
+      const c = m.cells[pid];
+      if (!c) continue;
+      const chance = chanceByProtocol.get(pid)!;
+      const exp = (m.exposure_by_protocol[pid] ?? 'unknown') as ExposureState;
+      addAccuracyCell(rec, {
+        protocol: pid,
+        ba: c.balanced_accuracy_pct,
+        lo: c.interval_95_pct[0],
+        hi: c.interval_95_pct[1],
+        z: (c.balanced_accuracy_pct - chance) / (100 - chance),
+        macroF1: c.macro_f1 ?? null,
+        exposure: exp,
+        sourceFile: 'foundation-probes-20261122.json',
+      });
+    }
+    const ic = m.cells.idle;
+    if (ic) {
+      rec.idle = {
+        detectionPct: ic.correct_command_pct,
+        falseActivationPct: ic.idle_false_activation_pct,
+        commandsDetected: ic.commands_detected,
+        commandTrials: ic.command_trials,
+        falseActivations: ic.idle_false_activations,
+        idleTrials: ic.idle_trials,
+        cohortSize: 4,
+        exposure: (m.exposure_by_protocol.idle ?? 'unknown') as ExposureState,
+        sourceFile: 'foundation-probes-20261122.json',
+      };
     }
   }
 

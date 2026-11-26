@@ -1,0 +1,8 @@
+track,method,name,experiment,family,channels,subjects,balanced_accuracy_pct,ci95_lo_pct,ci95_hi_pct,macro_f1,n_seeds,parameters,backend,idle_command_pct,idle_false_activation_pct
+sleep-scalp,ts-lr,TS+LR,e1_core_fill,classical,17,19,63.76666666666665,61.4,66.23333333333333,0.6203538516731963,,,Local Ubuntu / CPU,,
+sleep-scalp,mdm,MDM,e1_core_fill,classical,17,19,51.89999999999999,48.86666666666667,54.83333333333332,0.49090315557534037,,,Local Ubuntu / CPU,,
+sleep-scalp,eegnex,EEGNeX,e9_modern_architectures,small,17,19,66.23333333333333,63.95555555555556,68.45555555555556,0.6479096600773598,3,,Local Ubuntu / CUDA,,
+sleep-scalp,atcnet,ATCNet,e9_modern_architectures,small,17,19,65.02222222222223,62.76666666666666,67.07777777777778,0.606607611185144,3,,Local Ubuntu / CUDA,,
+sleep-scalp,eegconformer,EEGConformer,e9_modern_architectures,small,17,19,53.16666666666667,51.63333333333332,54.88888888888888,0.4917957561764232,3,,Local Ubuntu / CUDA,,
+sleep-scalp,eegtcnet,EEGTCNet,e9_modern_architectures,small,17,19,39.666666666666664,38.32222222222222,41.0,0.316067890225376,3,,Local Ubuntu / CUDA,,
+sleep-scalp,ifnet,IFNet,e9_modern_architectures,small,17,19,73.26666666666665,70.22222222222221,75.91138888888888,0.7226657876603575,3,,Local Ubuntu / CUDA,,

@@ -1,0 +1,687 @@
+{
+  "schema_version": "bci-report-foundation-probes-v1",
+  "release_id": "foundation-probes-update-20261122",
+  "release_date": "2026-11-22",
+  "backend_label": "Local Ubuntu / CUDA",
+  "models": {
+    "steegformer-small": {
+      "slug": "steegformer-small",
+      "params": 25303552,
+      "name": "ST-EEGFormer Small",
+      "family": "foundation",
+      "code_licence": "BSD-3-Clause (braindecode port) / MIT (upstream)",
+      "weights_licence": "MIT",
+      "source_url": "https://huggingface.co/braindecode/STEEGFormer-small",
+      "exposure_by_protocol": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      },
+      "exposure_note": "BETA (Liu et al. 2020) is listed in ST-EEGFormer's MAE pretraining corpus (11 public datasets + KU Leuven in-house EEG).",
+      "cells": {
+        "mi-rest": {
+          "protocol": "mi-rest",
+          "participants": 10,
+          "balanced_accuracy_pct": 52.416666666666664,
+          "interval_95_pct": [
+            49.49999999999999,
+            55.58333333333334
+          ],
+          "macro_f1": 0.43697247361487285,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "arithmetic-rest": {
+          "protocol": "arithmetic-rest",
+          "participants": 36,
+          "balanced_accuracy_pct": 64.30555555555556,
+          "interval_95_pct": [
+            58.194444444444436,
+            70.27777777777779
+          ],
+          "macro_f1": 0.6068125213770236,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "p300-target": {
+          "protocol": "p300-target",
+          "participants": 21,
+          "balanced_accuracy_pct": 52.38095238095239,
+          "interval_95_pct": [
+            50.43650793650792,
+            54.36507936507935
+          ],
+          "macro_f1": 0.4964534742290991,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "semantic-target": {
+          "protocol": "semantic-target",
+          "participants": 30,
+          "balanced_accuracy_pct": 55.77777777777777,
+          "interval_95_pct": [
+            53.63888888888889,
+            58.02777777777776
+          ],
+          "macro_f1": 0.535775148334628,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "sleep-scalp": {
+          "protocol": "sleep-scalp",
+          "participants": 20,
+          "balanced_accuracy_pct": 77.90000000000002,
+          "interval_95_pct": [
+            75.93333333333334,
+            79.69999999999999
+          ],
+          "macro_f1": 0.7707512419079035,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "beta-8ch": {
+          "protocol": "beta-8ch",
+          "participants": 70,
+          "balanced_accuracy_pct": 12.80357142857143,
+          "interval_95_pct": [
+            11.589285714285714,
+            14.062723214285713
+          ],
+          "macro_f1": 0.09246149220806232,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "beta-4ch": {
+          "protocol": "beta-4ch",
+          "participants": 70,
+          "balanced_accuracy_pct": 12.10714285714286,
+          "interval_95_pct": [
+            10.982142857142858,
+            13.267857142857139
+          ],
+          "macro_f1": 0.09325846817376865,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "idle": {
+          "protocol": "idle",
+          "participants": 4,
+          "commands_detected": 25,
+          "command_trials": 60,
+          "correct_command_pct": 41.666666666666664,
+          "idle_false_activations": 0,
+          "idle_trials": 60,
+          "idle_false_activation_pct": 0.0,
+          "all_converged": true,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        }
+      }
+    },
+    "steegformer-largeV2": {
+      "slug": "steegformer-largeV2",
+      "params": 302592000,
+      "name": "ST-EEGFormer LargeV2",
+      "family": "foundation",
+      "code_licence": "BSD-3-Clause (braindecode port) / MIT (upstream)",
+      "weights_licence": "MIT",
+      "source_url": "https://huggingface.co/braindecode/STEEGFormer-largeV2",
+      "exposure_by_protocol": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      },
+      "exposure_note": "Inherits ST-EEGFormer-large MAE pretraining (including BETA) plus further MAE pretraining on HBN-EEG; slots 0..141 preserve the 142-channel standard EEG vocabulary.",
+      "cells": {
+        "mi-rest": {
+          "protocol": "mi-rest",
+          "participants": 10,
+          "balanced_accuracy_pct": 60.333333333333336,
+          "interval_95_pct": [
+            55.41666666666666,
+            65.75
+          ],
+          "macro_f1": 0.556063261527094,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "arithmetic-rest": {
+          "protocol": "arithmetic-rest",
+          "participants": 36,
+          "balanced_accuracy_pct": 67.68518518518518,
+          "interval_95_pct": [
+            63.00925925925925,
+            72.22337962962962
+          ],
+          "macro_f1": 0.6462195940412427,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "p300-target": {
+          "protocol": "p300-target",
+          "participants": 21,
+          "balanced_accuracy_pct": 54.28571428571427,
+          "interval_95_pct": [
+            52.73809523809524,
+            55.912698412698404
+          ],
+          "macro_f1": 0.530331268476857,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "semantic-target": {
+          "protocol": "semantic-target",
+          "participants": 30,
+          "balanced_accuracy_pct": 54.72222222222223,
+          "interval_95_pct": [
+            52.97222222222222,
+            56.49999999999999
+          ],
+          "macro_f1": 0.5358481832320298,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "sleep-scalp": {
+          "protocol": "sleep-scalp",
+          "participants": 20,
+          "balanced_accuracy_pct": 78.4,
+          "interval_95_pct": [
+            76.73333333333335,
+            79.9
+          ],
+          "macro_f1": 0.7741071971324347,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "beta-8ch": {
+          "protocol": "beta-8ch",
+          "participants": 70,
+          "balanced_accuracy_pct": 18.651785714285715,
+          "interval_95_pct": [
+            16.866071428571427,
+            20.42879464285714
+          ],
+          "macro_f1": 0.15747738124565594,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "beta-4ch": {
+          "protocol": "beta-4ch",
+          "participants": 70,
+          "balanced_accuracy_pct": 16.821428571428573,
+          "interval_95_pct": [
+            15.133928571428571,
+            18.553571428571427
+          ],
+          "macro_f1": 0.144282227972891,
+          "feature_dim": 1024,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        },
+        "idle": {
+          "protocol": "idle",
+          "participants": 4,
+          "commands_detected": 28,
+          "command_trials": 60,
+          "correct_command_pct": 46.666666666666664,
+          "idle_false_activations": 2,
+          "idle_trials": 60,
+          "idle_false_activation_pct": 3.3333333333333335,
+          "all_converged": true,
+          "route_id": null,
+          "frontend_pretrained": null,
+          "note": null
+        }
+      }
+    },
+    "physiowave-t": {
+      "slug": "physiowave-t",
+      "params": 25990204,
+      "name": "PhysioWave-T",
+      "family": "foundation",
+      "code_licence": "MIT",
+      "weights_licence": "Apache-2.0",
+      "source_url": "https://huggingface.co/ForeverBlue/EEG",
+      "exposure_by_protocol": {
+        "mi-rest": "unknown",
+        "arithmetic-rest": "unknown",
+        "p300-target": "unknown",
+        "semantic-target": "unknown",
+        "sleep-scalp": "unknown",
+        "beta-8ch": "unknown",
+        "beta-4ch": "unknown",
+        "idle": "unknown"
+      },
+      "exposure_note": "EEG C1 MoE checkpoint (pretrain_eeg_c1_moe_best.pth): exact E19_256 route on 19-channel protocols (arithmetic-rest, p300-target); E64_256 slot-mapped route with zero-padded unused slots on reduced montages. Complete per-accession pretraining corpus list not itemized on the model card.",
+      "cells": {
+        "mi-rest": {
+          "protocol": "mi-rest",
+          "participants": 10,
+          "balanced_accuracy_pct": 57.00000000000001,
+          "interval_95_pct": [
+            54.666666666666664,
+            59.333333333333336
+          ],
+          "macro_f1": 0.544491805013615,
+          "feature_dim": 512,
+          "route_id": "E64_256",
+          "frontend_pretrained": true,
+          "note": "Channel subset (15/64) mapped into pretrained E64_256 route slots with unused slots zero-padded (frontend + patcher + transformer pretrained; front end not pretrained on this exact reduced montage)."
+        },
+        "arithmetic-rest": {
+          "protocol": "arithmetic-rest",
+          "participants": 36,
+          "balanced_accuracy_pct": 60.64814814814815,
+          "interval_95_pct": [
+            57.777777777777786,
+            63.51851851851852
+          ],
+          "macro_f1": 0.5903771242850335,
+          "feature_dim": 512,
+          "route_id": "E19_256",
+          "frontend_pretrained": true,
+          "note": "Exact 19/19 match to pretrained E19_256 route (frontend + patcher + transformer all pretrained)."
+        },
+        "p300-target": {
+          "protocol": "p300-target",
+          "participants": 21,
+          "balanced_accuracy_pct": 52.261904761904745,
+          "interval_95_pct": [
+            50.71428571428571,
+            53.73015873015873
+          ],
+          "macro_f1": 0.5190210498199948,
+          "feature_dim": 512,
+          "route_id": "E19_256",
+          "frontend_pretrained": true,
+          "note": "Exact 19/19 match to pretrained E19_256 route (frontend + patcher + transformer all pretrained)."
+        },
+        "semantic-target": {
+          "protocol": "semantic-target",
+          "participants": 30,
+          "balanced_accuracy_pct": 55.13888888888888,
+          "interval_95_pct": [
+            53.83333333333334,
+            56.333333333333336
+          ],
+          "macro_f1": 0.5478543639899485,
+          "feature_dim": 512,
+          "route_id": "E64_256",
+          "frontend_pretrained": true,
+          "note": "Channel subset (30/64) mapped into pretrained E64_256 route slots with unused slots zero-padded (frontend + patcher + transformer pretrained; front end not pretrained on this exact reduced montage)."
+        },
+        "sleep-scalp": {
+          "protocol": "sleep-scalp",
+          "participants": 20,
+          "balanced_accuracy_pct": 68.86666666666667,
+          "interval_95_pct": [
+            66.89999999999999,
+            70.83416666666666
+          ],
+          "macro_f1": 0.6661748927134303,
+          "feature_dim": 512,
+          "route_id": "E64_256",
+          "frontend_pretrained": true,
+          "note": "Channel subset (6/64) mapped into pretrained E64_256 route slots with unused slots zero-padded (frontend + patcher + transformer pretrained; front end not pretrained on this exact reduced montage)."
+        },
+        "beta-8ch": {
+          "protocol": "beta-8ch",
+          "participants": 70,
+          "balanced_accuracy_pct": 38.87499999999999,
+          "interval_95_pct": [
+            34.482142857142854,
+            43.50022321428572
+          ],
+          "macro_f1": 0.36801040265268387,
+          "feature_dim": 512,
+          "route_id": null,
+          "frontend_pretrained": false,
+          "note": "Non-subset montage (8 ch); fresh wavelet frontend with pretrained patcher and shared transformer (front end not pretrained on this montage)."
+        },
+        "beta-4ch": {
+          "protocol": "beta-4ch",
+          "participants": 70,
+          "balanced_accuracy_pct": 38.58035714285714,
+          "interval_95_pct": [
+            33.8125,
+            43.44665178571428
+          ],
+          "macro_f1": 0.365714311201892,
+          "feature_dim": 512,
+          "route_id": "E64_256",
+          "frontend_pretrained": true,
+          "note": "Channel subset (4/64) mapped into pretrained E64_256 route slots with unused slots zero-padded (frontend + patcher + transformer pretrained; front end not pretrained on this exact reduced montage)."
+        },
+        "idle": {
+          "protocol": "idle",
+          "participants": 4,
+          "commands_detected": 3,
+          "command_trials": 60,
+          "correct_command_pct": 5.0,
+          "idle_false_activations": 1,
+          "idle_trials": 60,
+          "idle_false_activation_pct": 1.6666666666666667,
+          "all_converged": true,
+          "route_id": "E64_256",
+          "frontend_pretrained": true,
+          "note": "Channel subset (17/64) mapped into pretrained E64_256 route slots with unused slots zero-padded (frontend + patcher + transformer pretrained; front end not pretrained on this exact reduced montage)."
+        }
+      }
+    }
+  },
+  "exposure_matrix_17_encoders": [
+    {
+      "slug": "labram",
+      "name": "LaBraM-Base",
+      "release": "2026-09-22",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "cbramod",
+      "name": "CBraMod",
+      "release": "2026-09-22",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "biot",
+      "name": "BIOT",
+      "release": "2026-10-04",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "bendr",
+      "name": "BENDR",
+      "release": "2026-10-04",
+      "weights_licence": "BSD-3",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "luna-base",
+      "name": "LUNA Base",
+      "release": "2026-10-04",
+      "weights_licence": "CC BY-NC-SA 4.0",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "luna-large",
+      "name": "LUNA Large",
+      "release": "2026-10-04",
+      "weights_licence": "CC BY-NC-SA 4.0",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "reve-base",
+      "name": "REVE Base",
+      "release": "2026-10-04",
+      "weights_licence": "CC BY-NC 4.0",
+      "exposure": {
+        "mi-rest": "unknown",
+        "arithmetic-rest": "unknown",
+        "p300-target": "unknown",
+        "semantic-target": "unknown",
+        "sleep-scalp": "unknown",
+        "beta-8ch": "unknown",
+        "beta-4ch": "unknown",
+        "idle": "unknown"
+      }
+    },
+    {
+      "slug": "eegpt",
+      "name": "EEGPT",
+      "release": "2026-10-13",
+      "weights_licence": "unresolved (code Apache-2.0)",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "reve-small",
+      "name": "REVE Small",
+      "release": "2026-11-06",
+      "weights_licence": "CC BY-NC 4.0",
+      "exposure": {
+        "mi-rest": "unknown",
+        "arithmetic-rest": "unknown",
+        "p300-target": "unknown",
+        "semantic-target": "unknown",
+        "sleep-scalp": "unknown",
+        "beta-8ch": "unknown",
+        "beta-4ch": "unknown",
+        "idle": "unknown"
+      }
+    },
+    {
+      "slug": "reve-large",
+      "name": "REVE Large",
+      "release": "2026-11-06",
+      "weights_licence": "CC BY-NC 4.0",
+      "exposure": {
+        "mi-rest": "unknown",
+        "arithmetic-rest": "unknown",
+        "p300-target": "unknown",
+        "semantic-target": "unknown",
+        "sleep-scalp": "unknown",
+        "beta-8ch": "unknown",
+        "beta-4ch": "unknown",
+        "idle": "unknown"
+      }
+    },
+    {
+      "slug": "steegformer-base",
+      "name": "ST-EEGFormer Base",
+      "release": "2026-11-06",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "steegformer-large",
+      "name": "ST-EEGFormer Large",
+      "release": "2026-11-06",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "singlem",
+      "name": "SingLEM",
+      "release": "2026-11-06",
+      "weights_licence": "Apache-2.0",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "quark-giant",
+      "name": "Quark-G",
+      "release": "2026-11-06",
+      "weights_licence": "Apache-2.0",
+      "exposure": {
+        "mi-rest": "unknown",
+        "arithmetic-rest": "unknown",
+        "p300-target": "unknown",
+        "semantic-target": "unknown",
+        "sleep-scalp": "unknown",
+        "beta-8ch": "unknown",
+        "beta-4ch": "unknown",
+        "idle": "unknown"
+      }
+    },
+    {
+      "slug": "steegformer-small",
+      "name": "ST-EEGFormer Small",
+      "release": "2026-11-22",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "steegformer-largeV2",
+      "name": "ST-EEGFormer LargeV2",
+      "release": "2026-11-22",
+      "weights_licence": "MIT",
+      "exposure": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "exposed",
+        "beta-4ch": "exposed",
+        "idle": "not_exposed"
+      }
+    },
+    {
+      "slug": "physiowave-t",
+      "name": "PhysioWave-T",
+      "release": "2026-11-22",
+      "weights_licence": "Apache-2.0",
+      "exposure": {
+        "mi-rest": "unknown",
+        "arithmetic-rest": "unknown",
+        "p300-target": "unknown",
+        "semantic-target": "unknown",
+        "sleep-scalp": "unknown",
+        "beta-8ch": "unknown",
+        "beta-4ch": "unknown",
+        "idle": "unknown"
+      }
+    }
+  ],
+  "placement": {
+    "page": "/topics/pretraining-exposure/"
+  }
+}

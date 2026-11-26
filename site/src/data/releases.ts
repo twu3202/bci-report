@@ -37,7 +37,8 @@ import eegptCore from './eegpt-core-update.json';
 import register20261020 from './open-register-20261020.json';
 // The 2026-11-06 round (owner decisions D36–D64): its register file, the result files its entries read, and the switches
 // that say which of them are served (release-switches.ts reads only payloads, so no page module enters this one).
-import registerNow from './open-register-20261106.json';
+import register20261106 from './open-register-20261106.json';
+import registerNow from './open-register-20261122.json';
 import mvp from './mvp.json';
 import coreMatrix from './core-matrix-20261106.json';
 import { coreZhTable } from './core-matrix-zh';
@@ -56,19 +57,20 @@ import { coreMatrixFiles, coreMatrixPaths, fcGiant, fcReveSmall, nspReleased, ri
  * listed. Any link to a register page is guarded on `openRegister.json` being served (files.ts `isServed`).
  */
 export const openRegister = {
-  release: 'open-register-update-20261106',
-  json: 'open-register-20261106.json',
-  csv: 'open-register-20261106.csv',
+  release: 'open-register-update-20261122',
+  json: 'open-register-20261122.json',
+  csv: 'open-register-20261122.csv',
 } as const;
 /**
  * The register's earlier versions, newest first. Each stays served byte for byte under its dated name (the served bytes
  * cite that release's hold ids) and is listed with its own release, which ships it.
  */
 export const earlierRegisters = [
+  { release: 'open-register-update-20261106', json: 'open-register-20261106.json', csv: 'open-register-20261106.csv' },
   { release: 'open-register-update-20261028', json: 'open-register-20261028.json', csv: 'open-register-20261028.csv' },
   { release: 'open-register-update-20261020', json: 'open-register-20261020.json', csv: 'open-register-20261020.csv' },
 ] as const;
-const [register1028, register1020] = earlierRegisters;
+const [register1106, register1028, register1020] = earlierRegisters;
 
 // The pilots a switch holds (pilot-switch.ts), named as the release text names them; none while every switch releases.
 const pilotsHeld = [...(bingoReleased ? [] : ['bingo']), ...(handwritingReleased ? [] : ['handwriting'])];
@@ -81,6 +83,13 @@ const methodPages = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net
 // The seven core datasets' pages, which carry a group per core protocol (EEGPT's since 2026-10-13).
 const coreDatasetPages = ['ds003810', 'eegmat', 'beta', 'ds006593', 'tmnred', 'eesm19', 'ds005342'].map(slug => `/datasets/${slug}/`);
 export const siteUpdates = [
+  {
+    date: '2026-11-22',
+    paths: ['/', '/explore/', '/protocols/', ...protocols.map(id => `/protocols/${id}/`),
+            '/topics/', '/topics/online-streaming/', '/topics/code-modulated-vep/', '/topics/pretraining-exposure/',
+            '/topics/fewer-electrodes/', '/topics/on-the-move/', '/topics/data-quality/',
+            '/datasets/register/', '/methods/register/', '/releases/', '/releases/archive/', '/api/'],
+  },
   {
     date: '2026-11-06',
     // Ten releases on one day, one site version (owner decisions D36–D64): the core matrix's added rows, their recipes and
@@ -295,7 +304,9 @@ export interface Release {
     | 'openRegister' | 'newSsvepFrequencies' | 'dataQuality' | 'clinicalIesseeg' | 'neurolmEegmat'
     | 'ssvepFollowups' | 'neurorvq' | 'eegmatTenSecond' | 'datasetChecks'
     | 'coreMatrix' | 'logpowerRidge' | 'signalJepaEegsimpleconv' | 'foundationCheckpoints' | 'randomInitControls'
-    | 'nspComponents' | 'electrodeShift' | 'eldbetaCohort' | 'clinicalAseeg';
+    | 'nspComponents' | 'electrodeShift' | 'eldbetaCohort' | 'clinicalAseeg'
+    | 'coreMatrix20261122' | 'foundationProbes20261122' | 'betaCurves20261122'
+    | 'onlineStreaming20261122' | 'cvepThielen2021' | 'deploymentChecks20261122';
   files: string[];
   pages: string[];
   summary: Text;
@@ -856,7 +867,7 @@ const asSide = (id: string, zh = false) => { const l = asArm(id).label; return A
 // R0: the register's 2026-11-06 file against the 2026-10-28 one. Rows named by the entry are found by id; while the file is
 // the provisional placeholder (status 'provisional', plan M36–M37) a row it does not hold yet is left out, and the
 // named-set guard waits for the export.
-const r6 = registerNow as any, r6p = register20261028 as any, r6Provisional = r6.status === 'provisional';
+const r6 = register20261106 as any, r6p = register20261028 as any, r6Provisional = r6.status === 'provisional';
 const r6Prev = new Map<string, any>(r6p.entries.map((e: any) => [e.id, e]));
 const r6Row = (id: string) => r6.entries.find((e: any) => e.id === id);
 const r6Rose = (level: number) => r6.entries.filter((e: any) => e.ladder === 'model' && e.level === level && (r6Prev.get(e.id)?.level ?? 0) < level);
@@ -910,12 +921,95 @@ const r6Summary = (zh: boolean) => {
 };
 
 export const releases: Release[] = [
+  // The 2026-11-22 Plan B major content release: 7 payloads (zero-gap core matrix + modern architectures + 3-seed means,
+  // PhysioWave-T & ST-EEGFormer Small/LargeV2 + 17-encoder exposure map, BETA interactive window & electrode curves,
+  // causal online streaming & single-machine CPU latency, Thielen2021 c-VEP paradigm, E10/E11 deployment checks, and
+  // the fourth frozen open register). Prior released files keep their exact bytes.
+  {
+    id: openRegister.release, date: '2026-11-22', payload: 'openRegister',
+    files: [openRegister.json, openRegister.csv],
+    pages: ['/datasets/register/', '/methods/register/'],
+    summary: {
+      en: 'Fourth frozen open register (567 rows: 493 datasets and 74 models): promotes Thielen2021 c-VEP, eTRCA and EEGConformer, adds PhysioWave-T, TDCA, EEGNeX, ATCNet, EEGInceptionERP, EEGTCNet, IFNet, P300 posture shift (Zenodo 23851102), Muse S Athena fault recordings (Zenodo 23744414), and newly tracked open datasets and models.',
+      zh: '第四版冻结开放登记册（567 行：493 个数据集与 74 个模型）：将 Thielen2021 c-VEP、eTRCA 与 EEGConformer 升阶，新增 PhysioWave-T、TDCA、EEGNeX、ATCNet、EEGInceptionERP、EEGTCNet、IFNet、P300 体位迁移（Zenodo 23851102）、Muse S Athena 故障记录（Zenodo 23744414）及新跟踪的公开数据集与模型。',
+    },
+    notes: [
+      { en: 'open-register-20261106.json/.csv, open-register-20261028.json/.csv, and open-register-20261020.json/.csv stay served byte for byte under their dated names.',
+        zh: 'open-register-20261106、20261028 与 20261020 的 JSON/CSV 均按原字节继续提供。' },
+    ],
+  },
+  {
+    id: 'core-matrix-update-20261122', date: '2026-11-22', payload: 'coreMatrix20261122',
+    files: ['core-matrix-20261122.json', ...protocols.map(id => `core-matrix-20261122-${id}.csv`)],
+    pages: ['/protocols/', '/explore/'],
+    summary: {
+      en: 'Completes all 17 remaining not-run cells of the 14-method core matrix (reaching 0 not_run), adds Group eTRCA and TDCA on BETA, 3-seed means with D46 pooled between-seed SD for EEGNet, ShallowFBCSPNet and Deep4Net, and six modern supervised architectures from braindecode 2.0.0 (EEGNeX, ATCNet, EEGConformer, EEGInceptionERP, EEGTCNet, IFNet).',
+      zh: '补齐 14 方法核心矩阵剩余全部 17 个未运行单元格（not_run 归零），新增 BETA 跨被试 eTRCA 与 TDCA、EEGNet/ShallowFBCSPNet/Deep4Net 三随机种子均值及按 D46 汇总的种子间标准差，以及 braindecode 2.0.0 的六种现代监督架构（EEGNeX、ATCNet、EEGConformer、EEGInceptionERP、EEGTCNet、IFNet）。',
+    },
+    notes: [
+      { en: 'mvp.json and core-matrix-20261106.json keep their original bytes; new rows enter the interactive 2D Method Profile Map on /explore/ automatically.',
+        zh: 'mvp.json 与 core-matrix-20261106.json 保持原字节不变；完整 7 协议新模型自动进入 /explore/ 二维方法画像图。' },
+    ],
+  },
+  {
+    id: 'foundation-probes-update-20261122', date: '2026-11-22', payload: 'foundationProbes20261122',
+    files: ['foundation-probes-20261122.json'],
+    pages: ['/topics/pretraining-exposure/', '/explore/'],
+    summary: {
+      en: 'Frozen probes across all eight core protocols for PhysioWave-T (EEG C1 MoE, Apache-2.0 weights) and ST-EEGFormer Small and LargeV2 (MIT weights, completing the four-size ladder), beside a unified 17-encoder pretraining exposure table.',
+      zh: 'PhysioWave-T（EEG C1 MoE，Apache-2.0 权重）与 ST-EEGFormer Small、LargeV2（MIT 权重，补齐四尺寸阶梯）在全部 8 项核心协议上的冻结探针结果，并汇总全部 17 个冻结基础编码器是否出现在预训练数据中的核查图谱。',
+    },
+    notes: [
+      { en: 'ST-EEGFormer variants list BETA in their published pretraining corpus (flagged exposed); PhysioWave-T notes exact E19_256 vs. slot-mapped E64_256 routing.',
+        zh: 'ST-EEGFormer 系列在公开预训练清单中包含 BETA（已标出预训练重合）；PhysioWave-T 注明 E19_256 精确匹配与 E64_256 槽位映射路由差异。' },
+    ],
+  },
+  {
+    id: 'beta-curves-update-20261122', date: '2026-11-22', payload: 'betaCurves20261122',
+    files: ['beta-curves-20261122.json'],
+    pages: ['/protocols/beta-8ch/', '/topics/fewer-electrodes/'],
+    summary: {
+      en: 'Interactive BETA 40-target curves across all 70 participants: 0.50–2.00 s window-length curves with derived Wolpaw ITR, nested 8-to-1 electrode-count curves at 2.0 s, and calibrated within-person 4-fold eTRCA/TDCA companions.',
+      zh: 'BETA 40 目标 70 名被试的三条交互曲线：0.50–2.00 秒窗口长度与派生 ITR 曲线、2.0 秒 8 至 1 导嵌套电极曲线，以及个体内 4 折校准 eTRCA/TDCA 对照。',
+    },
+    notes: [],
+  },
+  {
+    id: 'online-streaming-update-20261122', date: '2026-11-22', payload: 'onlineStreaming20261122',
+    files: ['online-streaming-20261122.json'],
+    pages: ['/topics/online-streaming/'],
+    summary: {
+      en: 'New topic comparing strictly causal IIR (sosfilt) against offline zero-phase (sosfiltfilt) across six core protocols — including a matched-order ERP control — beside single-machine 1-thread CPU latency across classical, compact neural and frozen foundation models.',
+      zh: '新专题：在六项核心协议上配对比较严格因果 IIR（sosfilt）与离线零相位滤波（sosfiltfilt，附等阶 ERP 对照），并给出同机单线程 CPU 延迟（覆盖经典、紧凑神经网络与冻结基础模型）。',
+    },
+    notes: [],
+  },
+  {
+    id: 'cvep-thielen2021-update-20261122', date: '2026-11-22', payload: 'cvepThielen2021',
+    files: ['cvep-thielen2021-20261122.json'],
+    pages: ['/topics/code-modulated-vep/'],
+    summary: {
+      en: 'New c-VEP paradigm topic on Thielen2021 (n=30, 8 ch, 20 Gold-code targets, CC0-1.0): within-person LOBO and zero-training cross-subject reconvolution CCA, forward ridge and class templates, with 0.50–4.20 s window and 1–4 block calibration curves.',
+      zh: '新范式专题 c-VEP（Thielen2021，n=30、8 导、20 目标 Gold 码，CC0-1.0）：个体内留一区组与零校准跨被试重卷积 CCA、前向岭回归与类模板对比，附 0.50–4.20 秒窗口曲线与 1–4 区组校准曲线。',
+    },
+    notes: [],
+  },
+  {
+    id: 'deployment-checks-update-20261122', date: '2026-11-22', payload: 'deploymentChecks20261122',
+    files: ['deployment-checks-20261122.json'],
+    pages: ['/topics/on-the-move/', '/topics/data-quality/'],
+    summary: {
+      en: 'Two deployment checks: P300 sitting vs. supine posture transfer on Zenodo 23851102 (7-channel all-10 and 8-channel-with-Oz arms) and a zero-training Muse S Athena fault screen on Zenodo 23744414 v2.1 (n=2, single pooled share per D45/D58).',
+      zh: '两项部署检验：Zenodo 23851102 坐姿与仰卧 P300 体位迁移（全员 10 人 7 导与 9 人含 Oz 8 导两组），以及 Zenodo 23744414 v2.1 Muse S Athena 硬件故障免训练筛查（n=2，按 D45/D58 仅给单一合并占比）。',
+    },
+    notes: [],
+  },
   // The 2026-11-06 round (owner decisions D36–D64): ten release ids, one site version. The register release is the
   // headline and the one CITATION.cff names, and goes first; the others follow in the plan's order (plan §3). E2 and the
   // Quark-G step are parts of the core-matrix and checkpoints releases and have no id of their own.
   {
-    id: openRegister.release, date: '2026-11-06', payload: 'openRegister',
-    files: [openRegister.json, openRegister.csv],
+    id: register1106.release, date: '2026-11-06', payload: 'openRegister',
+    files: [register1106.json, register1106.csv],
     pages: ['/datasets/register/', '/methods/register/', '/methods/'],
     summary: { en: r6Summary(false), zh: r6Summary(true) },
     notes: [
@@ -1600,6 +1694,8 @@ const hlRiCount = ri6 ? hlWord(ri6.encoders.length) : null;
 const hlSjCount = sjescReleased ? hlWord(sj6.protocols.length) : null;
 const hlLpCount = hlWord(lp6.protocols.length);
 const hlEldPeople = hlFigure(eb6.cohort.participants_scored);
+const hlReg22Total = hlFigure(registerNow.counts.rows.total);
+const hlSeeds22 = hlWord(3);
 const hlBeside = (zh: boolean) => {
   const fm = fcReveSmall ? (zh ? 'LaBraM at Scale 与 REVE Small' : 'LaBraM at Scale and REVE Small') : 'LaBraM at Scale';
   return zh
@@ -1612,6 +1708,17 @@ const hlBeside = (zh: boolean) => {
  * payloads). A day leaves the index when it is no longer among the newest LATEST_DAYS, and its entry here is unused.
  */
 export const highlights: Record<string, Change[]> = {
+  '2026-11-22': [
+    { text: { en: `Every remaining blank cell in the [core matrix] is now filled, joined by Group eTRCA and TDCA, ${hlSeeds22.en}-seed core means, modern braindecode architectures, and interactive [BETA window and electrode curves].`,
+              zh: `[核心矩阵]此前未运行的空缺单元格已全部补齐，并新增跨被试 eTRCA 与 TDCA、${hlSeeds22.zh}个随机种子均值、多款现代监督架构以及交互式 [BETA 窗口与电极曲线]。` },
+      links: ['/protocols/', '/protocols/beta-8ch/#beta-curves-20261122'] },
+    { text: { en: `${hlSeeds22.En} new bilingual topics: [causal online streaming and CPU latency], [code-modulated VEP on Thielen’s Gold-code speller], and the unified pretraining exposure map with PhysioWave-T and the full ST-EEGFormer ladder.`,
+              zh: `新增${hlSeeds22.zh}个双语专题：[因果在线滤波与 CPU 延迟]、[编码调制 VEP 拼写基准]，以及汇集 PhysioWave-T 与完整 ST-EEGFormer 阶梯的预训练数据核查图谱。` },
+      links: ['/topics/online-streaming/', '/topics/code-modulated-vep/'] },
+    { text: { en: `New deployment checks on [sitting versus supine posture shift] and Muse S Athena headset faults, plus the extended [open register] (${hlReg22Total} rows).`,
+              zh: `新增[坐姿与仰卧体位迁移]和 Muse S Athena 头戴故障筛查，以及扩充后的冻结[开放登记册]（${hlReg22Total} 行）。` },
+      links: ['/topics/on-the-move/#p300-posture-20261122', '/datasets/register/'] },
+  ],
   '2026-11-06': [
     { text: { en: `[${hlCoreNames.en}] join the [core matrix] under its exact protocols; cells that do not apply are marked apart from cells not run.`,
               zh: `[${hlCoreNames.zh}]按原协议进入[核心矩阵]；不适用的单元格与未运行的单元格分开标出。` },

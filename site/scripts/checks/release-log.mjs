@@ -113,6 +113,12 @@ export function checkReleaseLog(distDir) {
     { words: [], digits: [eb6.cohort.participants_scored.toLocaleString('en-US')] },
   ];
   ok(PINS['2026-11-06'][2].digits[0] === '100', 'the 2026-11-06 eldBETA pin');
+  const reg22 = srcJson('open-register-20261122.json');
+  PINS['2026-11-22'] = [
+    { words: [w(3)], digits: [] },
+    { words: [w(3)], digits: [] },
+    { words: [], digits: [reg22.counts.rows.total.toLocaleString('en-US')] },
+  ];
 
   // (i) releases.ts prints the round's figures with `fig`, which repeats entities.ts formatFig: each of its cases is one of
   // formatFig's, byte for byte.

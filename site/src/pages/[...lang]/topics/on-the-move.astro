@@ -7,6 +7,7 @@ import { type DeploymentData, type DeploymentRow, auc, conditionLabel, intervalP
 import { localeOf, localeParams, topicCards, topicChrome } from '../../../data/i18n';
 import evidence from '../../../data/evidence-update.json';
 import context from '../../../data/context-update.json';
+import PostureShiftPanel from '../../../components/PostureShiftPanel.astro';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -289,6 +290,8 @@ const card = topicCards[locale]['on-the-move'];
     <div class="citation-list"><article><h3 lang="en">{gaitData.rights.name}</h3><p lang="en">{gaitData.rights.attribution}</p><p>{copy.gConsent}</p><p><a href={gBasis[0]} target="_blank" rel="noreferrer">{copy.gDataset}</a> · <a href={gaitData.rights.licenseUrl} target="_blank" rel="noreferrer">{gaitData.rights.license}</a></p></article></div>
     <p class="citation-note">{tc.dataSource} <a href="/data/context-update.json" download>{tc.reviewedAggregate}</a> · {tc.schema} {context.schema_version}{tc.period}</p>
   </section>
+
+  <PostureShiftPanel locale={locale} />
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>

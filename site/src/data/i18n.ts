@@ -169,7 +169,9 @@ export const translatedPaths = [
   '/topics/calibration-budget/',
   '/topics/model-adaptation/',
   '/topics/does-pretraining-help/',
+  '/topics/pretraining-exposure/',
   '/topics/when-not-to-act/',
+  '/topics/online-streaming/',
   // Since 2026-10-03: Dreem sleep staging.
   '/topics/sleep-staging/',
   // Since 2026-10-07: route 2, one model for several questions.
@@ -180,6 +182,7 @@ export const translatedPaths = [
   '/topics/questions-in-language/',
   // Route 3's follow-ups on SSVEP frequencies the decoder never trained on (owner decision D1).
   '/topics/new-ssvep-frequencies/',
+  '/topics/code-modulated-vep/',
   // The three routes in one place, with what "Jev-style" means here.
   '/jev-style/',
   // Beyond scalp EEG (fNIRS, macaque intracortical spiking) and the pilot studies, one site version (owner decisions).
@@ -984,6 +987,10 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: 'Does pretraining help EEG foundation models like LaBraM and CBraMod?',
       summary: `Matched pretrained and constructor-random encoders under fixed and train-selected readout settings, and the same control for ${countWord(riEncoders, 'en')} further checkpoints on ${countWord(riTasks, 'en')} tasks. Plus further foundation models in the same frozen recipe: three checkpoints and, narrowly, EEGPT above every published row on sleep staging, none above training-free CCA on BETA.`,
       detail: `${countWord(riTasks, 'en', true)} tasks · ${countWord(3 + riEncoders, 'en')} encoders · three random initializations · ${furtherCheckpoints} further checkpoints` },
+    'pretraining-exposure': { kicker: 'Provenance & controls', title: 'Pretraining exposure map',
+      question: 'Which EEG foundation encoders saw which benchmark datasets during pretraining?',
+      summary: 'A unified exposure map across all frozen foundation encoders evaluated on the eight core protocols — including PhysioWave-T and the four-size ST-EEGFormer ladder — paired with random-initialization controls so dataset exposure stays visible beside every score.',
+      detail: '17 frozen encoders · 8 core protocols · exposure provenance & random-init controls' },
     // Since 2026-10-07 (owner approval): route 2. No BOAS figure on the card: the home page and the hub do not
     // carry BOAS's three stated gaps, so the card names the dataset and prints OpenBMI's cohort only.
     'shared-encoder': { kicker: 'Shared encoder · route 2', title: 'One model, several questions',
@@ -1005,6 +1012,14 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: 'What lets a decoder answer an SSVEP frequency it never trained on?',
       summary: `${countWord(ssvepFollowUps.total, 'en', true)} follow-ups: ${countWord(ssvepFollowUps.beta, 'en')} on route 3’s BETA cohort, ${countWord(ssvepFollowUps.wearable, 'en')} on Wearable-102, ${countWord(ssvepFollowUps.wearableOnly, 'en')} of them only there. Heads that read reference spectra or stimulus phase stayed far below CCA, which needs no training; a small learned correction on top of CCA added a few points on BETA and changed little on Wearable-102; filter-bank CCA, untrained too, scored above CCA in every setting tested, and an untrained harmonic sum came out nearly level with a learned eigenvalue head.`,
       detail: 'SSVEP, BETA, 70 people · 8 held-out frequencies · Wearable-102, 102 people' },
+    'code-modulated-vep': { kicker: 'New paradigm · c-VEP', title: 'Code-modulated VEP',
+      question: 'How well do code-modulated VEP decoders work across window lengths and calibration budgets?',
+      summary: 'A 20-class Gold-code visual speller on 30 participants (8 channels, CC0-1.0): reconvolution CCA and forward ridge compared against naive class templates within-person and under zero-training cross-subject transfer, with 0.5–4.2 s window curves and 1–4 block calibration budgets.',
+      detail: 'Thielen2021 · 30 people · 20 Gold-code targets · 8 channels' },
+    'online-streaming': { kicker: 'Online deployment · latency', title: 'Online streaming & CPU latency',
+      question: 'What changes when offline zero-phase filtering becomes strictly causal streaming?',
+      summary: 'Paired deltas between zero-phase offline filtering and strictly causal IIR filtering across motor imagery, arithmetic, ERP and 7-band BETA FBCCA — including a matched-order ERP control — beside single-machine 1-thread CPU latency across classical, compact neural and frozen foundation models.',
+      detail: '6 core protocols · causal vs. zero-phase · single-machine 1-thread CPU latency' },
     // Owner decisions: the non-scalp batch and the paired-biosignal pilots, one site version. Written with the
     // registrations so the dataset pages and the release log can name the pages they are read on; the pages' own
     // stage refines the copy. Species and modality stay on the card; nothing is ranked.
@@ -1054,6 +1069,10 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: '没有人下指令时，EEG 解码器误触发有多频繁？',
       summary: '指令检出率与误触发率一起读；在两个协议上测量解码器什么时候该拒绝作出决定；以及决策研究计划和它的三条路线。',
       detail: '空闲，4 人试点 · 非控制状态，20 名被试 · 可靠的决策，36 与 70 名被试' },
+    'online-streaming': { kicker: '在线流式 · 推理延迟', title: '在线实时流与 CPU 延迟',
+      question: '把离线零相位滤波换成严格因果在线滤波，会发生什么？',
+      summary: '在运动想象、心算、ERP 与 7 频带 BETA FBCCA 上配对对比零相位滤波与严格因果 IIR 滤波（附等阶 ERP 对照），并在同一台机器的单线程 CPU 上并排测量经典方法、紧凑神经网络与冻结基础模型的单窗推理耗时。',
+      detail: '6 个核心协议 · 因果 vs. 零相位 · 同机单线程 CPU 延迟' },
     'sleep-staging': { kicker: '睡眠分期 · 简单基线', title: '睡眠分期的失衡',
       question: '为什么睡眠分期器大多数时候判对，却仍会漏掉整类睡眠阶段？',
       summary: '25 名健康被试与 55 名睡眠呼吸暂停患者，两个简单基线，作为两项独立实验：准确率与平衡准确率并排，以及分期器从未预测过的那一期。',
@@ -1070,6 +1089,10 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: '预训练对 LaBraM、CBraMod 这类 EEG 基础模型有帮助吗？',
       summary: `在固定与训练集内选定两种分类头设置下，对比匹配的预训练编码器与随机初始化编码器，另有${countWord(riEncoders, 'zh')}个检查点在${countWord(riTasks, 'zh')}个任务上做了同样的对照。另有更多基础模型按同样的冻结方案评测：睡眠分期上有 3 个检查点和 EEGPT（差距很窄）高于所有已发布的行，BETA 上没有一个高于免训练的 CCA。`,
       detail: `${countWord(riTasks, 'zh')}个任务 · ${countWord(3 + riEncoders, 'zh')}种编码器 · 三次随机初始化 · 另外 ${furtherCheckpoints} 个检查点` },
+    'pretraining-exposure': { kicker: '预训练溯源与对照', title: '预训练数据核查图谱',
+      question: '哪些 EEG 基础模型在预训练时见过这些评测数据集？',
+      summary: '在一张统一图谱中汇集本站核心 8 协议上全部冻结基础编码器（含新增 PhysioWave-T 与四尺寸 ST-EEGFormer 阶梯）是否出现在预训练数据中的核查记录，并与随机初始化对照并排展示。',
+      detail: '17 个冻结编码器 · 8 个核心协议 · 预训练数据核查与随机初始化对照' },
     'shared-encoder': { kicker: '共享编码器 · 第二条路线', title: '一个模型，多个问题',
       question: '一个 EEG 模型回答同一份数据上的多个问题，能和分开的模型一样好吗，代价又是多少？',
       summary: '一个共享编码器、每个问题配一个固定输出，对比“知道自己在回答哪个问题”的分类头，以及每个问题单独一个模型，数据量与计算量保持一致——并给出每种设置的代价。',
@@ -1082,6 +1105,10 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: '解码器靠什么回答没训练过的 SSVEP 频率？',
       summary: `${countWord(ssvepFollowUps.total, 'zh')}项后续检验：${countWord(ssvepFollowUps.beta, 'zh')}项在第三条路线所用的 BETA 队列上，${countWord(ssvepFollowUps.wearable, 'zh')}项在 Wearable-102 上，其中${countWord(ssvepFollowUps.wearableOnly, 'zh')}项只在那里运行。读参考谱或刺激相位的分类头远低于无需训练的 CCA；在 CCA 之上加一个小的学习修正，在 BETA 上有所提高，在 Wearable-102 上变化很小；同样无需训练的滤波器组 CCA 在所测的每种设置下都高于 CCA，无需训练的谐波求和与学习得到的特征值分类头几乎持平。`,
       detail: 'SSVEP，BETA，70 名被试 · 8 个留出频率 · Wearable-102，102 名被试' },
+    'code-modulated-vep': { kicker: '新范式 · c-VEP', title: '编码调制视觉诱发电位',
+      question: '编码调制 VEP 解码器在不同窗口长度和校准预算下表现如何？',
+      summary: '在 30 名被试、8 导联、20 目标 Gold 码拼写器（CC0-1.0）上，对比重卷积 CCA、前向岭回归与直接类模板在个体内留一区组和零校准跨被试迁移下的表现，并给出 0.5–4.2 秒窗口曲线与 1–4 区组校准曲线。',
+      detail: 'Thielen2021 · 30 名被试 · 20 个 Gold 码目标 · 8 导联' },
     'beyond-scalp-eeg': { kicker: '其他信号 · 人类与猕猴', title: '头皮 EEG 之外',
       question: '在头皮 EEG 之外的信号上，简单基线管用吗？',
       summary: '用 fNIRS 在分类器从未见过的人身上区分右手、左手手指敲击与脚部敲击；从一只猕猴运动皮层的神经元放电中解码手指速度——岭回归降低了平方误差，却没有降低绝对误差；以及对 fNIRS 记录的数值覆盖核查。皮层内手写与功能超声：只发状态。',
@@ -1113,12 +1140,15 @@ export const topicQuestionPhrases: Record<string, string> = {
   'calibration-budget': 'EEG 解码器|需要多少|校准数据？',
   'model-adaptation': '新被试、|第二天：|预训练模型|该更新|哪一部分？',
   'when-not-to-act': '没有人下指令时，EEG 解码器|误触发|有多频繁？',
+  'online-streaming': '把离线零相位|滤波换成|严格因果|在线滤波，|会发生什么？',
   'sleep-staging': '为什么睡眠分期器|大多数时候判对，|却仍会漏掉|整类睡眠阶段？',
   'clinical-groups': '静息态 EEG 能把|帕金森病患者|和对照组|区分开吗？',
   'does-pretraining-help': '预训练对 LaBraM、CBraMod 这类 EEG 基础模型|有帮助吗？',
+  'pretraining-exposure': '哪些 EEG 基础模型|在预训练时|见过这些|评测数据集？',
   'shared-encoder': '一个 EEG 模型|回答同一份|数据上的|多个问题，|能和分开的模型|一样好吗，|代价又是多少？',
   'questions-in-language': 'EEG 模型|能回答|用文字提出的|问题吗？',
   'new-ssvep-frequencies': '解码器|靠什么|回答|没训练过的 SSVEP 频率？',
+  'code-modulated-vep': '编码调制 VEP 解码器|在不同窗口长度|和校准预算下|表现如何？',
   'data-quality': '把公开 EEG 数据集|从头到尾|核一遍，|文件里|能看到什么？',
   'beyond-scalp-eeg': '在头皮 EEG 之外的|信号上，|简单基线|管用吗？',
   'pilot-studies': '一个小规模试点|能说明什么、|不能说明什么？',

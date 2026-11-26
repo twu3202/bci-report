@@ -1,0 +1,28 @@
+{
+  "schema_version": "bci-report-release-manifest-v1",
+  "release_id": "online-streaming-update-20261122",
+  "release_date": "2026-11-22",
+  "payload": {
+    "file": "online-streaming-20261122.json",
+    "sha256": "a14a310788074c07660bc16df6d8a0c08892e3ab843d7313f3012747ecfe282a",
+    "served": [
+      "site/src/data/online-streaming-20261122.json",
+      "site/public/data/online-streaming-20261122.json"
+    ],
+    "exporter": "pipeline/publication/export_online_streaming_20261122.py"
+  },
+  "inputs": {
+    "causal-streaming-classical.json": {
+      "path": "research/publication_review_20261122/inputs/online-streaming/causal-streaming-classical.json",
+      "sha256": "4fd54ed6af5d4f8afadf9f515b2d3f6948dcdf756f05d2fc62c0914a91a8bdcf"
+    },
+    "e9-modern-archs-aggregate.json": {
+      "path": "research/publication_review_20261122/inputs/online-streaming/e9-modern-archs-aggregate.json",
+      "sha256": "937d965257fe1700383080556b0ad094da0901ddc3258456318c25271a6bc700"
+    },
+    "e3-e5-foundation-aggregate.json": {
+      "path": "research/publication_review_20261122/inputs/online-streaming/e3-e5-foundation-aggregate.json",
+      "sha256": "f1cc52a8f37a90a12a7b7637f7164cf1447d739a85d7fe20215c523d58c1d343"
+    }
+  }
+}

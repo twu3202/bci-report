@@ -1,0 +1,132 @@
+---
+/**
+ * 2026-11-22 Core Matrix Additions panel for /protocols/[id]/:
+ *   - E1: Newly filled blank cells (bringing 14-method grid to 0 not_run)
+ *   - E2: Group eTRCA & TDCA on BETA
+ *   - E8: 3-seed means for EEGNet, ShallowFBCSPNet, Deep4Net (with D46 pooled between-seed SD)
+ *   - E9: 6 modern supervised architectures from braindecode 2.0.0 (3-seed means + D46 pooled SD)
+ */
+import cm22 from '../data/core-matrix-20261122.json';
+import type { Locale } from '../data/i18n';
+import '../styles/release-20261122.css';
+
+export interface Props {
+  protocol: string;
+  locale: Locale;
+}
+
+const { protocol, locale } = Astro.props;
+const zh = locale === 'zh';
+
+const track = cm22.tracks.find((t) => t.id === protocol);
+const rows = track?.rows ?? [];
+const e8Map = (cm22.e8_three_seed_core_networks as Record<string, Record<string, any>>)[protocol] ?? null;
+const e8Rows = e8Map ? Object.values(e8Map) : [];
+const sdMap = cm22.d46_pooled_between_seed_sd_pp as Record<string, number>;
+
+const expTag = (exp: string) => {
+  if (exp === 'e1_core_fill') return zh ? 'E1 补齐空缺' : 'E1 gap fill';
+  if (exp === 'e2_beta_group_template') return zh ? 'E2 跨人模板' : 'E2 group template';
+  if (exp === 'e9_modern_architectures') return zh ? 'E9 · 3 种子' : 'E9 (3-seed)';
+  return exp;
+};
+---
+
+{(rows.length > 0 || e8Rows.length > 0) && (
+  <section class="r22-panel" id="core-matrix-20261122">
+    <p class="r22-eyebrow">
+      {zh ? '核心矩阵扩展 · 零空缺补齐、现代架构与三随机种子均值' : 'Core-matrix additions · Zero-gap completion, modern architectures & 3-seed means'}
+    </p>
+    <h2 class="r22-title">
+      {zh ? '本协议新增解码器与三随机种子复验' : 'New decoders and 3-seed means on this protocol'}
+    </h2>
+    <p class="r22-lede">
+      {zh
+        ? '以下各行在完全相同的核心矩阵数据划分、时间窗与 10,000 次被试级自助法 95% 区间下计算。原 14 方法网格的全部 17 个空缺已补齐（not_run = 0）。多随机种子模型遵循 D46，仅随表列出各方法跨协议汇总的单一随机种子间标准差。'
+        : 'Computed under the exact core-matrix splits, windows, and 10,000-draw participant-bootstrap 95% intervals. All 17 previously not-run cells in the 14-method grid are now filled (not_run = 0). Multi-seed neural models follow D46 (3-seed mean plus one pooled between-seed SD per method).'}
+    </p>
+
+    {rows.length > 0 && (
+      <div class="r22-table-wrap">
+        <table class="r22-table">
+          <thead>
+            <tr>
+              <th>{zh ? '方法' : 'Method'}</th>
+              <th>{zh ? '批次' : 'Batch'}</th>
+              {protocol === 'idle' ? (
+                <>
+                  <th>{zh ? '3 秒内指令检出' : 'Command detection'}</th>
+                  <th>{zh ? '空闲误触发' : 'Idle false activations'}</th>
+                </>
+              ) : (
+                <>
+                  <th>{zh ? '平衡准确率 [95% CI]' : 'Balanced accuracy [95% CI]'}</th>
+                  <th>{zh ? '宏平均 F1' : 'Macro F1'}</th>
+                  <th>{zh ? '种子间汇总 SD (D46)' : 'Pooled seed SD (D46)'}</th>
+                </>
+              )}
+              <th>{zh ? '运行环境' : 'Backend'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r: any) => (
+              <tr>
+                <th scope="row">{r.name}</th>
+                <td><span class="r22-badge b-new">{expTag(r.experiment)}</span></td>
+                {protocol === 'idle' && r.idle ? (
+                  <>
+                    <td class="r22-num"><strong>{r.idle.correct_command_pct.toFixed(1)}%</strong> ({r.idle.commands_detected}/{r.idle.command_trials})</td>
+                    <td class="r22-num">{r.idle.idle_false_activation_pct.toFixed(1)}% ({r.idle.idle_false_activations}/{r.idle.idle_trials})</td>
+                  </>
+                ) : (
+                  <>
+                    <td class="r22-num">
+                      <strong>{r.balanced_accuracy_pct.toFixed(1)}%</strong> [{r.interval_95_pct[0].toFixed(1)}, {r.interval_95_pct[1].toFixed(1)}]
+                    </td>
+                    <td class="r22-num">{r.macro_f1.toFixed(3)}</td>
+                    <td class="r22-num">{sdMap[r.method] !== undefined ? `${sdMap[r.method].toFixed(1)} pp` : '—'}</td>
+                  </>
+                )}
+                <td><small>{String(r.backend).replace('Local Ubuntu / ', '')}</small></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+
+    {e8Rows.length > 0 && (
+      <>
+        <h3 class="r22-card-title">{zh ? 'E8 核心紧凑网络三随机种子均值（对照原单种子核心行）' : 'E8 three-seed means for core compact networks (beside released 1-seed rows)'}</h3>
+        <div class="r22-table-wrap">
+          <table class="r22-table">
+            <thead>
+              <tr>
+                <th>{zh ? '模型' : 'Model'}</th>
+                <th>{zh ? '3 种子均值 BA [95% CI]' : '3-seed mean BA [95% CI]'}</th>
+                <th>{zh ? '宏平均 F1' : 'Macro F1'}</th>
+                <th>{zh ? '跨协议汇总种子间 SD (D46)' : 'Pooled between-seed SD (D46)'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {e8Rows.map((r: any) => (
+                <tr>
+                  <th scope="row">{r.name}</th>
+                  <td class="r22-num"><strong>{r.balanced_accuracy_pct.toFixed(1)}%</strong> [{r.interval_95_pct[0].toFixed(1)}, {r.interval_95_pct[1].toFixed(1)}]</td>
+                  <td class="r22-num">{r.macro_f1.toFixed(3)}</td>
+                  <td class="r22-num">{sdMap[r.method] !== undefined ? `${sdMap[r.method].toFixed(1)} pp` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+
+    <p class="r22-note">
+      {zh ? '数据文件：' : 'Data files: '}
+      <a href="/data/core-matrix-20261122.json"><code>core-matrix-20261122.json</code></a> ·
+      <a href={`/data/core-matrix-20261122-${protocol}.csv`}><code>core-matrix-20261122-{protocol}.csv</code></a>
+    </p>
+  </section>
+)}

@@ -1,0 +1,26 @@
+{
+  "status": "pass",
+  "release_id": "core-matrix-update-20261122",
+  "export_sha256": "8dacbf810335007d524534b25936db833310202efa54f1039b78cc14225dd2d6",
+  "manifest_sha256": "21d50000223ee5bd713e0a9a390de6b3051ffab82906f31aad98ff63e9a64c28",
+  "checks": [
+    "pinned_inputs_sha256",
+    "src_public_identical",
+    "clean_text_scan",
+    "governance_invariants"
+  ],
+  "csv_sha256": {
+    "core-matrix-20261122-mi-rest.csv": "4f0c0b0deaabf838c4e9d6668a36c48633bb172fe9598f5ef8180ec6d60839bb",
+    "core-matrix-20261122-arithmetic-rest.csv": "24067760824d6eb405f6424560abec3c87942933e22d87725e7086369dfbcf38",
+    "core-matrix-20261122-p300-target.csv": "0491f5a8b00a8959903b2ca6e5b51b87cc96164bb0920606f48c0e7cc5112f7b",
+    "core-matrix-20261122-semantic-target.csv": "6ed7226c4a3037563282cf9d31b983c2518f9d2551a91fc07726639b673b42e4",
+    "core-matrix-20261122-sleep-scalp.csv": "38a54286bf67bce76c6e3a6bef0e50bed0a2478a912500475e91809cb9d34c14",
+    "core-matrix-20261122-beta-8ch.csv": "444bdd9b24607f1caa2fa30551dd5b8d1c89944603a2eb53f5f6e217fcef93a0",
+    "core-matrix-20261122-beta-4ch.csv": "41c664cc1808ac2c28c62187a1129f93f03b6aa1d1fb2f8beffda648ef5a22c7",
+    "core-matrix-20261122-idle.csv": "89f9802b6b7298f07fe4916da046d39e21ac9879a2286fb44952ca96b2159936"
+  },
+  "released_files_unchanged": {
+    "experiments.json": "113de335c17043bd9f720cf6e46663ff8bb2a11ddedaa49282765ed732807cd0",
+    "core-matrix-20261106.json": "37b41bbe9637dc15e8e442e099cc11481efb17c65bd13803c2fe94de939c0542"
+  }
+}

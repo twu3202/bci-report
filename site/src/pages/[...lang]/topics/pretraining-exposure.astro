@@ -1,0 +1,211 @@
+---
+/**
+ * /topics/pretraining-exposure/:
+ * Unified 17-Encoder x 8-Protocol Pretraining Exposure Map + New 2026-11-22 Frozen Probes
+ * (PhysioWave-T, ST-EEGFormer Small, ST-EEGFormer LargeV2) + 4-size ST-EEGFormer Ladder.
+ * Reads from foundation-probes-20261122.json & foundation-checkpoints-update.json.
+ */
+import fpData from '../../../data/foundation-probes-20261122.json';
+import { fmRowsByProtocol } from '../../../data/foundation-models';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['pretraining-exposure'];
+
+const PROTOS = [
+  { id: 'mi-rest', en: 'MI', zh: 'MI' },
+  { id: 'arithmetic-rest', en: 'Arith', zh: '心算' },
+  { id: 'p300-target', en: 'P300', zh: 'P300' },
+  { id: 'semantic-target', en: 'N400', zh: '语义' },
+  { id: 'sleep-scalp', en: 'Sleep', zh: '睡眠' },
+  { id: 'beta-8ch', en: 'BETA-8', zh: 'BETA-8' },
+  { id: 'beta-4ch', en: 'BETA-4', zh: 'BETA-4' },
+  { id: 'idle', en: 'Idle', zh: '空闲' },
+] as const;
+
+const expBadge = (state: string) => {
+  if (state === 'exposed') return { cls: 'is-exposed', text: zh ? '见于预训练' : 'Exposed' };
+  if (state === 'not_exposed') return { cls: 'is-clean', text: zh ? '未见于预训练' : 'Clean' };
+  return { cls: 'is-unknown', text: zh ? '未公开' : 'Unknown' };
+};
+
+const newSlugs = ['steegformer-small', 'steegformer-largeV2', 'physiowave-t'] as const;
+
+// Build 4-size ST-EEGFormer ladder combining Base/Large from foundation-models-update.json
+// and Small/LargeV2 from foundation-probes-20261122.json
+const fmCellOf = (model: string, proto: string) => {
+  const row = (fmRowsByProtocol[proto] ?? []).find((x) => x.model.id === model && x.status === 'complete');
+  return row?.primary ? row.primary.raw : null;
+};
+
+const ladderRows = [
+  { name: 'ST-EEGFormer Small', params: fpData.models['steegformer-small'].params, rel: '2026-11-22', get: (p: string) => (fpData.models['steegformer-small'].cells as any)[p].balanced_accuracy_pct as number },
+  { name: 'ST-EEGFormer Base', params: 86_000_000, rel: '2026-10-04', get: (p: string) => fmCellOf('steegformer-base', p) },
+  { name: 'ST-EEGFormer Large', params: 304_000_000, rel: '2026-10-04', get: (p: string) => fmCellOf('steegformer-large', p) },
+  { name: 'ST-EEGFormer LargeV2 (+HBN)', params: fpData.models['steegformer-largeV2'].params, rel: '2026-11-22', get: (p: string) => (fpData.models['steegformer-largeV2'].cells as any)[p].balanced_accuracy_pct as number },
+];
+
+const nEnc = fpData.exposure_matrix_17_encoders.length;
+const nExposedBeta = fpData.exposure_matrix_17_encoders.filter((e) => e.exposure['beta-8ch'] === 'exposed').length;
+const nUnknown = fpData.exposure_matrix_17_encoders.filter((e) => e.exposure['mi-rest'] === 'unknown').length;
+
+const answer = zh
+  ? `在核心矩阵 8 项协议上评估的全部 [[${nEnc}]] 个冻结 EEG 基础编码器中，有 [[${nExposedBeta}]] 个检查点（ST-EEGFormer 全系列 4 个尺寸与 SingLEM）的公开预训练语料明确包含 BETA SSVEP 数据集，另有 [[${nUnknown}]] 个检查点（REVE 系列、Quark-G 与 PhysioWave-T）未逐项列出全部公开编号而标为未知。阅读任何基础模型得分前，必须先核对下表中各数据集是否出现在预训练数据中。`
+  : `Across all [[${nEnc}]] frozen EEG foundation encoders evaluated on the eight core protocols, [[${nExposedBeta}]] checkpoints (all four ST-EEGFormer sizes plus SingLEM) list the BETA SSVEP dataset in their published pretraining corpora, while [[${nUnknown}]] checkpoints (REVE Small/Base/Large, Quark-G, and PhysioWave-T) do not itemize every accession and are marked unknown. Every foundation-model score on this site should be read beside this exposure table.`;
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/pretraining-exposure/"
+  eyebrow={card.kicker}
+  dek={zh ? '把所有冻结 EEG 基础编码器是否出现在预训练数据中的核查记录、新增的 PhysioWave-T 与 ST-EEGFormer 四尺寸阶梯放在同一视图中核查。' : 'A unified audit of dataset pretraining exposure across all 17 frozen EEG foundation encoders, beside the new PhysioWave-T and four-size ST-EEGFormer ladder probes.'}
+  activeSlug="pretraining-exposure"
+  dataFiles={['/data/foundation-probes-20261122.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="exposure-map-17">
+    <p class="r22-eyebrow">{zh ? '统一核查图谱 · 17 个冻结基础编码器 × 8 个核心协议' : 'Unified exposure map · 17 frozen foundation encoders × 8 core protocols'}</p>
+    <h2 class="r22-title">{zh ? '哪些编码器在预训练时见过评测数据集？' : 'Which encoders saw which core datasets during pretraining?'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '“未见于预训练”指该模型公开的预训练数据集清单经核查不含对应评测集；“见于预训练”指该评测集明确列于公开预训练语料中；“未公开”指模型卡未完整列出所有数据编号。'
+        : '“Clean” means the model’s published pretraining list was checked and excludes the benchmark dataset; “Exposed” means the dataset is named in the pretraining corpus; “Unknown” means the pretraining corpus is not itemized to accession level.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-exp-table">
+        <thead>
+          <tr>
+            <th>{zh ? '编码器' : 'Encoder'}</th>
+            <th>{zh ? '权重许可' : 'Weights licence'}</th>
+            {PROTOS.map((p) => <th>{zh ? p.zh : p.en}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {fpData.exposure_matrix_17_encoders.map((row) => (
+            <tr>
+              <td>
+                {row.name}
+                {row.release === '2026-11-22' && <span class="r22-badge b-new"> {zh ? '新增' : 'New'}</span>}
+              </td>
+              <td><code>{row.weights_licence}</code></td>
+              {PROTOS.map((p) => {
+                const st = (row.exposure as Record<string, string>)[p.id];
+                const b = expBadge(st);
+                return <td class={`r22-exp-cell ${b.cls}`}>{b.text}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="new-probes-20261122">
+    <p class="r22-eyebrow">{zh ? '冻结探针实测 · PhysioWave-T 与 ST-EEGFormer Small / LargeV2' : 'Frozen probes · PhysioWave-T & ST-EEGFormer Small / LargeV2'}</p>
+    <h2 class="r22-title">{zh ? '三个新增冻结编码器在全部 8 项核心协议上的结果' : 'Three new frozen encoders across all eight core protocols'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '统一采用本站冻结表征方案（训练集内 StandardScaler + RidgeClassifier α=100；空闲协议采用个体内 LogisticRegression C=0.1 与零误触发校准阈值网格），不微调任何编码器权重。'
+        : 'Evaluated under the exact published frozen-probe recipe (train-fold StandardScaler + RidgeClassifier alpha=100; per-subject LogisticRegression C=0.1 with zero-FA calibration grid on idle) with zero encoder weight updates.'}
+    </p>
+
+    <div class="r22-callout-warn">
+      <strong>{zh ? 'PhysioWave-T 导联路由说明：' : 'PhysioWave-T montage routing note: '}</strong>
+      {zh
+        ? 'PhysioWave-T（EEG C1 MoE，Apache-2.0 权重 / MIT 代码）在心算与 P300（均为完整标准 19 导）上精确匹配预训练的 E19_256 路由；在其余少于 64 导的协议上，将现有电极映射到预训练的 E64_256 槽位并对缺失槽位补零——前端并非在这些精确精简导联上直接预训练，阅读时请结合此注记。'
+        : 'PhysioWave-T (EEG C1 MoE, Apache-2.0 weights / MIT code) matches its pretrained E19_256 route 19/19 on Arithmetic and P300. On reduced montages (MI, Semantic, Sleep, BETA, Idle), present electrodes map into the pretrained E64_256 slots with absent slots zero-padded (frontend not pretrained on those exact reduced montages).'}
+    </div>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '编码器（参数量）' : 'Encoder (params)'}</th>
+            {PROTOS.map((p) => <th>{zh ? p.zh : p.en}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {newSlugs.map((slug) => {
+            const m = fpData.models[slug];
+            return (
+              <tr>
+                <th scope="row">
+                  {m.name}<br />
+                  <small class="r22-num">{(m.params / 1e6).toFixed(1)}M · {m.weights_licence}</small>
+                </th>
+                {PROTOS.map((p) => {
+                  const c = (m.cells as Record<string, any>)[p.id];
+                  if (p.id === 'idle') {
+                    return (
+                      <td class="r22-num">
+                        {c.commands_detected}/{c.command_trials}<br />
+                        <small>FA {c.idle_false_activations}/{c.idle_trials}</small>
+                      </td>
+                    );
+                  }
+                  const exp = (m.exposure_by_protocol as Record<string, string>)[p.id] === 'exposed';
+                  return (
+                    <td class="r22-num">
+                      <strong>{c.balanced_accuracy_pct.toFixed(1)}%</strong>
+                      {exp && <span class="r22-badge b-exposed"> *</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="steegformer-ladder">
+    <p class="r22-eyebrow">{zh ? '尺寸扩展阶梯 · ST-EEGFormer Small → Base → Large → LargeV2' : 'Scaling ladder · ST-EEGFormer Small → Base → Large → LargeV2'}</p>
+    <h2 class="r22-title">{zh ? '同一架构从 25M 扩展到 304M（及叠加 HBN 预训练）后表现如何变化？' : 'How the same ViT-MAE architecture behaves from 25M to 304M parameters (+ HBN pretraining)'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? 'LargeV2 继承了 ST-EEGFormer-Large 权重并在 HBN-EEG 上继续 MAE 预训练，其词表前 142 槽与 Small/Base/Large 的标准脑电导联槽位一一对齐。带 * 号的 BETA 列出现在预训练语料中。'
+        : 'LargeV2 initializes from ST-EEGFormer-Large and continues MAE pretraining on HBN-EEG while keeping slots 0..141 aligned with the 142-channel standard EEG vocabulary. BETA columns marked * are exposed in pretraining.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '变体' : 'Variant'}</th>
+            <th>{zh ? '参数量' : 'Params'}</th>
+            {PROTOS.filter((p) => p.id !== 'idle').map((p) => (
+              <th>{zh ? p.zh : p.en}{(p.id === 'beta-8ch' || p.id === 'beta-4ch') ? ' *' : ''}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {ladderRows.map((r) => (
+            <tr>
+              <th scope="row">{r.name}</th>
+              <td class="r22-num">{(r.params / 1e6).toFixed(0)}M</td>
+              {PROTOS.filter((p) => p.id !== 'idle').map((p) => {
+                const v = r.get(p.id);
+                return <td class="r22-num">{v !== null && v !== undefined ? `${v.toFixed(1)}%` : '—'}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="r22-note">
+      {zh ? '配套随机初始化对照请见：' : 'For matched random-initialization controls, see: '}
+      <a href={hrefFor('/topics/does-pretraining-help/', locale)}>{topicCards[locale]['does-pretraining-help'].title} →</a> ·
+      {zh ? '数据文件：' : 'Data file: '}
+      <a href="/data/foundation-probes-20261122.json"><code>foundation-probes-20261122.json</code></a>
+    </p>
+  </section>
+</TopicLayout>

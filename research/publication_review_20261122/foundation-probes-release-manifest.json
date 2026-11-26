@@ -1,0 +1,25 @@
+{
+  "schema_version": "bci-report-release-manifest-v1",
+  "release_id": "foundation-probes-update-20261122",
+  "release_date": "2026-11-22",
+  "payload": {
+    "file": "foundation-probes-20261122.json",
+    "sha256": "21ceeff6b3fa587456990aa0397257582dd6c09d1e637cdb49c7157c44e4f087",
+    "served": [
+      "site/src/data/foundation-probes-20261122.json",
+      "site/public/data/foundation-probes-20261122.json"
+    ],
+    "exporter": "pipeline/publication/export_foundation_probes_20261122.py"
+  },
+  "released_files_unchanged": {
+    "foundation-models-update.json": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+    "foundation-checkpoints-update.json": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04",
+    "eegpt-core-update.json": "8563862b961a226636d1349ec62f5bfd4fe922bda326c27fbcf7557e2d277a26"
+  },
+  "inputs": {
+    "e3-e5-foundation-aggregate.json": {
+      "path": "research/publication_review_20261122/inputs/foundation-probes/e3-e5-foundation-aggregate.json",
+      "sha256": "f1cc52a8f37a90a12a7b7637f7164cf1447d739a85d7fe20215c523d58c1d343"
+    }
+  }
+}

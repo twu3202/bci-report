@@ -7,6 +7,7 @@ import { intervalPct, intervalPp, pct, pp } from '../../../data/topics';
 import { hrefFor, localeOf, localeParams, topicCards, topicChrome } from '../../../data/i18n';
 import MontageV9 from '../../../components/MontageV9.astro';
 import CapShift from '../../../components/CapShift.astro';
+import BetaCurves from '../../../components/BetaCurves.astro';
 import { ES_PATH, capShiftSummary } from '../../../data/electrode-shift';
 import NspPointer from '../../../components/NspPointer.astro';
 import { nspReleased } from '../../../data/release-switches';
@@ -241,6 +242,8 @@ const basis = e.rights.reviewBasis;
   <MontageV9 locale={locale}/>
 
   <CapShift locale={locale}/>
+
+  <BetaCurves locale={locale} mode="electrodes-focus"/>
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>

@@ -186,6 +186,30 @@ const newNamed: Record<string, Text> = {
     en: 'ASEEG, schizophrenia and controls from resting EEG: age-and-sex comparators beside EEG spectra, EEG with age and sex, age-and-sex-residualised EEG and frozen CBraMod (balanced accuracy and AUROC with paired participant-bootstrap intervals, macro F1), in eyes-closed and eyes-open recordings of the same people; the primary and secondary contrasts; the claim boundary and the rights record.',
     zh: 'ASEEG：静息态 EEG 上的精神分裂症与对照，只用年龄和性别的对照基线并排放在 EEG 频谱、EEG 加年龄与性别、回归掉年龄与性别后的 EEG 以及冻结 CBraMod 旁边（平衡准确率与 AUROC 及配对的被试 bootstrap 区间、宏平均 F1），分闭眼与睁眼两种记录，同一批被试；主要与次要对比；声明边界与权利记录。',
   },
+  'core-matrix-20261122.json': {
+    en: 'Core-matrix extension: all 17 previously not-run cells filled (reaching zero not-run cells across the 14-method grid), Group eTRCA and TDCA on BETA, three-seed means with pooled between-seed SD for EEGNet, ShallowFBCSPNet and Deep4Net, and six modern supervised architectures from braindecode 2.0.0.',
+    zh: '核心矩阵扩展导出：补齐全部 17 个此前未运行的单元格（14 方法核心网格未运行项归零），补充 BETA 跨被试 eTRCA 与 TDCA、EEGNet/ShallowFBCSPNet/Deep4Net 三个随机种子均值及汇总种子间标准差，以及来自 braindecode 2.0.0 的六种现代监督架构。',
+  },
+  'foundation-probes-20261122.json': {
+    en: 'Frozen probes across all eight core protocols for PhysioWave-T (EEG C1 MoE) and ST-EEGFormer Small and LargeV2 (completing the four-size ladder), beside the unified 17-encoder pretraining exposure table.',
+    zh: 'PhysioWave-T（EEG C1 MoE）与 ST-EEGFormer Small、LargeV2（补齐四尺寸阶梯）在全部 8 项核心协议上的冻结探针结果，并附 17 个冻结基础编码器是否出现在预训练数据中的统一核查表。',
+  },
+  'beta-curves-20261122.json': {
+    en: 'BETA 40-target SSVEP curves on all 70 participants: 0.50–2.00 s window-length curves with derived Wolpaw ITR (0.5 s gaze shift), nested 8-to-1 electrode-count curves at 2.0 s, and calibrated within-person 4-fold eTRCA and TDCA companions beside cross-subject group templates.',
+    zh: 'BETA 40 目标 SSVEP 全部 70 名被试的三组曲线：0.50–2.00 秒窗口长度曲线与派生 Wolpaw ITR（0.5 秒注视切换）、2.0 秒下 8 至 1 导嵌套电极缩减曲线，以及个体内 4 折校准 eTRCA/TDCA 对照。',
+  },
+  'online-streaming-20261122.json': {
+    en: 'Strictly causal IIR (sosfilt) versus offline zero-phase (sosfiltfilt) paired deltas across six core protocols with a matched-order ERP control, beside single-machine 1-thread warm CPU inference latency across classical, compact neural and frozen foundation models.',
+    zh: '六项核心协议上严格因果 IIR（sosfilt）与离线零相位滤波（sosfiltfilt）的配对差值（含等阶 ERP 对照），以及同一台机器单线程 CPU 热启动推理耗时（覆盖经典方法、紧凑神经网络与冻结基础模型）。',
+  },
+  'cvep-thielen2021-20261122.json': {
+    en: 'Thielen2021 code-modulated VEP (30 participants, 8 channels, 20 Gold-code targets, CC0-1.0): within-person 5-fold LOBO and zero-training cross-subject reconvolution CCA, forward ridge and class-template correlation, plus 0.50–4.20 s window-length curves with derived ITR and 1–4 block calibration curves.',
+    zh: 'Thielen2021 编码调制 VEP（30 名被试、8 导联、20 个 Gold 码目标，CC0-1.0）：个体内 5 折留一区组与零校准跨被试重卷积 CCA、前向岭回归与类平均模板相关，以及 0.50–4.20 秒窗口曲线（含派生 ITR）与 1–4 区组校准曲线。',
+  },
+  'deployment-checks-20261122.json': {
+    en: 'Two deployment checks: P300 sitting versus supine posture transfer on Zenodo 23851102 (10-person 7-channel and 9-person 8-channel-with-Oz arms) and a zero-training headset-fault screen on Zenodo 23744414 v2.1 Muse S Athena recordings (2 participants; single pooled share only per D45/D58).',
+    zh: '两项部署检验：Zenodo 23851102 坐姿与仰卧 P300 体位迁移（10 人 7 导与 9 人含 Oz 的 8 导两组）以及 Zenodo 23744414 v2.1 Muse S Athena 头戴故障免训练筛查（2 名被试，按 D45/D58 仅报告合并后的单一窗口占比）。',
+  },
 };
 Object.assign(named, newNamed);
 for (const [f, t] of Object.entries(newNamed))
