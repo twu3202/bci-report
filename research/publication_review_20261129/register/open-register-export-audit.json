@@ -1,0 +1,46 @@
+{
+  "status": "pass",
+  "release_id": "open-register-update-20261129",
+  "export_sha256": "afab0d086e3f0eadcad0f41aad80def9bb214aad9a0e253f3a057b61ef78d00e",
+  "csv_sha256": "91dbd8183b37e7bff0a51eedbbc162cb38ff2cde9c7ff4eac0ded8b4b8a06519",
+  "manifest_sha256": "28c2829459f397e31b8477e765d36c11cf95cbcab41ca9e3c60422665a842714",
+  "previous_version": {
+    "release_id": "open-register-update-20261122",
+    "served_unchanged": true,
+    "json_sha256": "8e1f2215753321056957b3fd2a081211ab9811d2f66c1b58832bd6dc87a870d1",
+    "csv_sha256": "a4ae151ebba2a8bd3d28918ab7ca6b0580c9dbb48b1d21599c91f84bf02d4255"
+  },
+  "counts": {
+    "total": 571,
+    "dataset": 496,
+    "model": 75,
+    "dataset_by_group": {
+      "corpus": 6,
+      "eegdash": 1,
+      "hf": 293,
+      "moabb": 135,
+      "site": 61
+    },
+    "dataset_by_level": {
+      "1": 436,
+      "2": 4,
+      "3": 10,
+      "4": 39,
+      "5": 7
+    },
+    "model_by_level": {
+      "1": 19,
+      "2": 16,
+      "3": 1,
+      "4": 27,
+      "5": 12
+    },
+    "by_status": {
+      "listed": 477,
+      "planned": 1,
+      "published": 82,
+      "score_held": 4,
+      "status_only": 7
+    }
+  }
+}

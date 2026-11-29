@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "online-adaptation-20261129",
+  "release_date": "2026-11-29",
+  "artifact": "online-adaptation-20261129.json",
+  "sha256": "8d79ce9619fc9647837b96fa2883adcd88bae66045d652b705ee46357d3cf018",
+  "bytes": 20623,
+  "inputs": [
+    {
+      "file": "w2_online_tta_aggregate.json",
+      "sha256": "2841baa5ab2f8a84bab0871eeaca3aa9719707673ea98c2c15151ff5a1bd14c9",
+      "bytes": 35944
+    },
+    {
+      "file": "w2b_order_ablation.json",
+      "sha256": "bff92429b90ddd49875379b93bc6a38ed64bd1561f2dba36893a03a1bfff9d07",
+      "bytes": 636
+    }
+  ]
+}

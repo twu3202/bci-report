@@ -1,0 +1,893 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "online-adaptation-20261129",
+  "release_date": "2026-11-29",
+  "backend": "Local Ubuntu / CPU (strictly causal trial-by-trial updates, zero target labels, zero backprop)",
+  "protocols": [
+    {
+      "protocol": "mi-rest",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 10,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 58.1,
+          "ci95_pct": [
+            54.7,
+            62.0
+          ],
+          "median_update_ms": 0.015
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 55.5,
+          "ci95_pct": [
+            52.2,
+            59.8
+          ],
+          "delta_pp": -2.6,
+          "delta_ci95_pp": [
+            -5.8,
+            0.2
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 3,
+          "n_helped_5pp": 0,
+          "median_update_ms": 0.027
+        },
+        "causal_ea_ema01": {
+          "score_pct": 62.1,
+          "ci95_pct": [
+            58.3,
+            65.9
+          ],
+          "delta_pp": 4.0,
+          "delta_ci95_pp": [
+            1.1,
+            7.2
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 0,
+          "n_helped_5pp": 4,
+          "median_update_ms": 0.027
+        },
+        "causal_recenter_ts": {
+          "score_pct": 63.5,
+          "ci95_pct": [
+            59.3,
+            67.4
+          ],
+          "delta_pp": 5.4,
+          "delta_ci95_pp": [
+            1.6,
+            9.8
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 0,
+          "n_helped_5pp": 3,
+          "median_update_ms": 0.002
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 61.9,
+          "ci95_pct": [
+            58.8,
+            64.8
+          ],
+          "delta_pp": 3.8,
+          "delta_ci95_pp": [
+            0.9,
+            6.8
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 0,
+          "n_helped_5pp": 3
+        },
+        "oracle_batch_ea": {
+          "score_pct": 65.4,
+          "ci95_pct": [
+            60.1,
+            70.1
+          ],
+          "delta_pp": 7.3,
+          "delta_ci95_pp": [
+            2.8,
+            12.4
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 6
+        }
+      }
+    },
+    {
+      "protocol": "arithmetic-rest",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 36,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 63.8,
+          "ci95_pct": [
+            58.0,
+            70.1
+          ],
+          "median_update_ms": 0.026
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 70.1,
+          "ci95_pct": [
+            63.0,
+            76.8
+          ],
+          "delta_pp": 6.2,
+          "delta_ci95_pp": [
+            1.0,
+            11.1
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 7,
+          "n_helped_5pp": 21,
+          "median_update_ms": 0.035
+        },
+        "causal_ea_ema01": {
+          "score_pct": 63.8,
+          "ci95_pct": [
+            57.1,
+            70.2
+          ],
+          "delta_pp": -0.1,
+          "delta_ci95_pp": [
+            -5.1,
+            4.8
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 14,
+          "n_helped_5pp": 14,
+          "median_update_ms": 0.036
+        },
+        "causal_recenter_ts": {
+          "score_pct": 59.6,
+          "ci95_pct": [
+            54.0,
+            65.0
+          ],
+          "delta_pp": -4.2,
+          "delta_ci95_pp": [
+            -8.1,
+            -0.5
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 16,
+          "n_helped_5pp": 8,
+          "median_update_ms": 0.002
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 64.0,
+          "ci95_pct": [
+            57.5,
+            70.4
+          ],
+          "delta_pp": 0.1,
+          "delta_ci95_pp": [
+            -4.9,
+            5.0
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 12,
+          "n_helped_5pp": 14
+        },
+        "oracle_batch_ea": {
+          "score_pct": 71.5,
+          "ci95_pct": [
+            63.9,
+            78.4
+          ],
+          "delta_pp": 7.6,
+          "delta_ci95_pp": [
+            2.0,
+            13.0
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 7,
+          "n_helped_5pp": 23
+        }
+      }
+    },
+    {
+      "protocol": "p300-target",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 21,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 52.6,
+          "ci95_pct": [
+            50.5,
+            54.7
+          ],
+          "median_update_ms": 0.023
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 50.4,
+          "ci95_pct": [
+            47.7,
+            53.2
+          ],
+          "delta_pp": -2.2,
+          "delta_ci95_pp": [
+            -5.1,
+            0.6
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 6,
+          "n_helped_5pp": 1,
+          "median_update_ms": 0.036
+        },
+        "causal_ea_ema01": {
+          "score_pct": 49.0,
+          "ci95_pct": [
+            46.0,
+            52.0
+          ],
+          "delta_pp": -3.6,
+          "delta_ci95_pp": [
+            -7.0,
+            -0.1
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 9,
+          "n_helped_5pp": 3,
+          "median_update_ms": 0.036
+        },
+        "causal_recenter_ts": {
+          "score_pct": 49.5,
+          "ci95_pct": [
+            47.9,
+            51.2
+          ],
+          "delta_pp": -3.1,
+          "delta_ci95_pp": [
+            -5.4,
+            -0.7
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 9,
+          "n_helped_5pp": 2,
+          "median_update_ms": 0.003
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 51.9,
+          "ci95_pct": [
+            47.5,
+            56.1
+          ],
+          "delta_pp": -0.8,
+          "delta_ci95_pp": [
+            -5.9,
+            4.1
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 8,
+          "n_helped_5pp": 8
+        },
+        "oracle_batch_ea": {
+          "score_pct": 51.8,
+          "ci95_pct": [
+            49.9,
+            53.8
+          ],
+          "delta_pp": -0.8,
+          "delta_ci95_pp": [
+            -2.1,
+            0.6
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 2,
+          "n_helped_5pp": 0
+        }
+      }
+    },
+    {
+      "protocol": "p300-target__skew_1to4",
+      "stream_note": "Simulated 1:4 oddball-skewed stream (20% target, 80% non-target)",
+      "n_participants": 21,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 53.3,
+          "ci95_pct": [
+            51.1,
+            55.8
+          ],
+          "median_update_ms": 0.023
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 52.5,
+          "ci95_pct": [
+            49.4,
+            55.7
+          ],
+          "delta_pp": -0.9,
+          "delta_ci95_pp": [
+            -3.9,
+            2.5
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 6,
+          "n_helped_5pp": 3,
+          "median_update_ms": 0.036
+        },
+        "causal_ea_ema01": {
+          "score_pct": 49.0,
+          "ci95_pct": [
+            44.8,
+            53.3
+          ],
+          "delta_pp": -4.4,
+          "delta_ci95_pp": [
+            -8.5,
+            0.0
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 12,
+          "n_helped_5pp": 3,
+          "median_update_ms": 0.036
+        },
+        "causal_recenter_ts": {
+          "score_pct": 51.1,
+          "ci95_pct": [
+            47.7,
+            54.4
+          ],
+          "delta_pp": -2.3,
+          "delta_ci95_pp": [
+            -5.4,
+            1.1
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 8,
+          "n_helped_5pp": 4,
+          "median_update_ms": 0.003
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 52.0,
+          "ci95_pct": [
+            48.4,
+            55.6
+          ],
+          "delta_pp": -1.3,
+          "delta_ci95_pp": [
+            -5.2,
+            2.5
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 6,
+          "n_helped_5pp": 6
+        },
+        "oracle_batch_ea": {
+          "score_pct": 53.3,
+          "ci95_pct": [
+            50.9,
+            55.8
+          ],
+          "delta_pp": 0.0,
+          "delta_ci95_pp": [
+            -2.3,
+            2.3
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 3,
+          "n_helped_5pp": 4
+        }
+      }
+    },
+    {
+      "protocol": "semantic-target",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 30,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 52.9,
+          "ci95_pct": [
+            51.8,
+            54.1
+          ],
+          "median_update_ms": 0.048
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 52.4,
+          "ci95_pct": [
+            51.2,
+            53.7
+          ],
+          "delta_pp": -0.5,
+          "delta_ci95_pp": [
+            -1.8,
+            0.8
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 4,
+          "n_helped_5pp": 2,
+          "median_update_ms": 0.06
+        },
+        "causal_ea_ema01": {
+          "score_pct": 52.8,
+          "ci95_pct": [
+            51.4,
+            54.1
+          ],
+          "delta_pp": -0.2,
+          "delta_ci95_pp": [
+            -1.3,
+            1.0
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 2,
+          "n_helped_5pp": 2,
+          "median_update_ms": 0.06
+        },
+        "causal_recenter_ts": {
+          "score_pct": 53.1,
+          "ci95_pct": [
+            52.0,
+            54.2
+          ],
+          "delta_pp": 0.2,
+          "delta_ci95_pp": [
+            -0.9,
+            1.2
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 1,
+          "median_update_ms": 0.003
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 53.2,
+          "ci95_pct": [
+            51.6,
+            54.8
+          ],
+          "delta_pp": 0.3,
+          "delta_ci95_pp": [
+            -1.4,
+            1.9
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 4,
+          "n_helped_5pp": 4
+        },
+        "oracle_batch_ea": {
+          "score_pct": 51.2,
+          "ci95_pct": [
+            50.1,
+            52.4
+          ],
+          "delta_pp": -1.7,
+          "delta_ci95_pp": [
+            -2.8,
+            -0.5
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 4,
+          "n_helped_5pp": 2
+        }
+      }
+    },
+    {
+      "protocol": "semantic-target__skew_1to4",
+      "stream_note": "Simulated 1:4 oddball-skewed stream (20% target, 80% non-target)",
+      "n_participants": 30,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 52.1,
+          "ci95_pct": [
+            49.1,
+            55.2
+          ],
+          "median_update_ms": 0.048
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 54.2,
+          "ci95_pct": [
+            50.3,
+            58.2
+          ],
+          "delta_pp": 2.1,
+          "delta_ci95_pp": [
+            -1.4,
+            5.7
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 8,
+          "n_helped_5pp": 10,
+          "median_update_ms": 0.06
+        },
+        "causal_ea_ema01": {
+          "score_pct": 53.8,
+          "ci95_pct": [
+            50.3,
+            57.3
+          ],
+          "delta_pp": 1.7,
+          "delta_ci95_pp": [
+            -1.8,
+            5.1
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 9,
+          "n_helped_5pp": 11,
+          "median_update_ms": 0.06
+        },
+        "causal_recenter_ts": {
+          "score_pct": 54.1,
+          "ci95_pct": [
+            51.6,
+            56.8
+          ],
+          "delta_pp": 1.9,
+          "delta_ci95_pp": [
+            -0.9,
+            4.6
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 6,
+          "n_helped_5pp": 9,
+          "median_update_ms": 0.003
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 54.3,
+          "ci95_pct": [
+            50.6,
+            58.1
+          ],
+          "delta_pp": 2.1,
+          "delta_ci95_pp": [
+            -1.2,
+            5.6
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 9,
+          "n_helped_5pp": 11
+        },
+        "oracle_batch_ea": {
+          "score_pct": 52.8,
+          "ci95_pct": [
+            48.9,
+            56.7
+          ],
+          "delta_pp": 0.7,
+          "delta_ci95_pp": [
+            -2.4,
+            3.9
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 8,
+          "n_helped_5pp": 8
+        }
+      }
+    },
+    {
+      "protocol": "sleep-scalp",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 20,
+      "n_classes": 5,
+      "chance_pct": 20.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 63.8,
+          "ci95_pct": [
+            61.3,
+            66.3
+          ],
+          "median_update_ms": 0.004
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 61.6,
+          "ci95_pct": [
+            58.1,
+            64.8
+          ],
+          "delta_pp": -2.1,
+          "delta_ci95_pp": [
+            -5.9,
+            1.1
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 5,
+          "n_helped_5pp": 2,
+          "median_update_ms": 0.016
+        },
+        "causal_ea_ema01": {
+          "score_pct": 55.1,
+          "ci95_pct": [
+            51.6,
+            58.6
+          ],
+          "delta_pp": -8.6,
+          "delta_ci95_pp": [
+            -11.9,
+            -5.7
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 17,
+          "n_helped_5pp": 1,
+          "median_update_ms": 0.016
+        },
+        "causal_recenter_ts": {
+          "score_pct": 57.7,
+          "ci95_pct": [
+            54.4,
+            61.3
+          ],
+          "delta_pp": -6.1,
+          "delta_ci95_pp": [
+            -9.3,
+            -3.1
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 9,
+          "n_helped_5pp": 1,
+          "median_update_ms": 0.002
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 55.4,
+          "ci95_pct": [
+            51.8,
+            58.7
+          ],
+          "delta_pp": -8.4,
+          "delta_ci95_pp": [
+            -11.8,
+            -5.3
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 14,
+          "n_helped_5pp": 1
+        },
+        "oracle_batch_ea": {
+          "score_pct": 65.1,
+          "ci95_pct": [
+            62.6,
+            67.5
+          ],
+          "delta_pp": 1.3,
+          "delta_ci95_pp": [
+            -1.0,
+            3.7
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 5
+        }
+      }
+    },
+    {
+      "protocol": "idle-7class",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 18,
+      "n_classes": 7,
+      "chance_pct": 14.3,
+      "regimes": {
+        "static_source": {
+          "score_pct": 15.4,
+          "ci95_pct": [
+            14.4,
+            16.6
+          ],
+          "median_update_ms": 0.023
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 15.2,
+          "ci95_pct": [
+            14.0,
+            16.5
+          ],
+          "delta_pp": -0.1,
+          "delta_ci95_pp": [
+            -1.4,
+            1.0
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 0,
+          "median_update_ms": 0.035
+        },
+        "causal_ea_ema01": {
+          "score_pct": 15.1,
+          "ci95_pct": [
+            13.7,
+            16.4
+          ],
+          "delta_pp": -0.3,
+          "delta_ci95_pp": [
+            -1.4,
+            0.9
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 1,
+          "median_update_ms": 0.036
+        },
+        "causal_recenter_ts": {
+          "score_pct": 14.4,
+          "ci95_pct": [
+            13.0,
+            15.9
+          ],
+          "delta_pp": -1.0,
+          "delta_ci95_pp": [
+            -1.9,
+            -0.1
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 0,
+          "n_helped_5pp": 0,
+          "median_update_ms": 0.003
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 15.2,
+          "ci95_pct": [
+            13.8,
+            16.5
+          ],
+          "delta_pp": -0.2,
+          "delta_ci95_pp": [
+            -1.4,
+            1.0
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 1
+        },
+        "oracle_batch_ea": {
+          "score_pct": 15.8,
+          "ci95_pct": [
+            14.4,
+            17.1
+          ],
+          "delta_pp": 0.4,
+          "delta_ci95_pp": [
+            -1.3,
+            1.8
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 1,
+          "n_helped_5pp": 0
+        }
+      }
+    },
+    {
+      "protocol": "workload-stew",
+      "stream_note": "Balanced canonical trial stream",
+      "n_participants": 48,
+      "n_classes": 2,
+      "chance_pct": 50.0,
+      "regimes": {
+        "static_source": {
+          "score_pct": 74.6,
+          "ci95_pct": [
+            70.2,
+            78.8
+          ],
+          "median_update_ms": 0.014
+        },
+        "causal_ea_cumulative": {
+          "score_pct": 71.0,
+          "ci95_pct": [
+            66.6,
+            75.2
+          ],
+          "delta_pp": -3.6,
+          "delta_ci95_pp": [
+            -7.1,
+            -0.1
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 20,
+          "n_helped_5pp": 11,
+          "median_update_ms": 0.026
+        },
+        "causal_ea_ema01": {
+          "score_pct": 59.7,
+          "ci95_pct": [
+            56.6,
+            62.8
+          ],
+          "delta_pp": -14.9,
+          "delta_ci95_pp": [
+            -19.1,
+            -10.6
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 35,
+          "n_helped_5pp": 5,
+          "median_update_ms": 0.026
+        },
+        "causal_recenter_ts": {
+          "score_pct": 58.4,
+          "ci95_pct": [
+            56.4,
+            60.2
+          ],
+          "delta_pp": -16.2,
+          "delta_ci95_pp": [
+            -19.4,
+            -12.9
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 38,
+          "n_helped_5pp": 2,
+          "median_update_ms": 0.002
+        },
+        "causal_selftrain_unconstrained": {
+          "score_pct": 60.6,
+          "ci95_pct": [
+            57.4,
+            63.8
+          ],
+          "delta_pp": -14.1,
+          "delta_ci95_pp": [
+            -18.2,
+            -9.8
+          ],
+          "resolved": true,
+          "n_harmed_5pp": 37,
+          "n_helped_5pp": 5
+        },
+        "oracle_batch_ea": {
+          "score_pct": 76.2,
+          "ci95_pct": [
+            71.4,
+            80.9
+          ],
+          "delta_pp": 1.6,
+          "delta_ci95_pp": [
+            -2.5,
+            5.8
+          ],
+          "resolved": false,
+          "n_harmed_5pp": 15,
+          "n_helped_5pp": 20
+        }
+      }
+    }
+  ],
+  "chronological_vs_shuffled_control": [
+    {
+      "protocol": "sleep-scalp",
+      "static_pct": 63.8,
+      "ema_ea_chronological_pct": 55.1,
+      "ema_ea_shuffled_pct": 61.6,
+      "shuffle_inflation_pp": 6.4
+    },
+    {
+      "protocol": "workload-stew",
+      "static_pct": 74.6,
+      "ema_ea_chronological_pct": 59.7,
+      "ema_ea_shuffled_pct": 76.4,
+      "shuffle_inflation_pp": 16.7
+    },
+    {
+      "protocol": "arithmetic-rest",
+      "static_pct": 63.8,
+      "ema_ea_chronological_pct": 63.8,
+      "ema_ea_shuffled_pct": 69.9,
+      "shuffle_inflation_pp": 6.1
+    },
+    {
+      "protocol": "mi-rest",
+      "static_pct": 58.1,
+      "ema_ea_chronological_pct": 62.1,
+      "ema_ea_shuffled_pct": 61.9,
+      "shuffle_inflation_pp": -0.2
+    }
+  ]
+}

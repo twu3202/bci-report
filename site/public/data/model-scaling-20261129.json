@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "model-scaling-20261129",
+  "release_date": "2026-11-29",
+  "metric": "balanced_accuracy_pct",
+  "protocols": [
+    "mi-rest",
+    "beta-8ch",
+    "beta-4ch",
+    "arithmetic-rest",
+    "p300-target",
+    "semantic-target",
+    "sleep-scalp"
+  ],
+  "scope": "Frozen linear probes on the 7 classification core protocols under fixed participant-disjoint splits; separates within-family parameter scaling, fixed-parameter corpus scaling, and cross-family comparisons. Parameter counts are loaded encoder parameter totals (in millions). Does not extrapolate to full fine-tuning or clinical scaling laws.",
+  "ladders": {
+    "labram_quark_params": {
+      "title": "LaBraM at Scale (Quark): 5.8M to 1,967.6M parameters (338x)",
+      "rows": [
+        {
+          "model": "LaBraM at Scale Quark-B",
+          "params_m": 5.8,
+          "exposure": "not_exposed",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 61.92,
+            "beta-8ch": 27.45,
+            "beta-4ch": 27.84,
+            "arithmetic-rest": 65.97,
+            "p300-target": 49.56,
+            "semantic-target": 55.44,
+            "sleep-scalp": 72.13
+          },
+          "mean_7_protocols_pct": 51.47
+        },
+        {
+          "model": "LaBraM at Scale Quark-L",
+          "params_m": 46.3,
+          "exposure": "not_exposed",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 59.58,
+            "beta-8ch": 27.05,
+            "beta-4ch": 27.98,
+            "arithmetic-rest": 63.84,
+            "p300-target": 50.99,
+            "semantic-target": 54.81,
+            "sleep-scalp": 70.33
+          },
+          "mean_7_protocols_pct": 50.66
+        },
+        {
+          "model": "LaBraM at Scale Quark-H",
+          "params_m": 369.2,
+          "exposure": "not_exposed",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 60.17,
+            "beta-8ch": 23.67,
+            "beta-4ch": 26.24,
+            "arithmetic-rest": 64.49,
+            "p300-target": 52.58,
+            "semantic-target": 52.19,
+            "sleep-scalp": 72.87
+          },
+          "mean_7_protocols_pct": 50.32
+        },
+        {
+          "model": "LaBraM at Scale Quark-G",
+          "params_m": 1967.6,
+          "exposure": "unknown",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 58.67,
+            "beta-8ch": 24.98,
+            "beta-4ch": 26.84,
+            "arithmetic-rest": 59.35,
+            "p300-target": 50.32,
+            "semantic-target": 51.75,
+            "sleep-scalp": 67.27
+          },
+          "mean_7_protocols_pct": 48.45
+        }
+      ],
+      "paired_contrasts": [
+        {
+          "id": "C1-avg",
+          "label": "Quark-L minus Quark-B, dataset-weighted",
+          "delta_pp": -0.93,
+          "ci95_pp": [
+            -1.75,
+            -0.09
+          ],
+          "resolved": true
+        },
+        {
+          "id": "C2-avg",
+          "label": "Quark-H minus Quark-L, dataset-weighted",
+          "delta_pp": 0.03,
+          "ci95_pp": [
+            -0.9,
+            0.92
+          ],
+          "resolved": false
+        }
+      ]
+    },
+    "labram_fixed_param_corpus": {
+      "title": "LaBraM at Scale (46.3M fixed): Quark-L vs Atom-L vs Molecule-L",
+      "rows": [
+        {
+          "model": "LaBraM at Scale Quark-L (46.3M)",
+          "params_m": 46.3,
+          "exposure": "not_exposed",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 59.58,
+            "beta-8ch": 27.05,
+            "beta-4ch": 27.98,
+            "arithmetic-rest": 63.84,
+            "p300-target": 50.99,
+            "semantic-target": 54.81,
+            "sleep-scalp": 70.33
+          },
+          "mean_7_protocols_pct": 50.66
+        },
+        {
+          "model": "LaBraM at Scale Atom-L (46.3M)",
+          "params_m": 46.3,
+          "exposure": "exposed_4_of_7_protocols",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 56.92,
+            "beta-8ch": 25.82,
+            "beta-4ch": 27.96,
+            "arithmetic-rest": 67.5,
+            "p300-target": 53.21,
+            "semantic-target": 52.75,
+            "sleep-scalp": 72.67
+          },
+          "mean_7_protocols_pct": 50.98,
+          "exposed_protocols": [
+            "mi-rest",
+            "arithmetic-rest",
+            "p300-target",
+            "semantic-target"
+          ]
+        },
+        {
+          "model": "LaBraM at Scale Molecule-L (46.3M)",
+          "params_m": 46.3,
+          "exposure": "exposed_4_of_7_protocols",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 59.58,
+            "beta-8ch": 26.61,
+            "beta-4ch": 28.94,
+            "arithmetic-rest": 63.89,
+            "p300-target": 51.39,
+            "semantic-target": 54.69,
+            "sleep-scalp": 71.87
+          },
+          "mean_7_protocols_pct": 51.0,
+          "exposed_protocols": [
+            "mi-rest",
+            "arithmetic-rest",
+            "p300-target",
+            "semantic-target"
+          ]
+        }
+      ]
+    },
+    "reve_params": {
+      "title": "REVE family: Small (12.7M) vs Base (69.2M) vs Large (390.0M)",
+      "rows": [
+        {
+          "model": "REVE Small",
+          "params_m": 12.7,
+          "exposure": "unknown",
+          "source_file": "foundation-checkpoints-update.json",
+          "scores_pct": {
+            "mi-rest": 61.5,
+            "beta-8ch": 39.34,
+            "beta-4ch": 35.93,
+            "arithmetic-rest": 65.19,
+            "p300-target": 54.33,
+            "semantic-target": 56.69,
+            "sleep-scalp": 64.53
+          },
+          "mean_7_protocols_pct": 53.93
+        },
+        {
+          "model": "REVE Base",
+          "params_m": 69.2,
+          "exposure": "unknown",
+          "source_file": "foundation-models-update.json",
+          "scores_pct": {
+            "mi-rest": 66.17,
+            "beta-8ch": 37.54,
+            "beta-4ch": 25.53,
+            "arithmetic-rest": 68.8,
+            "p300-target": 50.48,
+            "semantic-target": 53.67,
+            "sleep-scalp": 74.63
+          },
+          "mean_7_protocols_pct": 53.83
+        },
+        {
+          "model": "REVE Large",
+          "params_m": 390.0,
+          "exposure": "unknown",
+          "source_file": "foundation-models-update.json",
+          "scores_pct": {
+            "mi-rest": 70.17,
+            "beta-8ch": 52.74,
+            "beta-4ch": 46.36,
+            "arithmetic-rest": 69.03,
+            "p300-target": 54.6,
+            "semantic-target": 59.67,
+            "sleep-scalp": 76.63
+          },
+          "mean_7_protocols_pct": 61.31
+        }
+      ]
+    },
+    "steegformer_params": {
+      "title": "ST-EEGFormer family: Small (25.3M) to LargeV2 (302.6M)",
+      "rows": [
+        {
+          "model": "ST-EEGFormer Small",
+          "params_m": 25.3,
+          "exposure": "exposed_beta",
+          "source_file": "foundation-probes-20261122.json",
+          "scores_pct": {
+            "mi-rest": 52.42,
+            "beta-8ch": 12.8,
+            "beta-4ch": 12.11,
+            "arithmetic-rest": 64.31,
+            "p300-target": 52.38,
+            "semantic-target": 55.78,
+            "sleep-scalp": 77.9
+          },
+          "mean_7_protocols_pct": 46.81,
+          "exposed_protocols": [
+            "beta-8ch",
+            "beta-4ch"
+          ]
+        },
+        {
+          "model": "ST-EEGFormer Base",
+          "params_m": 85.2,
+          "exposure": "exposed_beta",
+          "source_file": "foundation-models-update.json",
+          "scores_pct": {
+            "mi-rest": 58.08,
+            "beta-8ch": 17.12,
+            "beta-4ch": 17.5,
+            "arithmetic-rest": 64.49,
+            "p300-target": 53.57,
+            "semantic-target": 54.64,
+            "sleep-scalp": 77.3
+          },
+          "mean_7_protocols_pct": 48.96,
+          "exposed_protocols": [
+            "beta-8ch",
+            "beta-4ch"
+          ]
+        },
+        {
+          "model": "ST-EEGFormer Large",
+          "params_m": 303.0,
+          "exposure": "exposed_beta",
+          "source_file": "foundation-models-update.json",
+          "scores_pct": {
+            "mi-rest": 62.42,
+            "beta-8ch": 22.63,
+            "beta-4ch": 22.42,
+            "arithmetic-rest": 63.38,
+            "p300-target": 52.66,
+            "semantic-target": 57.75,
+            "sleep-scalp": 79.6
+          },
+          "mean_7_protocols_pct": 51.55,
+          "exposed_protocols": [
+            "beta-8ch",
+            "beta-4ch"
+          ]
+        },
+        {
+          "model": "ST-EEGFormer LargeV2",
+          "params_m": 302.6,
+          "exposure": "exposed_beta",
+          "source_file": "foundation-probes-20261122.json",
+          "scores_pct": {
+            "mi-rest": 60.33,
+            "beta-8ch": 18.65,
+            "beta-4ch": 16.82,
+            "arithmetic-rest": 67.69,
+            "p300-target": 54.29,
+            "semantic-target": 54.72,
+            "sleep-scalp": 78.4
+          },
+          "mean_7_protocols_pct": 50.13,
+          "exposed_protocols": [
+            "beta-8ch",
+            "beta-4ch"
+          ]
+        }
+      ]
+    },
+    "luna_params": {
+      "title": "LUNA family: Base (6.6M) vs Large (40.4M)",
+      "rows": [
+        {
+          "model": "LUNA Base",
+          "params_m": 6.6,
+          "exposure": "not_exposed",
+          "source_file": "foundation-models-update.json",
+          "scores_pct": {
+            "mi-rest": 52.58,
+            "beta-8ch": 8.57,
+            "beta-4ch": 9.04,
+            "arithmetic-rest": 60.69,
+            "p300-target": 48.73,
+            "semantic-target": 56.22,
+            "sleep-scalp": 67.5
+          },
+          "mean_7_protocols_pct": 43.33
+        },
+        {
+          "model": "LUNA Large",
+          "params_m": 40.4,
+          "exposure": "not_exposed",
+          "source_file": "foundation-models-update.json",
+          "scores_pct": {
+            "mi-rest": 49.92,
+            "beta-8ch": 10.0,
+            "beta-4ch": 11.17,
+            "arithmetic-rest": 57.41,
+            "p300-target": 48.77,
+            "semantic-target": 57.11,
+            "sleep-scalp": 72.37
+          },
+          "mean_7_protocols_pct": 43.82
+        }
+      ]
+    }
+  }
+}

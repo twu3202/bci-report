@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "auditory-attention-20261129",
+  "release_date": "2026-11-29",
+  "artifact": "auditory-attention-20261129.json",
+  "sha256": "6dbb2d0044ba3f42bb08a5b7e247eb4e091c73707f0e2610ebf17df6d30c5f35",
+  "bytes": 6233,
+  "inputs": [
+    {
+      "file": "aad_3cohort_cpu_aggregate.json",
+      "sha256": "bf99648ee2c765eef0fafe9bad2484f4f4d13e17fe06732dfc9ae5de776d784d",
+      "bytes": 22487
+    },
+    {
+      "file": "aad_ci_lag_ablation_cpu_aggregate.json",
+      "sha256": "04857e2b711e680aca404ad98316ef5751e6a8846a1df7fb6bb1cd93c23c56ed",
+      "bytes": 2023
+    },
+    {
+      "file": "w3_who_does_not_respond_aggregate.json",
+      "sha256": "04e0f061e5862fe47d55f248c51d0e7f60e1d4d33f59e83d646e2f847613f4be",
+      "bytes": 76311
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "real-world-multimodal-20261129",
+  "release_date": "2026-11-29",
+  "artifact": "real-world-multimodal-20261129.json",
+  "sha256": "ddcf02d83f99e682dde627f5c1c41e249c9d2d9b441f03a55ebf833742e7baf0",
+  "bytes": 11676,
+  "inputs": [
+    {
+      "file": "w4_daily_motion_imu_aggregate.json",
+      "sha256": "a2bb14d4ca286aef46c83ce8c27976e166cf65fccd4cb2b2da03ad414572da04",
+      "bytes": 21012
+    },
+    {
+      "file": "w5_hybrid_eeg_fnirs_aggregate.json",
+      "sha256": "865db74cf18f93ee5958cfe9d4c4f80bb20c447ac107fd7fa09c78626686765b",
+      "bytes": 11360
+    },
+    {
+      "file": "w6_on_device_quantization_aggregate.json",
+      "sha256": "fcbf4feb90f599f1b470cea8585a3dcecca78901dbe457d5c7bd60b1cabe2f16",
+      "bytes": 18247
+    },
+    {
+      "file": "braintreebank_seeg_cpu_results.json",
+      "sha256": "2a530588c845e9df8ef87cd8627166160d23b99cc57e3978e03b6b9737412a94",
+      "bytes": 7901
+    },
+    {
+      "file": "falcon_h2_cpu_diagnostic.json",
+      "sha256": "0a61c04b38034bb379f1782b6957e89ba6037f602b9df15f5dbc43533cef8626",
+      "bytes": 4581
+    }
+  ]
+}

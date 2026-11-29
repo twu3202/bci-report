@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "release_date": "2026-11-29",
+  "artifact": "online-adaptation-20261129.json",
+  "status": "pass",
+  "source_equals_public": true,
+  "sha256": "8d79ce9619fc9647837b96fa2883adcd88bae66045d652b705ee46357d3cf018",
+  "privacy_hygiene_pass": true
+}

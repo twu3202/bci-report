@@ -1,0 +1,140 @@
+---
+/**
+ * /topics/auditory-attention/:
+ * Zenodo 3-Cohort Auditory Attention Decoding (n=82: NH 29 / HA 29 / CI 24, CC BY 4.0)
+ * + Cochlear Implant Zero-Lag RF/Electrical Artifact Proof & Lag-Clipping Negative Result.
+ * Reads exclusively from site/src/data/auditory-attention-20261129.json.
+ */
+import aadData from '../../../data/auditory-attention-20261129.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['auditory-attention'];
+
+const cohorts = [
+  { id: 'typical_hearing', en: 'Typical hearing (NH)', zh: '正常听力（NH）' },
+  { id: 'hearing_aid', en: 'Hearing aid (HA)', zh: '助听器（HA）' },
+  { id: 'cochlear_implant', en: 'Cochlear implant (CI)', zh: '人工耳蜗（CI）' },
+] as const;
+
+const lagOrder = [
+  { id: '0_31ms', en: '0–31 ms (pre-cortical RF probe)', zh: '0–31 ms（前皮层射频探针）' },
+  { id: '0_250ms', en: '0–250 ms (standard full lag)', zh: '0–250 ms（标准全延迟窗）' },
+  { id: '47_250ms', en: '47–250 ms (drop 0–31 ms)', zh: '47–250 ms（剔除前 31 ms）' },
+  { id: '94_250ms', en: '94–250 ms (cortical N1/P2)', zh: '94–250 ms（纯皮层 N1/P2 窗）' },
+] as const;
+
+const answer = zh
+  ? '在覆盖 [[82]] 人的三听力队列竞争说话人 EEG 基准（CC BY 4.0，严格剔除 2 路音频辅助通道与人工耳蜗磁铁摘除电极）上，助听器用户（[[88.5%]] 全试次 / [[68.6%]] 10 秒窗）几乎追平正常听力（[[90.8%]] / [[69.1%]]），而人工耳蜗队列骤降至 [[59.7%]] / [[54.3%]]（10 秒窗 [[70.8%]] 未超随机）。延迟窗消融直接坐实：人工耳蜗在皮层尚未响应的 [[0–31 ms]] 内就出现正常听力 4–5 倍的包络相关（r_att=[[0.192]] / r_dist=[[0.177]]），且因 1–8 Hz 语音包络自相关拖尾，单纯裁掉 0–94 ms 无法救回人工耳蜗（仅 [[60.4%]]）。'
+  : 'Across [[82]] participants in three hearing cohorts (CC BY 4.0, strictly dropping the 2 audio auxiliary rows and per-person CI magnet-removed electrodes), hearing-aid users ([[88.5%]] full trial / [[68.6%]] at 10 s) nearly match typical hearing ([[90.8%]] / [[69.1%]]), while cochlear-implant users plunge to [[59.7%]] / [[54.3%]] ([[70.8%]] non-responders at 10 s). A lag ablation proves zero-lag CI electrical/RF coupling inside pre-cortical [[0–31 ms]] (r_att=[[0.192]], r_dist=[[0.177]] — 4–5× typical hearing) and shows that cropping 0–94 ms fails to rescue CI ([[60.4%]]) because 1–8 Hz speech-envelope autocorrelation smears the artifact into cortical lags.';
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/auditory-attention/"
+  eyebrow={card.kicker}
+  dek={zh ? '正常听力（n=29）、助听器（n=29）与人工耳蜗（n=24）三队列听觉注意解码、严格因果 IIR 对比、单说话人→竞争迁移，以及人工耳蜗零延迟射频伪迹消融。' : 'Three-cohort competing-speaker AAD (typical hearing n=29, hearing aid n=29, cochlear implant n=24), causal IIR vs. zero-phase filtering, single-to-competing transfer, and CI RF-artifact lag ablation.'}
+  activeSlug="auditory-attention"
+  dataFiles={['/data/auditory-attention-20261129.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="aad-3cohort">
+    <p class="r22-eyebrow">{zh ? '三听力队列总表（共 82 名被试）· 嵌套留一竞争试次交叉验证（1–8 Hz，64 Hz，反向 Ridge TRF）' : 'Three-cohort summary (n = 82) · Nested leave-one-competing-trial-out Ridge TRF (1–8 Hz, 64 Hz)'}</p>
+    <h2 class="r22-title">{zh ? '助听器几乎无损，人工耳蜗断崖下滑——但表观 r_attended 反而翻倍' : 'Hearing aids match typical hearing; cochlear implants collapse—even as raw r_attended doubles'}</h2>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '队列 (n, 均有效通道)' : 'Cohort (n, mean ch)'}</th>
+            <th>{zh ? '离线全试次' : 'Offline full'}</th>
+            <th>{zh ? '离线 60s / 10s / 2s' : 'Offline 60s / 10s / 2s'}</th>
+            <th>{zh ? '因果 IIR 10s (Δ)' : 'Causal 10s (Δ)'}</th>
+            <th>{zh ? '单→竞争迁移 10s' : 'SS→CS 10s'}</th>
+            <th>{zh ? 'r_att / r_dist' : 'r_att / r_dist'}</th>
+            <th>{zh ? 'Δr' : 'Δr'}</th>
+            <th>{zh ? '10s 无响应 (p≥0.05)' : '10s non-resp.'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cohorts.map((c) => {
+            const d = (aadData.cohorts as Record<string, any>)[c.id];
+            return (
+              <tr>
+                <th scope="row">{zh ? `${c.zh}（n=${d.n_participants}，${d.active_channels_mean.toFixed(1)} 通道）` : `${c.en} (n=${d.n_participants}, ${d.active_channels_mean.toFixed(1)} ch)`}</th>
+                <td class="r22-num"><strong>{d.offline_loto.full_trial_acc_pct.toFixed(1)}%</strong></td>
+                <td class="r22-num">{d.offline_loto.windows_acc_pct['60s'].toFixed(1)}% / {d.offline_loto.windows_acc_pct['10s'].toFixed(1)}% / {d.offline_loto.windows_acc_pct['2s'].toFixed(1)}%</td>
+                <td class="r22-num">{d.causal_loto.windows_acc_pct['10s'].toFixed(1)}% ({d.causal_loto.delta_10s_vs_offline_pp >= 0 ? '+' : '−'}{Math.abs(d.causal_loto.delta_10s_vs_offline_pp).toFixed(1)} pp)</td>
+                <td class="r22-num">{d.ss_to_cs_transfer.windows_acc_pct['10s'].toFixed(1)}%</td>
+                <td class="r22-num">{d.offline_loto.r_attended.toFixed(3)} / {d.offline_loto.r_distractor.toFixed(3)}</td>
+                <td class="r22-num"><strong>+{d.offline_loto.delta_r.toFixed(3)}</strong></td>
+                <td class="r22-num">{d.non_responders_10s_p05_pct.toFixed(1)}% ({d.non_responders_10s_p05_count}/{d.n_participants})</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="ci-lag-ablation">
+    <p class="r22-eyebrow">{zh ? '人工耳蜗射频伪迹机制验证 · 4 组延迟窗消融（NH n=29 vs. CI n=24）' : 'CI RF-artifact mechanism proof · Four-regime lag ablation (NH n=29 vs. CI n=24)'}</p>
+    <h2 class="r22-title">{zh ? '铁证零延迟电刺激耦合——以及为什么裁剪延迟窗救不回人工耳蜗' : 'Direct proof of zero-lag electrical coupling—and why lag cropping fails to rescue CI'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '若只测单说话人相关系数，人工耳蜗（r_att = 0.222）表面上是正常听力（0.101）的 2.2 倍，极易产生误导。在前皮层 0–31 ms 窗内人工耳蜗的双说话人相关系数均已达正常听力的 4–5 倍；而裁掉 0–94 ms 后，正常听力升至 92.0%（10 秒窗 70.5%），人工耳蜗仍卡在 60.4%（r_dist 仍有 0.172），表明 1–8 Hz 语音包络的慢自相关会把零延迟伪迹拖尾进整个皮层窗，必须依赖空间域去伪迹或硬件消隐。'
+        : 'Reporting single-speaker correlation alone would falsely suggest CI EEG decodes speech 2.2× better than typical hearing (r_att = 0.222 vs. 0.101). Inside pre-cortical 0–31 ms, CI correlation is already 4–5× higher for both speakers. Cropping 0–94 ms helps typical hearing (90.8% → 92.0%; 10 s 69.1% → 70.5%) yet leaves CI stuck at 60.4% (r_dist = 0.172) because slow 1–8 Hz speech-envelope autocorrelation smears zero-lag RF coupling across cortical lags.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '滞后窗口' : 'Lag regime'}</th>
+            <th>{zh ? 'NH 全试次 / 10s' : 'NH full / 10s'}</th>
+            <th>{zh ? 'NH r_att / r_dist (Δr)' : 'NH r_att / r_dist (Δr)'}</th>
+            <th>{zh ? 'CI 全试次 / 10s' : 'CI full / 10s'}</th>
+            <th>{zh ? 'CI r_att / r_dist (Δr)' : 'CI r_att / r_dist (Δr)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lagOrder.map((lg) => {
+            const nh = (aadData.ci_rf_artifact_lag_ablation.typical_hearing.regimes as Record<string, any>)[lg.id];
+            const ci = (aadData.ci_rf_artifact_lag_ablation.cochlear_implant.regimes as Record<string, any>)[lg.id];
+            return (
+              <tr>
+                <th scope="row">{zh ? lg.zh : lg.en}</th>
+                <td class="r22-num">{nh.full_trial_acc_pct.toFixed(1)}% / {nh.acc_10s_pct.toFixed(1)}%</td>
+                <td class="r22-num">{nh.r_attended.toFixed(3)} / {nh.r_distractor.toFixed(3)} (+{nh.delta_r.toFixed(3)})</td>
+                <td class="r22-num">{ci.full_trial_acc_pct.toFixed(1)}% / {ci.acc_10s_pct.toFixed(1)}%</td>
+                <td class="r22-num"><strong>{ci.r_attended.toFixed(3)} / {ci.r_distractor.toFixed(3)}</strong> (+{ci.delta_r.toFixed(3)})</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限 · 防泄漏核查' : 'Methods & limitations · Leakage safeguards'}</p>
+    <h2 class="r22-title">{zh ? '严格剔除音频辅助通道与磁铁摘除电极' : 'Dropping audio auxiliary rows and CI magnet-removed channels'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? <>Zenodo 公开记录编号为 23232136（正常听力）、24079981（助听器）与 24079894（人工耳蜗，均为 CC BY 4.0）。原始 HDF5 文件共 33 行，官方说明明确指出最后两行（31 与 32）为对齐后的低质量音频辅助信号，必须严格剔除（仅取前 31 通道）；同时对人工耳蜗被试按 <code>taken_out_indices</code> 排除因磁铁摘除的通道。本评测均为纯 CPU 线性反向 Ridge TRF（差值单位 pp 表示百分点），不含针对人工耳蜗的专用 ICA/空间去伪迹前端。</>
+        : <>Upstream Zenodo deposits are 23232136 (typical hearing), 24079981 (hearing aid), and 24079894 (cochlear implant; all CC BY 4.0). Each HDF5 trial has 33 rows; per official dataset documentation, rows 31 and 32 store aligned low-quality audio auxiliary signals and are strictly dropped (keeping rows 0..30 only), alongside per-participant <code>taken_out_indices</code> for CI magnet-removed electrodes. Results reflect pure-CPU linear backward Ridge TRF without specialized CI spatial artifact suppression.</>}
+    </p>
+    <p class="r22-note">
+      {zh ? '延伸阅读：' : 'See also: '}
+      <a href={hrefFor('/topics/who-does-not-respond/', locale)}>{topicCards[locale]['who-does-not-respond'].title} →</a> ·
+      <a href={hrefFor('/topics/online-streaming/', locale)}>{topicCards[locale]['online-streaming'].title} →</a> ·
+      <a href="/data/auditory-attention-20261129.json"><code>auditory-attention-20261129.json</code></a>
+    </p>
+  </section>
+</TopicLayout>

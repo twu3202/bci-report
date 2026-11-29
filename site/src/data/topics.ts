@@ -123,7 +123,9 @@ export const topicPages = [
   { slug: 'calibration-budget', group: 'adapting' },
   { slug: 'model-adaptation', group: 'adapting' },
   { slug: 'does-pretraining-help', group: 'adapting' },
+  { slug: 'model-scaling', group: 'adapting' },
   { slug: 'pretraining-exposure', group: 'adapting' },
+  { slug: 'online-adaptation', group: 'adapting' },
   // Since 2026-10-07 (owner approval): route 2 of the decision-research plan, one model for several questions.
   { slug: 'shared-encoder', group: 'adapting' },
   // Route 3 of the decision-research plan, questions in language (owner approval of the results).
@@ -133,6 +135,8 @@ export const topicPages = [
   { slug: 'code-modulated-vep', group: 'adapting' },
   { slug: 'when-not-to-act', group: 'reliability' },
   { slug: 'online-streaming', group: 'reliability' },
+  { slug: 'neural-or-artifact', group: 'reliability' },
+  { slug: 'who-does-not-respond', group: 'reliability' },
   // Since 2026-10-03 (owner decision): Dreem sleep staging, two simple baselines.
   { slug: 'sleep-staging', group: 'reliability' },
   { slug: 'clinical-groups', group: 'reliability' },
@@ -142,6 +146,7 @@ export const topicPages = [
   // Owner decision 1 (2026-10-12): signals other than scalp EEG — human fNIRS, one macaque's intracortical spiking and
   // an fNIRS coverage check — in its own group with the pilot studies of the same version, which follow it here.
   { slug: 'beyond-scalp-eeg', group: 'beyond' },
+  { slug: 'auditory-attention', group: 'beyond' },
   // Owner decision 1 (2026-10-12): four small pilots, none ranked — Orthosis error events in one cohort (with frozen
   // EEGPT against matched classical features), BINGO inner speech, the handwriting analysis, REFED stored clips.
   { slug: 'pilot-studies', group: 'beyond' },

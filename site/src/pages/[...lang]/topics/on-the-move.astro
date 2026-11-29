@@ -8,6 +8,7 @@ import { localeOf, localeParams, topicCards, topicChrome } from '../../../data/i
 import evidence from '../../../data/evidence-update.json';
 import context from '../../../data/context-update.json';
 import PostureShiftPanel from '../../../components/PostureShiftPanel.astro';
+import DailyMotionImuPanel from '../../../components/DailyMotionImuPanel.astro';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -292,6 +293,7 @@ const card = topicCards[locale]['on-the-move'];
   </section>
 
   <PostureShiftPanel locale={locale} />
+  <DailyMotionImuPanel locale={locale} />
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>

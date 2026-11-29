@@ -59,7 +59,7 @@ const cal1Rcca = calCurve[0].methods.within_rcca.balanced_accuracy_pct.toFixed(1
 const cal1Tmpl = calCurve[0].methods.within_class_template.balanced_accuracy_pct.toFixed(1);
 
 const answer = zh
-  ? `在 30 名被试、8 导联、20 目标 Gold 码 c-VEP 拼写任务（随机基线 5.0%）上，个体内重卷积 CCA（rCCA）在单个 2.1 秒码周期达到 [[${rcca21}%]]，两个周期（4.2 秒）达到 [[${rcca42}%]]；即使仅用 1 个校准区组（每类 1 次试次，42 秒），rCCA 已达 [[${cal1Rcca}%]]，远高于忽略编码结构的直接类模板相关（[[${cal1Tmpl}%]]）。完全不做个人校准的跨被试 rCCA 在 2.1 秒达到 [[${grp21}%]]。`
+  ? `在 30 名被试、8 通道、20 目标 Gold 码 c-VEP 拼写任务（随机基线 5.0%）上，个体内重卷积 CCA（rCCA）在单个 2.1 秒码周期达到 [[${rcca21}%]]，两个周期（4.2 秒）达到 [[${rcca42}%]]；即使仅用 1 个校准区组（每类 1 次试次，42 秒），rCCA 已达 [[${cal1Rcca}%]]，远高于忽略编码结构的直接类模板相关（[[${cal1Tmpl}%]]）。完全不做个人校准的跨被试 rCCA 在 2.1 秒达到 [[${grp21}%]]。`
   : `On the 30-participant, 8-channel, 20-target Gold-code c-VEP speller (5.0% chance), within-person reconvolution CCA (rCCA) reaches [[${rcca21}%]] in one 2.1 s code cycle and [[${rcca42}%]] in two cycles (4.2 s). With just a single calibration block (1 trial per target, 42 s), rCCA already reaches [[${cal1Rcca}%]] compared with [[${cal1Tmpl}%]] for naive class-template averaging. Zero-training cross-subject Group rCCA reaches [[${grp21}%]] at 2.1 s.`;
 ---
 
@@ -75,7 +75,7 @@ const answer = zh
   answer={answer}
 >
   <section class="r22-panel" id="cvep-primary">
-    <p class="r22-eyebrow">{zh ? '主评测 · Thielen2021（n = 30，20 类，8 导联，CC0-1.0）' : 'Primary evaluation · Thielen2021 (n = 30, 20 classes, 8 channels, CC0-1.0)'}</p>
+    <p class="r22-eyebrow">{zh ? '主评测 · Thielen2021（n = 30，20 类，8 通道，CC0-1.0）' : 'Primary evaluation · Thielen2021 (n = 30, 20 classes, 8 channels, CC0-1.0)'}</p>
     <h2 class="r22-title">{zh ? '个体内留一区组 vs. 零校准跨被试（1 周期 2.1 秒与 2 周期 4.2 秒）' : 'Within-person LOBO vs. zero-training cross-subject (2.1 s and 4.2 s)'}</h2>
     <p class="r22-lede">
       {zh
@@ -230,7 +230,7 @@ const answer = zh
       </table>
     </div>
 
-    <p class="r22-note">
+    <p class="r22-note" id="methods-and-limits">
       {zh ? '数据来源：' : 'Source dataset: '}
       <a href="https://doi.org/10.34973/9txv-z787" rel="noopener noreferrer">Thielen et al. (2021/2023), Radboud DOI 10.34973/9txv-z787 (CC0-1.0)</a> ·
       {zh ? '数据文件：' : 'Data file: '}

@@ -117,9 +117,9 @@ const answer = zh
     </p>
 
     <div class="r22-callout-warn">
-      <strong>{zh ? 'PhysioWave-T 导联路由说明：' : 'PhysioWave-T montage routing note: '}</strong>
+      <strong>{zh ? 'PhysioWave-T 通道路由说明：' : 'PhysioWave-T montage routing note: '}</strong>
       {zh
-        ? 'PhysioWave-T（EEG C1 MoE，Apache-2.0 权重 / MIT 代码）在心算与 P300（均为完整标准 19 导）上精确匹配预训练的 E19_256 路由；在其余少于 64 导的协议上，将现有电极映射到预训练的 E64_256 槽位并对缺失槽位补零——前端并非在这些精确精简导联上直接预训练，阅读时请结合此注记。'
+        ? 'PhysioWave-T（EEG C1 MoE，Apache-2.0 权重 / MIT 代码）在心算与 P300（均为完整标准 19 通道）上精确匹配预训练的 E19_256 路由；在其余少于 64 通道的协议上，将现有电极映射到预训练的 E64_256 槽位并对缺失槽位补零——前端并非在这些精确精简布局上直接预训练，阅读时请结合此注记。'
         : 'PhysioWave-T (EEG C1 MoE, Apache-2.0 weights / MIT code) matches its pretrained E19_256 route 19/19 on Arithmetic and P300. On reduced montages (MI, Semantic, Sleep, BETA, Idle), present electrodes map into the pretrained E64_256 slots with absent slots zero-padded (frontend not pretrained on those exact reduced montages).'}
     </div>
 
@@ -171,7 +171,7 @@ const answer = zh
     <h2 class="r22-title">{zh ? '同一架构从 25M 扩展到 304M（及叠加 HBN 预训练）后表现如何变化？' : 'How the same ViT-MAE architecture behaves from 25M to 304M parameters (+ HBN pretraining)'}</h2>
     <p class="r22-lede">
       {zh
-        ? 'LargeV2 继承了 ST-EEGFormer-Large 权重并在 HBN-EEG 上继续 MAE 预训练，其词表前 142 槽与 Small/Base/Large 的标准脑电导联槽位一一对齐。带 * 号的 BETA 列出现在预训练语料中。'
+        ? 'LargeV2 继承了 ST-EEGFormer-Large 权重并在 HBN-EEG 上继续 MAE 预训练，其词表前 142 槽与 Small/Base/Large 的标准脑电通道槽位一一对齐。带 * 号的 BETA 列出现在预训练语料中。'
         : 'LargeV2 initializes from ST-EEGFormer-Large and continues MAE pretraining on HBN-EEG while keeping slots 0..141 aligned with the 142-channel standard EEG vocabulary. BETA columns marked * are exposed in pretraining.'}
     </p>
 
@@ -201,8 +201,9 @@ const answer = zh
       </table>
     </div>
 
-    <p class="r22-note">
-      {zh ? '配套随机初始化对照请见：' : 'For matched random-initialization controls, see: '}
+    <p class="r22-note" id="methods-and-limits">
+      {zh ? '参数规模对照与随机初始化对照见：' : 'For parameter-scaling ladders and random-initialization controls, see: '}
+      <a href={hrefFor('/topics/model-scaling/', locale)}>{topicCards[locale]['model-scaling'].title} →</a> ·
       <a href={hrefFor('/topics/does-pretraining-help/', locale)}>{topicCards[locale]['does-pretraining-help'].title} →</a> ·
       {zh ? '数据文件：' : 'Data file: '}
       <a href="/data/foundation-probes-20261122.json"><code>foundation-probes-20261122.json</code></a>

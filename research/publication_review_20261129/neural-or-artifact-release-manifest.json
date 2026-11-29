@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "neural-or-artifact-20261129",
+  "release_date": "2026-11-29",
+  "artifact": "neural-or-artifact-20261129.json",
+  "sha256": "ae8ae5cd04827dbc28f54393e788854f5ae80044c768a487acde8630799288c0",
+  "bytes": 12060,
+  "inputs": [
+    {
+      "file": "w1_neural_or_artifact_aggregate.json",
+      "sha256": "66148d3b27c95d2f85a99c06bc427d792fd79f34a8871b0fa661b2b8c839283c",
+      "bytes": 63357
+    }
+  ]
+}

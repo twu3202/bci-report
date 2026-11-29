@@ -46,6 +46,12 @@ import betaCurves22 from './beta-curves-20261122.json';
 import onlineStreaming22 from './online-streaming-20261122.json';
 import cvepThielen22 from './cvep-thielen2021-20261122.json';
 import deploymentChecks22 from './deployment-checks-20261122.json';
+import modelScaling29 from './model-scaling-20261129.json';
+import auditoryAttention29 from './auditory-attention-20261129.json';
+import neuralOrArtifact29 from './neural-or-artifact-20261129.json';
+import onlineAdaptation29 from './online-adaptation-20261129.json';
+import whoDoesNotRespond29 from './who-does-not-respond-20261129.json';
+import realWorldMultimodal29 from './real-world-multimodal-20261129.json';
 import { NSP_PAYLOAD, nspReleased, riPayload, sjescPayload } from './release-switches';
 import { LATEST_DAYS, highlights, releaseDays, releases, type Change, type Release } from './releases';
 import { registerCopy, topicCards, translatedPaths, type Locale } from './i18n';
@@ -105,6 +111,13 @@ const payloads: Record<string, PayloadRecord> = {
   onlineStreaming20261122: { id: onlineStreaming22.release_id },
   cvepThielen2021: { id: cvepThielen22.release_id },
   deploymentChecks20261122: { id: deploymentChecks22.release_id },
+  // 2026-11-29 pure-CPU flagship + GEO release
+  modelScaling20261129: { id: modelScaling29.release_id },
+  auditoryAttention20261129: { id: auditoryAttention29.release_id },
+  neuralOrArtifact20261129: { id: neuralOrArtifact29.release_id },
+  onlineAdaptation20261129: { id: onlineAdaptation29.release_id },
+  whoDoesNotRespond20261129: { id: whoDoesNotRespond29.release_id },
+  realWorldMultimodal20261129: { id: realWorldMultimodal29.release_id },
 };
 // The open register's releases: each ships one dated register file, read as served.
 const REGISTER_FILE = /^open-register-\d{8}\.json$/;
@@ -132,7 +145,7 @@ export const kib = (n: number) => n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)
 
 const hubTitle: Record<string, { en: string; zh: string }> = {
   '/protocols/': { en: 'Protocols', zh: '协议' }, '/methods/': { en: 'Methods', zh: '方法' }, '/datasets/': { en: 'Datasets', zh: '数据集' },
-  '/explore/': { en: 'Explore', zh: '探索' }, '/protocols/beta-8ch/': { en: 'BETA 8-channel SSVEP', zh: 'BETA 8 导 SSVEP' },
+  '/explore/': { en: 'Explore', zh: '探索' }, '/protocols/beta-8ch/': { en: 'BETA 8-channel SSVEP', zh: 'BETA 8 通道 SSVEP' },
 };
 /** The title of a page a release names: a question, a hub, a register page, or the home page. */
 export const pageTitle = (p: string, locale: Locale) => {

@@ -1,0 +1,159 @@
+---
+/**
+ * /topics/model-scaling/:
+ * Does a larger EEG foundation model perform better?
+ * Synthesizes 4 within-family parameter-scaling ladders (up to 338x: 5.8M -> 1,967.6M)
+ * and 1 fixed-parameter pretraining-corpus ladder strictly from published site payloads.
+ * Reads exclusively from site/src/data/model-scaling-20261129.json.
+ */
+import msData from '../../../data/model-scaling-20261129.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['model-scaling'];
+
+const PROTOS = [
+  { id: 'mi-rest', en: 'MI', zh: 'MI' },
+  { id: 'beta-8ch', en: 'BETA-8', zh: 'BETA-8' },
+  { id: 'beta-4ch', en: 'BETA-4', zh: 'BETA-4' },
+  { id: 'arithmetic-rest', en: 'Arith', zh: '心算' },
+  { id: 'p300-target', en: 'P300', zh: 'P300' },
+  { id: 'semantic-target', en: 'N400', zh: '语义' },
+  { id: 'sleep-scalp', en: 'Sleep', zh: '睡眠' },
+] as const;
+
+const fmtParam = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(2)}B` : `${m.toFixed(1)}M`);
+const fmtScore = (v: number | null) => (v === null || v === undefined ? '—' : `${v.toFixed(1)}%`);
+
+const L = msData.ladders;
+const ladderTitleZh: Record<string, string> = {
+  labram_quark_params: 'LaBraM at Scale（Quark）：5.8M 至 1,967.6M 参数（338 倍）',
+  reve_params: 'REVE 家族：Small（12.7M）vs. Base（69.2M）vs. Large（390.0M）',
+  steegformer_params: 'ST-EEGFormer 家族：Small（25.3M）至 LargeV2（302.6M）',
+  luna_params: 'LUNA 家族：Base（6.6M）vs. Large（40.4M）',
+};
+const answer = zh
+  ? '在七项头皮 EEG 核心分类协议的冻结线性探针评测中，并没有出现普适的参数规模律。在同家族 LaBraM at Scale（Quark）内，参数从 [[5.8M]] 放大 338 倍至 [[1.97B]]，7 协议均值反而从 [[51.5%]] 降至 [[48.5%]]；固定 [[46.3M]] 扩大预训练语料（Quark-L / Atom-L / Molecule-L，[[50.7%]]→[[51.0%]]）与 LUNA（6.6M→40.4M，[[43.3%]]→[[43.8%]]）基本持平；而在 REVE（12.7M→390.0M，[[53.9%]]→[[61.3%]]）与 ST-EEGFormer（25.3M→303.0M，[[46.8%]]→[[51.5%]]）中，更大检查点确实取得了更高均值——说明参数缩放收益强依赖具体家族与训练配方，而非参数越大必然越好。'
+  : 'Under frozen linear probing across seven scalp-EEG classification protocols, no universal parameter scaling law appears. Within LaBraM at Scale (Quark), scaling parameters 338× from [[5.8M]] to [[1.97B]] lowers the 7-protocol mean from [[51.5%]] to [[48.5%]]; fixed-size corpus scaling at [[46.3M]] (Quark-L / Atom-L / Molecule-L, [[50.7%]]→[[51.0%]]) and LUNA (6.6M→40.4M, [[43.3%]]→[[43.8%]]) stay nearly flat; whereas REVE (12.7M→390.0M, [[53.9%]]→[[61.3%]]) and ST-EEGFormer (25.3M→303.0M, [[46.8%]]→[[51.5%]]) do gain with larger checkpoints. Scaling returns depend on architecture and recipe, not parameter count alone.';
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/model-scaling/"
+  eyebrow={card.kicker}
+  dek={zh ? '把已发布的四个同家族参数阶梯（5.8M 到 1.97B）与一个固定参数语料阶梯放到同一被试不重叠协议下对照，区分参数规模、预训练数据量与家族差异。' : 'Four within-family parameter-scaling ladders (5.8M to 1.97B) and one fixed-parameter corpus ladder on identical participant-disjoint protocols, separating parameter count, data scale, and model family.'}
+  activeSlug="model-scaling"
+  dataFiles={['/data/model-scaling-20261129.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="within-family-ladders">
+    <p class="r22-eyebrow">{zh ? '同家族参数阶梯 · 冻结线性探针（7 项分类核心协议）' : 'Within-family parameter ladders · Frozen linear probes (7 classification core protocols)'}</p>
+    <h2 class="r22-title">{zh ? '四个同家族参数缩放阶梯：有的下降、有的持平、有的上升' : 'Four within-family scaling ladders: one declines, one is flat, two rise'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '仅在同一模型家族、同一评测划分与同一冻结线性探针口径下，才能直接检验参数量变化的效果；跨家族分数差异同时混杂了架构、预训练目标、语料构成与是否出现在预训练数据中等因素，不能合并拟合单一缩放曲线。'
+        : 'Only checkpoints inside the same model family, evaluated under the same participant-disjoint splits and frozen-probe head, directly test parameter scaling. Cross-family differences confound architecture, objective, corpus composition, and pretraining exposure.'}
+    </p>
+
+    {(['labram_quark_params', 'reve_params', 'steegformer_params', 'luna_params'] as const).map((lk) => {
+      const lad = L[lk];
+      return (
+        <div class="r22-card r22-card-stack">
+          <h3 class="r22-card-title">{zh ? (ladderTitleZh[lk] ?? lad.title) : lad.title}</h3>
+          <div class="r22-table-wrap">
+            <table class="r22-table">
+              <thead>
+                <tr>
+                  <th>{zh ? '检查点' : 'Checkpoint'}</th>
+                  <th>{zh ? '参数量' : 'Params'}</th>
+                  {PROTOS.map((p) => <th>{zh ? p.zh : p.en}</th>)}
+                  <th>{zh ? '7 协议均值' : '7-proto mean'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lad.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.model}</th>
+                    <td class="r22-num">{fmtParam(r.params_m)}</td>
+                    {PROTOS.map((p) => <td class="r22-num">{fmtScore((r.scores_pct as Record<string, number | null>)[p.id])}</td>)}
+                    <td class="r22-num"><strong>{fmtScore(r.mean_7_protocols_pct)}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {lk === 'labram_quark_params' && (
+            <p class="r22-note">
+              {zh
+                ? '数据集加权配对 Bootstrap 95% 区间（来自 foundation-checkpoints-update.json）：Quark-L − Quark-B = −0.93 pp（百分点）[−1.75, −0.09]（可以认定有差异，更大反而略低）；Quark-H − Quark-L = +0.03 pp [−0.90, +0.92]（不能认定有差异）；1.97B 参数的 Quark-G 在 7 项协议中有 6 项低于 5.8M 的 Quark-B（Quark-G 的完整预训练清单未知）。'
+                : 'Dataset-weighted paired bootstrap 95% CIs (from foundation-checkpoints-update.json): Quark-L − Quark-B = −0.93 pp [−1.75, −0.09] (resolved negative); Quark-H − Quark-L = +0.03 pp [−0.90, +0.92] (no difference resolved); 1.97B Quark-G trails 5.8M Quark-B on 6 of 7 protocols (Quark-G’s full pretraining corpus list is unknown).'}
+            </p>
+          )}
+          {lk === 'steegformer_params' && (
+            <p class="r22-note">
+              {zh
+                ? '注意：ST-EEGFormer 全系列 4 个检查点的公开预训练语料均包含 BETA SSVEP 数据集（见于预训练），阅读 BETA-8 与 BETA-4 数值时须结合预训练核查表。'
+                : 'Note: all four ST-EEGFormer checkpoints list the BETA SSVEP dataset in their published pretraining corpora (Exposed); read BETA-8 and BETA-4 beside the pretraining-exposure audit.'}
+            </p>
+          )}
+        </div>
+      );
+    })}
+  </section>
+
+  <section class="r22-panel" id="corpus-scaling">
+    <p class="r22-eyebrow">{zh ? '固定参数量语料阶梯 · LaBraM at Scale（固定 46.3M）' : 'Fixed-parameter corpus ladder · LaBraM at Scale (fixed 46.3M)'}</p>
+    <h2 class="r22-title">{zh ? '保持参数量不变、只扩大预训练数据量，效果怎样？' : 'Holding parameters fixed at 46.3M, how much does more pretraining data change scores?'}</h2>
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '检查点' : 'Checkpoint'}</th>
+            <th>{zh ? '参数量' : 'Params'}</th>
+            {PROTOS.map((p) => <th>{zh ? p.zh : p.en}</th>)}
+            <th>{zh ? '7 协议均值' : '7-proto mean'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {L.labram_fixed_param_corpus.rows.map((r) => (
+            <tr>
+              <th scope="row">{r.model}</th>
+              <td class="r22-num">{fmtParam(r.params_m)}</td>
+              {PROTOS.map((p) => <td class="r22-num">{fmtScore((r.scores_pct as Record<string, number | null>)[p.id])}</td>)}
+              <td class="r22-num"><strong>{fmtScore(r.mean_7_protocols_pct)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="r22-note">
+      {zh
+        ? '注意预训练重合情况：与 Quark-L（7 项分类协议均未出现在预训练清单中）不同，Atom-L 与 Molecule-L 的公开预训练语料包含这 7 项协议中的 4 项（MI、心算、P300、语义 N400），但即便如此，三者的 7 协议均值仍仅在 50.7%–51.0% 之间。'
+        : 'Pretraining-exposure disclosure: unlike Quark-L (not exposed on any of the 7 classification protocols), Atom-L and Molecule-L list 4 of the 7 benchmark datasets in their published pretraining corpora (MI, arithmetic, P300, and semantic N400)—yet their 7-protocol mean still stays within 50.7%–51.0%.'}
+    </p>
+  </section>
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限 · 适用范围与交叉引用' : 'Methods & limitations · Scope and cross-links'}</p>
+    <h2 class="r22-title">{zh ? '这份参数缩放对照证明了什么，没有证明什么' : 'What this scaling comparison establishes—and what it does not'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '本页全部数值直接汇总自本站已冻结发布的冻结线性探针数据（foundation-checkpoints-update.json、foundation-models-update.json 与 foundation-probes-20261122.json），未手工改写任何数字。这些结果仅适用于跨被试冻结线性探针，不能直接外推到全量微调、任务特定自监督微调或临床长程癫痫/睡眠监测场景。'
+        : 'Every number on this page is aggregated directly from frozen site payloads (foundation-checkpoints-update.json, foundation-models-update.json, and foundation-probes-20261122.json). Findings apply strictly to cross-subject frozen linear probing and do not extrapolate to full end-to-end fine-tuning or clinical long-term monitoring.'}
+    </p>
+    <p class="r22-note">
+      {zh ? '延伸核查：' : 'Related evidence: '}
+      <a href={hrefFor('/topics/does-pretraining-help/', locale)}>{topicCards[locale]['does-pretraining-help'].title} →</a> ·
+      <a href={hrefFor('/topics/pretraining-exposure/', locale)}>{topicCards[locale]['pretraining-exposure'].title} →</a> ·
+      <a href={hrefFor('/explore/', locale)}>{zh ? '2D 方法图谱与两两对比 →' : '2D explorer & pairwise compare →'}</a> ·
+      <a href={hrefFor('/methods/register/', locale)}>{zh ? '模型开放登记册 →' : 'Model open register →'}</a> ·
+      <a href="/data/model-scaling-20261129.json"><code>model-scaling-20261129.json</code></a>
+    </p>
+  </section>
+</TopicLayout>

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "who-does-not-respond-20261129",
+  "release_date": "2026-11-29",
+  "artifact": "who-does-not-respond-20261129.json",
+  "sha256": "8b0b98ccd003c37cf647d570ff4546c446561792b2da983fa87e487edecc6e7d",
+  "bytes": 5063,
+  "inputs": [
+    {
+      "file": "w3_who_does_not_respond_aggregate.json",
+      "sha256": "04e0f061e5862fe47d55f248c51d0e7f60e1d4d33f59e83d646e2f847613f4be",
+      "bytes": 76311
+    }
+  ]
+}

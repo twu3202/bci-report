@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "release_date": "2026-11-29",
+  "artifact": "who-does-not-respond-20261129.json",
+  "status": "pass",
+  "source_equals_public": true,
+  "sha256": "8b0b98ccd003c37cf647d570ff4546c446561792b2da983fa87e487edecc6e7d",
+  "privacy_hygiene_pass": true
+}

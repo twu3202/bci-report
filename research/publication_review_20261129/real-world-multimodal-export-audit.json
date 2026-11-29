@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "release_date": "2026-11-29",
+  "artifact": "real-world-multimodal-20261129.json",
+  "status": "pass",
+  "source_equals_public": true,
+  "sha256": "ddcf02d83f99e682dde627f5c1c41e249c9d2d9b441f03a55ebf833742e7baf0",
+  "privacy_hygiene_pass": true
+}

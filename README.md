@@ -32,13 +32,16 @@ seven public datasets with zero remaining unrun cells (86 filled, 26 not
 applicable, 0 not run), extended with cross-subject Group eTRCA and TDCA,
 three-seed means for core compact networks, six modern supervised architectures
 from `braindecode 2.0.0`, and 17 frozen EEG foundation encoders (including
-PhysioWave-T and the four-size ST-EEGFormer ladder). Around it, twenty bilingual
-questions each read their own reviewed export: deployment conditions, causal
-online streaming and single-machine CPU latency, code-modulated VEP
-(`Thielen2021`, n=30), pretraining exposure provenance, clinical groups,
-foundation models as frozen probes and adapted, when a decoder should not act,
-questions asked in words, data quality checked end to end, measurements beyond
-scalp EEG and small pilots. They are kept apart rather than summed, because they
+PhysioWave-T and the four-size ST-EEGFormer ladder). Around it, twenty-five
+bilingual questions each read their own reviewed export: deployment conditions,
+within-family model scaling ladders, neural-vs-artifact shortcut audits, causal
+online adaptation & state erasure, three-cohort auditory attention (n=82),
+participant-level non-responder shares, causal online streaming & INT8
+quantization, code-modulated VEP (`Thielen2021`, n=30), pretraining exposure
+provenance, clinical groups, foundation models as frozen probes and adapted,
+when a decoder should not act, questions asked in words, data quality checked
+end to end, measurements beyond scalp EEG (including simultaneous EEG+fNIRS+ECG,
+sEEG, and FALCON H2 drift) and small pilots. They are kept apart rather than summed, because they
 measure different things. Research results, not diagnosis. No raw EEG, no
 per-participant scores, no model weights.
 
@@ -77,7 +80,7 @@ What each file holds, loading examples and how to cite a release:
 | Sleep staging | EESM19 | 20 | 20% |
 | Idle false activation | ds005342 | 4 | — |
 
-Seventeen questions sit alongside, each with its own protocol:
+Twenty-five questions sit alongside, each with its own protocol:
 [dry vs. wet electrodes](https://bci.report/topics/dry-vs-wet/) ·
 [screen to VR](https://bci.report/topics/screen-to-vr/) ·
 [fewer electrodes](https://bci.report/topics/fewer-electrodes/) ·
@@ -86,12 +89,20 @@ Seventeen questions sit alongside, each with its own protocol:
 [an earlier session to a later one](https://bci.report/topics/later-sessions/) ·
 [what calibration buys](https://bci.report/topics/calibration-budget/) ·
 [which part of a pretrained model to update](https://bci.report/topics/model-adaptation/) ·
+[model scaling ladders](https://bci.report/topics/model-scaling/) ·
+[online adaptation & state erasure](https://bci.report/topics/online-adaptation/) ·
 [when not to act](https://bci.report/topics/when-not-to-act/) ·
+[neural signal or artifact](https://bci.report/topics/neural-or-artifact/) ·
+[who does not respond](https://bci.report/topics/who-does-not-respond/) ·
+[online streaming & CPU latency](https://bci.report/topics/online-streaming/) ·
 [sleep-stage balance](https://bci.report/topics/sleep-staging/) ·
 [does pretraining help](https://bci.report/topics/does-pretraining-help/) ·
+[pretraining exposure map](https://bci.report/topics/pretraining-exposure/) ·
 [one model, several questions](https://bci.report/topics/shared-encoder/) ·
 [questions asked in words](https://bci.report/topics/questions-in-language/) ·
 [SSVEP frequencies a decoder never trained on](https://bci.report/topics/new-ssvep-frequencies/) ·
+[code-modulated VEP](https://bci.report/topics/code-modulated-vep/) ·
+[auditory attention across hearing cohorts](https://bci.report/topics/auditory-attention/) ·
 [what the files show when checked end to end](https://bci.report/topics/data-quality/) ·
 [beyond scalp EEG](https://bci.report/topics/beyond-scalp-eeg/) ·
 [what a small pilot can show](https://bci.report/topics/pilot-studies/)

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "release_date": "2026-11-29",
+  "artifact": "model-scaling-20261129.json",
+  "status": "pass",
+  "source_equals_public": true,
+  "sha256": "50ecf7abe5698feead93d5df192f56cd581c9af9eac6d3ed1795c5845172646d",
+  "privacy_hygiene_pass": true
+}

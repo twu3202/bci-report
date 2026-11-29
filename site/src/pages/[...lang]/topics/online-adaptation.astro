@@ -1,0 +1,135 @@
+---
+/**
+ * /topics/online-adaptation/:
+ * W2 + W2b Strictly Causal Online Test-Time Adaptation (EMA-EA, Cumulative EA, Recentering,
+ * Self-Training) vs. Non-Causal Batch EA & Chronological-vs-Shuffled Order Mirage.
+ * Reads exclusively from site/src/data/online-adaptation-20261129.json.
+ */
+import oaData from '../../../data/online-adaptation-20261129.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['online-adaptation'];
+
+const protoName: Record<string, { en: string; zh: string }> = {
+  'mi-rest': { en: 'MI vs. Rest (interleaved)', zh: '运动想象 vs. 静息（交错试次）' },
+  'arithmetic-rest': { en: 'Mental Arithmetic (EEGMAT)', zh: '心算 vs. 静息（EEGMAT）' },
+  'p300-target': { en: 'P300 Target (balanced)', zh: 'P300 目标检测（平衡流）' },
+  'p300-target__skew_1to4': { en: 'P300 Target (1:4 oddball skew)', zh: 'P300 目标检测（1:4 偏斜流）' },
+  'semantic-target': { en: 'Semantic N400 (balanced)', zh: '语义 N400（平衡流）' },
+  'semantic-target__skew_1to4': { en: 'Semantic N400 (1:4 skew)', zh: '语义 N400（1:4 偏斜流）' },
+  'sleep-scalp': { en: 'Sleep Staging (contiguous blocks)', zh: '睡眠分期（连续分期块）' },
+  'idle-7class': { en: 'Idle 7-Class (ds007262)', zh: '空闲 7 类（ds007262）' },
+  'workload-stew': { en: 'Cognitive Workload (contiguous blocks)', zh: '认知负荷 STEW（连续状态块）' },
+};
+const fmtD = (r: { delta_pp?: number; n_harmed_5pp?: number }) =>
+  r?.delta_pp === undefined ? '—' : `${r.delta_pp >= 0 ? '+' : '−'}${Math.abs(r.delta_pp).toFixed(1)} pp (${r.n_harmed_5pp ?? 0})`;
+
+const answer = zh
+  ? '无监督在线滑动协方差对齐（因果 EMA-EA）在随机交错的运动想象试次上确有正增益（MI-Rest [[+4.0 pp]]，百分点），但在持续数分钟的真实连续脑状态（睡眠分期与认知负荷）上会发生灾难性倒退：睡眠分期骤降 [[−8.6 pp]]（伤及 17/20 人），认知负荷 STEW 暴跌 [[−14.9 pp]]（伤及 35/48 人）。时间顺序对照实验证实，只要把测试流人为打乱交错，就能把 STEW 上 [[−14.9 pp]] 的崩溃瞬间伪装成 [[+1.8 pp]] 的正向收益（[[+16.7 pp]] 的打乱幻觉）。'
+  : 'Strictly causal exponential-moving-average Euclidean alignment (EMA-EA) improves interleaved motor imagery (MI-Rest [[+4.0 pp]]), yet catastrophically fails on contiguous real-world brain states: sleep staging drops [[−8.6 pp]] (harming 17/20 participants) and cognitive workload (STEW) plunges [[−14.9 pp]] (harming 35/48). A controlled order ablation proves that artificially shuffling the test stream turns STEW’s [[−14.9 pp]] collapse into a [[+1.8 pp]] gain—a [[+16.7 pp]] shuffling mirage.';
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/online-adaptation/"
+  eyebrow={card.kicker}
+  dek={zh ? '按真实时间流逐试次评测零标签、无反向传播的在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐上界，同时汇报尾部受损人数。' : 'Strictly causal trial-by-trial unsupervised adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across balanced, skewed, and contiguous-state streams, reporting tail harm.'}
+  activeSlug="online-adaptation"
+  dataFiles={['/data/online-adaptation-20261129.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="order-mirage">
+    <p class="r22-eyebrow">{zh ? '核心对照实验 · 真实时间顺序 vs. 人为打乱试次' : 'Controlled ablation · True chronological order vs. artificially shuffled trials'}</p>
+    <h2 class="r22-title">{zh ? '为什么实验室里有效的 EMA-EA 在持续脑状态下会抹掉目标信号？' : 'Why lab-validated EMA-EA erases sustained real-world brain states'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '滑动协方差白化假设最近一小段窗口内的类别大致均衡。当用户处于持续数分钟的同一状态（如深睡或持续高负荷工作）时，快速 EMA 会把目标脑状态本身的协方差当成“域偏移”白化回单位阵，从而抹掉判别信号；而一旦评测脚本把试次打乱，窗口立即变成人工类别均衡，把 STEW 上原本 −14.9 pp 的崩溃（59.7%）扭转为 +1.8 pp 的假象（76.4% vs. 静态 74.6%），制造出高达 +16.7 pp 的虚假收益。'
+        : 'Running covariance whitening assumes recent windows are class-balanced. When a user stays in one state for minutes (sleep stages or sustained workload), fast EMA mistakes the brain state itself for domain shift and whitens it away. Shuffling the test stream restores artificial class balance inside every window, flipping STEW from a −14.9 pp collapse (59.7%) to a +1.8 pp gain (76.4% vs. 74.6% static) — fabricating +16.7 pp of illusory improvement.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '协议' : 'Protocol'}</th>
+            <th>{zh ? '锁定静态源模型' : 'Static source'}</th>
+            <th>{zh ? '真实时间顺序 EMA-EA' : 'Chronological EMA-EA'}</th>
+            <th>{zh ? '打乱交错顺序 EMA-EA' : 'Shuffled EMA-EA'}</th>
+            <th>{zh ? '打乱虚高幅度' : 'Shuffling mirage'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {oaData.chronological_vs_shuffled_control.map((r) => (
+            <tr>
+              <th scope="row">{protoName[r.protocol]?.[locale] ?? r.protocol}</th>
+              <td class="r22-num">{r.static_pct.toFixed(1)}%</td>
+              <td class="r22-num"><strong>{r.ema_ea_chronological_pct.toFixed(1)}%</strong></td>
+              <td class="r22-num">{r.ema_ea_shuffled_pct.toFixed(1)}%</td>
+              <td class="r22-num"><strong>{r.shuffle_inflation_pp >= 0 ? '+' : '−'}{Math.abs(r.shuffle_inflation_pp).toFixed(1)} pp</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="tta-matrix">
+    <p class="r22-eyebrow">{zh ? '全协议在线自适应矩阵 · 均值变化与尾部受损人数（括号内为掉点 ≥ 5 pp 人数）' : 'Full online TTA matrix · Mean delta & tail harm (participants losing ≥ 5 pp in parentheses)'}</p>
+    <h2 class="r22-title">{zh ? '严格因果在线对齐 vs. 离线批对齐上界' : 'Strictly causal online alignment vs. non-causal batch oracle'}</h2>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '协议 (n)' : 'Protocol (n)'}</th>
+            <th>{zh ? '静态基线' : 'Static'}</th>
+            <th>{zh ? '因果累积 EA (受损)' : 'Causal Cum-EA (harm)'}</th>
+            <th>{zh ? '因果 EMA-EA (受损)' : 'Causal EMA-EA (harm)'}</th>
+            <th>{zh ? '切空间重中心 (受损)' : 'TS Recenter (harm)'}</th>
+            <th>{zh ? '无约束自训练 (受损)' : 'Self-Train (harm)'}</th>
+            <th>{zh ? '离线批 EA 上界' : 'Oracle Batch EA'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {oaData.protocols.map((p) => {
+            const rg = p.regimes as Record<string, any>;
+            return (
+              <tr>
+                <th scope="row">{protoName[p.protocol]?.[locale] ?? p.protocol} (n={p.n_participants})</th>
+                <td class="r22-num"><strong>{rg.static_source.score_pct.toFixed(1)}%</strong></td>
+                <td class="r22-num">{fmtD(rg.causal_ea_cumulative)}</td>
+                <td class="r22-num">{fmtD(rg.causal_ea_ema01)}</td>
+                <td class="r22-num">{fmtD(rg.causal_recenter_ts)}</td>
+                <td class="r22-num">{fmtD(rg.causal_selftrain_unconstrained)}</td>
+                <td class="r22-num">{rg.oracle_batch_ea.delta_pp === 0 ? '' : rg.oracle_batch_ea.delta_pp > 0 ? '+' : '−'}{Math.abs(rg.oracle_batch_ea.delta_pp).toFixed(1)} pp</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
+    <h2 class="r22-title">{zh ? '工程边界与监管自治分级对照' : 'Engineering scope & autonomous recalibration risk'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '本评测全部在严格零目标标签、无反向传播的黎曼切空间分类器（TS+LR）上运行，单试次因果更新中位耗时在 1 ms 以内。离线批对齐（Oracle Batch EA）利用了目标被试整段未来的协方差，因此只作为非因果上界参照，不可用于宣称在线性能。对于监管机构关注的有界重校准 vs. 自主连续更新，尾部受损人数表明：在缺乏状态平衡保证时，锁定模型或有界少量监督校准往往比无约束自主更新更安全。'
+        : 'All online arms run strictly causally with zero target labels and zero backpropagation on a Riemannian tangent-space classifier (TS+LR; <1 ms median update latency per window). Non-causal batch EA uses the entire future recording of the target participant and is reported strictly as an upper-bound reference. Tail-harm counts show why bounded supervised recalibration is often safer than unconstrained autonomous adaptation on sustained-state streams.'}
+    </p>
+    <p class="r22-note">
+      {zh ? '延伸阅读：' : 'See also: '}
+      <a href={hrefFor('/topics/model-adaptation/', locale)}>{topicCards[locale]['model-adaptation'].title} →</a> ·
+      <a href={hrefFor('/topics/later-sessions/', locale)}>{topicCards[locale]['later-sessions'].title} →</a> ·
+      <a href="/data/online-adaptation-20261129.json"><code>online-adaptation-20261129.json</code></a>
+    </p>
+  </section>
+</TopicLayout>

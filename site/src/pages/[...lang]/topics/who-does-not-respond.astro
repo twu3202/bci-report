@@ -1,0 +1,144 @@
+---
+/**
+ * /topics/who-does-not-respond/:
+ * W3 Population Coverage, Exact Binomial Non-Responder Prevalence (alpha=0.05) &
+ * "Rescue vs. Rich-Get-Richer" Decomposition across 7 core protocols + Zenodo AAD (n=82).
+ * Reads exclusively from site/src/data/who-does-not-respond-20261129.json.
+ */
+import nrData from '../../../data/who-does-not-respond-20261129.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['who-does-not-respond'];
+
+const protoName: Record<string, { en: string; zh: string }> = {
+  'mi-rest': { en: 'MI vs. Rest (ds003810)', zh: '运动想象 vs. 静息（ds003810）' },
+  'arithmetic-rest': { en: 'Mental Arithmetic (EEGMAT)', zh: '心算 vs. 静息（EEGMAT）' },
+  'p300-target': { en: 'P300 Target (ds006593)', zh: 'P300 目标检测（ds006593）' },
+  'semantic-target': { en: 'Semantic N400 (TMNRED)', zh: '语义 N400（TMNRED）' },
+  'sleep-scalp': { en: 'Sleep Staging (EESM19)', zh: '睡眠分期（EESM19）' },
+  'beta-8ch': { en: 'BETA SSVEP 8-ch', zh: 'BETA SSVEP 8 通道' },
+  'beta-4ch': { en: 'BETA SSVEP 4-ch', zh: 'BETA SSVEP 4 通道' },
+};
+
+const prettyModel = (k: string) =>
+  k.replace(/^classical:|^cnn3:|^modern:|^fm:|^ssvep:/, '')
+   .replace('ts-lr__canonical-oas', 'TS+LR (OAS)')
+   .replace('xdawncov-ts-lr__erp50-nf1', 'XDAWNCov+TS+LR')
+   .replace('steegformer-largeV2', 'ST-EEGFormer LargeV2')
+   .replace('eegnex', 'EEGNeX')
+   .replace('eegnet', 'EEGNet')
+   .replace('etrca', 'Calibrated eTRCA');
+
+const fmtPp = (v: number | null) =>
+  v === null ? '—' : `${v === 0 ? '' : v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+
+const aadRows = [
+  { id: 'typical_hearing', en: 'Typical hearing (NH)', zh: '正常听力（NH）' },
+  { id: 'hearing_aid', en: 'Hearing aid (HA)', zh: '助听器（HA）' },
+  { id: 'cochlear_implant', en: 'Cochlear implant (CI)', zh: '人工耳蜗（CI）' },
+] as const;
+
+const answer = zh
+  ? '只看全组平均准确率会掩盖严重的群体覆盖缺口：在 P300（ds006593，n=21）上，EEGNet 有 [[81.0%]]（17/21）未显著超过随机，换上均值最高的基础模型 ST-EEGFormer LargeV2 后无响应率反升至 [[85.7%]]（救回 3 人却拉掉 4 名原有效用户）；在心算（EEGMAT，n=36）上，换上现代网络 EEGNeX 仅救回 13 名无响应者中的 [[2]] 人（仍有 [[33.3%]] 停在随机）；而在 BETA SSVEP（n=70）上，任务匹配的校准 eTRCA（8 通道）与 XDAWNCov+TS+LR（4 通道）分别把无响应率从 [[70.0%]] 和 [[81.4%]] 压至 [[0.0%]]（全部 49/49 与 57/57 人救回）。'
+  : 'Group mean accuracy hides steep population-coverage gaps: on P300 (ds006593, n=21), EEGNet leaves [[81.0%]] (17/21) at or below chance, and switching to the highest-mean foundation model (ST-EEGFormer LargeV2) pushes non-responders up to [[85.7%]] (rescuing 3 while dropping 4 prior responders). On Mental Arithmetic (EEGMAT, n=36), upgrading to EEGNeX rescues only [[2]] of 13 non-responders ([[33.3%]] remain at chance). By contrast, on BETA SSVEP (n=70), task-matched calibrated eTRCA (8 ch) and XDAWNCov+TS+LR (4 ch) drop non-responders from [[70.0%]] and [[81.4%]] to [[0.0%]] (49/49 and 57/57 rescued; MI-Rest also reaches 0.0% with EEGNeX).';
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/who-does-not-respond/"
+  eyebrow={card.kicker}
+  dek={zh ? '用单侧精确二项检验（α=0.05）统计七项核心协议与三听力队列（n=82）的无响应者比例，并把新模型的均值增益拆解为“救回无响应者”与“原有高分者锦上添花”。' : 'Exact one-sided per-participant binomial thresholds (α=0.05) across seven core protocols and three hearing cohorts (n=82), decomposing model gains into rescued non-responders versus gains among already-responding users.'}
+  activeSlug="who-does-not-respond"
+  dataFiles={['/data/who-does-not-respond-20261129.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="rescue-decomposition">
+    <p class="r22-eyebrow">{zh ? '群体覆盖率与救人分解 · 精确二项检验（p ≥ 0.05 记为未超随机）' : 'Population coverage & rescue decomposition · Exact binomial test (p ≥ 0.05 = non-responder)'}</p>
+    <h2 class="r22-title">{zh ? '换用更高均值的新模型时，究竟救回了多少“用不了”的人？' : 'When a higher-mean model replaces a baseline, how many non-responders actually cross above chance?'}</h2>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '协议 (n)' : 'Protocol (n)'}</th>
+            <th>{zh ? '基线模型（均值 / 无响应）' : 'Baseline (mean / NR)'}</th>
+            <th>{zh ? '最高均值模型（均值 / 无响应）' : 'Top-mean model (mean / NR)'}</th>
+            <th>{zh ? '救回 / 掉出人数' : 'Rescued / Dropped'}</th>
+            <th>{zh ? '无响应子群 Δ' : 'Δ among NR'}</th>
+            <th>{zh ? '原响应子群 Δ' : 'Δ among Resp'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {nrData.core_protocols.map((r) => (
+            <tr>
+              <th scope="row">{protoName[r.protocol]?.[locale] ?? r.protocol} (n={r.n_participants})</th>
+              <td>{prettyModel(r.baseline_model)}: {r.baseline_mean_pct.toFixed(1)}% / <strong>{r.baseline_nr_p05_pct.toFixed(1)}%</strong> ({r.baseline_nr_p05_count})</td>
+              <td>{prettyModel(r.top_model)}: {r.top_mean_pct.toFixed(1)}% / <strong>{r.top_nr_p05_pct.toFixed(1)}%</strong> ({r.top_nr_p05_count})</td>
+              <td class="r22-num">+{r.rescued_above_chance} / −{r.dropped_to_chance}</td>
+              <td class="r22-num">{fmtPp(r.delta_among_non_responders_pp)}</td>
+              <td class="r22-num">{fmtPp(r.delta_among_responders_pp)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="r22-note">
+      {zh
+        ? '差值单位为 pp（百分点）；表格列出了全部 7 项核心分类协议中由默认基线换至均值最高模型后的群体救回与掉出计数。'
+        : 'Deltas are in percentage points (pp); the table decomposes every core-protocol upgrade into participants crossing above chance versus dropping to chance.'}
+    </p>
+  </section>
+
+  <section class="r22-panel" id="aad-non-responders">
+    <p class="r22-eyebrow">{zh ? '跨听力队列听觉注意（共 82 名被试）· 离线 LOTO 反向 Ridge TRF' : 'Auditory attention across hearing cohorts (n = 82) · Offline LOTO Ridge TRF'}</p>
+    <h2 class="r22-title">{zh ? '三类听力人群在全试次与 10 秒决策窗下的无响应比例' : 'Non-responder shares across typical hearing, hearing aid, and cochlear implant cohorts'}</h2>
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '听力队列 (n)' : 'Hearing cohort (n)'}</th>
+            <th>{zh ? '全试次无响应 (p ≥ 0.05)' : 'Full-trial NR (p ≥ 0.05)'}</th>
+            <th>{zh ? '10 秒窗无响应 (p ≥ 0.05)' : '10 s window NR (p ≥ 0.05)'}</th>
+            <th>{zh ? '10 秒窗无响应 (p ≥ 0.01)' : '10 s window NR (p ≥ 0.01)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {aadRows.map((c) => {
+            const d = (nrData.aad_3cohort_10s as Record<string, any>)[c.id];
+            return (
+              <tr>
+                <th scope="row">{zh ? c.zh : c.en} (n={d.n_subjects})</th>
+                <td class="r22-num">{d.full_trial_pct_non_responders_p05.toFixed(1)}% ({d.full_trial_non_responders_p05}/{d.n_subjects})</td>
+                <td class="r22-num"><strong>{d.win10s_pct_non_responders_p05.toFixed(1)}%</strong> ({d.win10s_non_responders_p05}/{d.n_subjects})</td>
+                <td class="r22-num">{d.win10s_pct_non_responders_p01.toFixed(1)}% ({d.win10s_non_responders_p01}/{d.n_subjects})</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限 · 隐私与临床口径' : 'Methods & limitations · Privacy & clinical scope'}</p>
+    <h2 class="r22-title">{zh ? '严格仅发布群体聚合计数，不公开任何个体标签' : 'Strictly cohort-level aggregate counts; zero individual identifiers'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '本页全部统计基于已归档核心协议的逐试次外层折预测与三听力听觉注意队列计算，按每名被试的实际测试试次数对照对应协议随机水平执行单侧精确二项检验，只发布群体级人数与比例。临床与 FDA/iBCI-CC 评测均明确要求报告无响应者比例，因为平均数提升若仅来自高分者锦上添花，并不会扩大可用人群。'
+        : 'All counts are computed from archived core-protocol outer-fold predictions and the three-cohort auditory-attention benchmarks via exact one-sided binomial tests against each protocol’s chance rate, publishing cohort counts only. Reporting non-responder rates alongside cohort means matches clinical and regulatory (FDA / iBCI-CC) expectations that decoder gains should widen user coverage rather than helping only top performers.'}
+    </p>
+    <p class="r22-note">
+      {zh ? '延伸阅读：' : 'See also: '}
+      <a href={hrefFor('/topics/auditory-attention/', locale)}>{topicCards[locale]['auditory-attention'].title} →</a> ·
+      <a href={hrefFor('/topics/clinical-groups/', locale)}>{topicCards[locale]['clinical-groups'].title} →</a> ·
+      <a href="/data/who-does-not-respond-20261129.json"><code>who-does-not-respond-20261129.json</code></a>
+    </p>
+  </section>
+</TopicLayout>

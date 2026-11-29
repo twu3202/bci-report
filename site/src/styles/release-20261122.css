@@ -208,6 +208,10 @@
   color: var(--muted);
 }
 
+.r22-card-stack {
+  margin-bottom: 1.25rem;
+}
+
 .r22-callout-warn {
   margin: 1rem 0;
   padding: 0.75rem 1rem;

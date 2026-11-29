@@ -98,7 +98,8 @@ const RULES = ['rows_state_facts', 'correction_route'];
 const NEUROLM = 'r-model-neurolm-b';
 const NEUROLM_CASES = ['/topics/pilot-studies/#neurolm-eegmat', '/topics/clinical-groups/#iesseeg'];
 const PAGED_NO_VENUE = { 'r-model-zuna': '/methods/zuna/', 'r-model-eeg-fm-masking': '/methods/eeg-fm-masking/' };
-const HELD = ['r-model-diver-1', 'r-model-popt', 'r-model-omnimouse', 'r-model-biox-bridge', 'r-model-poyo-plus', 'r-model-poyo-cap', 'r-model-neuroformer', 'r-model-brainlm'];
+// Since 2026-11-29 r-model-diver-1 has verified MIT weights at braindecode/DIVER-1-1s-small (step 2, hold resolved).
+const HELD = ['r-model-popt', 'r-model-omnimouse', 'r-model-biox-bridge', 'r-model-poyo-plus', 'r-model-poyo-cap', 'r-model-neuroformer', 'r-model-brainlm'];
 // The 20261028 round (owner decisions D14, D19, D26): three models scored on the pilot-studies page, each linking its
 // panel; five identified from their papers, each with its hold.
 const SCORED = { 'r-model-neurorvq': '/topics/pilot-studies/#neurorvq', 'r-model-eeg-captioner': '/topics/pilot-studies/#eegmat-ten-second',

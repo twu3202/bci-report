@@ -196,7 +196,7 @@ const newNamed: Record<string, Text> = {
   },
   'beta-curves-20261122.json': {
     en: 'BETA 40-target SSVEP curves on all 70 participants: 0.50–2.00 s window-length curves with derived Wolpaw ITR (0.5 s gaze shift), nested 8-to-1 electrode-count curves at 2.0 s, and calibrated within-person 4-fold eTRCA and TDCA companions beside cross-subject group templates.',
-    zh: 'BETA 40 目标 SSVEP 全部 70 名被试的三组曲线：0.50–2.00 秒窗口长度曲线与派生 Wolpaw ITR（0.5 秒注视切换）、2.0 秒下 8 至 1 导嵌套电极缩减曲线，以及个体内 4 折校准 eTRCA/TDCA 对照。',
+    zh: 'BETA 40 目标 SSVEP 全部 70 名被试的三组曲线：0.50–2.00 秒窗口长度曲线与派生 Wolpaw ITR（0.5 秒注视切换）、2.0 秒下 8 至 1 通道嵌套电极缩减曲线，以及个体内 4 折校准 eTRCA/TDCA 对照。',
   },
   'online-streaming-20261122.json': {
     en: 'Strictly causal IIR (sosfilt) versus offline zero-phase (sosfiltfilt) paired deltas across six core protocols with a matched-order ERP control, beside single-machine 1-thread warm CPU inference latency across classical, compact neural and frozen foundation models.',
@@ -204,11 +204,35 @@ const newNamed: Record<string, Text> = {
   },
   'cvep-thielen2021-20261122.json': {
     en: 'Thielen2021 code-modulated VEP (30 participants, 8 channels, 20 Gold-code targets, CC0-1.0): within-person 5-fold LOBO and zero-training cross-subject reconvolution CCA, forward ridge and class-template correlation, plus 0.50–4.20 s window-length curves with derived ITR and 1–4 block calibration curves.',
-    zh: 'Thielen2021 编码调制 VEP（30 名被试、8 导联、20 个 Gold 码目标，CC0-1.0）：个体内 5 折留一区组与零校准跨被试重卷积 CCA、前向岭回归与类平均模板相关，以及 0.50–4.20 秒窗口曲线（含派生 ITR）与 1–4 区组校准曲线。',
+    zh: 'Thielen2021 编码调制 VEP（30 名被试、8 通道、20 个 Gold 码目标，CC0-1.0）：个体内 5 折留一区组与零校准跨被试重卷积 CCA、前向岭回归与类平均模板相关，以及 0.50–4.20 秒窗口曲线（含派生 ITR）与 1–4 区组校准曲线。',
   },
   'deployment-checks-20261122.json': {
     en: 'Two deployment checks: P300 sitting versus supine posture transfer on Zenodo 23851102 (10-person 7-channel and 9-person 8-channel-with-Oz arms) and a zero-training headset-fault screen on Zenodo 23744414 v2.1 Muse S Athena recordings (2 participants; single pooled share only per D45/D58).',
-    zh: '两项部署检验：Zenodo 23851102 坐姿与仰卧 P300 体位迁移（10 人 7 导与 9 人含 Oz 的 8 导两组）以及 Zenodo 23744414 v2.1 Muse S Athena 头戴故障免训练筛查（2 名被试，按 D45/D58 仅报告合并后的单一窗口占比）。',
+    zh: '两项部署检验：Zenodo 23851102 坐姿与仰卧 P300 体位迁移（10 人 7 通道与 9 人含 Oz 的 8 通道两组）以及 Zenodo 23744414 v2.1 Muse S Athena 头戴故障免训练筛查（2 名被试，按 D45/D58 仅报告合并后的单一窗口占比）。',
+  },
+  'model-scaling-20261129.json': {
+    en: 'Four within-family EEG foundation-model parameter-scaling ladders (LaBraM Quark 5.8M to 1.97B, REVE Small/Base/Large, ST-EEGFormer Small to LargeV2, LUNA Base/Large) plus fixed-46.3M corpus scaling, assembled strictly from frozen published payloads.',
+    zh: '四个同家族 EEG 基础模型参数缩放阶梯（LaBraM Quark 5.8M 至 1.97B、REVE Small/Base/Large、ST-EEGFormer Small 至 LargeV2、LUNA Base/Large）及固定 46.3M 预训练语料阶梯，完全汇总自本站已冻结数据文件。',
+  },
+  'auditory-attention-20261129.json': {
+    en: 'Three-cohort competing-speaker auditory attention decoding across 82 participants (typical hearing n=29, hearing aid n=29, cochlear implant n=24; CC BY 4.0), including causal IIR, single-to-competing transfer, non-responder counts and a 0–31 ms CI RF-artifact lag ablation.',
+    zh: '覆盖 82 人的三听力队列竞争说话人听觉注意解码（正常听力 29 人、助听器 29 人、人工耳蜗 24 人，CC BY 4.0），含严格因果 IIR、单说话人迁移、无响应人数及 0–31 ms 人工耳蜗射频伪迹延迟窗消融。',
+  },
+  'neural-or-artifact-20261129.json': {
+    en: 'Paired confound-stripping audit across seven core protocols comparing full-montage baselines against ocular/temporal rim channels only, >30 Hz EMG band only, inner cortex only, 4–40 Hz + drop-first-1s stripping and pre-split global normalization.',
+    zh: '七项核心协议的非皮层捷径与混杂剥离配对审计：对比全通道基线、仅眼周/颞叶边缘通道、仅 >30 Hz 高频肌电带、仅内皮层通道、4–40 Hz 去首秒瞬态与跨折全局标准化泄漏对照。',
+  },
+  'online-adaptation-20261129.json': {
+    en: 'Strictly causal trial-by-trial unsupervised online adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across seven protocols, with tail-harm counts and a chronological-versus-shuffled order control.',
+    zh: '七项协议上严格因果逐试次无监督在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐的对照，含尾部受损人数及真实时间顺序 vs. 打乱试次顺序消融。',
+  },
+  'who-does-not-respond-20261129.json': {
+    en: 'Exact one-sided per-participant binomial non-responder counts and rescue-versus-responder decompositions across seven core protocols and three auditory-attention hearing cohorts (n=82); strictly aggregate cohort counts.',
+    zh: '七项核心协议与三听力队列（82 人）的单侧精确二项无响应人数统计及“救回无响应者 vs. 原有效用户增益”分解，严格仅含群体聚合计数。',
+  },
+  'real-world-multimodal-20261129.json': {
+    en: 'Five pure-CPU hardware and multimodal suites: OpenNeuro ds009136 dry-EEG daily movements with synchronized 3-axis IMU regression and abstention, OpenNeuro ds007554 simultaneous 32-ch EEG + fNIRS + ECG, Compact EEGNet INT8 quantization under motion spikes, Brain Treebank 5-patient sEEG movie speech, and FALCON H2 17-month intracortical drift and overlap audit.',
+    zh: '五组纯 CPU 硬件与多模态实证：OpenNeuro ds009136 日常运动干电极与同步 IMU 门控、OpenNeuro ds007554 同步 32 通道 EEG+fNIRS+ECG、紧凑 EEGNet 在尖峰冲击下的 INT8 端侧量化、Brain Treebank 5 患者 sEEG 自然电影语音，以及 FALCON H2 17 个月皮层内漂移与数据重叠核查。',
   },
 };
 Object.assign(named, newNamed);

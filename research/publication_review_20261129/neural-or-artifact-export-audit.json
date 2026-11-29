@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "release_date": "2026-11-29",
+  "artifact": "neural-or-artifact-20261129.json",
+  "status": "pass",
+  "source_equals_public": true,
+  "sha256": "ae8ae5cd04827dbc28f54393e788854f5ae80044c768a487acde8630799288c0",
+  "privacy_hygiene_pass": true
+}

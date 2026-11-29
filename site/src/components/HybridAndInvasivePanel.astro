@@ -1,0 +1,151 @@
+---
+/**
+ * Mounted on /topics/beyond-scalp-eeg/:
+ * 2026-11-29 Pure-CPU Multimodal & Invasive Expansion:
+ *   1. W5: CMx7-MM simultaneous 32-ch EEG + 32-ch fNIRS + wireless ECG (OpenNeuro ds007554, CC0)
+ *   2. Brain Treebank shared-movie intracranial sEEG (5 patients, 6 trials, 1,206 electrodes, CC BY 4.0)
+ *   3. FALCON H2 17-month intracortical firing-rate drift + 42/42 minival == calib exact overlap audit
+ * Reads exclusively from site/src/data/real-world-multimodal-20261129.json.
+ */
+import rwData from '../data/real-world-multimodal-20261129.json';
+import { hrefFor, type Locale } from '../data/i18n';
+import '../styles/release-20261122.css';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const w5 = rwData.hybrid_eeg_fnirs_ds007554;
+const bt = rwData.brain_treebank_seeg;
+const fh = rwData.falcon_h2_intracortical_drift;
+const lagLabels: Record<string, { en: string; zh: string }> = {
+  '1_30d': { en: '1–30 days', zh: '1–30 天' },
+  '31_120d': { en: '31–120 days', zh: '31–120 天' },
+  '121_300d': { en: '121–300 days', zh: '121–300 天' },
+  'gt_300d': { en: '> 300 days', zh: '> 300 天' },
+};
+---
+
+<section class="r22-panel" id="hybrid-eeg-fnirs-20261129">
+  <p class="r22-eyebrow">{zh ? '同步多模态 · 32 通道 EEG + 32 通道 fNIRS + 无线 ECG（ds007554，CC0）' : 'Simultaneous multimodal · 32-ch EEG + 32-ch fNIRS + wireless ECG (ds007554, CC0)'}</p>
+  <h2 class="r22-title">{zh ? '混合 EEG+fNIRS 何时增益，外周心电对照又占了多少？' : 'When does hybrid EEG+fNIRS beat EEG alone—and how much does peripheral ECG explain?'}</h2>
+  <p class="r22-lede">
+    {zh
+      ? `在 OpenNeuro ds007554（CMx7-MM，n=${w5.n_participants_eeg_fnirs} 名完整 EEG+fNIRS 被试，其中 n=${w5.n_participants_ecg} 含同步无线 ECG）上，比较 3 类认知-运动状态（运动想象 / 心算 / N-back，随机基线 33.3%）在 2s→20s 窗长下的跨被试 5 折零校准与个体内时间顺序切分（前 60% → 后 40%）。`
+      : `On OpenNeuro ds007554 (CMx7-MM, n=${w5.n_participants_eeg_fnirs} complete EEG+fNIRS participants; n=${w5.n_participants_ecg} with simultaneous wireless ECG), we compare 3-class cognitive-motor decoding (motor imagery vs. mental arithmetic vs. n-back, chance 33.3%) across 2–20 s windows under both 5-fold cross-subject CV and chronological within-person splits (first 60% → last 40%).`}
+  </p>
+
+  <div class="r22-table-wrap">
+    <table class="r22-table">
+      <thead>
+        <tr>
+          <th>{zh ? '决策窗' : 'Window'}</th>
+          <th>{zh ? '跨被试 EEG' : 'Cross-sub EEG'}</th>
+          <th>{zh ? '跨被试 fNIRS' : 'Cross-sub fNIRS'}</th>
+          <th>{zh ? '跨被试混合 (Δ)' : 'Cross-sub Hybrid (Δ)'}</th>
+          <th>{zh ? '个体内 EEG' : 'Within-sub EEG'}</th>
+          <th>{zh ? '个体内 fNIRS' : 'Within-sub fNIRS'}</th>
+          <th>{zh ? '个体内混合 (Δ)' : 'Within-sub Hybrid (Δ)'}</th>
+          <th>{zh ? '个体内纯 ECG 对照' : 'Within-sub ECG only'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {w5.windows.map((w) => (
+          <tr>
+            <th scope="row">{w.window_sec} s</th>
+            <td class="r22-num">{w.cross_subject.eeg_pct.toFixed(1)}%</td>
+            <td class="r22-num">{w.cross_subject.fnirs_pct.toFixed(1)}%</td>
+            <td class="r22-num">{w.cross_subject.hybrid_pct.toFixed(1)}% ({w.cross_subject.hybrid_delta_pp >= 0 ? '+' : '−'}{Math.abs(w.cross_subject.hybrid_delta_pp).toFixed(1)} pp)</td>
+            <td class="r22-num">{w.within_subject_chrono.eeg_pct.toFixed(1)}%</td>
+            <td class="r22-num">{w.within_subject_chrono.fnirs_pct.toFixed(1)}%</td>
+            <td class="r22-num"><strong>{w.within_subject_chrono.hybrid_pct.toFixed(1)}%</strong> ({w.within_subject_chrono.hybrid_delta_pp >= 0 ? '+' : '−'}{Math.abs(w.within_subject_chrono.hybrid_delta_pp).toFixed(1)} pp)</td>
+            <td class="r22-num"><strong>{w.within_subject_chrono.ecg_control_pct.toFixed(1)}%</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="r22-note">
+    {zh
+      ? '个体内短窗（2 s）混合融合相对纯 EEG 带来 +4.0 pp（百分点）增益（83.2% → 87.2%），但在跨被试零校准下 32 通道 fNIRS 跌回随机水平（29.5%–33.1%）并拉低混合得分；同时，不含任何脑电传感器的外周无线 ECG 在 10–20 s 窗达到 62.1%–63.5%，直接追平 32 通道 fNIRS（62.5%–63.0%）。注意各任务在独立记录段内采集，因此个体内切分包含单段基线稳定性，跨被试切分才彻底剥离单段效应。'
+      : 'Within-person 2 s fusion adds +4.0 pp over EEG alone (83.2% → 87.2%), whereas zero-calibration cross-subject 32-ch fNIRS drops to chance (29.5%–33.1%) and hurts hybrid scores. Meanwhile, peripheral wireless ECG alone (zero brain sensors) reaches 62.1%–63.5% at 10–20 s, matching 32-ch fNIRS (62.5%–63.0%). Because each task occupies its own recording run, within-person chronological splits retain run-level state stability that cross-subject splits remove.'}
+  </p>
+</section>
+
+<section class="r22-panel" id="brain-treebank-seeg-20261129">
+  <p class="r22-eyebrow">{zh ? '颅内 sEEG · 自然电影语音与跨电影阈值漂移（Brain Treebank，CC BY 4.0）' : 'Intracranial sEEG · Naturalistic speech & cross-movie threshold drift (Brain Treebank, CC BY 4.0)'}</p>
+  <h2 class="r22-title">{zh ? '颅内 sEEG 高伽马语音解码：表征跨电影稳定，为什么阈值会失灵？' : 'Intracranial sEEG high-gamma speech decoding: why does ROC-AUC transfer while thresholds fail?'}</h2>
+  <p class="r22-lede">
+    {zh
+      ? `在 Brain Treebank 共享电影子集（${bt.n_unique_patients} 位癫痫监测患者，${bt.n_movie_trials} 段完整电影记录，共 ${bt.total_valid_electrodes} 根有效 sEEG 电极，70–150 Hz 高伽马对数功率，1 s 无重叠窗口）上，严格时间顺序 5 折分块交叉验证达到均值 ROC-AUC = ${bt.chrono_roc_auc.toFixed(3)}（平衡准确率 ${bt.chrono_bal_acc_pct.toFixed(1)}%，连续语速 Ridge r = ${bt.speech_fraction_ridge_r.toFixed(3)}）。`
+      : `Across the Brain Treebank shared-movie subset (${bt.n_unique_patients} patients, ${bt.n_movie_trials} full-length movie sessions, ${bt.total_valid_electrodes} valid sEEG electrodes, 70–150 Hz high-gamma log-power in non-overlapping 1 s bins), chronological 5-fold blocked CV achieves mean ROC-AUC = ${bt.chrono_roc_auc.toFixed(3)} (balanced accuracy ${bt.chrono_bal_acc_pct.toFixed(1)}%, continuous speech-rate Ridge r = ${bt.speech_fraction_ridge_r.toFixed(3)}).`}
+  </p>
+
+  <div class="r22-table-wrap">
+    <table class="r22-table">
+      <thead>
+        <tr>
+          <th>{zh ? '诊断维度' : 'Diagnostic check'}</th>
+          <th>{zh ? '实测数值' : 'Measured result'}</th>
+          <th>{zh ? '方法学含义' : 'Methodological implication'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{zh ? '时间分块 vs. 随机 5 折' : 'Chronological vs. random 5-fold CV'}</th>
+          <td class="r22-num">AUC {bt.chrono_roc_auc.toFixed(3)} → {bt.random_roc_auc.toFixed(3)} (+{bt.random_inflation_auc.toFixed(3)})</td>
+          <td>{zh ? `全部 ${bt.trials_inflated_by_random_split} 段记录均被随机划分虚高，证实自然刺激颅内信号同样存在时间自相关泄漏。` : `All ${bt.trials_inflated_by_random_split} recordings inflate under random splits, confirming temporal autocorrelation leakage on invasive naturalistic sEEG.`}</td>
+        </tr>
+        <tr>
+          <th scope="row">{zh ? `跨电影免重训迁移（${bt.dual_movie_patient_transfer.n_shared_electrodes} 共享电极）` : `Cross-movie transfer without retraining (${bt.dual_movie_patient_transfer.n_shared_electrodes} shared electrodes)`}</th>
+          <td class="r22-num">AUC {bt.dual_movie_patient_transfer.movie_a_to_b_auc.toFixed(3)} / {bt.dual_movie_patient_transfer.movie_b_to_a_auc.toFixed(3)}{zh ? '；平衡准确率 ' : '; balanced accuracy '}{bt.dual_movie_patient_transfer.movie_a_to_b_bal_acc_pct.toFixed(1)}% / <strong>{bt.dual_movie_patient_transfer.movie_b_to_a_bal_acc_pct.toFixed(1)}%</strong></td>
+          <td>{zh ? '判别线性子空间跨电影几乎无损（AUC 0.799 / 0.818），但未重新校准概率阈值时平衡准确率骤降至 57.7%。' : 'The linear discriminative subspace transfers almost intact across movies (AUC 0.799 / 0.818), yet an uncalibrated 0.5 threshold collapses balanced accuracy to 57.7%.'}</td>
+        </tr>
+        <tr>
+          <th scope="row">{zh ? `跨患者同电影神经语音一致性（${bt.shared_movie_isc_pairs} 对）` : `Cross-patient shared-movie ISC (${bt.shared_movie_isc_pairs} pairs)`}</th>
+          <td class="r22-num">r = {bt.shared_movie_isc_range_r[0].toFixed(2)}–{bt.shared_movie_isc_range_r[1].toFixed(2)}{zh ? `（均值 ${bt.shared_movie_isc_mean_r.toFixed(3)}）` : ` (mean ${bt.shared_movie_isc_mean_r.toFixed(3)})`}</td>
+          <td>{zh ? '电极植入位置完全不同的患者，其交叉验证预测的电影锁定神经语音轨迹仍高度一致。' : 'Different patients with distinct sEEG electrode placements still yield strongly correlated movie-locked out-of-fold speech traces.'}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="r22-panel" id="falcon-h2-drift-20261129">
+  <p class="r22-eyebrow">{zh ? '皮层内漂移 · FALCON H2 17 个月放电相关性与数据重叠核查（DANDI 000950，CC BY 4.0）' : 'Intracortical drift · FALCON H2 17-month firing drift & split-overlap audit (DANDI 000950, CC BY 4.0)'}</p>
+  <h2 class="r22-title">{zh ? '皮层内 192 通道放电表征在 17 个月内如何漂移——以及公开 minival 的精确重叠' : 'How 192-channel intracortical firing drifts over 17 months—and an exact minival overlap audit'}</h2>
+  <p class="r22-lede">
+    {zh
+      ? `对 FALCON H2 全部 ${fh.n_sessions} 场皮层内手写记录（跨度 ${fh.span_days} 天，${fh.n_session_pairs} 对跨场次组合）的纯 CPU 审计发现两项事实：（1）公开分发的 minival 与 calib 存在 ${fh.exact_minival_calib_overlap_arrays} 试次（${fh.exact_minival_calib_overlap_sessions} 场次）浮点完全一致的放电数组重叠，不能把 minival 当作独立留出验证集；（2）192 通道平均放电率跨场次相关性随时间间隔系统性衰减。`
+      : `A pure-CPU audit of all ${fh.n_sessions} FALCON H2 intracortical handwriting sessions (${fh.span_days} days, ${fh.n_session_pairs} session pairs) finds two facts: (1) ${fh.exact_minival_calib_overlap_arrays} minival spike arrays across ${fh.exact_minival_calib_overlap_sessions} sessions match calib arrays identically to float32 precision, so minival must not be treated as an independent validation split; (2) 192-channel mean firing-rate correlation decays steadily with calendar gap.`}
+  </p>
+
+  <div class="r22-table-wrap">
+    <table class="r22-table">
+      <thead>
+        <tr>
+          <th>{zh ? '会话时间间隔' : 'Inter-session gap'}</th>
+          <th>{zh ? '会话对数' : 'Session pairs'}</th>
+          <th>{zh ? '平均余弦相似度' : 'Mean cosine'}</th>
+          <th>{zh ? '平均 Pearson r' : 'Mean Pearson r'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(fh.drift_by_gap_days).map(([k, v]: [string, any]) => (
+          <tr>
+            <th scope="row">{lagLabels[k]?.[locale] ?? k}</th>
+            <td class="r22-num">{v.n_pairs}</td>
+            <td class="r22-num">{v.mean_cosine.toFixed(3)}</td>
+            <td class="r22-num"><strong>{v.mean_pearson_r.toFixed(3)}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="r22-note">
+    {zh ? '数据文件：' : 'Data file: '}
+    <a href="/data/real-world-multimodal-20261129.json"><code>real-world-multimodal-20261129.json</code></a> ·
+    {zh ? '更多跨会话漂移讨论见 ' : 'See also cross-session scalp drift: '}
+    <a href={hrefFor('/topics/later-sessions/', locale)}>{zh ? '后续会话 →' : 'Later sessions →'}</a>
+  </p>
+</section>

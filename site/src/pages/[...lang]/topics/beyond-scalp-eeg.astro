@@ -16,6 +16,7 @@
  */
 import beyond from '../../../data/beyond-scalp-update.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
+import HybridAndInvasivePanel from '../../../components/HybridAndInvasivePanel.astro';
 import Fig from '../../../components/Fig.astro';
 import Parts from '../../../components/Parts.astro';
 import IntervalPlot from '../../../components/IntervalPlot.astro';
@@ -564,6 +565,8 @@ for (const [k, who] of [['bak', 'Sujin Bak, Jinwoo Park, Jaeyoung Shin and Jicha
     </div>
     <p class="protocol-note" id="ds007420-classifier" data-beyond-hold="ds007420-classifier"><strong>{hold!.item[locale]} · {hold!.state[locale]}{tc.period}</strong>{sp}{hold!.outcome[locale]}{sp}<a href={hrefFor(`/releases/#hold-${hold!.id}`, locale)}>{copy.holdLink}</a></p>
   </section>
+
+  <HybridAndInvasivePanel locale={locale} />
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>

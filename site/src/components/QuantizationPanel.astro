@@ -1,0 +1,78 @@
+---
+/**
+ * Mounted on /topics/online-streaming/:
+ * W6 On-Device INT8 Quantization & Cortex-M7 SRAM/Flash/DSP Audit (2026-11-29).
+ * Reads exclusively from site/src/data/real-world-multimodal-20261129.json.
+ */
+import rwData from '../data/real-world-multimodal-20261129.json';
+import type { Locale } from '../data/i18n';
+import '../styles/release-20261122.css';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const q = rwData.on_device_quantization;
+const fmtDelta = (v: number) => `${v === 0 ? '' : v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const protoLabel: Record<string, { en: string; zh: string }> = {
+  'mi-rest': { en: 'MI vs. Rest (ds003810)', zh: '运动想象 vs. 静息（ds003810）' },
+  'arithmetic-rest': { en: 'Mental Arithmetic (EEGMAT)', zh: '心算 vs. 静息（EEGMAT）' },
+  'p300-target': { en: 'P300 Target (ds006593)', zh: 'P300 目标检测（ds006593）' },
+};
+---
+
+<section class="r22-panel" id="on-device-quantization-20261129">
+  <p class="r22-eyebrow">{zh ? '端侧部署 · INT8 量化与 MCU 内存预算' : 'On-device deployment · INT8 quantization & MCU memory budget'}</p>
+  <h2 class="r22-title">{zh ? 'INT8 量化会让紧凑型 EEG 解码器在运动伪迹下崩掉吗？' : 'Does INT8 quantization break compact EEG decoders under motion outliers?'}</h2>
+  <p class="r22-lede">
+    {zh
+      ? '在完全相同的 Compact EEGNet 权重上（被试不重叠 5 折交叉验证），我们比较 FP32、逐张量极值 INT8（Min-Max PTQ）、逐通道校准截断 INT8（训练集 99.5 分位静态限幅）与 W4A8，并同时测试干净数据、+28 dB 瞬态干电极尖峰冲击与真实日常运动干电极记录（ds009136，n=20）。'
+      : 'Holding the trained Compact EEGNet weights fixed across 5-fold participant-disjoint CV, we compare FP32, naive per-tensor min-max INT8 PTQ, per-channel 99.5th-percentile clipped INT8, and W4A8 on clean test epochs, transient +28 dB electrode-pop stress tests, and real unclipped dry-EEG daily motion (ds009136, n=20).'}
+  </p>
+
+  <div class="r22-callout-warn">
+    <strong>{zh ? '关键硬件发现：' : 'Key hardware finding: '}</strong>
+    {zh
+      ? '在干净信号上，逐通道校准截断 INT8 与 FP32 基本无损（+0.5 到 +1.1 pp，百分点），权重仅占 1.24–1.33 KB Flash、峰值激活仅 22–37 KB SRAM（不到 Cortex-M7 512 KB SRAM 上限的 8%），而单线程 CPU 上前端因果滤波本身就占总耗时的 17.8%–18.7%。更重要的是，在 +28 dB 电极尖峰冲击下，未截断 FP32 暴跌，而校准截断 INT8 反而起到了硬件级离群值限幅保护作用（MI-Rest 救回 +12.7 pp，EEGMAT 救回 +6.1 pp）。'
+      : 'On clean epochs, per-channel p99.5 clipped INT8 matches FP32 (+0.5 to +1.1 pp) in just 1.24–1.33 KB Flash and 22–37 KB peak activation SRAM (<8% of a 512 KB Cortex-M7 ceiling), while causal DSP bandpass alone consumes 17.8%–18.7% of total single-thread CPU time. Under +28 dB electrode pops, unclipped FP32 plunges while p99.5 clipped INT8 acts as a built-in outlier clamp (+12.7 pp rescue on MI-Rest; +6.1 pp on EEGMAT).'}
+  </div>
+
+  <div class="r22-table-wrap">
+    <table class="r22-table">
+      <thead>
+        <tr>
+          <th>{zh ? '协议' : 'Protocol'}</th>
+          <th>{zh ? 'INT8 Flash / SRAM' : 'INT8 Flash / SRAM'}</th>
+          <th>{zh ? 'DSP 耗时占比' : 'DSP share'}</th>
+          <th>{zh ? '干净 FP32' : 'Clean FP32'}</th>
+          <th>{zh ? '干净截断 INT8 Δ' : 'Clean Clip-INT8 Δ'}</th>
+          <th>{zh ? '干净 W4A8 Δ' : 'Clean W4A8 Δ'}</th>
+          <th>{zh ? '尖峰冲击 FP32' : 'Pop-stress FP32'}</th>
+          <th>{zh ? '尖峰极值 INT8 Δ' : 'Pop MinMax-INT8 Δ'}</th>
+          <th>{zh ? '尖峰截断 INT8 Δ' : 'Pop Clip-INT8 Δ'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {q.core_protocols.map((r) => (
+          <tr>
+            <th scope="row">{protoLabel[r.protocol]?.[locale] ?? r.protocol} (n={r.n_participants})</th>
+            <td class="r22-num">{r.flash_int8_kb.toFixed(2)} KB / {r.peak_sram_int8_kb.toFixed(1)} KB</td>
+            <td class="r22-num">{r.dsp_share_pct.toFixed(1)}%</td>
+            <td class="r22-num">{r.clean_fp32_pct.toFixed(1)}%</td>
+            <td class="r22-num">{fmtDelta(r.clean_clipped_int8_delta_pp)}</td>
+            <td class="r22-num">{fmtDelta(r.clean_w4a8_delta_pp)}</td>
+            <td class="r22-num">{r.pop_fp32_pct.toFixed(1)}%</td>
+            <td class="r22-num">{fmtDelta(r.pop_minmax_int8_delta_pp)}</td>
+            <td class="r22-num"><strong>{fmtDelta(r.pop_clipped_int8_delta_pp)}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="r22-note">
+    {zh
+      ? `真实干电极运动对照（ds009136，n=${q.real_dry_motion.n_participants}，测试集不做人工预限幅）：静止状态下 FP32 ROC-AUC 为 ${q.real_dry_motion.stationary_fp32_auc.toFixed(3)}（截断 INT8 变化 ${q.real_dry_motion.stationary_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.stationary_clipped_int8_delta.toFixed(4)}）；日常运动状态下 FP32 为 ${q.real_dry_motion.motion_fp32_auc.toFixed(3)}（截断 INT8 变化 ${q.real_dry_motion.motion_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.motion_clipped_int8_delta.toFixed(4)}）。数据文件：`
+      : `Real unclipped dry-EEG motion control (ds009136, n=${q.real_dry_motion.n_participants}): stationary FP32 ROC-AUC is ${q.real_dry_motion.stationary_fp32_auc.toFixed(3)} (Clip-INT8 delta ${q.real_dry_motion.stationary_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.stationary_clipped_int8_delta.toFixed(4)}); pooled daily motion FP32 is ${q.real_dry_motion.motion_fp32_auc.toFixed(3)} (Clip-INT8 delta ${q.real_dry_motion.motion_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.motion_clipped_int8_delta.toFixed(4)}). Data file: `}
+    <a href="/data/real-world-multimodal-20261129.json"><code>real-world-multimodal-20261129.json</code></a>
+  </p>
+</section>

@@ -236,8 +236,12 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                      generated: '2026-11-22T06:30:00Z', metrics: ['pooled_fault_window_share'] }],
   // Beyond scalp EEG (owner decision, 2026-10-12): its own export only — human fNIRS, one macaque's intracortical
   // spiking and an fNIRS coverage check, each its own species, signal and metric; two sources status only.
-  'beyond-scalp-eeg': { file: '/data/beyond-scalp-update.json', release: beyond.release_id, generated: beyond.generated_at,
-                        metrics: ['balanced_accuracy', 'class_recall', 'r_squared', 'rmse', 'mae', 'optical_value_counts'] },
+  // Since 2026-11-29 also hybrid EEG+fNIRS+ECG (ds007554), Brain Treebank sEEG, and FALCON H2 diagnostics.
+  'beyond-scalp-eeg': [{ file: '/data/beyond-scalp-update.json', release: beyond.release_id, generated: beyond.generated_at,
+                         metrics: ['balanced_accuracy', 'class_recall', 'r_squared', 'rmse', 'mae', 'optical_value_counts'] },
+                       { file: '/data/real-world-multimodal-20261129.json', release: 'real-world-multimodal-20261129',
+                         generated: '2026-11-29T00:00:00Z',
+                         metrics: ['balanced_accuracy', 'auroc', 'pearson_r', 'firing_rate_correlation'] }],
   // The pilot studies (owner decision, 2026-10-12): its own export only, every pilot outside every leaderboard and
   // model ranking. EEGPT's directory card on /methods/ links the Orthosis section and prints none of its figures.
   // Since 2026-10-20 also NeuroLM's frozen features on EEGMAT, a separate panel outside the pilot count (its own export);
@@ -282,14 +286,29 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                             generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1'] },
   'code-modulated-vep': { file: '/data/cvep-thielen2021-20261122.json', release: 'cvep-thielen2021-update-20261122',
                           generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1', 'derived_itr_bpm'] },
-  'online-streaming': { file: '/data/online-streaming-20261122.json', release: 'online-streaming-update-20261122',
-                        generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'cpu_latency_ms'] },
+  'online-streaming': [{ file: '/data/online-streaming-20261122.json', release: 'online-streaming-update-20261122',
+                         generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'cpu_latency_ms'] },
+                       { file: '/data/real-world-multimodal-20261129.json', release: 'real-world-multimodal-20261129',
+                         generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'auroc', 'flash_bytes', 'peak_sram_bytes'] }],
   'on-the-move': [{ file: '/data/evidence-update.json', release: evidence.release_id,
                     generated: evidence.generated_at,
                     metrics: ['signed_correlation_r', 'predictive_r_squared'] },
                   contextExport(['balanced_accuracy', 'macro_f1']),
                   { file: '/data/deployment-checks-20261122.json', release: 'deployment-checks-update-20261122',
-                    generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'auroc', 'paired_difference_balanced_accuracy'] }],
+                    generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'auroc', 'paired_difference_balanced_accuracy'] },
+                  { file: '/data/real-world-multimodal-20261129.json', release: 'real-world-multimodal-20261129',
+                    generated: '2026-11-29T00:00:00Z', metrics: ['auroc', 'imu_explained_variance_r2', 'selective_abstention_auroc'] }],
+  // 2026-11-29 five new topics
+  'model-scaling': { file: '/data/model-scaling-20261129.json', release: 'model-scaling-20261129',
+                     generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'parameter_count'] },
+  'neural-or-artifact': { file: '/data/neural-or-artifact-20261129.json', release: 'neural-or-artifact-20261129',
+                          generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+  'online-adaptation': { file: '/data/online-adaptation-20261129.json', release: 'online-adaptation-20261129',
+                         generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+  'auditory-attention': { file: '/data/auditory-attention-20261129.json', release: 'auditory-attention-20261129',
+                          generated: '2026-11-29T00:00:00Z', metrics: ['decoding_accuracy', 'pearson_r'] },
+  'who-does-not-respond': { file: '/data/who-does-not-respond-20261129.json', release: 'who-does-not-respond-20261129',
+                            generated: '2026-11-29T00:00:00Z', metrics: ['non_responder_share', 'balanced_accuracy', 'paired_rescue_count'] },
   // The idle protocol of the core snapshot, the non-control batches, and since
   // 2026-10-04 route 1 of the roadmap, reliable decisions (its own export). The
   // roadmap section itself prints no figure and contributes nothing here.
@@ -333,7 +352,7 @@ export function topicFiles(id: string): string[] {
  * spiking, never scalp EEG. Every other topic is EEG.
  */
 const TOPIC_TECHNIQUE: Record<string, string[]> = {
-  'beyond-scalp-eeg': ['Functional near-infrared spectroscopy', 'Intracortical microelectrode array recording'],
+  'beyond-scalp-eeg': ['Functional near-infrared spectroscopy', 'Intracortical microelectrode array recording', 'Stereoelectroencephalography', 'Electrocardiography'],
 };
 /** Every technique a released figure was measured with: the home Dataset's distribution carries them all. */
 const HOME_TECHNIQUE = ['Electroencephalography', ...new Set(Object.values(TOPIC_TECHNIQUE).flat())];

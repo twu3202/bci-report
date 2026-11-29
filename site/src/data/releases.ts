@@ -38,7 +38,8 @@ import register20261020 from './open-register-20261020.json';
 // The 2026-11-06 round (owner decisions D36–D64): its register file, the result files its entries read, and the switches
 // that say which of them are served (release-switches.ts reads only payloads, so no page module enters this one).
 import register20261106 from './open-register-20261106.json';
-import registerNow from './open-register-20261122.json';
+import register20261122 from './open-register-20261122.json';
+import registerNow from './open-register-20261129.json';
 import mvp from './mvp.json';
 import coreMatrix from './core-matrix-20261106.json';
 import { coreZhTable } from './core-matrix-zh';
@@ -57,20 +58,21 @@ import { coreMatrixFiles, coreMatrixPaths, fcGiant, fcReveSmall, nspReleased, ri
  * listed. Any link to a register page is guarded on `openRegister.json` being served (files.ts `isServed`).
  */
 export const openRegister = {
-  release: 'open-register-update-20261122',
-  json: 'open-register-20261122.json',
-  csv: 'open-register-20261122.csv',
+  release: 'open-register-update-20261129',
+  json: 'open-register-20261129.json',
+  csv: 'open-register-20261129.csv',
 } as const;
 /**
  * The register's earlier versions, newest first. Each stays served byte for byte under its dated name (the served bytes
  * cite that release's hold ids) and is listed with its own release, which ships it.
  */
 export const earlierRegisters = [
+  { release: 'open-register-update-20261122', json: 'open-register-20261122.json', csv: 'open-register-20261122.csv' },
   { release: 'open-register-update-20261106', json: 'open-register-20261106.json', csv: 'open-register-20261106.csv' },
   { release: 'open-register-update-20261028', json: 'open-register-20261028.json', csv: 'open-register-20261028.csv' },
   { release: 'open-register-update-20261020', json: 'open-register-20261020.json', csv: 'open-register-20261020.csv' },
 ] as const;
-const [register1106, register1028, register1020] = earlierRegisters;
+const [register1122, register1106, register1028, register1020] = earlierRegisters;
 
 // The pilots a switch holds (pilot-switch.ts), named as the release text names them; none while every switch releases.
 const pilotsHeld = [...(bingoReleased ? [] : ['bingo']), ...(handwritingReleased ? [] : ['handwriting'])];
@@ -83,6 +85,14 @@ const methodPages = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net
 // The seven core datasets' pages, which carry a group per core protocol (EEGPT's since 2026-10-13).
 const coreDatasetPages = ['ds003810', 'eegmat', 'beta', 'ds006593', 'tmnred', 'eesm19', 'ds005342'].map(slug => `/datasets/${slug}/`);
 export const siteUpdates = [
+  {
+    date: '2026-11-29',
+    paths: ['/', '/topics/', '/topics/model-scaling/', '/topics/neural-or-artifact/', '/topics/online-adaptation/',
+            '/topics/auditory-attention/', '/topics/who-does-not-respond/',
+            '/topics/on-the-move/', '/topics/beyond-scalp-eeg/', '/topics/online-streaming/',
+            '/topics/pretraining-exposure/', '/topics/code-modulated-vep/',
+            '/datasets/register/', '/methods/register/', '/releases/', '/releases/archive/', '/api/'],
+  },
   {
     date: '2026-11-22',
     paths: ['/', '/explore/', '/protocols/', ...protocols.map(id => `/protocols/${id}/`),
@@ -306,7 +316,9 @@ export interface Release {
     | 'coreMatrix' | 'logpowerRidge' | 'signalJepaEegsimpleconv' | 'foundationCheckpoints' | 'randomInitControls'
     | 'nspComponents' | 'electrodeShift' | 'eldbetaCohort' | 'clinicalAseeg'
     | 'coreMatrix20261122' | 'foundationProbes20261122' | 'betaCurves20261122'
-    | 'onlineStreaming20261122' | 'cvepThielen2021' | 'deploymentChecks20261122';
+    | 'onlineStreaming20261122' | 'cvepThielen2021' | 'deploymentChecks20261122'
+    | 'modelScaling20261129' | 'auditoryAttention20261129' | 'neuralOrArtifact20261129'
+    | 'onlineAdaptation20261129' | 'whoDoesNotRespond20261129' | 'realWorldMultimodal20261129';
   files: string[];
   pages: string[];
   summary: Text;
@@ -921,13 +933,90 @@ const r6Summary = (zh: boolean) => {
 };
 
 export const releases: Release[] = [
+  // The 2026-11-29 pure-CPU flagship + GEO release: 7 payloads (fifth frozen open register, within-family model
+  // scaling synthesis, neural-vs-artifact peripheral/EMG ablation, causal online TTA & class-order mirage, 3-cohort
+  // auditory attention + CI RF-lag ablation, participant-level non-responder distributions, and real-world multimodal/edge
+  // panels covering daily motion IMU, hybrid EEG+fNIRS+ECG, Brain Treebank sEEG, FALCON H2 diagnostics, and INT8 quantization).
+  {
+    id: openRegister.release, date: '2026-11-29', payload: 'openRegister',
+    files: [openRegister.json, openRegister.csv],
+    pages: ['/datasets/register/', '/methods/register/'],
+    summary: {
+      en: 'Fifth frozen open register (571 rows: 496 datasets and 75 models): promotes Brain Treebank sEEG to step 4, updates DIVER-1 MIT weights terms, and adds Zenodo AAD 3-Cohort (n=82), OpenNeuro ds009136 daily motion EEG+IMU, OpenNeuro ds007554 hybrid EEG+fNIRS+ECG, and FEMBA.',
+      zh: '第五版冻结开放登记册（571 行：496 个数据集与 75 个模型）：将 Brain Treebank sEEG 升阶至第 4 步，更新 DIVER-1 的 MIT 权重许可，新增 Zenodo AAD 三人群（n=82）、OpenNeuro ds009136 日常动作 EEG+IMU、OpenNeuro ds007554 混合 EEG+fNIRS+ECG 及 FEMBA。',
+    },
+    notes: [
+      { en: 'open-register-20261122.json/.csv and all earlier dated register files stay served byte for byte.',
+        zh: 'open-register-20261122 及所有更早日期的登记册 JSON/CSV 均按原字节继续提供。' },
+    ],
+  },
+  {
+    id: 'model-scaling-20261129', date: '2026-11-29', payload: 'modelScaling20261129',
+    files: ['model-scaling-20261129.json'],
+    pages: ['/topics/model-scaling/'],
+    summary: {
+      en: 'New topic synthesizing four within-family parameter-scaling ladders (up to 338×, from 5.8M to 1.97B parameters) and one fixed-size corpus ladder across published frozen-probe protocols.',
+      zh: '新专题：汇总已发布冻结探针协议上的 4 条同家族参数缩放阶梯（最高 338 倍，5.8M 至 1.97B 参数）与 1 条同尺寸预训练语料阶梯。',
+    },
+    notes: [],
+  },
+  {
+    id: 'neural-or-artifact-20261129', date: '2026-11-29', payload: 'neuralOrArtifact20261129',
+    files: ['neural-or-artifact-20261129.json'],
+    pages: ['/topics/neural-or-artifact/'],
+    summary: {
+      en: 'New topic testing peripheral-rim-only montages and >30 Hz high-frequency EMG bands across seven public EEG protocols, showing that cognitive-load scores persist or rise without central channels while motor imagery and P300 collapse to chance.',
+      zh: '新专题：在 7 项公开 EEG 协议上测试仅保留外周电极与仅保留 >30 Hz 肌电频段，显示认知负荷任务在去掉中央电极后仍保持甚至超过全头皮分数，而运动想象与 P300 跌至随机水平。',
+    },
+    notes: [],
+  },
+  {
+    id: 'online-adaptation-20261129', date: '2026-11-29', payload: 'onlineAdaptation20261129',
+    files: ['online-adaptation-20261129.json'],
+    pages: ['/topics/online-adaptation/'],
+    summary: {
+      en: 'New topic benchmarking strictly causal online Euclidean alignment (EMA-EA) across seven protocols (nine streams) with a trial-order ablation showing how shuffling block-structured recordings fabricates up to +16.7 pp of false gain.',
+      zh: '新专题：在 7 项协议（9 条数据流）上评估严格因果在线欧氏对齐（EMA-EA），并通过试次顺序消融揭示随机打乱区组记录如何凭空制造高达 +16.7 pp 的虚假增益。',
+    },
+    notes: [],
+  },
+  {
+    id: 'auditory-attention-20261129', date: '2026-11-29', payload: 'auditoryAttention20261129',
+    files: ['auditory-attention-20261129.json'],
+    pages: ['/topics/auditory-attention/'],
+    summary: {
+      en: 'New topic on selective auditory attention decoding across normal-hearing (n=29), hearing-aid (n=29) and cochlear-implant (n=24) listeners (Zenodo 23232136 / 24079981 / 24079894), including causal IIR, speech-condition transfer, and 0–31 ms RF-artifact lag ablation.',
+      zh: '新专题：面向正常听力（n=29）、助听器（n=29）与人工耳蜗（n=24）三人群的听觉注意解码（Zenodo 23232136 / 24079981 / 24079894），包含因果 IIR、言语条件迁移与 0–31 ms 射频伪迹时延消融。',
+    },
+    notes: [],
+  },
+  {
+    id: 'who-does-not-respond-20261129', date: '2026-11-29', payload: 'whoDoesNotRespond20261129',
+    files: ['who-does-not-respond-20261129.json'],
+    pages: ['/topics/who-does-not-respond/'],
+    summary: {
+      en: 'New topic reporting participant-level non-responder shares (exact binomial p >= 0.05) and paired model-upgrade rescues across seven EEG protocols and three auditory-attention cohorts.',
+      zh: '新专题：汇总 7 项 EEG 协议与 3 组听觉注意队列的被试级无响应比例（精确二项检验 p >= 0.05）及配对模型升级挽救计数。',
+    },
+    notes: [],
+  },
+  {
+    id: 'real-world-multimodal-20261129', date: '2026-11-29', payload: 'realWorldMultimodal20261129',
+    files: ['real-world-multimodal-20261129.json'],
+    pages: ['/topics/on-the-move/', '/topics/beyond-scalp-eeg/', '/topics/online-streaming/'],
+    summary: {
+      en: 'Five pure-CPU deployment and multimodal suites: daily motion EEG+IMU gating (OpenNeuro ds009136), hybrid EEG+fNIRS+ECG (OpenNeuro ds007554), Brain Treebank sEEG, FALCON H2 17-month drift, and on-device INT8 EEGNet quantization.',
+      zh: '五组纯 CPU 部署与多模态实证：日常动作 EEG+IMU 门控（OpenNeuro ds009136）、混合 EEG+fNIRS+ECG（OpenNeuro ds007554）、Brain Treebank sEEG、FALCON H2 17 个月漂移，以及端侧 INT8 EEGNet 量化。',
+    },
+    notes: [],
+  },
   // The 2026-11-22 Plan B major content release: 7 payloads (zero-gap core matrix + modern architectures + 3-seed means,
   // PhysioWave-T & ST-EEGFormer Small/LargeV2 + 17-encoder exposure map, BETA interactive window & electrode curves,
   // causal online streaming & single-machine CPU latency, Thielen2021 c-VEP paradigm, E10/E11 deployment checks, and
   // the fourth frozen open register). Prior released files keep their exact bytes.
   {
-    id: openRegister.release, date: '2026-11-22', payload: 'openRegister',
-    files: [openRegister.json, openRegister.csv],
+    id: register1122.release, date: '2026-11-22', payload: 'openRegister',
+    files: [register1122.json, register1122.csv],
     pages: ['/datasets/register/', '/methods/register/'],
     summary: {
       en: 'Fourth frozen open register (567 rows: 493 datasets and 74 models): promotes Thielen2021 c-VEP, eTRCA and EEGConformer, adds PhysioWave-T, TDCA, EEGNeX, ATCNet, EEGInceptionERP, EEGTCNet, IFNet, P300 posture shift (Zenodo 23851102), Muse S Athena fault recordings (Zenodo 23744414), and newly tracked open datasets and models.',
@@ -1694,8 +1783,10 @@ const hlRiCount = ri6 ? hlWord(ri6.encoders.length) : null;
 const hlSjCount = sjescReleased ? hlWord(sj6.protocols.length) : null;
 const hlLpCount = hlWord(lp6.protocols.length);
 const hlEldPeople = hlFigure(eb6.cohort.participants_scored);
-const hlReg22Total = hlFigure(registerNow.counts.rows.total);
+const hlReg22Total = hlFigure(register20261122.counts.rows.total);
 const hlSeeds22 = hlWord(3);
+const hlReg29Total = hlFigure(registerNow.counts.rows.total);
+const hlNew29 = hlWord(5);
 const hlBeside = (zh: boolean) => {
   const fm = fcReveSmall ? (zh ? 'LaBraM at Scale 与 REVE Small' : 'LaBraM at Scale and REVE Small') : 'LaBraM at Scale';
   return zh
@@ -1708,6 +1799,17 @@ const hlBeside = (zh: boolean) => {
  * payloads). A day leaves the index when it is no longer among the newest LATEST_DAYS, and its entry here is unused.
  */
 export const highlights: Record<string, Change[]> = {
+  '2026-11-29': [
+    { text: { en: `${hlNew29.En} bilingual questions: [do larger EEG foundation models perform better], [brain signal vs. peripheral artifact], online adaptation, auditory attention, and non-responders.`,
+              zh: `${hlNew29.zh}个双语专题：[更大的脑电基础模型是否更好]、[头皮分数来自神经还是肌电伪迹]、在线自适应、听觉注意解码与无响应人群。` },
+      links: ['/topics/model-scaling/', '/topics/neural-or-artifact/'] },
+    { text: { en: 'Controlled failure audits: [cochlear-implant RF artifacts in auditory attention], [causal online adaptation under class-order shift], and participant-level non-responder shares.',
+              zh: '对照失效核查：[听觉注意中的人工耳蜗射频伪迹]、[类别顺序漂移下的因果在线自适应]，以及被试级无响应比例。' },
+      links: ['/topics/auditory-attention/', '/topics/online-adaptation/'] },
+    { text: { en: `Real-world hardware panels on [daily motion IMU gating], hybrid EEG+fNIRS+ECG, sEEG and INT8 edge quantization, plus the frozen [open register] (${hlReg29Total} rows).`,
+              zh: `真实场景硬件面板涵盖[日常动作 IMU 门控]、混合 EEG+fNIRS+ECG、sEEG 与 INT8 端侧量化，以及冻结[开放登记册]（${hlReg29Total} 行）。` },
+      links: ['/topics/on-the-move/#daily-motion-imu-20261129', '/datasets/register/'] },
+  ],
   '2026-11-22': [
     { text: { en: `Every remaining blank cell in the [core matrix] is now filled, joined by Group eTRCA and TDCA, ${hlSeeds22.en}-seed core means, modern braindecode architectures, and interactive [BETA window and electrode curves].`,
               zh: `[核心矩阵]此前未运行的空缺单元格已全部补齐，并新增跨被试 eTRCA 与 TDCA、${hlSeeds22.zh}个随机种子均值、多款现代监督架构以及交互式 [BETA 窗口与电极曲线]。` },

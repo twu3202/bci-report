@@ -1,0 +1,116 @@
+---
+/**
+ * Mounted on /topics/on-the-move/:
+ * W4 Real-World Daily Movements Dry-EEG + Synchronized 3-Axis IMU (ds009136, CC0, n=20).
+ * Reads exclusively from site/src/data/real-world-multimodal-20261129.json.
+ */
+import rwData from '../data/real-world-multimodal-20261129.json';
+import { hrefFor, type Locale } from '../data/i18n';
+import '../styles/release-20261122.css';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const w4 = rwData.daily_motion_imu_ds009136;
+const stat = w4.conditions.find((c) => c.condition === 'stationary_cv')!;
+const moves = w4.conditions.filter((c) => c.condition !== 'stationary_cv');
+
+const condLabel: Record<string, { en: string; zh: string }> = {
+  headshake_slow: { en: 'Head shake (slow)', zh: '慢速摇头' },
+  headnod_slow: { en: 'Head nod (slow)', zh: '慢速点头' },
+  headshake_fast: { en: 'Head shake (fast)', zh: '快速摇头' },
+  walkcurved_slow: { en: 'Curved walk (slow)', zh: '慢速转弯走' },
+  pickup_slow: { en: 'Bend & pick up (slow)', zh: '慢速弯腰拾物' },
+  walkstraight_slow: { en: 'Straight walk (slow)', zh: '慢速直行' },
+  stairs_slow: { en: 'Stairs (slow)', zh: '慢速上下楼梯' },
+  stairs_fast: { en: 'Stairs (fast)', zh: '快速上下楼梯' },
+  walkcurved_fast: { en: 'Curved walk (fast)', zh: '快速转弯走' },
+  headnod_fast: { en: 'Head nod (fast)', zh: '快速点头' },
+  walkstraight_fast: { en: 'Straight walk (fast)', zh: '快速直行' },
+  pickup_fast: { en: 'Bend & pick up (fast)', zh: '快速弯腰拾物' },
+};
+const order = ['headshake_slow', 'headnod_slow', 'headshake_fast', 'walkcurved_slow', 'pickup_slow', 'walkstraight_slow', 'stairs_slow', 'stairs_fast', 'walkcurved_fast', 'headnod_fast', 'walkstraight_fast', 'pickup_fast'];
+const sortedMoves = order.map((k) => moves.find((m) => m.condition === k)!).filter(Boolean);
+---
+
+<section class="r22-panel" id="daily-motion-imu-20261129">
+  <p class="r22-eyebrow">{zh ? '真实日常运动 · 干电极 EEG 与同步 IMU 门控（OpenNeuro ds009136，CC0，n=20）' : 'Daily movements · Dry-EEG & synchronized IMU gating (OpenNeuro ds009136, CC0, n=20)'}</p>
+  <h2 class="r22-title">{zh ? '离开跑步机后：六种日常动作下，线性 IMU 清洗与 IMU 门控拒识谁更有效？' : 'Beyond treadmills: across six daily movements, does IMU regression or IMU-gated abstention work better?'}</h2>
+  <p class="r22-lede">
+    {zh
+      ? `在 OpenNeuro ds009136（n=${w4.n_participants}，统一 19 通道干电极 EEG + 头戴同步 3 轴加速度计，听觉 Oddball P300 任务，共 ${w4.n_stationary_trials} 个静止试次）上，被试不重叠 5 折交叉验证训练静止态时域 Shrinkage-LDA（静止基线 ROC-AUC = ${stat.raw_auc.toFixed(3)}），测试其向 6 类日常运动（快/慢两档）迁移的表现，并对比无监督滞后岭回归 IMU 清洗与 IMU 能量门控拒识。`
+      : `On OpenNeuro ds009136 (n=${w4.n_participants}, harmonized 19-channel dry EEG + headset 3-axis accelerometer, auditory oddball P300 across ${w4.n_stationary_trials} stationary trials), a 5-fold participant-disjoint temporal Shrinkage-LDA (stationary ROC-AUC = ${stat.raw_auc.toFixed(3)}) is tested across six daily movements at slow and fast speeds, comparing unsupervised lagged IMU regression against IMU-gated selective abstention.`}
+  </p>
+
+  <div class="r22-callout-warn">
+    <strong>{zh ? '核心部署结论：' : 'Deployment verdict: '}</strong>
+    {zh
+      ? '快点头、快弯腰拾物、快走与上下楼梯会把干电极 EEG 噪声抬升 +14.4 至 +22.7 dB（快速点头时 48.8% 的 EEG 方差直接与 3 轴加速度计线性耦合）：快点头、快弯腰拾物与快走的单试次 P300 解码跌至随机水平（AUC 0.483–0.507），上下楼梯也降至 0.518–0.542（95% 区间跨过 0.500）。线性 IMU 回归无法救回剧烈运动（因电极-皮肤滑移呈非线性），反而略微拉低静止态（0.623 → 0.597）；相比之下，将 IMU 直接用作无监督“何时不该执行”门控，在 100% → 60% → 40% 覆盖率下 AUC 单调回升至 0.526 → 0.545 → 0.554，全程优于仅按 EEG 振幅门控（0.535）。'
+      : 'Fast nodding, bending/pickup, fast walking, and stairs raise dry-EEG RMS by +14.4 to +22.7 dB (48.8% of dry-EEG variance during fast nodding is linearly predicted by the 3-axis accelerometer alone): fast nodding, fast pickup, and fast walking collapse to chance (AUC 0.483–0.507), while stairs fall to 0.518–0.542 with 95% CIs crossing 0.500. Linear IMU regression fails to rescue fast motion (electrode-skin slip is nonlinear) and slightly hurts stationary runs (0.623 → 0.597). Using the IMU as an unsupervised abstention gate raises pooled-motion AUC monotonically from 0.526 (100% coverage) to 0.545 (60%) and 0.554 (40%), outperforming EEG-RMS gating (0.535) at every operating point.'}
+  </div>
+
+  <div class="r22-table-wrap">
+    <table class="r22-table">
+      <thead>
+        <tr>
+          <th>{zh ? '日常运动条件' : 'Movement condition'}</th>
+          <th>{zh ? '原始干电极 AUC' : 'Raw dry-EEG AUC'}</th>
+          <th>{zh ? '相对静止变化' : 'Drop vs. stationary'}</th>
+          <th>{zh ? 'EEG 噪声抬升' : 'EEG RMS gain'}</th>
+          <th>{zh ? 'IMU 解释方差 R²' : 'IMU-explained R²'}</th>
+          <th>{zh ? 'IMU 回归后 AUC (Δ)' : 'IMU-regressed AUC (Δ)'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><strong>{zh ? '静止基线（5 折 CV）' : 'Stationary baseline (5-fold CV)'}</strong></th>
+          <td class="r22-num"><strong>{stat.raw_auc.toFixed(3)}</strong></td>
+          <td class="r22-num">—</td>
+          <td class="r22-num">0.0 dB</td>
+          <td class="r22-num">{(stat.imu_r2 * 100).toFixed(1)}%</td>
+          <td class="r22-num">{stat.imu_reg_auc.toFixed(3)} ({stat.imu_reg_delta >= 0 ? '+' : ''}{stat.imu_reg_delta.toFixed(3)})</td>
+        </tr>
+        {sortedMoves.map((m) => (
+          <tr>
+            <th scope="row">{condLabel[m.condition]?.[locale] ?? m.condition}</th>
+            <td class="r22-num">{m.raw_auc.toFixed(3)}</td>
+            <td class="r22-num">{m.drop_vs_stationary !== null ? `${m.drop_vs_stationary >= 0 ? '+' : ''}${m.drop_vs_stationary.toFixed(3)}` : '—'}</td>
+            <td class="r22-num">{m.eeg_rms_db_vs_stationary !== null ? `+${m.eeg_rms_db_vs_stationary.toFixed(1)} dB` : '—'}</td>
+            <td class="r22-num">{(m.imu_r2 * 100).toFixed(1)}%</td>
+            <td class="r22-num">{m.imu_reg_auc.toFixed(3)} ({m.imu_reg_delta >= 0 ? '+' : ''}{m.imu_reg_delta.toFixed(3)})</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="r22-table-wrap">
+    <table class="r22-table">
+      <thead>
+        <tr>
+          <th>{zh ? '汇总运动试次覆盖率' : 'Pooled-motion coverage'}</th>
+          <th>{zh ? 'IMU 能量门控 AUC' : 'IMU-gated AUC'}</th>
+          <th>{zh ? '相对 100% 覆盖 Δ' : 'Δ vs. 100% cov'}</th>
+          <th>{zh ? 'EEG-RMS 门控对照 AUC' : 'EEG-RMS-gated AUC'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {w4.selective_abstention.map((a) => (
+          <tr>
+            <th scope="row">{a.coverage_pct}%</th>
+            <td class="r22-num"><strong>{a.imu_gated_auc.toFixed(3)}</strong></td>
+            <td class="r22-num">{a.coverage_pct === 100 ? '—' : `${a.delta_imu_vs_full >= 0 ? '+' : ''}${a.delta_imu_vs_full.toFixed(3)}`}</td>
+            <td class="r22-num">{a.eeg_rms_gated_auc.toFixed(3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="r22-note">
+    {zh ? '另见选择性拒识专题：' : 'See also selective abstention: '}
+    <a href={hrefFor('/topics/when-not-to-act/', locale)}>{zh ? '何时不该执行 →' : 'When not to act →'}</a> ·
+    {zh ? '数据文件：' : 'Data file: '}
+    <a href="/data/real-world-multimodal-20261129.json"><code>real-world-multimodal-20261129.json</code></a>
+  </p>
+</section>

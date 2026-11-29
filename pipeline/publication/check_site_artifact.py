@@ -87,8 +87,8 @@ def release_1028_pages(root):
     pointers.setdefault(ts['placement']['pointer_from'], []).append(f"{ts['placement']['page']}#{ts['placement']['anchor']}")
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | set(dc['placement']['dataset_pages'].values()) | {'/releases/archive/', *registers}
-    # The register pages link the newest dated file; since 2026-11-22 that is open-register-20261122.json.
-    newest = RELEASE_1122[-1][0]
+    # The register pages link the newest dated file; since 2026-11-29 that is open-register-20261129.json.
+    newest = RELEASE_1129[-1][0]
     checked = []
     for lang in ('', '/zh'):
         for page in sorted(pages):
@@ -136,6 +136,16 @@ RELEASE_1122 = (
     ('cvep-thielen2021-20261122.json', 'cvep-thielen2021-export-audit.json', 'cvep-thielen2021-release-manifest.json'),
     ('deployment-checks-20261122.json', 'deployment-checks-export-audit.json', 'deployment-checks-release-manifest.json'),
     ('open-register-20261122.json', 'register/open-register-export-audit.json', 'register/open-register-release-manifest.json'))
+
+REVIEW_1129 = PROJECT/'research/publication_review_20261129'
+RELEASE_1129 = (
+    ('model-scaling-20261129.json', 'model-scaling-export-audit.json', 'model-scaling-release-manifest.json'),
+    ('auditory-attention-20261129.json', 'auditory-attention-export-audit.json', 'auditory-attention-release-manifest.json'),
+    ('neural-or-artifact-20261129.json', 'neural-or-artifact-export-audit.json', 'neural-or-artifact-release-manifest.json'),
+    ('online-adaptation-20261129.json', 'online-adaptation-export-audit.json', 'online-adaptation-release-manifest.json'),
+    ('who-does-not-respond-20261129.json', 'who-does-not-respond-export-audit.json', 'who-does-not-respond-release-manifest.json'),
+    ('real-world-multimodal-20261129.json', 'real-world-multimodal-export-audit.json', 'real-world-multimodal-release-manifest.json'),
+    ('open-register-20261129.json', 'register/open-register-export-audit.json', 'register/open-register-release-manifest.json'))
 SWITCHED_1106 = {'signal-jepa-eegsimpleconv-update.json', 'nsp-components-update.json'}
 # The one measured value of the day that the thread rule's figure pattern also matches (orchestrator's decision): the
 # random-initialization mean of ST-EEGFormer Large on motor imagery and rest. Exactly that leaf, nothing else.
@@ -294,7 +304,7 @@ def release_1106_pages(root):
         add(page, aid)
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | {'/releases/archive/', '/data-use/', *registers}
-    newest = RELEASE_1122[-1][0]
+    newest = RELEASE_1129[-1][0]
     checked = []
     english_only = {'/data-use/'}   # src/pages/data-use.astro has no Chinese route
     for lang in ('', '/zh'):
@@ -644,6 +654,31 @@ def check(root):
         for page in ('/topics/online-streaming/', '/topics/code-modulated-vep/', '/topics/pretraining-exposure/'):
             html = root/(lang + page).lstrip('/')/'index.html'
             assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261122: no page {lang}{page}'
+    # The 2026-11-29 release: seven result/register exports, register CSV, and five new bilingual topics.
+    for served, audit_path, manifest_path in RELEASE_1129:
+        audit = json.loads((REVIEW_1129/audit_path).read_text())
+        manifest = json.loads((REVIEW_1129/manifest_path).read_text())
+        payload = (root/'data'/served).read_bytes()
+        doc = json.loads(payload)
+        assert audit['status'] == 'pass', f'{served}: its audit did not pass'
+        audit_sha = audit.get('export_sha256') or audit['sha256']
+        assert sha(root/'data'/served) == audit_sha, f'Unreviewed download {served}'
+        if 'manifest_sha256' in audit:
+            assert sha(REVIEW_1129/manifest_path) == audit['manifest_sha256'], f'{served}: manifest is not the audited one'
+        else:
+            assert manifest['sha256'] == audit_sha, f'{served}: manifest sha disagrees with audit'
+        assert (PROJECT/'site/src/data'/served).read_bytes() == payload, f'{served}: source/download drift'
+        assert manifest['release_id'] == doc['release_id'] and doc['release_id'].endswith('-20261129'), served
+        expected.add(served)
+    reg_1129 = json.loads((REVIEW_1129/'register/open-register-export-audit.json').read_text())
+    assert sha(root/'data/open-register-20261129.csv') == reg_1129['csv_sha256'], 'Unreviewed register CSV (20261129)'
+    expected.add('open-register-20261129.csv')
+    assert json.loads((root/'data/open-register-20261129.json').read_text())['status'] == 'frozen', 'Register 20261129: not frozen'
+    for lang in ('', '/zh'):
+        for page in ('/topics/model-scaling/', '/topics/neural-or-artifact/', '/topics/online-adaptation/',
+                     '/topics/auditory-attention/', '/topics/who-does-not-respond/'):
+            html = root/(lang + page).lstrip('/')/'index.html'
+            assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261129: no page {lang}{page}'
     assert {p.name for p in (root/'data').iterdir()} == expected, 'Unexpected download route'
     files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: str(p))
     # Path roots, not one machine's spellings. The list used to name this

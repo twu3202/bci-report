@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "model-scaling-20261129",
+  "release_date": "2026-11-29",
+  "artifact": "model-scaling-20261129.json",
+  "sha256": "50ecf7abe5698feead93d5df192f56cd581c9af9eac6d3ed1795c5845172646d",
+  "bytes": 10571,
+  "inputs": [
+    {
+      "file": "foundation-checkpoints-update.json",
+      "sha256": "bf32acc39f60825a271f410a91b818a75cbdbfc5bbce84fd90065b06b1f3ac04",
+      "bytes": 81286
+    },
+    {
+      "file": "foundation-models-update.json",
+      "sha256": "eaaaaccb2e8b70cacc85db71726d63de036c83c3d60b7b4a9097f9aafafad13a",
+      "bytes": 333057
+    },
+    {
+      "file": "foundation-probes-20261122.json",
+      "sha256": "21ceeff6b3fa587456990aa0397257582dd6c09d1e637cdb49c7157c44e4f087",
+      "bytes": 22139
+    }
+  ]
+}

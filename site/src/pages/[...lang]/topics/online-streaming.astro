@@ -6,6 +6,7 @@
  */
 import osData from '../../../data/online-streaming-20261122.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
+import QuantizationPanel from '../../../components/QuantizationPanel.astro';
 import { localeOf, localeParams, topicCards } from '../../../data/i18n';
 import '../../../styles/release-20261122.css';
 
@@ -19,8 +20,8 @@ const protoName: Record<string, { en: string; zh: string }> = {
   'arithmetic-rest': { en: 'Arithmetic vs. rest (n=36)', zh: '心算与静息（n=36）' },
   'p300-target': { en: 'P300 target (n=21)', zh: 'P300 目标检测（n=21）' },
   'semantic-target': { en: 'Semantic N400 (n=30)', zh: '语义 N400（n=30）' },
-  'beta-8ch': { en: 'BETA 8 ch (n=70)', zh: 'BETA 8 导（n=70）' },
-  'beta-4ch': { en: 'BETA 4 ch (n=70)', zh: 'BETA 4 导（n=70）' },
+  'beta-8ch': { en: 'BETA 8 ch (n=70)', zh: 'BETA 8 通道（n=70）' },
+  'beta-4ch': { en: 'BETA 4 ch (n=70)', zh: 'BETA 4 通道（n=70）' },
 };
 
 const methodLabel: Record<string, string> = {
@@ -207,10 +208,10 @@ const answer = zh
 
   <section class="r22-panel" id="cpu-latency">
     <p class="r22-eyebrow">{zh ? '单机延迟 · 同机单线程热启动 CPU 推理' : 'Single-machine latency · Warm 1-thread CPU inference'}</p>
-    <h2 class="r22-title">{zh ? '跨越三个数量级的单窗推理耗时（15 导 × 2 秒，对数刻度）' : 'Three orders of magnitude in per-window CPU latency (15 ch × 2 s, log scale)'}</h2>
+    <h2 class="r22-title">{zh ? '跨越三个数量级的单窗推理耗时（15 通道 × 2 秒，对数刻度）' : 'Three orders of magnitude in per-window CPU latency (15 ch × 2 s, log scale)'}</h2>
     <p class="r22-lede">
       {zh
-        ? '所有耗时均在同一台 Linux 工作站的单线程 CPU（batch = 1，热启动中位数与 P95）下实测，不同硬件后端绝不混排在同一坐标轴上。'
+        ? '所有耗时均在同一台主机的单线程 CPU（batch = 1，热启动中位数与 P95）下实测，不同硬件后端绝不混排在同一坐标轴上。'
         : 'All timings are measured on the same machine in single-threaded warm CPU inference (batch size 1, median and p95 per window). Different hardware backends are never mixed on one axis.'}
     </p>
 
@@ -264,10 +265,12 @@ const answer = zh
       </table>
     </div>
 
-    <p class="r22-note">
+    <p class="r22-note" id="methods-and-limits">
       {zh ? '数据文件：' : 'Data file: '}
       <a href="/data/online-streaming-20261122.json"><code>online-streaming-20261122.json</code></a>
       {zh ? ' · 硬件标签：Local Ubuntu / CPU（单线程）。' : ' · Backend label: Local Ubuntu / CPU (1 thread).'}
     </p>
   </section>
+
+  <QuantizationPanel locale={locale} />
 </TopicLayout>

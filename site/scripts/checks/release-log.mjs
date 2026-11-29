@@ -119,6 +119,12 @@ export function checkReleaseLog(distDir) {
     { words: [w(3)], digits: [] },
     { words: [], digits: [reg22.counts.rows.total.toLocaleString('en-US')] },
   ];
+  const reg29 = srcJson('open-register-20261129.json');
+  PINS['2026-11-29'] = [
+    { words: [w(5)], digits: [] },
+    { words: [], digits: [] },
+    { words: [], digits: [reg29.counts.rows.total.toLocaleString('en-US')] },
+  ];
 
   // (i) releases.ts prints the round's figures with `fig`, which repeats entities.ts formatFig: each of its cases is one of
   // formatFig's, byte for byte.

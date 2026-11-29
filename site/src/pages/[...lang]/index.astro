@@ -233,8 +233,8 @@ const exploreBanner=zh
   ? {eyebrow:'交互探索 · 不设排名',title:'2D 方法行为图谱与自由两两对比',body:'基于已发布的跨协议聚合分数绘制：位置相近表示方法在 7 个任务上的强弱轮廓相似，叠加 80% 不确定性云团、自由双协议散点图与 7×7 协议一致性热图。',cta:'进入 2D 图谱 →',secondary:'查看冻结基础模型全景 →'}
   : {eyebrow:'Interactive exploration · No ranking',title:'2D method profile map & pairwise comparator',body:'Built solely from published aggregates: nearness reflects similar strengths across seven protocols, with 80% uncertainty clouds, free protocol-vs-protocol scatter and a 7×7 agreement map.',cta:'Open 2D explorer →',secondary:'View frozen encoders overview →'};
 const registerCta=zh
-  ? {lead:'开放登记册：',datasets:'数据集登记册',methods:'模型登记册'}
-  : {lead:'Open register:',datasets:'Dataset register',methods:'Model register'};
+  ? {lead:'重点证据入口：',datasets:'数据集登记册',methods:'模型登记册',scaling:'参数越大越好吗',exposure:'预训练核查',streaming:'CPU 延迟与 INT8'}
+  : {lead:'Key evidence:',datasets:'Dataset register',methods:'Model register',scaling:'Model scaling',exposure:'Pretraining exposure',streaming:'CPU latency & INT8'};
 const familyChips=[
   {id:'all',label:h.allFamilies},
   {id:'foundation',label:familyLabel('foundation',locale)},
@@ -251,7 +251,7 @@ const familyChips=[
 <body><a class="skip" href="#overview">{t.skipToResults}</a>
 <SiteHeader locale={locale} path="/" active="home" anchorsAreLocal={true}/>
 <main><section class="masthead hero-band"><div class="hero-top"><div><p class="eyebrow">{h.eyebrow}</p><h1>{h.h1}</h1><p class="lede">{h.lede(counts)}</p>
-<p class="hero-meta">{registerCta.lead} <a class="hero-inline-link" href={hrefFor('/datasets/register/',locale)}>{registerCta.datasets} →</a> · <a class="hero-inline-link" href={hrefFor('/methods/register/',locale)}>{registerCta.methods} →</a> · <a class="hero-inline-link" href={hrefFor('/glossary/',locale)}>{t.nav.glossary} →</a></p></div>
+<p class="hero-meta">{registerCta.lead} <a class="hero-inline-link" href={hrefFor('/topics/model-scaling/',locale)}>{registerCta.scaling} →</a> · <a class="hero-inline-link" href={hrefFor('/topics/pretraining-exposure/',locale)}>{registerCta.exposure} →</a> · <a class="hero-inline-link" href={hrefFor('/topics/online-streaming/',locale)}>{registerCta.streaming} →</a> · <a class="hero-inline-link" href={hrefFor('/datasets/register/',locale)}>{registerCta.datasets} →</a> · <a class="hero-inline-link" href={hrefFor('/methods/register/',locale)}>{registerCta.methods} →</a> · <a class="hero-inline-link" href={hrefFor('/glossary/',locale)}>{t.nav.glossary} →</a></p></div>
 <div class="stat-block"><p class="stat-caption" id="stat-caption">{h.statsCaption}</p><dl class="stat-rail" aria-labelledby="stat-caption">{stats.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 <p class="stat-added"><a href={hrefFor('/methods/#foundation',locale)}>{h.statsAdded[0]}<span data-count="encoders">{counts.added}</span>{h.statsAdded[1]}</a></p>
 <p class="site-counts">{h.siteCountsLead} <a href={hrefFor('/topics/',locale)}><span data-count="questions">{siteCounts.questions}</span> {h.siteCounts.questions}</a> · <a href={hrefFor('/datasets/',locale)}><span data-count="datasets">{siteCounts.datasets}</span> {h.siteCounts.datasets}</a> · <a href={hrefFor('/methods/',locale)}><span data-count="methods">{siteCounts.methods}</span> {h.siteCounts.methods}</a></p></div></div>
