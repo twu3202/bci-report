@@ -249,7 +249,7 @@ RELEASE_20261028 = (('ssvep-followups-update.json', followups_export, 'SSVEP fol
 # The open register's dated versions, each held to its own release's audit and manifest. Named here rather than read
 # from export_open_register, whose constants move to the newest date: the 20261020 files stay served byte for byte
 # beside the 20261028 ones (their bytes cite that release's hold ids), and both ship.
-REGISTER_VERSIONS = ('20261020', '20261028', '20261106')
+REGISTER_VERSIONS = ('20261020', '20261028', '20261106', '20261122', '20261129')
 
 
 def register_review(date):
@@ -1296,7 +1296,7 @@ minus age and sex alone, balanced accuracy {fig(c['difference'], 'pp2')} [{fig(l
 
 def register_20261106_paragraph():
     """The register's third dated version: its CSV, the rows it adds, and the model rows that stay on the site."""
-    date, prev = REGISTER_VERSIONS[-1], REGISTER_VERSIONS[-2]
+    date, prev = '20261106', '20261028'
     rows = list(csv.DictReader(io.StringIO(register_csv(date).decode('utf8'))))
     now, before = register_json(date), register_json(prev)
     assert now['status'] == 'frozen', f'Register {date}: {now["status"]}'
@@ -1338,6 +1338,134 @@ def release_20261106_section():
     return text
 
 
+# ---------------------------------------------------------------------------- the 2026-11-22 and 2026-11-29 releases
+CORE_MATRIX_20261122 = 'core-matrix-20261122.csv'
+REVIEW_20261122 = PROJECT/'research/publication_review_20261122'
+RELEASE_20261122 = (
+    ('core-matrix-20261122.json', 'core-matrix-export-audit.json', 'core-matrix-release-manifest.json'),
+    ('foundation-probes-20261122.json', 'foundation-probes-export-audit.json', 'foundation-probes-release-manifest.json'),
+    ('beta-curves-20261122.json', 'beta-curves-export-audit.json', 'beta-curves-release-manifest.json'),
+    ('online-streaming-20261122.json', 'online-streaming-export-audit.json', 'online-streaming-release-manifest.json'),
+    ('cvep-thielen2021-20261122.json', 'cvep-thielen2021-export-audit.json', 'cvep-thielen2021-release-manifest.json'),
+    ('deployment-checks-20261122.json', 'deployment-checks-export-audit.json', 'deployment-checks-release-manifest.json'),
+)
+REVIEW_20261129 = PROJECT/'research/publication_review_20261129'
+RELEASE_20261129 = (
+    ('model-scaling-20261129.json', 'model-scaling-export-audit.json', 'model-scaling-release-manifest.json'),
+    ('auditory-attention-20261129.json', 'auditory-attention-export-audit.json', 'auditory-attention-release-manifest.json'),
+    ('neural-or-artifact-20261129.json', 'neural-or-artifact-export-audit.json', 'neural-or-artifact-release-manifest.json'),
+    ('online-adaptation-20261129.json', 'online-adaptation-export-audit.json', 'online-adaptation-release-manifest.json'),
+    ('who-does-not-respond-20261129.json', 'who-does-not-respond-export-audit.json', 'who-does-not-respond-release-manifest.json'),
+    ('real-world-multimodal-20261129.json', 'real-world-multimodal-export-audit.json', 'real-world-multimodal-release-manifest.json'),
+)
+
+
+def audited_round_payload(review_dir, name, audit_file, manifest_file, suffix):
+    raw = (PUBLISHED/name).read_bytes()
+    audit = json.loads((review_dir/audit_file).read_text())
+    manifest = json.loads((review_dir/manifest_file).read_text())
+    assert audit['status'] == 'pass', f'{name}: audit did not pass'
+    digest = hashlib.sha256(raw).hexdigest()
+    expected_sha = audit.get('export_sha256') or audit['sha256']
+    assert digest == expected_sha, f'{name}: sha mismatch against audit'
+    if 'manifest_sha256' in audit:
+        assert hashlib.sha256((review_dir/manifest_file).read_bytes()).hexdigest() == audit['manifest_sha256'], f'{name}: manifest sha mismatch'
+    else:
+        assert manifest['sha256'] == expected_sha, f'{name}: manifest sha disagrees with audit'
+    payload = json.loads(raw)
+    assert payload['release_id'].endswith(suffix), f'{name}: unexpected release_id {payload["release_id"]}'
+    validate_public(payload)
+    return raw, payload
+
+
+def core_matrix_20261122_rows():
+    audit = json.loads((REVIEW_20261122/'core-matrix-export-audit.json').read_text())
+    header, rows = None, []
+    for name, digest in sorted(audit['csv_sha256'].items()):
+        body = (PUBLISHED/name).read_bytes()
+        assert hashlib.sha256(body).hexdigest() == digest, f'{name}: sha mismatch'
+        table = list(csv.reader(body.decode('utf8').splitlines()))
+        if header is None:
+            header = table[0]
+        assert table[0] == header, f'{name}: header mismatch'
+        rows.extend(table[1:])
+    return header, rows
+
+
+def release_20261122_section():
+    reg = register_json('20261122')['counts']['rows']
+    text = (
+        f"`core-matrix-20261122.json` and `{CORE_MATRIX_20261122}`: **the 22 November 2026 core-matrix completion**, "
+        "filling all 17 remaining unrun cells of the 14-method matrix (0 not_run), adding cross-subject Group eTRCA and "
+        "TDCA on BETA, 3-seed means with pooled between-seed SD for EEGNet, ShallowFBCSPNet and Deep4Net, and six "
+        "modern supervised architectures from braindecode 2.0.0 (EEGNeX, ATCNet, EEGConformer, EEGInceptionERP, "
+        "EEGTCNet, IFNet).\n\n"
+        "`foundation-probes-20261122.json`: frozen probes across all eight core protocols for PhysioWave-T and "
+        "ST-EEGFormer Small and LargeV2, beside a unified 17-encoder pretraining exposure table.\n\n"
+        "`beta-curves-20261122.json`: interactive BETA 40-target window-length (0.50–2.00 s) and nested 8-to-1 "
+        "electrode curves across all 70 participants, with calibrated within-person eTRCA and TDCA companions.\n\n"
+        "`online-streaming-20261122.json`: strictly causal IIR (`sosfilt`) versus offline zero-phase (`sosfiltfilt`) "
+        "paired deltas across six core protocols plus single-machine 1-thread warm CPU inference latency.\n\n"
+        "`cvep-thielen2021-20261122.json`: 20-target Gold-code c-VEP benchmark on Thielen2021 (30 participants, "
+        "8 channels, CC0-1.0) comparing reconvolution CCA, forward ridge and class templates across window lengths "
+        "and 1–4 calibration blocks.\n\n"
+        "`deployment-checks-20261122.json`: P300 sitting versus supine posture transfer (Zenodo 23851102) and a "
+        "zero-training Muse S Athena headset-fault screen (Zenodo 23744414 v2.1, single pooled window share).\n\n"
+        f"`open-register-20261122.csv`: fourth frozen open register ({reg['total']} rows: {reg['dataset']} datasets "
+        f"and {reg['model']} models), kept unchanged beside newer dated versions."
+    )
+    assert not nsp_guard.refused(text) and not MACHINE_WORD.search(text) and not re.search(r'(?i)ICLR\s*2027', text)
+    return text
+
+
+ERRATA_20261130 = 'errata-20261130.json'
+
+
+def errata_20261130_payload():
+    raw = (PUBLISHED/ERRATA_20261130).read_bytes()
+    assert raw == (PROJECT/'site/src/data'/ERRATA_20261130).read_bytes(), f'{ERRATA_20261130}: public and src differ'
+    payload = json.loads(raw)
+    assert payload['release_id'] == 'errata-20261130', f'{ERRATA_20261130}: unexpected release_id'
+    validate_public(payload)
+    return raw, payload
+
+
+def release_20261129_section():
+    reg = register_json('20261129')['counts']['rows']
+    err = errata_20261130_payload()[1]
+    text = (
+        "`model-scaling-20261129.json`: **within-family EEG foundation-model scaling ladders** (5.8M to 1.97B "
+        "loaded encoder parameters across LaBraM at Scale Quark, REVE, ST-EEGFormer and LUNA, plus fixed-46.3M "
+        "corpus scaling with explicit pretraining-exposure disclosures), assembled strictly from frozen site payloads.\n\n"
+        "`neural-or-artifact-20261129.json`: **paired confound-stripping audit** across seven core protocols comparing "
+        "full scalp baselines against ocular/temporal rim channels only, >30 Hz EMG band only, inner cortex only, "
+        "4–40 Hz + drop-first-1s stripping, and pre-split global normalization.\n\n"
+        "`online-adaptation-20261129.json`: **strictly causal trial-by-trial unsupervised online adaptation** "
+        "(EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA "
+        "across seven protocols (nine streams), with tail-harm counts and a chronological-versus-shuffled order control.\n\n"
+        "`auditory-attention-20261129.json`: **three-cohort competing-speaker auditory attention decoding** across "
+        "82 participants (typical hearing n=29, hearing aid n=29, cochlear implant n=24; Zenodo 23232136 / 24079981 / "
+        "24079894, CC BY 4.0) with causal IIR, single-to-competing transfer, and 0–31 ms CI RF-artifact lag ablation.\n\n"
+        "`who-does-not-respond-20261129.json`: **exact one-sided binomial non-responder prevalence** (p >= 0.05) and "
+        "paired model-upgrade rescue decompositions across seven core protocols and three hearing cohorts (n=82); "
+        "strictly aggregate cohort counts.\n\n"
+        "`real-world-multimodal-20261129.json`: **five pure-CPU hardware and multimodal suites** — OpenNeuro ds009136 "
+        "daily motion dry-EEG + synchronized IMU gating (n=20, CC0-1.0), OpenNeuro ds007554 simultaneous 32-ch EEG + "
+        "fNIRS + ECG (n=24/21, CC0-1.0), Brain Treebank 5-patient intracranial sEEG movie speech (CC BY 4.0), "
+        "FALCON H2 17-month intracortical firing-rate drift and split-overlap audit (DANDI 000950, CC BY 4.0), and "
+        "Compact EEGNet INT8 quantization with Cortex-M7 SRAM/Flash/DSP profiling.\n\n"
+        f"`open-register-20261129.csv`: **fifth frozen open register** ({reg['total']} rows: {reg['dataset']} datasets "
+        f"and {reg['model']} models). The full register with comparison findings stays on https://bci.report/datasets/register/ "
+        "and https://bci.report/methods/register/.\n\n"
+        f"`{ERRATA_20261130}`: **metadata errata (`{err['release_id']}`)** correcting the SingLEM pretraining-exposure "
+        f"labels in `{err['dataset_labels']['file']}` and recording the {err['beta_split']['folds']}-fold "
+        f"({err['beta_split']['train_participants_per_fold']}/{err['beta_split']['test_participants_per_fold']}) BETA "
+        f"cross-validation split in `{err['beta_split']['file']}` without modifying frozen bytes."
+    )
+    assert not nsp_guard.refused(text) and not MACHINE_WORD.search(text) and not re.search(r'(?i)ICLR\s*2027', text)
+    return text
+
+
 def card(snapshot, n_rows, topics, n_foundation=128):
     tracks = len(snapshot['tracks'])
     # Methods that actually produced a row, not the size of the model catalogue.
@@ -1358,6 +1486,7 @@ def card(snapshot, n_rows, topics, n_foundation=128):
     eegpt_rows = eegpt_core_rows()[1]
     _, core_payload, _, core_rows = core_matrix_payload()
     core_contrasts = core_contrast_rows(core_payload)[1]
+    core22_rows = core_matrix_20261122_rows()[1]
     n_register = sum(1 for _ in csv.DictReader(io.StringIO(register_csv(REGISTER_VERSIONS[-1]).decode('utf8'))))
     n_topic_rows = len(topics['rows'])
     n_topics = len(topics['topics'])
@@ -1397,6 +1526,8 @@ configs:
     data_files: {CORE_MATRIX}
   - config_name: core_matrix_contrasts
     data_files: {CORE_CONTRASTS}
+  - config_name: core_matrix_20261122
+    data_files: {CORE_MATRIX_20261122}
   - config_name: register
     data_files: open-register-{REGISTER_VERSIONS[-1]}.csv
 ---
@@ -1441,7 +1572,8 @@ not belong in a table with rows from the other.
 | `eegpt_core` | {len(eegpt_rows)} | EEGPT's frozen row beside the core matrix, {tracks} protocols | percent |
 | `core_matrix_rows` | {len(core_rows)} | rows run later under the core matrix's exact protocols | percent |
 | `core_matrix_contrasts` | {len(core_contrasts)} | their paired differences, with the comparator label | percentage points |
-| `register` | {n_register} | the open register's dataset ladder, one row per dataset | verification step |
+| `core_matrix_20261122` | {len(core22_rows)} | 2026-11-22 zero-gap completion, 3-seed means & modern braindecode 2.0 rows | percent |
+| `register` | {n_register} | the fifth frozen open register (`open-register-{REGISTER_VERSIONS[-1]}.csv`) | verification step |
 
 Alongside: `protocols/` (full descriptor per protocol — preprocessing, split,
 budget, audit hashes), `snapshot.json` and `deployment-topics.json` (the reviewed
@@ -1600,6 +1732,10 @@ are not published.
 {release_20261028_section()}
 
 {release_20261106_section()}
+
+{release_20261122_section()}
+
+{release_20261129_section()}
 
 {scored} of {catalogued} catalogued methods have been scored ({models} in `results.csv`;
 {elsewhere}). A catalogued method
@@ -1825,6 +1961,20 @@ def build(output):
             writer = csv.writer(fh)
             writer.writerow(head)
             writer.writerows(lines)
+    # The 2026-11-22 and 2026-11-29 releases: audited result JSONs plus stacked core-matrix-20261122.csv.
+    for name, audit_file, manifest_file in RELEASE_20261122:
+        (output/name).write_bytes(audited_round_payload(REVIEW_20261122, name, audit_file, manifest_file, '-20261122')[0])
+    core22_head, core22_rows = core_matrix_20261122_rows()
+    for row in core22_rows:
+        for cell in row:
+            assert not any(token in str(cell) for token in forbidden), f'leak in {CORE_MATRIX_20261122}: {str(cell)[:80]}'
+    with (output/CORE_MATRIX_20261122).open('w', newline='') as fh:
+        writer = csv.writer(fh)
+        writer.writerow(core22_head)
+        writer.writerows(core22_rows)
+    for name, audit_file, manifest_file in RELEASE_20261129:
+        (output/name).write_bytes(audited_round_payload(REVIEW_20261129, name, audit_file, manifest_file, '-20261129')[0])
+    (output/ERRATA_20261130).write_bytes(errata_20261130_payload()[0])
     (output/'deployment-topics.json').write_text(
         json.dumps(topics, indent=2, ensure_ascii=False)+'\n')
     (output/'snapshot.json').write_text(json.dumps(snapshot, indent=2, ensure_ascii=False)+'\n')
@@ -1837,7 +1987,8 @@ def build(output):
     # rule also catches ('pending', 'superseded', a 0.55 or a 55% in a released table).
     ordinary = {'pending', 'superseded', '0.55', '55%'}
     day = ({name for name, _, _ in RELEASE_20261028} | {name for name, _, _ in RELEASE_20261106}
-           | {RANDOM_INIT, 'core-matrix-20261106.json', CORE_MATRIX, CORE_CONTRASTS, EEGPT_CORE, 'README.md'}
+           | {name for name, _, _ in RELEASE_20261122} | {name for name, _, _ in RELEASE_20261129}
+           | {ERRATA_20261130, RANDOM_INIT, 'core-matrix-20261106.json', CORE_MATRIX, CORE_CONTRASTS, CORE_MATRIX_20261122, EEGPT_CORE, 'README.md'}
            | {f'open-register-{d}.csv' for d in REGISTER_VERSIONS[1:]})
     for path in output.rglob('*'):
         if path.suffix not in {'.json', '.csv', '.md'}:

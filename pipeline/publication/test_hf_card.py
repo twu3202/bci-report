@@ -392,7 +392,7 @@ class CardRelease20261028(unittest.TestCase):
             self.assertEqual(header, (PUBLISHED/'foundation-models-sleep-scalp.csv').read_text().splitlines()[0])
             self.assertIn(self.section, (out/'README.md').read_text())
             configs = (out/'README.md').read_text().split('---')[1]
-            self.assertEqual(configs.count('config_name:'), 9)
+            self.assertEqual(configs.count('config_name:'), 10)
 
     def test_each_file_is_the_audited_one(self):
         review = PROJECT/'research/publication_review_20261028'
@@ -535,10 +535,11 @@ class CardRelease20261106(unittest.TestCase):
 
     def test_configs_files_and_tables(self):
         configs = self.card.split('---')[1]
-        self.assertEqual(configs.count('config_name:'), 9)
-        for name, file in (('register', 'open-register-20261106.csv'), ('eegpt_core', 'eegpt-core.csv'),
+        self.assertEqual(configs.count('config_name:'), 10)
+        for name, file in (('register', 'open-register-20261129.csv'), ('eegpt_core', 'eegpt-core.csv'),
                            ('core_matrix_rows', 'core-matrix-20261106.csv'),
-                           ('core_matrix_contrasts', 'core-matrix-20261106-contrasts.csv')):
+                           ('core_matrix_contrasts', 'core-matrix-20261106-contrasts.csv'),
+                           ('core_matrix_20261122', 'core-matrix-20261122.csv')):
             self.assertIn(f'  - config_name: {name}\n    data_files: {file}\n', configs)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -711,6 +712,54 @@ class CardJevStyle(unittest.TestCase):
         self.assertNotRegex(self.section, r'20\d\d-\d\d-\d\d|\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b|\bv\d+\b')
         # Yu & Yao, 2026 is the citation year; the arXiv id is a link target.
         self.assertNotRegex(self.section.replace('Yu & Yao, 2026', '').replace('2609.25845', ''), r'\d')
+
+
+class CardRelease20261122To20261130(unittest.TestCase):
+    """The 2026-11-22, 2026-11-29 and errata-20261130 additions on the card and built mirror:
+    every audited JSON ships byte-for-byte, core-matrix-20261122.csv stacks the eight served per-protocol CSVs,
+    all five dated open-register CSVs ship while zero open-register-*.json files ship (owner decision D3),
+    errata-20261130.json ships byte-for-byte, and all refusal rules hold."""
+
+    @classmethod
+    def setUpClass(cls):
+        from build_hf_dataset import (CORE_MATRIX_20261122, ERRATA_20261130, REGISTER_VERSIONS,
+                                      RELEASE_20261122, RELEASE_20261129, release_20261122_section,
+                                      release_20261129_section)
+        cls.core22_csv = CORE_MATRIX_20261122
+        cls.errata = ERRATA_20261130
+        cls.register_versions = REGISTER_VERSIONS
+        cls.r22_files = [n for n, _, _ in RELEASE_20261122]
+        cls.r29_files = [n for n, _, _ in RELEASE_20261129]
+        cls.s22 = release_20261122_section()
+        cls.s29 = release_20261129_section()
+        snapshot = json.loads((PUBLISHED/'experiments.json').read_text())
+        _, rows = load_tables()
+        cls.card = card(snapshot, len(rows), topic_payload())
+
+    def test_sections_in_card_and_refusal_clean(self):
+        from ssvep_followups import blocks_cca
+        import nsp_guard
+        self.assertEqual(self.card.count(self.s22), 1)
+        self.assertEqual(self.card.count(self.s29), 1)
+        for name in self.r22_files + self.r29_files + [self.core22_csv, self.errata,
+                                                         'open-register-20261122.csv', 'open-register-20261129.csv']:
+            self.assertIn(f'`{name}`', self.card, name)
+        combined = re.sub(r'https?://\S+', ' ', self.s22 + '\n\n' + self.s29)
+        self.assertEqual({m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(combined)}, set())
+        self.assertEqual(nsp_guard.refused(self.card), set())
+        self.assertNotRegex(combined, '(?i)' + 'work' + 'station' + r'|ICLR|openreview|\btrx|\bgal4|bci_arena')
+
+    def test_built_mirror_bytes_and_d3_register_rule(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(out)
+            for name in self.r22_files + self.r29_files + [self.errata] + [f'open-register-{d}.csv' for d in self.register_versions]:
+                self.assertEqual((out/name).read_bytes(), (PUBLISHED/name).read_bytes(), name)
+            # Owner decision D3: never ship open-register-*.json to Hugging Face.
+            self.assertEqual(list(out.glob('open-register-*.json')), [])
+            # Stacked core-matrix-20261122.csv has 52 rows across 8 protocols.
+            stacked = list(csv.reader((out/self.core22_csv).open()))
+            self.assertEqual(len(stacked) - 1, 52)
 
 
 if __name__ == '__main__':
