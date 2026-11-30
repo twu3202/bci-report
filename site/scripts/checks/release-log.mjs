@@ -125,6 +125,7 @@ export function checkReleaseLog(distDir) {
     { words: [], digits: [] },
     { words: [], digits: [reg29.counts.rows.total.toLocaleString('en-US')] },
   ];
+  PINS['2026-11-30'] = [{ words: [], digits: [] }];
 
   // (i) releases.ts prints the round's figures with `fig`, which repeats entities.ts formatFig: each of its cases is one of
   // formatFig's, byte for byte.

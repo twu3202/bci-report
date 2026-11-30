@@ -306,13 +306,13 @@ ${apiFiles.join('\n')}
 
 ## Cite
 
-- [How to cite](${mdUrl(api)}): cite BCI Report and the release you used — the current one is \`${umbrella.version}\` (${umbrella.dateModified}); archived on Zenodo, DOI ${umbrella.identifier.replace('https://doi.org/', '')} (${umbrella.identifier}); BibTeX key \`${bibKey}\` — and the upstream dataset each figure was computed on: every dataset page gives its credit. Every topic, dataset and method page ends with a "Cite this page" block naming the releases its figures come from.
+- [How to cite](${mdUrl(api)}): cite BCI Report, the release you used and the upstream dataset. The site version is \`${umbrella.version}\` (${umbrella.dateModified}). The Zenodo concept DOI (${umbrella.identifier}) points to the most recent deposit. Use the site's release records and checksums to identify the exact result files. BibTeX key \`${bibKey}\`.
 - [CITATION.cff](${citationFile}): the same citation, machine-readable (GitHub's "Cite this repository"). Aggregate results CC BY 4.0; the recordings keep their own licences.
 
 ## Mirrors
 
 - [Code on GitHub](${repository}): the site, the publication boundary and the review evidence. Code MIT.
-- [Dataset mirror on Hugging Face](${mirror}): the same files, with the per-protocol tables merged into loadable configurations, the open register's dataset ladder among them.
+- [Dataset mirror on Hugging Face](${mirror}): selected release snapshots in loadable configurations.
 - [Release feed](${origin}/releases.xml): Atom, one entry per reviewed release, with every file's SHA-256.
 - [BCI Report Explorer](${explorer}): a Hugging Face Space that reads one pinned release of the mirror, shows its results and serves them as MCP tools; every answer names the release.
 

@@ -136,6 +136,7 @@ const holdRow = (h: typeof holds[number]) => ({ id: `hold-${h.id}`, cls: h.close
     </section>
 
     <section class="topic-section" id="corrections" aria-labelledby="corrections-heading">
+      <p class="citation-note"><a href="/data/errata-20261130.json"><code>errata-20261130.json</code></a> · {locale === 'zh' ? '11 月 30 日机器可读勘误' : 'November 30 machine-readable erratum'}</p>
       <div class="topic-heading"><div><h2 id="corrections-heading">{copy.correctionsH2}</h2></div><p>{copy.correctionsLede[0]}<a href={archive}>{copy.correctionsLede[1]}</a>{copy.correctionsLede[2]}</p></div>
       <div class="topic-table scroll" tabindex="0" role="region" aria-label={copy.correctionsRegion}>
         <table>

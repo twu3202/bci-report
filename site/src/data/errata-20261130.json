@@ -1,0 +1,28 @@
+{
+  "schema_version": "bci-report-errata-v1",
+  "release_id": "errata-20261130",
+  "date": "2026-11-30",
+  "dataset_labels": {
+    "file": "foundation-probes-20261122.json",
+    "checkpoint": "singlem",
+    "exposure": {
+      "beta-8ch": "not_exposed",
+      "beta-4ch": "not_exposed",
+      "semantic-target": "exposed"
+    },
+    "evidence": [
+      "https://bci.report/methods/singlem/#pretraining-exposure",
+      "https://arxiv.org/html/2509.17920v1"
+    ]
+  },
+  "beta_split": {
+    "file": "core-matrix-20261122.json",
+    "protocols": ["beta-8ch", "beta-4ch"],
+    "experiments": ["e2_beta_group_template", "e8_three_seed_core_networks", "e9_modern_architectures"],
+    "folds": 7,
+    "train_participants_per_fold": 60,
+    "test_participants_per_fold": 10,
+    "evidence": ["https://bci.report/data/beta-8ch-protocol.json", "https://bci.report/data/beta-4ch-protocol.json"],
+    "review_basis": "The E2, E8 and E9 BETA runners read each trial's fold from the same prepared BETA run. Its recorded seven partitions each have 60 training participants and ten disjoint test participants."
+  }
+}

@@ -282,8 +282,10 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   // 2026-10-13 also EEGPT's attribution rows, beside the published LaBraM and CBraMod rows, and its sleep and BETA rows.
   'does-pretraining-help': [...fmExports(['mi-rest', 'beta-8ch', 'beta-4ch', 'arithmetic-rest', 'p300-target', 'semantic-target', 'sleep-scalp'], true), eegptExport,
                             fcExport, riExport],
-  'pretraining-exposure': { file: '/data/foundation-probes-20261122.json', release: 'foundation-probes-update-20261122',
-                            generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1'] },
+  'pretraining-exposure': [{ file: '/data/foundation-probes-20261122.json', release: 'foundation-probes-update-20261122',
+                             generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1'] },
+                           { file: '/data/errata-20261130.json', release: 'errata-20261130',
+                             generated: '2026-11-30', metrics: [] }],
   'code-modulated-vep': { file: '/data/cvep-thielen2021-20261122.json', release: 'cvep-thielen2021-update-20261122',
                           generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1', 'derived_itr_bpm'] },
   'online-streaming': [{ file: '/data/online-streaming-20261122.json', release: 'online-streaming-update-20261122',

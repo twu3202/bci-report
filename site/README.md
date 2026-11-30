@@ -70,6 +70,9 @@ do and do not establish. `check-workbench.mjs` also runs every module in
 Cloudflare Workers Static Assets, configured in `wrangler.jsonc`, which pins the
 upload scope to `./dist` — the dry run's file list must equal the set
 `check_site_artifact.py` accepts.
+The deploy command runs both local checks before uploading. After reviewing an
+intended change to the built files, run the publication audit at the repository
+root with `--accept` and include the updated audit record with the change.
 
 ```bash
 npm run cf -- login     # one-time; opens a browser for you to authorise

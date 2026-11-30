@@ -14,8 +14,8 @@
 // process itself.
 //
 // IndexNow (https://www.indexnow.org/documentation) shares one submission with
-// Bing, Yandex, Seznam, Naver, Yep and others; Bing's index is what ChatGPT
-// search and Copilot read from. The protocol asks for URLs that were added,
+// Bing, Yandex, Seznam, Naver, Yep and others. Submission alerts search engines
+// to updates. The protocol asks for URLs that were added,
 // updated or deleted — not the whole site on every deploy — so the script keeps
 // a fingerprint of each sitemap page (and of /releases.xml) as it was last submitted
 // (.indexnow-state.json, local and git-ignored) and submits only the
@@ -39,6 +39,11 @@ const noPing = args.has('--no-ping');
 const noDeploy = args.has('--no-deploy');
 
 const die = msg => { console.error(`deploy: ${msg}`); process.exit(1); };
+const runCheck = (program, check) => new Promise((resolve, reject) => {
+  const child = spawn(program, [check], { cwd: root, stdio: 'inherit' });
+  child.on('error', reject);
+  child.on('exit', code => code === 0 ? resolve() : reject(new Error(`${check} exited with status ${code}`)));
+});
 
 // --- What is about to ship ---------------------------------------------------
 if (!existsSync(join(dist, 'sitemap.xml'))) die('dist/ has no sitemap.xml — run `npm run build` first.');
@@ -76,6 +81,12 @@ if (dryRun) {
 
 // --- Deploy --------------------------------------------------------------------
 const logPath = join(root, '.deploy.log');
+if (!noDeploy) {
+  const venvPython = join(root, '../.venv/bin/python');
+  const python = process.env.BCI_REPORT_PYTHON || (existsSync(venvPython) ? venvPython : 'python3');
+  await runCheck(process.execPath, 'scripts/check-workbench.mjs').catch(e => die(e.message));
+  await runCheck(python, '../pipeline/publication/check_site_artifact.py').catch(e => die(e.message));
+}
 if (!noDeploy) await new Promise((resolve, reject) => {
   const log = createWriteStream(logPath);
   const child = spawn('npx', ['wrangler', 'deploy'], {

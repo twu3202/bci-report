@@ -52,7 +52,6 @@ export interface ProtocolMeta {
   dataset: string;
   subjects: number;
   chance: number | null;
-  csvHref: string;
   pageHref: string;
 }
 
@@ -629,7 +628,6 @@ function buildMethodMap(): MethodMapData {
       dataset: t.dataset,
       subjects: t.subjects,
       chance: (t as { chanceLevel?: number | null }).chanceLevel ?? null,
-      csvHref: `/data/${t.id}-results.csv`,
       pageHref: `/protocols/${t.id}/`,
     };
   });
@@ -921,7 +919,7 @@ function buildMethodMap(): MethodMapData {
         id: row.method,
         name: row.name,
         family: fam,
-        modeEn: row.mode,
+        modeEn: row.mode.replace(/^\d+-fold /, ''),
         sourceGroup: 'core',
       });
       if (pid === 'idle') {

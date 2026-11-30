@@ -45,7 +45,7 @@ const aadRows = [
 
 const answer = zh
   ? '只看全组平均准确率会掩盖严重的群体覆盖缺口：在 P300（ds006593，n=21）上，EEGNet 有 [[81.0%]]（17/21）未显著超过随机，换上均值最高的基础模型 ST-EEGFormer LargeV2 后无响应率反升至 [[85.7%]]（救回 3 人却拉掉 4 名原有效用户）；在心算（EEGMAT，n=36）上，换上现代网络 EEGNeX 仅救回 13 名无响应者中的 [[2]] 人（仍有 [[33.3%]] 停在随机）；而在 BETA SSVEP（n=70）上，任务匹配的校准 eTRCA（8 通道）与 XDAWNCov+TS+LR（4 通道）分别把无响应率从 [[70.0%]] 和 [[81.4%]] 压至 [[0.0%]]（全部 49/49 与 57/57 人救回）。'
-  : 'Group mean accuracy hides steep population-coverage gaps: on P300 (ds006593, n=21), EEGNet leaves [[81.0%]] (17/21) at or below chance, and switching to the highest-mean foundation model (ST-EEGFormer LargeV2) pushes non-responders up to [[85.7%]] (rescuing 3 while dropping 4 prior responders). On Mental Arithmetic (EEGMAT, n=36), upgrading to EEGNeX rescues only [[2]] of 13 non-responders ([[33.3%]] remain at chance). By contrast, on BETA SSVEP (n=70), task-matched calibrated eTRCA (8 ch) and XDAWNCov+TS+LR (4 ch) drop non-responders from [[70.0%]] and [[81.4%]] to [[0.0%]] (49/49 and 57/57 rescued; MI-Rest also reaches 0.0% with EEGNeX).';
+  : 'Group mean accuracy hides steep population-coverage gaps: on P300 (ds006593, n=21), EEGNet leaves [[81.0%]] (17/21) without a detected above-chance result, and switching to the highest-mean foundation model (ST-EEGFormer LargeV2) pushes non-responders up to [[85.7%]] (rescuing 3 while dropping 4 prior responders). On Mental Arithmetic (EEGMAT, n=36), upgrading to EEGNeX rescues only [[2]] of 13 non-responders ([[33.3%]] still have no detected above-chance result). By contrast, on BETA SSVEP (n=70), task-matched calibrated eTRCA (8 ch) and XDAWNCov+TS+LR (4 ch) drop non-responders from [[70.0%]] and [[81.4%]] to [[0.0%]] (49/49 and 57/57 rescued; MI-Rest also reaches 0.0% with EEGNeX).';
 ---
 
 <TopicLayout
@@ -60,7 +60,7 @@ const answer = zh
   answer={answer}
 >
   <section class="r22-panel" id="rescue-decomposition">
-    <p class="r22-eyebrow">{zh ? '群体覆盖率与救人分解 · 精确二项检验（p ≥ 0.05 记为未超随机）' : 'Population coverage & rescue decomposition · Exact binomial test (p ≥ 0.05 = non-responder)'}</p>
+    <p class="r22-eyebrow">{zh ? '群体覆盖率与救人分解 · 单侧二项筛查（p ≥ 0.05 表示未检出高于随机）' : 'Population coverage & rescue decomposition · One-sided binomial screen (p ≥ 0.05: above chance undetected)'}</p>
     <h2 class="r22-title">{zh ? '换用更高均值的新模型时，究竟救回了多少“用不了”的人？' : 'When a higher-mean model replaces a baseline, how many non-responders actually cross above chance?'}</h2>
 
     <div class="r22-table-wrap">
@@ -92,7 +92,7 @@ const answer = zh
     <p class="r22-note">
       {zh
         ? '差值单位为 pp（百分点）；表格列出了全部 7 项核心分类协议中由默认基线换至均值最高模型后的群体救回与掉出计数。'
-        : 'Deltas are in percentage points (pp); the table decomposes every core-protocol upgrade into participants crossing above chance versus dropping to chance.'}
+        : 'Deltas are in percentage points (pp); the table decomposes every core-protocol upgrade into participants gaining or losing a detectable above-chance result.'}
     </p>
   </section>
 
@@ -131,8 +131,8 @@ const answer = zh
     <h2 class="r22-title">{zh ? '严格仅发布群体聚合计数，不公开任何个体标签' : 'Strictly cohort-level aggregate counts; zero individual identifiers'}</h2>
     <p class="r22-lede">
       {zh
-        ? '本页全部统计基于已归档核心协议的逐试次外层折预测与三听力听觉注意队列计算，按每名被试的实际测试试次数对照对应协议随机水平执行单侧精确二项检验，只发布群体级人数与比例。临床与 FDA/iBCI-CC 评测均明确要求报告无响应者比例，因为平均数提升若仅来自高分者锦上添花，并不会扩大可用人群。'
-        : 'All counts are computed from archived core-protocol outer-fold predictions and the three-cohort auditory-attention benchmarks via exact one-sided binomial tests against each protocol’s chance rate, publishing cohort counts only. Reporting non-responder rates alongside cohort means matches clinical and regulatory (FDA / iBCI-CC) expectations that decoder gains should widen user coverage rather than helping only top performers.'}
+        ? '本页全部统计基于已归档核心协议的逐试次外层折预测与三听力听觉注意队列计算，按每名被试的实际测试试次数对照对应协议随机水平执行单侧精确二项检验，只发布群体级人数与比例。二项筛查取决于试次数、检验能力与试次独立假设。同段记录的相关窗口可能违背这一假设。未检出高于随机不足以判断个体长期是否具备控制能力。'
+        : 'All counts are computed from archived core-protocol outer-fold predictions and the three-cohort auditory-attention benchmarks via exact one-sided binomial tests against each protocol’s chance rate, publishing cohort counts only. The binomial screen depends on the number and independence of trials. Correlated windows within a recording may violate the independence assumption. A failure to detect above-chance performance provides limited evidence about longer-term control.'}
     </p>
     <p class="r22-note">
       {zh ? '延伸阅读：' : 'See also: '}

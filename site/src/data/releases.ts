@@ -40,6 +40,7 @@ import register20261020 from './open-register-20261020.json';
 import register20261106 from './open-register-20261106.json';
 import register20261122 from './open-register-20261122.json';
 import registerNow from './open-register-20261129.json';
+import errata from './errata-20261130.json';
 import mvp from './mvp.json';
 import coreMatrix from './core-matrix-20261106.json';
 import { coreZhTable } from './core-matrix-zh';
@@ -85,6 +86,13 @@ const methodPages = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net
 // The seven core datasets' pages, which carry a group per core protocol (EEGPT's since 2026-10-13).
 const coreDatasetPages = ['ds003810', 'eegmat', 'beta', 'ds006593', 'tmnred', 'eesm19', 'ds005342'].map(slug => `/datasets/${slug}/`);
 export const siteUpdates = [
+  {
+    date: errata.date,
+    paths: ['/', '/explore/', ...protocols.map(id => `/protocols/${id}/`), '/topics/',
+            '/topics/pretraining-exposure/', '/topics/online-adaptation/', '/topics/neural-or-artifact/',
+            '/topics/auditory-attention/', '/topics/who-does-not-respond/', '/topics/model-scaling/',
+            '/topics/online-streaming/', '/releases/', '/api/'],
+  },
   {
     date: '2026-11-29',
     paths: ['/', '/topics/', '/topics/model-scaling/', '/topics/neural-or-artifact/', '/topics/online-adaptation/',
@@ -318,7 +326,8 @@ export interface Release {
     | 'coreMatrix20261122' | 'foundationProbes20261122' | 'betaCurves20261122'
     | 'onlineStreaming20261122' | 'cvepThielen2021' | 'deploymentChecks20261122'
     | 'modelScaling20261129' | 'auditoryAttention20261129' | 'neuralOrArtifact20261129'
-    | 'onlineAdaptation20261129' | 'whoDoesNotRespond20261129' | 'realWorldMultimodal20261129';
+    | 'onlineAdaptation20261129' | 'whoDoesNotRespond20261129' | 'realWorldMultimodal20261129'
+    | 'errata';
   files: string[];
   pages: string[];
   summary: Text;
@@ -933,6 +942,16 @@ const r6Summary = (zh: boolean) => {
 };
 
 export const releases: Release[] = [
+  {
+    id: errata.release_id, date: errata.date, payload: 'errata',
+    files: ['errata-20261130.json'],
+    pages: ['/topics/pretraining-exposure/', '/protocols/beta-8ch/', '/explore/'],
+    summary: {
+      en: 'Corrects the SingLEM exposure labels and BETA cross-validation metadata. Explore links each comparison result to its source download.',
+      zh: '勘误修正 SingLEM 曝光标签和 BETA 交叉验证划分说明。探索页为每个对比结果提供对应的源文件下载。',
+    },
+    notes: [],
+  },
   // The 2026-11-29 pure-CPU flagship + GEO release: 7 payloads (fifth frozen open register, within-family model
   // scaling synthesis, neural-vs-artifact peripheral/EMG ablation, causal online TTA & class-order mirage, 3-cohort
   // auditory attention + CI RF-lag ablation, participant-level non-responder distributions, and real-world multimodal/edge
@@ -965,8 +984,8 @@ export const releases: Release[] = [
     files: ['neural-or-artifact-20261129.json'],
     pages: ['/topics/neural-or-artifact/'],
     summary: {
-      en: 'New topic testing peripheral-rim-only montages and >30 Hz high-frequency EMG bands across seven public EEG protocols, showing that cognitive-load scores persist or rise without central channels while motor imagery and P300 collapse to chance.',
-      zh: '新专题：在 7 项公开 EEG 协议上测试仅保留外周电极与仅保留 >30 Hz 肌电频段，显示认知负荷任务在去掉中央电极后仍保持甚至超过全头皮分数，而运动想象与 P300 跌至随机水平。',
+      en: 'New topic testing rim channels and frequencies above 30 Hz across seven public EEG protocols. The restrictions reduce motor imagery and P300 scores. Workload scores persist in the rim-only conditions.',
+      zh: '新专题：在 7 项公开 EEG 协议上测试仅保留边缘电极或高于 30 Hz 的成分。两项限制使运动想象和 P300 分数下降，边缘电极条件下仍能得到认知负荷解码分数。',
     },
     notes: [],
   },
@@ -975,8 +994,8 @@ export const releases: Release[] = [
     files: ['online-adaptation-20261129.json'],
     pages: ['/topics/online-adaptation/'],
     summary: {
-      en: 'New topic benchmarking strictly causal online Euclidean alignment (EMA-EA) across seven protocols (nine streams) with a trial-order ablation showing how shuffling block-structured recordings fabricates up to +16.7 pp of false gain.',
-      zh: '新专题：在 7 项协议（9 条数据流）上评估严格因果在线欧氏对齐（EMA-EA），并通过试次顺序消融揭示随机打乱区组记录如何凭空制造高达 +16.7 pp 的虚假增益。',
+      en: 'New topic assessing causal online Euclidean alignment (EMA-EA) across seven protocols (nine streams). The shuffled STEW replay scores 16.7 percentage points above chronological replay.',
+      zh: '新专题：在 7 项协议（9 条数据流）上评估因果在线欧氏对齐（EMA-EA）。STEW 的乱序回放比时间顺序回放高 16.7 pp。',
     },
     notes: [],
   },
@@ -1799,6 +1818,11 @@ const hlBeside = (zh: boolean) => {
  * payloads). A day leaves the index when it is no longer among the newest LATEST_DAYS, and its entry here is unused.
  */
 export const highlights: Record<string, Change[]> = {
+  '2026-11-30': [
+    { text: { en: 'Corrected [pretraining exposure] labels and [BETA protocol metadata], and linked each Explore result to its source file.',
+              zh: '修正[预训练曝光]标签和 [BETA 协议说明]，并为探索页各结果链接实际源文件。' },
+      links: ['/topics/pretraining-exposure/', '/protocols/beta-8ch/#core-matrix-20261122'] },
+  ],
   '2026-11-29': [
     { text: { en: `${hlNew29.En} bilingual questions: [do larger EEG foundation models perform better], [brain signal vs. peripheral artifact], online adaptation, auditory attention, and non-responders.`,
               zh: `${hlNew29.zh}个双语专题：[更大的脑电基础模型是否更好]、[头皮分数来自神经还是肌电伪迹]、在线自适应、听觉注意解码与无响应人群。` },
@@ -2122,6 +2146,18 @@ export interface Correction {
  * shows it, not by editing the file.
  */
 export const corrections: Correction[] = [
+  {
+    date: errata.date, files: [errata.dataset_labels.file],
+    what: { en: 'The exposure summary reversed the SingLEM labels for BETA and TMNRED. The public list includes TMNRED and eldBETA. BETA is a separate accession and is unlisted.',
+            zh: '曝光汇总表写反了 SingLEM 的 BETA 与 TMNRED 标签。公开清单列出 TMNRED 与 eldBETA。BETA 是单独的登录号，未列于清单。' },
+    href: '/topics/pretraining-exposure/#exposure-map-17',
+  },
+  {
+    date: errata.date, files: [errata.beta_split.file],
+    what: { en: 'BETA runs E2, E8 and E9 use seven participant-disjoint folds, each training on 60 people and testing on ten. Some mode fields in the original file give an incorrect count.',
+            zh: 'BETA 的 E2、E8 和 E9 使用被试不重叠的七折划分，每折训练 60 人、测试 10 人。原文件部分 mode 字段写错了折数。' },
+    href: '/protocols/beta-8ch/#core-matrix-20261122',
+  },
   // 2026-11-06 (plan M8): EEGMAT's recording order, which the arithmetic-rest protocol page now states beside its other
   // limitations; and, while their study is served, the model directory's released notes on Signal-JEPA and EEGSimpleConv.
   {

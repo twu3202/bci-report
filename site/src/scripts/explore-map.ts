@@ -31,7 +31,6 @@ interface ProtocolMeta {
   dataset: string;
   subjects: number;
   chance: number | null;
-  csvHref: string;
   pageHref: string;
 }
 
@@ -336,7 +335,8 @@ function initPickTwo(root: HTMLElement, payload: ExplorePayload): PickTwoHandle 
   const selB = root.querySelector<HTMLSelectElement>('[data-pt-b]');
   const swapBtn = root.querySelector<HTMLButtonElement>('[data-pt-swap]');
   const copyBtn = root.querySelector<HTMLButtonElement>('[data-pt-copy]');
-  const csvLink = root.querySelector<HTMLAnchorElement>('[data-pt-csv]');
+  const sourceA = root.querySelector<HTMLAnchorElement>('[data-pt-source="a"]');
+  const sourceB = root.querySelector<HTMLAnchorElement>('[data-pt-source="b"]');
   const pageLink = root.querySelector<HTMLAnchorElement>('[data-pt-page]');
   const svg = root.querySelector<SVGSVGElement>('[data-pt-svg]');
   const contrastBox = root.querySelector<HTMLElement>('[data-pt-contrast]');
@@ -397,12 +397,19 @@ function initPickTwo(root: HTMLElement, payload: ExplorePayload): PickTwoHandle 
     populateSelect(selA, items, currentA);
     populateSelect(selB, items, currentB);
 
-    if (csvLink) csvLink.href = proto.csvHref;
     if (pageLink) pageLink.href = localizeHref(proto.pageHref, zh);
 
     const mA = methodById.get(currentA)!;
     const mB = methodById.get(currentB)!;
     const isIdle = currentProtocol === 'idle';
+    const setSource = (link: HTMLAnchorElement | null, method: MethodRecord, side: 'A' | 'B') => {
+      const cell = isIdle ? method.idle : method.cells[currentProtocol as AccuracyProtocolId];
+      if (!link || !cell) return;
+      link.href = `/data/${cell.sourceFile}`;
+      link.setAttribute('aria-label', `${side} · ${zh ? '数据来源' : 'Source data'} · ${method.name}`);
+    };
+    setSource(sourceA, mA, 'A');
+    setSource(sourceB, mB, 'B');
 
     // Redraw SVG cleanly
     if (svg) {

@@ -30,8 +30,8 @@ const fmtD = (a: { delta_pp?: number; resolved?: boolean } | undefined) => {
 };
 
 const answer = zh
-  ? '在七项头皮 EEG 协议的配对剥离审计中，不同任务对非皮层捷径的依赖截然不同：运动想象（ds003810）与 P300（ds006593）仅用眼周/颞叶边缘通道或 >30 Hz 高频肌电带时均跌回随机水平（[[49.2%]] / [[49.4%]] 与 [[54.2%]] / [[51.5%]]）；相反，心算（EEGMAT，n=36）与认知负荷（STEW，n=48）仅用眼周/颞叶边缘电极就分别达到 [[65.2%]] 与 [[76.5%]]，反超全脑电极基线（[[63.8%]] 与 [[74.6%]]），且砍掉 30 Hz 以下全部脑电节律只留高频肌电带仍有 [[60.5%]] 与 [[69.7%]]。'
-  : 'Paired confound-stripping across seven scalp-EEG protocols separates genuine cortical decoding from peripheral shortcuts: MI-Rest (ds003810) and P300 (ds006593) collapse to chance when restricted to ocular/temporal rim channels or the above-30 Hz EMG band alone ([[49.2%]] / [[49.4%]] and [[54.2%]] / [[51.5%]]). By contrast, Mental Arithmetic (EEGMAT, n=36) and Cognitive Workload (STEW, n=48) score higher on peripheral rim channels alone ([[65.2%]] and [[76.5%]]) than on the full scalp montage ([[63.8%]] and [[74.6%]]), and keep [[60.5%]] and [[69.7%]] using only the above-30 Hz EMG band with all cortical delta–beta rhythms removed.';
+  ? '七项头皮 EEG 协议的通道与频带消融显示：运动想象在仅用眼周与颞侧通道或 >30 Hz 成分时为 [[49.2%]] / [[49.4%]]，点估计接近 50% 随机参考。P300 在两种设置下分别降至 [[54.2%]] / [[51.5%]]。仅用边缘通道时，EEGMAT 心算和 STEW 认知负荷的点估计为 [[65.2%]] 和 [[76.5%]]。这些代理条件仍包含混合信号，可用于筛查潜在捷径。'
+  : 'Across seven scalp-EEG protocols, restricting the input to rim channels or frequencies above 30 Hz reduced motor imagery scores to [[49.2%]] / [[49.4%]], near the 50% chance reference. The corresponding P300 estimates fell to [[54.2%]] / [[51.5%]]. Rim-only point estimates for EEGMAT and STEW were [[65.2%]] and [[76.5%]]. These proxy inputs can screen for possible shortcuts and still contain mixed signals.';
 ---
 
 <TopicLayout
@@ -40,17 +40,17 @@ const answer = zh
   description={card.summary}
   path="/topics/neural-or-artifact/"
   eyebrow={card.kicker}
-  dek={zh ? '逐协议比较全脑基线、仅眼周/颞叶边缘通道、仅 >30 Hz 高频肌电带、仅内皮层通道、4–40 Hz 去首秒瞬态，以及跨折全局标准化泄漏对照。' : 'Protocol-by-protocol paired ablations comparing full scalp baselines against ocular/temporal rim channels only, >30 Hz EMG band only, inner cortex only, 4–40 Hz + drop-first-1s stripping, and pre-split global normalization.'}
+  dek={zh ? '逐协议比较全脑基线、仅眼周/颞叶边缘通道、仅 >30 Hz 高频成分、去除边缘后的通道、4–40 Hz 去首秒瞬态，以及跨折全局标准化泄漏对照。' : 'Protocol-by-protocol paired ablations comparing full scalp baselines against ocular/temporal rim channels only, frequencies above 30 Hz, non-rim channels only, 4–40 Hz + drop-first-1s stripping, and pre-split global normalization.'}
   activeSlug="neural-or-artifact"
   dataFiles={['/data/neural-or-artifact-20261129.json']}
   answer={answer}
 >
   <section class="r22-panel" id="shortcut-matrix">
     <p class="r22-eyebrow">{zh ? '配对剥离矩阵 · 被试不重叠 5 折交叉验证（10,000 次配对 Bootstrap）' : 'Paired ablation matrix · 5-fold participant-disjoint CV (10,000 paired bootstrap draws)'}</p>
-    <h2 class="r22-title">{zh ? '七项协议的非皮层捷径与混杂剥离结果' : 'Peripheral-rim, EMG-band, and confound-strip results across seven protocols'}</h2>
+    <h2 class="r22-title">{zh ? '七项协议的通道与频带消融结果' : 'Peripheral-rim, high-frequency, and confound-strip results across seven protocols'}</h2>
     <p class="r22-lede">
       {zh
-        ? '边缘通道集合固定为 FP1/FP2/AF3/AF4/F7/F8/T3/T4/T7/T8（不含任何中央/顶叶/枕叶电极）；差值单位为 pp（百分点），标 * 表示配对 95% 区间不含零（可以认定有差异）。'
+        ? '边缘通道集合固定为 FP1/FP2/AF3/AF4/F7/F8/T3/T4/T7/T8（不含任何中央/顶叶/枕叶电极）；差值单位为 pp（百分点），标 * 表示配对 95% 区间不含零。'
         : 'Peripheral rim channels are strictly FP1/FP2/AF3/AF4/F7/F8/T3/T4/T7/T8 (zero central, parietal, or occipital sensors). Deltas marked * exclude zero at the 95% participant-cluster bootstrap interval.'}
     </p>
 
@@ -61,8 +61,8 @@ const answer = zh
             <th>{zh ? '协议 (n, 随机)' : 'Protocol (n, chance)'}</th>
             <th>{zh ? '全通道基线' : 'Full baseline'}</th>
             <th>{zh ? '仅眼周/颞叶边缘' : 'Peripheral rim only'}</th>
-            <th>{zh ? '仅 >30 Hz 肌电带' : '>30 Hz EMG only'}</th>
-            <th>{zh ? '仅内皮层 Δ' : 'Inner cortex only Δ'}</th>
+            <th>{zh ? '仅 >30 Hz 成分' : '>30 Hz only'}</th>
+            <th>{zh ? '去除边缘 Δ' : 'Non-rim channels Δ'}</th>
             <th>{zh ? '去混杂剥离 Δ' : 'Confound strip Δ'}</th>
             <th>{zh ? '全局标准化泄漏 Δ' : 'Global norm leak Δ'}</th>
           </tr>
@@ -89,11 +89,11 @@ const answer = zh
 
   <section class="r22-panel" id="methods-and-limits">
     <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
-    <h2 class="r22-title">{zh ? '如何解读边缘通道与高频肌电带的高分' : 'How to interpret high peripheral-rim and >30 Hz scores'}</h2>
+    <h2 class="r22-title">{zh ? '如何解读边缘通道与高频成分的得分' : 'How to interpret high peripheral-rim and >30 Hz scores'}</h2>
     <p class="r22-lede">
       {zh
-        ? '边缘电极或 >30 Hz 高分并不意味着任务中完全没有皮层信号——例如剥离边缘后，EEGMAT 与 STEW 的内皮层通道仍保持 60.9% 与 71.8%。它证明的是：如果不做通道与频带反捷径核查，头皮负荷与语义任务上“更高”的模型分数很可能混入了前额肌电、眼动与记录段状态差异。同理，在 CMx7-MM 同步多模态数据上，纯外周无线 ECG 在 20 s 窗也能达到 63.5%（追平 32 通道 fNIRS）。'
-        : 'High peripheral-rim or >30 Hz scores do not prove cortical activity is absent—inner-cortex channels still reach 60.9% on EEGMAT and 71.8% on STEW after rim removal. Rather, they prove that without confound-stripping controls, headline accuracy gains on workload and semantic tasks can reflect frontal EMG, ocular drift, or recording-state shortcuts. Similarly, on simultaneous CMx7-MM recordings, peripheral wireless ECG alone reaches 63.5% at 20 s—matching 32-ch fNIRS.'}
+        ? '边缘通道和 >30 Hz 成分均可能含有皮层与外周信号。去除边缘电极后，EEGMAT 和 STEW 仍为 60.9% 和 71.8%。对比用于定位后续核查目标，无法估计肌电、眼动或记录条件各自对原模型分数的贡献。'
+        : 'Rim channels and frequencies above 30 Hz can carry both cortical and peripheral signals. After removing rim channels, EEGMAT and STEW score 60.9% and 71.8%. These controls motivate targeted checks, and the contribution of muscle, eye movements and recording conditions to each full-montage score remains unresolved.'}
     </p>
     <p class="r22-note">
       {zh ? '另见：' : 'See also: '}

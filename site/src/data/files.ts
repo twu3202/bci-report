@@ -150,6 +150,10 @@ need((esPayload as unknown as { cohort: { people: number } }).cohort.people === 
 need((eldPayload as unknown as { cohort: { participants_published: number } }).cohort.participants_published === 100, 'the eldBETA payload should hold 100 participants');
 
 const newNamed: Record<string, Text> = {
+  'errata-20261130.json': {
+    en: 'Corrected SingLEM dataset exposure and BETA fold-count metadata, with the affected historical files and evidence links.',
+    zh: 'SingLEM 数据集曝光与 BETA 折数的更正，附受影响的历史文件与证据链接。',
+  },
   'core-matrix-20261106.json': {
     en: 'Rows of the core matrix run under its exact protocols (filter-bank CCA on both BETA protocols; TS+LR, MDM, xDAWN+LDA and XDAWNCov+TS+LR on their core protocols and idle; ShallowFBCSPNet, Deep4Net and CSP+LDA in cells the matrix left empty): full-precision values, recipes, roles, backends, the paired differences shown on the protocol and method pages, and every matrix cell marked released, in this file, not applicable or not run.',
     zh: '在核心矩阵的原有协议下运行的各行（两个 BETA 协议上的滤波器组 CCA；TS+LR、MDM、xDAWN+LDA 与 XDAWNCov+TS+LR 在各自的核心协议与空闲协议上；ShallowFBCSPNet、Deep4Net 与 CSP+LDA 填入矩阵中空着的单元格）：全精度数值、配方、角色、运行后端、协议页与方法页上给出的配对差值，以及矩阵中每个单元格的状态（已发布、在本文件中、不适用或未运行）。',

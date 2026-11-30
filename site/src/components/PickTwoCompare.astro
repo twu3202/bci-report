@@ -78,6 +78,8 @@ const cellA = isIdle ? null : methodA.cells[initialProtocol as AccuracyProtocolI
 const cellB = isIdle ? null : methodB.cells[initialProtocol as AccuracyProtocolId]!;
 const idleA = isIdle ? methodA.idle! : null;
 const idleB = isIdle ? methodB.idle! : null;
+const sourceA = (idleA ?? cellA)!.sourceFile;
+const sourceB = (idleB ?? cellB)!.sourceFile;
 
 const contrast = isIdle
   ? null
@@ -128,7 +130,7 @@ const copy = zh
       swapBtn: '对调 A / B',
       copyBtn: '复制对比链接',
       copied: '已复制链接',
-      csvLink: '下载该协议 CSV',
+      sourceLink: '数据来源',
       protocolPageLink: '查看完整协议页',
       chanceLabel: '随机水平',
       pairedHeading: '已发布的配对差值',
@@ -163,7 +165,7 @@ const copy = zh
       swapBtn: 'Swap A / B',
       copyBtn: 'Copy link',
       copied: 'Link copied',
-      csvLink: 'Download protocol CSV',
+      sourceLink: 'Source data',
       protocolPageLink: 'Open protocol page',
       chanceLabel: 'Chance',
       pairedHeading: 'Published paired contrast',
@@ -206,7 +208,8 @@ const uid = `pt-${initialProtocol}`;
     </div>
     <div class="pt-head-actions">
       <button type="button" class="button pt-copy-btn" data-pt-copy>{copy.copyBtn}</button>
-      <a class="button" href={proto.csvHref} data-pt-csv>{copy.csvLink}</a>
+      <a class="button" href={`/data/${sourceA}`} data-pt-source="a" aria-label={`A · ${copy.sourceLink} · ${methodA.name}`}>A · {copy.sourceLink}</a>
+      <a class="button" href={`/data/${sourceB}`} data-pt-source="b" aria-label={`B · ${copy.sourceLink} · ${methodB.name}`}>B · {copy.sourceLink}</a>
       {!fixedProtocol && (
         <a class="button" href={hrefFor(proto.pageHref, locale)} data-pt-page>{copy.protocolPageLink}</a>
       )}

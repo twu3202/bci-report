@@ -679,6 +679,14 @@ def check(root):
                      '/topics/auditory-attention/', '/topics/who-does-not-respond/'):
             html = root/(lang + page).lstrip('/')/'index.html'
             assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261129: no page {lang}{page}'
+    errata_name = 'errata-20261130.json'
+    errata_bytes = (root/'data'/errata_name).read_bytes()
+    assert errata_bytes == (PROJECT/'site/src/data'/errata_name).read_bytes(), 'Erratum source/download drift'
+    errata = json.loads(errata_bytes)
+    assert errata['schema_version'] == 'bci-report-errata-v1'
+    for scope in ('dataset_labels', 'beta_split'):
+        assert errata[scope]['file'] in expected, f'Erratum refers to an unpublished file: {scope}'
+    expected.add(errata_name)
     assert {p.name for p in (root/'data').iterdir()} == expected, 'Unexpected download route'
     files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: str(p))
     # Path roots, not one machine's spellings. The list used to name this
@@ -795,5 +803,6 @@ if __name__=='__main__':
         raise SystemExit(
             'Built payload differs from the recorded build. Review the difference above, '
             'then re-run with --accept to adopt it.')
-    AUDIT.write_text(json.dumps(result,indent=2)+'\n')
+    if args.accept or drift is None:
+        AUDIT.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='built_artifact_sha256'}))

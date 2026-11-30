@@ -30,10 +30,10 @@ const protoLabel: Record<string, { en: string; zh: string }> = {
   </p>
 
   <div class="r22-callout-warn">
-    <strong>{zh ? '关键硬件发现：' : 'Key hardware finding: '}</strong>
+    <strong>{zh ? 'CPU 回放与内存估算。' : 'CPU replay and memory estimates. '}</strong>
     {zh
-      ? '在干净信号上，逐通道校准截断 INT8 与 FP32 基本无损（+0.5 到 +1.1 pp，百分点），权重仅占 1.24–1.33 KB Flash、峰值激活仅 22–37 KB SRAM（不到 Cortex-M7 512 KB SRAM 上限的 8%），而单线程 CPU 上前端因果滤波本身就占总耗时的 17.8%–18.7%。更重要的是，在 +28 dB 电极尖峰冲击下，未截断 FP32 暴跌，而校准截断 INT8 反而起到了硬件级离群值限幅保护作用（MI-Rest 救回 +12.7 pp，EEGMAT 救回 +6.1 pp）。'
-      : 'On clean epochs, per-channel p99.5 clipped INT8 matches FP32 (+0.5 to +1.1 pp) in just 1.24–1.33 KB Flash and 22–37 KB peak activation SRAM (<8% of a 512 KB Cortex-M7 ceiling), while causal DSP bandpass alone consumes 17.8%–18.7% of total single-thread CPU time. Under +28 dB electrode pops, unclipped FP32 plunges while p99.5 clipped INT8 acts as a built-in outlier clamp (+12.7 pp rescue on MI-Rest; +6.1 pp on EEGMAT).'}
+      ? '在干净信号上，逐通道校准截断 INT8 与 FP32 基本无损（+0.5 到 +1.1 pp，百分点），权重仅占 1.24–1.33 KB Flash、峰值激活仅 22–37 KB SRAM（不到 Cortex-M7 512 KB SRAM 上限的 8%），而单线程 CPU 上前端因果滤波本身就占总耗时的 17.8%–18.7%。更重要的是，在 +28 dB 电极尖峰冲击下，未截断 FP32 暴跌，而校准截断 INT8 反而起到了离群值限幅作用（MI-Rest 救回 +12.7 pp，EEGMAT 救回 +6.1 pp）。'
+      : 'On clean epochs, per-channel p99.5 clipped INT8 matches FP32 (+0.5 to +1.1 pp) in just 1.24–1.33 KB Flash and 22–37 KB peak activation SRAM (<8% of a 512 KB Cortex-M7 ceiling), while causal DSP bandpass alone consumes 17.8%–18.7% of total single-thread CPU time. Under +28 dB electrode pops, unclipped FP32 plunges while p99.5 clipped INT8 acts as a outlier clamp in the simulated quantized input (+12.7 pp rescue on MI-Rest; +6.1 pp on EEGMAT).'}
   </div>
 
   <div class="r22-table-wrap">

@@ -6,6 +6,7 @@
  * Reads from foundation-probes-20261122.json & foundation-checkpoints-update.json.
  */
 import fpData from '../../../data/foundation-probes-20261122.json';
+import errata from '../../../data/errata-20261130.json';
 import { fmRowsByProtocol } from '../../../data/foundation-models';
 import TopicLayout from '../../../components/TopicLayout.astro';
 import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
@@ -28,9 +29,9 @@ const PROTOS = [
 ] as const;
 
 const expBadge = (state: string) => {
-  if (state === 'exposed') return { cls: 'is-exposed', text: zh ? '见于预训练' : 'Exposed' };
-  if (state === 'not_exposed') return { cls: 'is-clean', text: zh ? '未见于预训练' : 'Clean' };
-  return { cls: 'is-unknown', text: zh ? '未公开' : 'Unknown' };
+  if (state === 'exposed') return { cls: 'is-exposed', text: zh ? '公开清单列出' : 'Listed' };
+  if (state === 'not_exposed') return { cls: 'is-clean', text: zh ? '公开清单未列出' : 'Unlisted' };
+  return { cls: 'is-unknown', text: zh ? '未知' : 'Unknown' };
 };
 
 const newSlugs = ['steegformer-small', 'steegformer-largeV2', 'physiowave-t'] as const;
@@ -49,13 +50,16 @@ const ladderRows = [
   { name: 'ST-EEGFormer LargeV2 (+HBN)', params: fpData.models['steegformer-largeV2'].params, rel: '2026-11-22', get: (p: string) => (fpData.models['steegformer-largeV2'].cells as any)[p].balanced_accuracy_pct as number },
 ];
 
-const nEnc = fpData.exposure_matrix_17_encoders.length;
-const nExposedBeta = fpData.exposure_matrix_17_encoders.filter((e) => e.exposure['beta-8ch'] === 'exposed').length;
-const nUnknown = fpData.exposure_matrix_17_encoders.filter((e) => e.exposure['mi-rest'] === 'unknown').length;
+const exposureRows = fpData.exposure_matrix_17_encoders.map(row => row.slug === errata.dataset_labels.checkpoint
+  ? { ...row, exposure: { ...row.exposure, ...errata.dataset_labels.exposure } }
+  : row);
+const nEnc = exposureRows.length;
+const nExposedBeta = exposureRows.filter((row) => row.exposure['beta-8ch'] === 'exposed').length;
+const nUnknown = exposureRows.filter((row) => row.exposure['beta-8ch'] === 'unknown').length;
 
 const answer = zh
-  ? `在核心矩阵 8 项协议上评估的全部 [[${nEnc}]] 个冻结 EEG 基础编码器中，有 [[${nExposedBeta}]] 个检查点（ST-EEGFormer 全系列 4 个尺寸与 SingLEM）的公开预训练语料明确包含 BETA SSVEP 数据集，另有 [[${nUnknown}]] 个检查点（REVE 系列、Quark-G 与 PhysioWave-T）未逐项列出全部公开编号而标为未知。阅读任何基础模型得分前，必须先核对下表中各数据集是否出现在预训练数据中。`
-  : `Across all [[${nEnc}]] frozen EEG foundation encoders evaluated on the eight core protocols, [[${nExposedBeta}]] checkpoints (all four ST-EEGFormer sizes plus SingLEM) list the BETA SSVEP dataset in their published pretraining corpora, while [[${nUnknown}]] checkpoints (REVE Small/Base/Large, Quark-G, and PhysioWave-T) do not itemize every accession and are marked unknown. Every foundation-model score on this site should be read beside this exposure table.`;
+  ? `这张表覆盖核心协议上的 [[${nEnc}]] 个冻结 EEG 编码器。[[${nExposedBeta}]] 个 ST-EEGFormer 检查点的公开清单列出了 BETA，另有 [[${nUnknown}]] 个检查点在 BETA 上标为未知。SingLEM 的清单列出了 TMNRED 和 eldBETA；BETA 与 eldBETA 是两个独立的数据库。`
+  : `The table covers [[${nEnc}]] frozen EEG encoders on the core protocols. The published lists for [[${nExposedBeta}]] ST-EEGFormer checkpoints name BETA, and [[${nUnknown}]] checkpoints have unknown coverage on BETA. SingLEM lists TMNRED and eldBETA. BETA and eldBETA are separate databases.`;
 ---
 
 <TopicLayout
@@ -71,12 +75,13 @@ const answer = zh
 >
   <section class="r22-panel" id="exposure-map-17">
     <p class="r22-eyebrow">{zh ? '统一核查图谱 · 17 个冻结基础编码器 × 8 个核心协议' : 'Unified exposure map · 17 frozen foundation encoders × 8 core protocols'}</p>
-    <h2 class="r22-title">{zh ? '哪些编码器在预训练时见过评测数据集？' : 'Which encoders saw which core datasets during pretraining?'}</h2>
+    <h2 class="r22-title">{zh ? '各编码器公开的预训练清单列出了哪些数据集？' : 'Which datasets do the published pretraining lists name?'}</h2>
     <p class="r22-lede">
       {zh
-        ? '“未见于预训练”指该模型公开的预训练数据集清单经核查不含对应评测集；“见于预训练”指该评测集明确列于公开预训练语料中；“未公开”指模型卡未完整列出所有数据编号。'
-        : '“Clean” means the model’s published pretraining list was checked and excludes the benchmark dataset; “Exposed” means the dataset is named in the pretraining corpus; “Unknown” means the pretraining corpus is not itemized to accession level.'}
+        ? '标签描述公开披露。未知表示清单不够完整或具体。公开清单未列出的记录仍可能经其他版本或数据来源进入预训练。'
+        : 'Labels describe public disclosures. Unknown indicates insufficient detail. Records unlisted in the public inventory may still enter training through aliases, related versions or undisclosed sources.'}
     </p>
+    <p class="r22-note">{zh ? '11 月 30 日修正 SingLEM 的 BETA 和 TMNRED 标记。' : 'The November 30 erratum corrects the SingLEM entries for BETA and TMNRED.'} <a href="/data/errata-20261130.json">{zh ? '勘误数据' : 'Erratum JSON'}</a></p>
 
     <div class="r22-table-wrap">
       <table class="r22-exp-table">
@@ -88,7 +93,7 @@ const answer = zh
           </tr>
         </thead>
         <tbody>
-          {fpData.exposure_matrix_17_encoders.map((row) => (
+          {exposureRows.map((row) => (
             <tr>
               <td>
                 {row.name}

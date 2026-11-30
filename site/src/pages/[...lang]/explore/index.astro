@@ -359,8 +359,8 @@ const crumbs = [
           viewBox={`0 0 ${data.svg.width} ${data.svg.height}`}
           role="application"
           aria-label={zh
-            ? '二维方法轮廓图：27 个完整覆盖方法在去除整体水平后的行为轮廓位置'
-            : '2D Method Profile Map showing 27 complete methods positioned by level-removed profile shape'}
+            ? `二维方法轮廓图：${diag.completeCount} 个完整覆盖方法在去除整体水平后的行为轮廓位置`
+            : `2D Method Profile Map showing ${diag.completeCount} complete methods positioned by level-removed profile shape`}
           data-mds-svg
         >
           {/* Warm card border frame & origin crosshairs */}

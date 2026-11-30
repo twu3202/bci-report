@@ -334,7 +334,7 @@ const topicPages=[
   ['online-adaptation','Does unsupervised online adaptation help—or erase sustained brain states?'],
   ['neural-or-artifact','How much of an EEG decoder’s score comes from eye, muscle, or recording shortcuts?'],
   ['who-does-not-respond','Who fails to get above-chance EEG control—and do newer models rescue them?'],
-  ['auditory-attention','How does auditory attention EEG transfer across typical hearing, hearing aids, and cochlear implants?'],
+  ['auditory-attention','How does EEG auditory attention decoding compare across hearing cohorts?'],
 ];
 const dataFileOf=slug=>slug==='fewer-electrodes'?'evidence-update.json'
   :slug==='model-adaptation'?'adaptation-update.json'
@@ -403,6 +403,10 @@ const ROUND_1129=['','topics/','topics/model-scaling/','topics/neural-or-artifac
   'topics/pretraining-exposure/','topics/code-modulated-vep/',
   'datasets/register/','methods/register/','releases/','releases/archive/','api/'];
 const R1129=new Set(ROUND_1129);
+const ROUND_1130=['','explore/',...['mi-rest','idle','beta-8ch','beta-4ch','arithmetic-rest','p300-target','semantic-target','sleep-scalp'].map(id=>'protocols/'+id+'/'),
+  'topics/','topics/pretraining-exposure/','topics/online-adaptation/','topics/neural-or-artifact/',
+  'topics/auditory-attention/','topics/who-does-not-respond/','topics/model-scaling/','topics/online-streaming/','releases/','api/'];
+const R1130=new Set(ROUND_1130);
 // The later-sessions export, as served (its own block near the end reads it in full).
 const LTX=JSON.parse(readFileSync(new URL('data/later-sessions-update.json',DIST),'utf8'));
 // The beyond-scalp export, as served (its own block at the end reads it in full).
@@ -513,7 +517,7 @@ assert.deepEqual(
 // What translation can break without anything visibly failing is pinned here.
 const bilingual=['',...topicPages.map(([slug])=>'topics/'+slug+'/')];
 const read=p=>readFileSync(new URL(DIST+''+p+'index.html',import.meta.url),'utf8');
-const zhTitles={'dry-vs-wet':'干电极的解码效果能和湿电极一样好吗？','fewer-electrodes':'更少的电极、或耳道内电极，能比得上完整的头皮电极吗？','screen-to-vr':'在屏幕上校准的 P300 解码器，换到 VR 里还管用吗？','on-the-move':'走路或跑步时，EEG 解码还管用吗？','clinical-groups':'静息态 EEG 能把帕金森病患者和对照组区分开吗？','calibration-budget':'EEG 解码器需要多少校准数据？','sleep-staging':'为什么睡眠分期器大多数时候判对，却仍会漏掉整类睡眠阶段？','model-adaptation':'新被试、第二天：预训练模型该更新哪一部分？','when-not-to-act':'没有人下指令时，EEG 解码器误触发有多频繁？','does-pretraining-help':'预训练对 LaBraM、CBraMod 这类 EEG 基础模型有帮助吗？','shared-encoder':'一个 EEG 模型回答同一份数据上的多个问题，能和分开的模型一样好吗，代价又是多少？','later-sessions':'在较早会话上训练的解码器，到后来还管用吗？','questions-in-language':'EEG 模型能回答用文字提出的问题吗？','beyond-scalp-eeg':'在头皮 EEG 之外的信号上，简单基线管用吗？','pilot-studies':'一个小规模试点能说明什么、不能说明什么？','new-ssvep-frequencies':'解码器靠什么回答没训练过的 SSVEP 频率？','data-quality':'把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？','online-streaming':'把离线零相位滤波换成严格因果在线滤波，会发生什么？','code-modulated-vep':'编码调制 VEP 解码器在不同窗口长度和校准预算下表现如何？','pretraining-exposure':'哪些 EEG 基础模型在预训练时见过这些评测数据集？','model-scaling':'脑电基础模型参数越多，下游表现越好吗？','online-adaptation':'无监督在线自适应究竟有效，还是会抹掉持续脑状态？','neural-or-artifact':'EEG 解码分数里，有多少来自眼电、肌电或记录捷径？','who-does-not-respond':'哪些人用 EEG 达不到高于随机的控制——新模型能救回他们吗？','auditory-attention':'听觉注意 EEG 解码在正常听力、助听器与人工耳蜗人群间如何迁移？'};
+const zhTitles={'dry-vs-wet':'干电极的解码效果能和湿电极一样好吗？','fewer-electrodes':'更少的电极、或耳道内电极，能比得上完整的头皮电极吗？','screen-to-vr':'在屏幕上校准的 P300 解码器，换到 VR 里还管用吗？','on-the-move':'走路或跑步时，EEG 解码还管用吗？','clinical-groups':'静息态 EEG 能把帕金森病患者和对照组区分开吗？','calibration-budget':'EEG 解码器需要多少校准数据？','sleep-staging':'为什么睡眠分期器大多数时候判对，却仍会漏掉整类睡眠阶段？','model-adaptation':'新被试、第二天：预训练模型该更新哪一部分？','when-not-to-act':'没有人下指令时，EEG 解码器误触发有多频繁？','does-pretraining-help':'预训练对 LaBraM、CBraMod 这类 EEG 基础模型有帮助吗？','shared-encoder':'一个 EEG 模型回答同一份数据上的多个问题，能和分开的模型一样好吗，代价又是多少？','later-sessions':'在较早会话上训练的解码器，到后来还管用吗？','questions-in-language':'EEG 模型能回答用文字提出的问题吗？','beyond-scalp-eeg':'在头皮 EEG 之外的信号上，简单基线管用吗？','pilot-studies':'一个小规模试点能说明什么、不能说明什么？','new-ssvep-frequencies':'解码器靠什么回答没训练过的 SSVEP 频率？','data-quality':'把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？','online-streaming':'把离线零相位滤波换成严格因果在线滤波，会发生什么？','code-modulated-vep':'编码调制 VEP 解码器在不同窗口长度和校准预算下表现如何？','pretraining-exposure':'哪些 EEG 基础模型在预训练时见过这些评测数据集？','model-scaling':'脑电基础模型参数越多，下游表现越好吗？','online-adaptation':'无监督在线自适应究竟有效，还是会抹掉持续脑状态？','neural-or-artifact':'EEG 解码分数里，有多少来自眼电、肌电或记录捷径？','who-does-not-respond':'哪些人用 EEG 达不到高于随机的控制——新模型能救回他们吗？','auditory-attention':'听觉注意 EEG 解码在不同听力队列中表现如何？'};
 for(const path of bilingual){
   const en=read(path),zh=read('zh/'+path);
   assert.match(en,/<html lang="en"/,path+': English page must declare lang="en"');
@@ -1255,8 +1259,8 @@ for(const [label,path] of [['en','releases/'],['zh','zh/releases/']]){
   const html=pageOf(path);
   assert.ok(recorded(label==='zh'?'zh/':'',ad.release_id,ad.provenance.manifest_sha256),label+': the adaptation release and its manifest');
   const corr=html.slice(html.indexOf('id="corrections"'),html.indexOf('id="holds"'));
-  // M8: two before this round, one more for the round itself, and one for Signal-JEPA's correction while its payload is served.
-  assert.equal((corr.match(/<tr>/g)||[]).length-1,2+1+(SJ_ON?1:0),label+': corrections listed (2 + 1 + 1 when the Signal-JEPA payload is served)');
+  assert.equal((corr.match(/<tr>/g)||[]).length-1,5+(SJ_ON?1:0),label+': corrections listed');
+  assert.ok(corr.includes('/data/errata-20261130.json'),label+': corrections link the dated machine-readable errata');
   if(SJ_ON) assert.ok(/Signal-JEPA/.test(corr)&&corr.includes('/protocols/mi-rest/#signal-jepa-eegsimpleconv'),label+': the Signal-JEPA correction names it and links its section');
   assert.match(corr,/heliyon|Heliyon/,label+': the ds003810 citation correction');
 }
@@ -2371,7 +2375,8 @@ const [newestRelease,oldestRelease]=[releaseEntries[0],releaseEntries.at(-1)];
     const sec=html.slice(start,html.indexOf('</section>',start));
     const named=sec.match(/data-releases="([^"]+)"/)[1].split(' ');
     const figFiles=[...html.matchAll(/data-fig="([^|"]+)\|/g)].map(m=>m[1]);
-    const files=p.startsWith('topics/')?[...[...html.matchAll(/href="\/data\/([^"]+)"/g)].map(m=>m[1]),...figFiles]:figFiles;
+    const linkedFiles=[...html.matchAll(/href="\/data\/([^"]+)"/g)].map(m=>m[1]);
+    const files=[...figFiles,...(p.startsWith('topics/')?linkedFiles:linkedFiles.filter(f=>f==='errata-20261130.json'))];
     const expected=releaseEntries.filter(r=>files.some(f=>releaseOf.get(f)===r)).map(r=>r.id);
     assert.deepEqual(named,expected,path+': the cite block must name exactly the releases its figures come from, newest first');
     for(const id of named) assert.ok(sec.includes(`href="${zh?'/zh':''}/releases/#${id}"><code>${id}</code></a>`),path+': '+id+' must link to its release');
@@ -2588,7 +2593,7 @@ for(const url of [repository,mirror,citationFile,'https://bci.report/releases.xm
   assert.equal(cffField('doi'),conceptDoi,'CITATION.cff: doi is the Zenodo concept DOI');
   assert.ok(bib.includes(`doi          = {${conceptDoi}}`),'the /api/ BibTeX carries the concept DOI');
   assert.equal(ldOf(built).find(x=>x['@type']==='Dataset').identifier,'https://doi.org/'+conceptDoi,'home Dataset identifier is the concept DOI');
-  assert.ok(readFileSync(new URL('llms.txt',DIST),'utf8').includes('DOI '+conceptDoi),'llms.txt names the concept DOI');
+  assert.ok(readFileSync(new URL('llms.txt',DIST),'utf8').includes('https://doi.org/'+conceptDoi),'llms.txt names the concept DOI');
   assert.ok(repoFile('README.md').includes('https://doi.org/'+conceptDoi),'README: the DOI badge');
   for(const p of ['topics/dry-vs-wet/','zh/datasets/ltrsvp/','methods/labram/']){
     const html=pageOf(p),cite=html.slice(html.indexOf('<section class="cite-page"'));
@@ -4231,7 +4236,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // On 2026-10-20 the methods hub gained its register line and every dataset page its register row link. On
     // 2026-10-28 the motor-imagery protocol page gained its figure-free pointer to the NeuroRVQ panel (D19), and the
     // methods hub's register line its new model count (the register's newest file).
-    const d=R1129.has(p)?'2026-11-29':R1122.has(p)?'2026-11-22':R1106.has(p)?'2026-11-06':p==='methods/reve/'||p==='methods/labram/'?'2026-10-04':['protocols/mi-rest/','methods/'].includes(p)?'2026-10-28'
+    const d=R1130.has(p)?'2026-11-30':R1129.has(p)?'2026-11-29':R1122.has(p)?'2026-11-22':R1106.has(p)?'2026-11-06':p==='methods/reve/'||p==='methods/labram/'?'2026-10-04':['protocols/mi-rest/','methods/'].includes(p)?'2026-10-28'
       :['datasets/eegmat/','datasets/eesm19/'].includes(p)?'2026-10-20':'2026-10-13';
     assert.ok(sitemap.includes(`<loc>https://bci.report/${p}</loc><lastmod>${d}</lastmod>`),'sitemap: '+p+' changed on '+d);}
 }
@@ -4604,7 +4609,7 @@ console.log('PASS: 2026-10-07 route 2 on the site — /topics/shared-encoder/: e
     // On 2026-10-20 the Questions hub gained two cards and model-adaptation its article line. On 2026-10-28
     // fewer-electrodes gained its figure-free pointer to the SSVEP page's card 11 (D24), and the Questions hub's
     // new-ssvep-frequencies card counts both follow-up releases and its data-quality card names the new cases.
-    const d=R1129.has(p)?'2026-11-29':R1122.has(p)?'2026-11-22':R1106.has(p)?'2026-11-06':p==='topics/model-adaptation/'?'2026-10-20':['topics/fewer-electrodes/','topics/'].includes(p)?'2026-10-28':'2026-10-13';
+    const d=R1130.has(p)?'2026-11-30':R1129.has(p)?'2026-11-29':R1122.has(p)?'2026-11-22':R1106.has(p)?'2026-11-06':p==='topics/model-adaptation/'?'2026-10-20':['topics/fewer-electrodes/','topics/'].includes(p)?'2026-10-28':'2026-10-13';
     assert.ok(sitemap.includes(`<loc>https://bci.report/${p}</loc><lastmod>${d}</lastmod>`),'sitemap: '+p+' changed on '+d);}
 }
 // --- 2026-10-05 review: the Markdown copies of the route-1 and v9 sections ---------------------------
@@ -6892,7 +6897,7 @@ console.log('PASS: 2026-10-08 route 3, boundary — results and wordings served 
     'topics/pilot-studies/','protocols/arithmetic-rest/','protocols/mi-rest/','protocols/p300-target/','topics/data-quality/','topics/beyond-scalp-eeg/','datasets/','datasets/kim2025-beta-range/',
     'datasets/register/','methods/','methods/register/','releases/','releases/archive/','api/'];
   const dated=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-10-28<\/lastmod>/g)].map(m=>m[1]);
-  assert.deepEqual([...dated].sort(),[...round.filter(p=>!R1106.has(p)&&!R1122.has(p)&&!R1129.has(p)).flatMap(p=>[p,'zh/'+p]),...(R1106.has('data-use/')||R1122.has('data-use/')||R1129.has('data-use/')?[]:['data-use/'])].sort(),'sitemap: exactly the pages the 2026-10-28 round changed, and later rounds did not change again, carry its date');
+  assert.deepEqual([...dated].sort(),[...round.filter(p=>!R1106.has(p)&&!R1122.has(p)&&!R1129.has(p)&&!R1130.has(p)).flatMap(p=>[p,'zh/'+p]),...(R1106.has('data-use/')||R1122.has('data-use/')||R1129.has('data-use/')?[]:['data-use/'])].sort(),'sitemap: exactly the pages the 2026-10-28 round changed, and later rounds did not change again, carry its date');
   console.log(`PASS: 2026-10-28 — five releases recorded with their manifests, the register release heading the day; the SSVEP multiplicity sentence computed from its export in both languages, once, the earlier sentence gone; /data-use/'s four sections in release order with their releases, rights sentences and not-published lists, ${Object.keys(SC.rights.datasets).length+Object.keys(NR.rights.datasets).length+1+DC.cases.length} rights rows as their exports state them, the model terms part by part with no weights distributed, MIND's ${DC.mind2026.rights.terms.statements.length} licence statements side by side, Damm's licence as stated, the ethics and consent quotes; NeBULA's figure-free related line on beyond-scalp-eeg in both languages; ${dated.length} sitemap entries dated 2026-10-28, exactly the round's pages.`);
 }
 // Spelled in parts, so this file carries none of the tokens it refuses.
@@ -6972,15 +6977,17 @@ const MACHINE_WORD=new RegExp('work'+'station','i');
     const day=[...pageOf(prefix+RECORD).matchAll(/<article class="release-entry" id="([^"]+)"/g)].map(m=>m[1]).filter(id=>id.endsWith('-20261106'));
     assert.deepEqual([...day].sort(),DAY.map(X=>X.release_id).sort(),prefix+RECORD+': '+DAY.length+' releases on 2026-11-06 (Signal-JEPA and NSP while served)');
     assert.equal(day[0],REG.release_id,prefix+RECORD+': the register release heads the day');}
-  assert.match(readFileSync(new URL('../../CITATION.cff',import.meta.url),'utf8'),/^version: "open-register-update-20261129"$/m,'CITATION.cff cites the newest register release');
+  assert.match(readFileSync(new URL('../../CITATION.cff',import.meta.url),'utf8'),/^version: "errata-20261130"$/m,'CITATION.cff cites the newest release');
   // (3) The sitemap: pages carry the date of the newest round that updated them (2026-11-06, 2026-11-22, 2026-11-29).
   {const dated=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-06<\/lastmod>/g)].map(m=>m[1]);
-    assert.deepEqual([...dated].sort(),ROUND_1106.filter(p=>!R1122.has(p)&&!R1129.has(p)).flatMap(p=>p==='data-use/'?[p]:[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-06 pages not updated later carry 2026-11-06');
+    assert.deepEqual([...dated].sort(),ROUND_1106.filter(p=>!R1122.has(p)&&!R1129.has(p)&&!R1130.has(p)).flatMap(p=>p==='data-use/'?[p]:[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-06 pages not updated later carry 2026-11-06');
     for(const p of ['methods/riemannian/','methods/xdawn/']) assert.ok(dated.includes(p)&&dated.includes('zh/'+p),'sitemap: '+p+' dated 2026-11-06');
     const dated22=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-22<\/lastmod>/g)].map(m=>m[1]);
-    assert.deepEqual([...dated22].sort(),ROUND_1122.filter(p=>!R1129.has(p)).flatMap(p=>[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-22 pages not updated on 2026-11-29 carry 2026-11-22');
+    assert.deepEqual([...dated22].sort(),ROUND_1122.filter(p=>!R1129.has(p)&&!R1130.has(p)).flatMap(p=>[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-22 pages not updated on 2026-11-29 carry 2026-11-22');
     const dated29=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-29<\/lastmod>/g)].map(m=>m[1]);
-    assert.deepEqual([...dated29].sort(),ROUND_1129.flatMap(p=>[p,'zh/'+p]).sort(),'sitemap: exactly the 2026-11-29 pages carry 2026-11-29');}
+    assert.deepEqual([...dated29].sort(),ROUND_1129.filter(p=>!R1130.has(p)).flatMap(p=>[p,'zh/'+p]).sort(),'sitemap: the 2026-11-29 pages unchanged since that release');
+    const dated30=[...sitemap.matchAll(/<loc>https:\/\/bci\.report\/([^<]*)<\/loc><lastmod>2026-11-30<\/lastmod>/g)].map(m=>m[1]);
+    assert.deepEqual(dated30.sort(),ROUND_1130.flatMap(p=>[p,'zh/'+p]).sort(),'sitemap: the 2026-11-30 corrections');}
   // (4) eldBETA's hold: resolved on 2026-11-06, in the resolved list, and linked from no page, copy, llms file or feed.
   for(const [prefix,date] of [['','6 November 2026'],['zh/','2026 年 11 月 6 日']]){
     const rel=pageOf(prefix+'releases/'),done=el(rel,/<details class="holds-resolved"/,prefix+'releases/');

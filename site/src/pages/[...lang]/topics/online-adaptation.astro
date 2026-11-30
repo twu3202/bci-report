@@ -30,8 +30,8 @@ const fmtD = (r: { delta_pp?: number; n_harmed_5pp?: number }) =>
   r?.delta_pp === undefined ? '—' : `${r.delta_pp >= 0 ? '+' : '−'}${Math.abs(r.delta_pp).toFixed(1)} pp (${r.n_harmed_5pp ?? 0})`;
 
 const answer = zh
-  ? '无监督在线滑动协方差对齐（因果 EMA-EA）在随机交错的运动想象试次上确有正增益（MI-Rest [[+4.0 pp]]，百分点），但在持续数分钟的真实连续脑状态（睡眠分期与认知负荷）上会发生灾难性倒退：睡眠分期骤降 [[−8.6 pp]]（伤及 17/20 人），认知负荷 STEW 暴跌 [[−14.9 pp]]（伤及 35/48 人）。时间顺序对照实验证实，只要把测试流人为打乱交错，就能把 STEW 上 [[−14.9 pp]] 的崩溃瞬间伪装成 [[+1.8 pp]] 的正向收益（[[+16.7 pp]] 的打乱幻觉）。'
-  : 'Strictly causal exponential-moving-average Euclidean alignment (EMA-EA) improves interleaved motor imagery (MI-Rest [[+4.0 pp]]), yet catastrophically fails on contiguous real-world brain states: sleep staging drops [[−8.6 pp]] (harming 17/20 participants) and cognitive workload (STEW) plunges [[−14.9 pp]] (harming 35/48). A controlled order ablation proves that artificially shuffling the test stream turns STEW’s [[−14.9 pp]] collapse into a [[+1.8 pp]] gain—a [[+16.7 pp]] shuffling mirage.';
+  ? '使用固定黎曼切空间分类器时，因果 EMA-EA 相对静态基线在交错运动想象试次上为 [[+4.0 pp]]，在按时间顺序回放的睡眠分期和 STEW 认知负荷上分别为 [[−8.6 pp]] 和 [[−14.9 pp]]。其中分别有 17/20 和 35/48 人下降至少 5 pp。同一 STEW 记录打乱试次后，评测出的差值变为 [[+1.8 pp]]，比按时间顺序高 [[+16.7 pp]]。'
+  : 'With a fixed Riemannian tangent-space classifier, causal EMA-EA changes balanced accuracy versus the static baseline by [[+4.0 pp]] on interleaved motor imagery, [[−8.6 pp]] on chronological sleep staging and [[−14.9 pp]] on chronological STEW workload. Scores fell by at least five points for 17/20 and 35/48 participants on the latter tasks. Shuffling the same STEW inputs changes the estimated gain to [[+1.8 pp]], a [[+16.7 pp]] difference from chronological replay.';
 ---
 
 <TopicLayout
@@ -40,18 +40,18 @@ const answer = zh
   description={card.summary}
   path="/topics/online-adaptation/"
   eyebrow={card.kicker}
-  dek={zh ? '按真实时间流逐试次评测零标签、无反向传播的在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐上界，同时汇报尾部受损人数。' : 'Strictly causal trial-by-trial unsupervised adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across balanced, skewed, and contiguous-state streams, reporting tail harm.'}
+  dek={zh ? '按真实时间流逐试次评测零标签、无反向传播的在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐参考，同时汇报尾部受损人数。' : 'Strictly causal trial-by-trial unsupervised adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across balanced, skewed, and contiguous-state streams, reporting tail harm.'}
   activeSlug="online-adaptation"
   dataFiles={['/data/online-adaptation-20261129.json']}
   answer={answer}
 >
   <section class="r22-panel" id="order-mirage">
     <p class="r22-eyebrow">{zh ? '核心对照实验 · 真实时间顺序 vs. 人为打乱试次' : 'Controlled ablation · True chronological order vs. artificially shuffled trials'}</p>
-    <h2 class="r22-title">{zh ? '为什么实验室里有效的 EMA-EA 在持续脑状态下会抹掉目标信号？' : 'Why lab-validated EMA-EA erases sustained real-world brain states'}</h2>
+    <h2 class="r22-title">{zh ? '改变试次顺序后，EMA-EA 的成绩如何变化？' : 'How EMA-EA scores change when the trial order changes'}</h2>
     <p class="r22-lede">
       {zh
-        ? '滑动协方差白化假设最近一小段窗口内的类别大致均衡。当用户处于持续数分钟的同一状态（如深睡或持续高负荷工作）时，快速 EMA 会把目标脑状态本身的协方差当成“域偏移”白化回单位阵，从而抹掉判别信号；而一旦评测脚本把试次打乱，窗口立即变成人工类别均衡，把 STEW 上原本 −14.9 pp 的崩溃（59.7%）扭转为 +1.8 pp 的假象（76.4% vs. 静态 74.6%），制造出高达 +16.7 pp 的虚假收益。'
-        : 'Running covariance whitening assumes recent windows are class-balanced. When a user stays in one state for minutes (sleep stages or sustained workload), fast EMA mistakes the brain state itself for domain shift and whitens it away. Shuffling the test stream restores artificial class balance inside every window, flipping STEW from a −14.9 pp collapse (59.7%) to a +1.8 pp gain (76.4% vs. 74.6% static) — fabricating +16.7 pp of illusory improvement.'}
+        ? 'STEW 静态基线为 74.6%。按时间顺序更新时得分为 59.7%（−14.9 pp），同一批输入的乱序回放得分为 76.4%（+1.8 pp），两种顺序相差 +16.7 pp。乱序同时改变标签和记录段的相邻关系，也改变了近期窗口对协方差的贡献。这个对照测到了顺序敏感性，具体由哪些因素造成仍需进一步验证。'
+        : 'On STEW, the static baseline scores 74.6%. Chronological EMA-EA scores 59.7% (−14.9 pp) and shuffled EMA-EA scores 76.4% (+1.8 pp) on the same inputs, a +16.7 pp difference between the two replays. Shuffling changes which labels and recording blocks are adjacent, so it changes the recent covariance estimates. This comparison identifies order sensitivity. The contribution of individual mechanisms remains unresolved.'}
     </p>
 
     <div class="r22-table-wrap">
@@ -62,7 +62,7 @@ const answer = zh
             <th>{zh ? '锁定静态源模型' : 'Static source'}</th>
             <th>{zh ? '真实时间顺序 EMA-EA' : 'Chronological EMA-EA'}</th>
             <th>{zh ? '打乱交错顺序 EMA-EA' : 'Shuffled EMA-EA'}</th>
-            <th>{zh ? '打乱虚高幅度' : 'Shuffling mirage'}</th>
+            <th>{zh ? '打乱虚高幅度' : 'Shuffled − chronological'}</th>
           </tr>
         </thead>
         <tbody>
@@ -82,7 +82,7 @@ const answer = zh
 
   <section class="r22-panel" id="tta-matrix">
     <p class="r22-eyebrow">{zh ? '全协议在线自适应矩阵 · 均值变化与尾部受损人数（括号内为掉点 ≥ 5 pp 人数）' : 'Full online TTA matrix · Mean delta & tail harm (participants losing ≥ 5 pp in parentheses)'}</p>
-    <h2 class="r22-title">{zh ? '严格因果在线对齐 vs. 离线批对齐上界' : 'Strictly causal online alignment vs. non-causal batch oracle'}</h2>
+    <h2 class="r22-title">{zh ? '因果在线对齐和非因果离线批对齐' : 'Causal online alignment and non-causal batch alignment'}</h2>
 
     <div class="r22-table-wrap">
       <table class="r22-table">
@@ -94,7 +94,7 @@ const answer = zh
             <th>{zh ? '因果 EMA-EA (受损)' : 'Causal EMA-EA (harm)'}</th>
             <th>{zh ? '切空间重中心 (受损)' : 'TS Recenter (harm)'}</th>
             <th>{zh ? '无约束自训练 (受损)' : 'Self-Train (harm)'}</th>
-            <th>{zh ? '离线批 EA 上界' : 'Oracle Batch EA'}</th>
+            <th>{zh ? '离线批 EA 参照' : 'Non-causal batch EA'}</th>
           </tr>
         </thead>
         <tbody>
@@ -122,8 +122,8 @@ const answer = zh
     <h2 class="r22-title">{zh ? '工程边界与监管自治分级对照' : 'Engineering scope & autonomous recalibration risk'}</h2>
     <p class="r22-lede">
       {zh
-        ? '本评测全部在严格零目标标签、无反向传播的黎曼切空间分类器（TS+LR）上运行，单试次因果更新中位耗时在 1 ms 以内。离线批对齐（Oracle Batch EA）利用了目标被试整段未来的协方差，因此只作为非因果上界参照，不可用于宣称在线性能。对于监管机构关注的有界重校准 vs. 自主连续更新，尾部受损人数表明：在缺乏状态平衡保证时，锁定模型或有界少量监督校准往往比无约束自主更新更安全。'
-        : 'All online arms run strictly causally with zero target labels and zero backpropagation on a Riemannian tangent-space classifier (TS+LR; <1 ms median update latency per window). Non-causal batch EA uses the entire future recording of the target participant and is reported strictly as an upper-bound reference. Tail-harm counts show why bounded supervised recalibration is often safer than unconstrained autonomous adaptation on sustained-state streams.'}
+        ? '在线对齐和自训练无需目标标签或反向传播，单窗更新耗时的中位数不足 1 ms。离线批对齐使用目标被试的完整记录，仅作非因果参照，部分设置下也低于静态方法。持续状态和记录段差异可能共同影响协方差更新；按时间顺序复验并报告受损人数有助于判断方法的适用范围。'
+        : 'Online alignment and self-training use zero target labels and no backpropagation. Median update time is below 1 ms per window. Batch alignment uses the entire target recording as a non-causal comparator and can score below the static baseline. Sustained labels and recording-block differences may both affect covariance updates. Chronological evaluation and counts of participants harmed help characterize the operating conditions.'}
     </p>
     <p class="r22-note">
       {zh ? '延伸阅读：' : 'See also: '}

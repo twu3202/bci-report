@@ -36,6 +36,7 @@ import { NEURORVQ_PANEL_PATH, NEURORVQ_POINTER_PROTOCOLS, neurorvqPointer } from
 import { TEN_SECOND_PANEL_PATH, TEN_SECOND_POINTER_PROTOCOL, arithmeticPanelsPointer } from '../../../data/eegmat-ten-second';
 import { coreCaveats, coreContrasts, coreExperiments, coreIdleDifferences, coreTitle, experimentTitle, matrixTracks, CORE_MATRIX_JSON } from '../../../data/core-matrix';
 import coreMatrix from '../../../data/core-matrix-20261106.json';
+import errata from '../../../data/errata-20261130.json';
 import type { L } from '../../../data/entities';
 import { citeFilesFor } from '../../../data/cite-files-1106';
 import CoreRecipes from '../../../components/CoreRecipes.astro';
@@ -133,7 +134,8 @@ const eegptTerms: [string, string][] = [
 // on arithmetic-rest the v9 JSON (the EEGMAT adaptation), and EEGPT's export. The cite block names their releases.
 // 2026-11-06: the day's files whose figures print here (cite-files-1106.ts, from each payload's placement), whatever area adds them.
 const added = citeFilesFor(path);
-const citeFiles = [...new Set([p.files.results, p.files.protocol, p.files.fm, ...(adaptation.length ? ['foundation-models-update.json'] : []), EEGPT_JSON, ...added])];
+const corrections = errata.beta_split.protocols.includes(p.id) ? ['errata-20261130.json'] : [];
+const citeFiles = [...new Set([p.files.results, p.files.protocol, p.files.fm, ...(adaptation.length ? ['foundation-models-update.json'] : []), EEGPT_JSON, ...added, ...corrections])];
 // The section mounts of this page (Release Layout Plan M5), each filled by its own package.
 const coreOn = added.includes('core-matrix-20261106.json');
 const logpowerOn = added.includes('logpower-ridge-update.json');

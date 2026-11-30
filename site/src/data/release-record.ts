@@ -42,6 +42,7 @@ import eldbetaCohort from './eldbeta-cohort-update.json';
 import clinicalAseeg from './clinical-aseeg-update.json';
 import coreMatrix22 from './core-matrix-20261122.json';
 import foundationProbes22 from './foundation-probes-20261122.json';
+import errata from './errata-20261130.json';
 import betaCurves22 from './beta-curves-20261122.json';
 import onlineStreaming22 from './online-streaming-20261122.json';
 import cvepThielen22 from './cvep-thielen2021-20261122.json';
@@ -70,6 +71,7 @@ export const fileFacts = (file: string) => {
 // Each payload's release id and the review manifest it was built from, where the payload records one.
 type PayloadRecord = { id: string; manifest?: string };
 const payloads: Record<string, PayloadRecord> = {
+  errata: { id: errata.release_id },
   mvp: { id: data.releaseId }, deployment: { id: deployment.release_id },
   evidence: { id: evidence.release_id, manifest: evidence.provenance.manifest_sha256 },
   clinical: { id: clinical.release_id, manifest: clinical.provenance.manifest_sha256 },

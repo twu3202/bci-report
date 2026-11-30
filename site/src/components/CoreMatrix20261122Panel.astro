@@ -7,6 +7,7 @@
  *   - E9: 6 modern supervised architectures from braindecode 2.0.0 (3-seed means + D46 pooled SD)
  */
 import cm22 from '../data/core-matrix-20261122.json';
+import errata from '../data/errata-20261130.json';
 import type { Locale } from '../data/i18n';
 import '../styles/release-20261122.css';
 
@@ -37,6 +38,14 @@ const expTag = (exp: string) => {
     <p class="r22-eyebrow">
       {zh ? '核心矩阵扩展 · 零空缺补齐、现代架构与三随机种子均值' : 'Core-matrix additions · Zero-gap completion, modern architectures & 3-seed means'}
     </p>
+    {errata.beta_split.protocols.includes(protocol) && (
+      <p class="r22-note">
+        {zh
+          ? `BETA 的 E2、E8 与 E9 使用被试不重叠的 ${errata.beta_split.folds} 折划分，每折训练 ${errata.beta_split.train_participants_per_fold} 人、测试 ${errata.beta_split.test_participants_per_fold} 人。原始下载的部分 mode 字段误写为 5 折。`
+          : `BETA runs E2, E8 and E9 use ${errata.beta_split.folds} participant-disjoint folds, with ${errata.beta_split.train_participants_per_fold} participants for training and ${errata.beta_split.test_participants_per_fold} for testing in each fold. Some mode fields in the original download give an incorrect fold count.`}
+        {' '}<a href="/data/errata-20261130.json">{zh ? '勘误数据' : 'Erratum JSON'}</a>
+      </p>
+    )}
     <h2 class="r22-title">
       {zh ? '本协议新增解码器与三随机种子复验' : 'New decoders and 3-seed means on this protocol'}
     </h2>
