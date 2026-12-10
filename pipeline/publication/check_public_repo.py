@@ -47,6 +47,7 @@ from ssvep_followups import blocks_cca
 PROJECT = Path(__file__).resolve().parents[2]
 BASE = '39ebb1e'
 REVIEW_NEW = 'research/publication_review_20261106/'
+REVIEW_DIR_RE = re.compile(r'^research/publication_review_\d{8}/')
 VALIDATION = 'site/VALIDATION.md'
 
 URL = re.compile(r'https?://[^\s"\'<>)\]]+')
@@ -65,17 +66,51 @@ OWNER_NEUTRAL = re.compile(r'^research/publication_review_\d{8}/owner-decisions(
 KNOWN = {('recheck_signoff', 'pending')}
 
 
-def counterpart_of(rel: str) -> str | None:
-    """The previous release's copy of a dated register file, or None."""
-    m = re.fullmatch(r'site/(src|public)/data/open-register-20261106\.(json|csv)', rel)
+def counterpart_of(rel: str, root: Path = PROJECT) -> str | None:
+    """The previous release's copy of a dated register file, or None.
+
+    Automatically resolves any dated open-register-YYYYMMDD.{json,csv} or
+    research/publication_review_YYYYMMDD/register/... file to its immediately
+    preceding dated counterpart on disk (falling back to 20261106 -> 20261028).
+    """
+    m = re.fullmatch(r'site/(src|public)/data/open-register-(\d{8})\.(json|csv)', rel)
     if m:
-        return f'site/{m.group(1)}/data/open-register-20261028.{m.group(2)}'
-    m = re.fullmatch(r'research/publication_review_20261106/register/([\w.-]+)-20261106\.json', rel)
+        scope, date, ext = m.groups()
+        folder = root / f'site/{scope}/data'
+        earlier = sorted(
+            d.group(1)
+            for p in folder.glob(f'open-register-*.{ext}')
+            if (d := re.fullmatch(rf'open-register-(\d{{8}})\.{ext}', p.name)) and d.group(1) < date
+        )
+        if earlier:
+            return f'site/{scope}/data/open-register-{earlier[-1]}.{ext}'
+        return None
+    m = re.fullmatch(r'research/publication_review_(\d{8})/register/([\w.-]+)-(\d{8})\.json', rel)
+    if m and m.group(1) == m.group(3):
+        date, stem = m.group(1), m.group(2)
+        earlier = sorted(
+            d.group(1)
+            for p in (root / 'research').glob('publication_review_*')
+            if (d := re.fullmatch(r'publication_review_(\d{8})', p.name))
+            and d.group(1) < date
+            and (p / f'register/{stem}-{d.group(1)}.json').is_file()
+        )
+        if earlier:
+            return f'research/publication_review_{earlier[-1]}/register/{stem}-{earlier[-1]}.json'
+        return None
+    m = re.fullmatch(r'research/publication_review_(\d{8})/register/(open-register-(?:release-manifest|export-audit)\.json)', rel)
     if m:
-        return f'research/publication_review_20261028/register/{m.group(1)}-20261028.json'
-    if rel in ('research/publication_review_20261106/register/open-register-release-manifest.json',
-               'research/publication_review_20261106/register/open-register-export-audit.json'):
-        return rel.replace('20261106', '20261028')
+        date, fname = m.groups()
+        earlier = sorted(
+            d.group(1)
+            for p in (root / 'research').glob('publication_review_*')
+            if (d := re.fullmatch(r'publication_review_(\d{8})', p.name))
+            and d.group(1) < date
+            and (p / f'register/{fname}').is_file()
+        )
+        if earlier:
+            return f'research/publication_review_{earlier[-1]}/register/{fname}'
+        return None
     return None
 
 
@@ -174,12 +209,13 @@ def owner_shape(doc) -> list[tuple[str, str]]:
     return out
 
 
-def scan_file(rel: str, text: str, *, new: bool, counterpart: str | None, added_lines=None):
+def scan_file(rel: str, text: str, *, new: bool, counterpart: str | None, added_lines=None, review_dir: str | None = None):
     """Findings [(where, rule)] and the number of carried strings skipped, for one staged file."""
     findings, carried = [], 0
     suffix = Path(rel).suffix
     nsp_only = Path(rel).name.startswith('nsp-components-')
-    bids = new and rel.startswith(REVIEW_NEW) and suffix not in CODE
+    in_review = rel.startswith(review_dir) if review_dir else bool(REVIEW_DIR_RE.match(rel))
+    bids = new and in_review and suffix not in CODE
     if suffix in CODE:
         for n, line in enumerate(text.split('\n'), start=1):
             findings += [(f'line {n}', f'sitewide-digest:{p}') for p in sorted(nsp_guard.refused(line, 'site'))]
@@ -251,7 +287,7 @@ def added_since(root: Path, rel: str, base: str):
     return out
 
 
-def scan(rels, message: str | None = None, *, root: Path = PROJECT, base: str = BASE) -> dict:
+def scan(rels, message: str | None = None, *, root: Path = PROJECT, base: str = BASE, review_dir: str | None = None) -> dict:
     rels = list(dict.fromkeys(rels))
     skipped = sorted(ignored_paths(root, rels))
     findings, carried, scanned = [], {}, []
@@ -265,10 +301,11 @@ def scan(rels, message: str | None = None, *, root: Path = PROJECT, base: str = 
         if path.suffix in BINARY:
             continue
         text = path.read_text()
-        cp = counterpart_of(rel)
+        cp = counterpart_of(rel, root)
         cp_text = (root/cp).read_text() if cp and (root/cp).is_file() else None
         added = added_since(root, rel, base) if rel == VALIDATION else None
-        found, n = scan_file(rel, text, new=not tracked_at_head(root, rel), counterpart=cp_text, added_lines=added)
+        found, n = scan_file(rel, text, new=not tracked_at_head(root, rel), counterpart=cp_text,
+                             added_lines=added, review_dir=review_dir)
         scanned.append(rel)
         if n:
             carried[rel] = n
@@ -290,12 +327,13 @@ def main(argv=None):
     ap.add_argument('--message-file', type=Path, help='a file holding the commit message')
     ap.add_argument('--report', type=Path, required=True, help='where to write the JSON report')
     ap.add_argument('--base', default=BASE, help='the commit VALIDATION.md is compared with (default %(default)s)')
+    ap.add_argument('--review-dir', default=None, help='optional publication_review folder prefix for BIDS scanning (defaults to any research/publication_review_YYYYMMDD/)')
     a = ap.parse_args(argv)
     rels = list(a.paths)
     if a.files_from:
         rels += [l.strip() for l in a.files_from.read_text().split('\n') if l.strip()]
     message = a.message_file.read_text() if a.message_file else a.message
-    report = scan(rels, message, base=a.base)
+    report = scan(rels, message, base=a.base, review_dir=a.review_dir)
     a.report.parent.mkdir(parents=True, exist_ok=True)
     a.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
     print(json.dumps({k: v for k, v in report.items() if k != 'findings'} | {'findings': len(report['findings'])}))

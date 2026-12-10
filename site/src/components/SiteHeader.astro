@@ -43,6 +43,9 @@ const switchTo = (code: Locale) => localizePath(translated ? path : '/', code);
     <a href={hrefFor('/datasets/register/', locale)} aria-current={current('register')}>{t.nav.register}</a>
   </nav>
   <div class="header-right">
+    <button type="button" class="header-search-btn" data-search-open aria-label={locale === 'zh' ? '全站搜索（快捷键 / 或 Cmd+K）' : 'Search site (shortcut / or Cmd+K)'}>
+      <span>{locale === 'zh' ? '搜索' : 'Search'}</span><kbd>/</kbd>
+    </button>
     <a class="header-util" href={hrefFor('/glossary/', locale)} aria-current={current('glossary')}>{t.nav.glossary}</a>
     <div class="lang" role="group" aria-label={t.languageLabel}>
       {locales.map((code) => (
@@ -55,4 +58,14 @@ const switchTo = (code: Locale) => localizePath(translated ? path : '/', code);
   </div>
 </header>
 
-<script>import '../scripts/stack-tables';</script>
+<dialog class="site-search-dialog" data-search-dialog data-search-locale={locale} aria-label={locale === 'zh' ? '全站搜索' : 'Site search'}>
+  <div class="ss-head">
+    <input type="search" class="ss-input" data-search-input autocomplete="off" spellcheck="false"
+      placeholder={locale === 'zh' ? '搜索问题、模型（如 REVE、EEGNet）、数据集或协议…' : 'Search questions, models (REVE, EEGNet…), datasets, protocols…'}/>
+    <button type="button" class="ss-close" data-search-close aria-label={locale === 'zh' ? '关闭搜索' : 'Close search'}>Esc</button>
+  </div>
+  <p class="ss-status" data-search-status aria-live="polite"></p>
+  <ul class="ss-list" data-search-results></ul>
+</dialog>
+
+<script>import '../scripts/stack-tables'; import '../scripts/site-search';</script>

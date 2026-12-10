@@ -1,0 +1,257 @@
+---
+/**
+ * /topics/eeg-ecg-fusion/:
+ * Synchronized EEG + ECG decoding, replay-order sensitivity, and frozen LingSante-Pulse-1.0
+ * evaluations across five permissive-license cohorts (EEGMAT n=36, ds008302 n=117,
+ * ds007262 n=18, PhysioNet UCDDB n=25 pooled, COG-BCI v4 n=29 continuity gap audit).
+ * Reads exclusively from site/src/data/eeg-ecg-fusion-20261210.json.
+ */
+import fusionData from '../../../data/eeg-ecg-fusion-20261210.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['eeg-ecg-fusion'];
+
+const em = fusionData.eegmat_pulse_and_fusion;
+const d8 = fusionData.ds008302_attention_eyes_open_closed;
+const d7 = fusionData.ds007262_7class_workload;
+const uc = fusionData.ucddb_clinical_sleep_eeg_ecg;
+const cog = fusionData.cog_bci_v4_gap_audit;
+
+const fmtNum = (v: number, digits = 1) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}`;
+const fmtCi = (ci: number[], digits = 1) => `[${fmtNum(ci[0], digits)}, ${fmtNum(ci[1], digits)}]`;
+const fmtDelta = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)} pp`;
+
+// Server-rendered SVG comparing EEG-only, ECG-only, and Joint/Additive fusion across 4 decoded cohorts
+const W = 680;
+const H = 250;
+const PL = 178;
+const PR = 42;
+const PT = 22;
+const PB = 34;
+const xOf = (pct: number) => PL + (Math.max(0, Math.min(90, pct)) / 90) * (W - PL - PR);
+const ticks = [0, 15, 30, 45, 60, 75, 90];
+
+const chartRows = [
+  {
+    en: 'EEGMAT · Pulse (n=36)',
+    zh: 'EEGMAT · Pulse（n=36）',
+    eeg: em.unimodal_pulse_replay.eeg_fixed.balanced_accuracy_pct,
+    ecg: em.unimodal_pulse_replay.ecg_fixed.balanced_accuracy_pct,
+    joint: em.fusion_models_fixed.additive_eeg_plus_ecg.balanced_accuracy_pct,
+    chance: 50,
+  },
+  {
+    en: 'ds008302 · Eyes (n=117)',
+    zh: 'ds008302 · 睁闭眼（n=117）',
+    eeg: d8.eeg_stateless.balanced_accuracy_pct,
+    ecg: d8.ecg_stateless.balanced_accuracy_pct,
+    joint: null as number | null,
+    chance: 50,
+  },
+  {
+    en: 'UCDDB · Sleep (n=25)',
+    zh: 'UCDDB · 临床睡眠（n=25）',
+    eeg: uc.eeg_frozen.balanced_accuracy_pct,
+    ecg: uc.ecg_frozen.balanced_accuracy_pct,
+    joint: uc.joint_frozen.balanced_accuracy_pct,
+    chance: 20,
+  },
+  {
+    en: 'ds007262 · 7-cls (n=18)',
+    zh: 'ds007262 · 7 类负荷（n=18）',
+    eeg: d7.pulse_eeg_fixed.balanced_accuracy_pct,
+    ecg: d7.pulse_ecg_fixed.balanced_accuracy_pct,
+    joint: d7.pulse_additive_fixed.balanced_accuracy_pct,
+    chance: d7.chance_pct,
+  },
+];
+
+const answer = zh
+  ? `在五个开放许可的同步 EEG+ECG 队列上，心电并不自动提升 EEG 解码。在 EEGMAT（n=[[36]]）上，冻结 LingSante-Pulse-1.0 的 ECG 静态平衡准确率为 [[${em.unimodal_pulse_replay.ecg_fixed.balanced_accuracy_pct.toFixed(1)}%]]，EEG 为 [[${em.unimodal_pulse_replay.eeg_fixed.balanced_accuracy_pct.toFixed(1)}%]]，加性融合为 [[${em.fusion_models_fixed.additive_eeg_plus_ecg.balanced_accuracy_pct.toFixed(1)}%]]，而交互项相比加性融合为 [[${fmtDelta(em.fusion_models_fixed.interaction_minus_additive.delta_pp)}]]（未见增益）；同时 ECG 在全乱序回放中会虚高 [[+${em.unimodal_pulse_replay.ecg_full_minus_fixed.delta_pp.toFixed(1)} pp]]。在 UCDDB 夜间临床睡眠（n=[[25]]，5 期）上，EEG 静态为 [[${uc.eeg_frozen.balanced_accuracy_pct.toFixed(1)}%]]、ECG 为 [[${uc.ecg_frozen.balanced_accuracy_pct.toFixed(1)}%]]，直接联合反而降至 [[${uc.joint_frozen.balanced_accuracy_pct.toFixed(1)}%]]。在 OpenNeuro ds008302（n=[[117]]）睁闭眼任务中，EEG 达 [[${d8.eeg_stateless.balanced_accuracy_pct.toFixed(1)}%]] 而 ECG 接近随机（[[${d8.ecg_stateless.balanced_accuracy_pct.toFixed(1)}%]]）；在 7 类负荷 ds007262（n=[[18]]，随机 ${d7.chance_pct.toFixed(1)}%）上，三种模式均接近随机。`
+  : `Across five permissive-license synchronized EEG+ECG cohorts, adding ECG does not automatically improve EEG decoding. On EEGMAT (n=[[36]]), frozen LingSante-Pulse-1.0 reaches [[${em.unimodal_pulse_replay.ecg_fixed.balanced_accuracy_pct.toFixed(1)}%]] on ECG and [[${em.unimodal_pulse_replay.eeg_fixed.balanced_accuracy_pct.toFixed(1)}%]] on EEG, with additive fusion at [[${em.fusion_models_fixed.additive_eeg_plus_ecg.balanced_accuracy_pct.toFixed(1)}%]] and interaction fusion adding [[${fmtDelta(em.fusion_models_fixed.interaction_minus_additive.delta_pp)}]] over additive; under full-shuffle replay, ECG inflates by [[+${em.unimodal_pulse_replay.ecg_full_minus_fixed.delta_pp.toFixed(1)} pp]]. On PhysioNet UCDDB clinical sleep (n=[[25]], 5 stages), frozen EEG reaches [[${uc.eeg_frozen.balanced_accuracy_pct.toFixed(1)}%]] versus [[${uc.ecg_frozen.balanced_accuracy_pct.toFixed(1)}%]] for ECG, and naive joint features drop to [[${uc.joint_frozen.balanced_accuracy_pct.toFixed(1)}%]]. On OpenNeuro ds008302 eyes open/closed (n=[[117]]), EEG reaches [[${d8.eeg_stateless.balanced_accuracy_pct.toFixed(1)}%]] while ECG sits near chance ([[${d8.ecg_stateless.balanced_accuracy_pct.toFixed(1)}%]]), and on 7-class ds007262 workload (n=[[18]], chance ${d7.chance_pct.toFixed(1)}%) all arms remain near chance.`;
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/eeg-ecg-fusion/"
+  eyebrow={card.kicker}
+  dek={zh
+    ? '跨越五个开放许可队列检验同步 EEG 与 ECG 解码、冻结多模态生理编码器（LingSante-Pulse-1.0，MIT）、加性对比交互融合、分块位置模板对照，以及连续性间隙核查。'
+    : 'Synchronized EEG and ECG decoding, frozen multimodal physiological encoder checks (LingSante-Pulse-1.0, MIT), additive vs. interaction fusion, patch-token positional controls, and recording continuity audits across five permissive cohorts.'}
+  activeSlug="eeg-ecg-fusion"
+  dataFiles={['/data/eeg-ecg-fusion-20261210.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="modality-overview">
+    <p class="r22-eyebrow">{zh ? '跨队列模态对照 · 静态 / 无状态跨被试平衡准确率' : 'Cross-cohort modality comparison · Static / stateless cross-subject balanced accuracy'}</p>
+    <h2 class="r22-title">{zh ? 'EEG、ECG 与联合融合在四项任务上的表现' : 'EEG-only, ECG-only, and joint fusion across four decoded cohorts'}</h2>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={zh ? '四个同步脑电心电队列上 EEG、ECG 与融合平衡准确率对比图' : 'Grouped bar chart comparing EEG-only, ECG-only, and joint fusion balanced accuracy across four synchronized EEG+ECG cohorts'}
+      >
+        {ticks.map((tk) => (
+          <g>
+            <line class="r22-chart-grid" x1={xOf(tk)} y1={PT - 6} x2={xOf(tk)} y2={H - PB} />
+            <text class="r22-chart-lbl" x={xOf(tk)} y={H - PB + 16} text-anchor="middle">{tk}%</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={PL} y1={H - PB} x2={W - PR} y2={H - PB} />
+        {chartRows.map((row, idx) => {
+          const y0 = PT + idx * 48 + 4;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={PL - 10} y={y0 + 20} text-anchor="end">{zh ? row.zh : row.en}</text>
+              <line class="r22-chart-chance" x1={xOf(row.chance)} y1={y0 - 2} x2={xOf(row.chance)} y2={y0 + 36} />
+              <rect class="r22-bar-base" x={PL} y={y0} width={(xOf(row.eeg) - PL).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.eeg) + 5} y={y0 + 9}>{row.eeg.toFixed(1)}%</text>
+              <rect class="r22-bar-warn" x={PL} y={y0 + 12} width={(xOf(row.ecg) - PL).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.ecg) + 5} y={y0 + 21}>{row.ecg.toFixed(1)}%</text>
+              {row.joint !== null && (
+                <g>
+                  <rect class="r22-bar-pos" x={PL} y={y0 + 24} width={(xOf(row.joint) - PL).toFixed(1)} height="10" rx="2" />
+                  <text class="r22-chart-num" x={xOf(row.joint) + 5} y={y0 + 33}>{row.joint.toFixed(1)}%</text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zh ? '仅 EEG' : 'EEG only'}</li>
+        <li><span class="r22-swatch sw-warn"></span>{zh ? '仅 ECG' : 'ECG only'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '加性 / 联合融合' : 'Additive / joint fusion'}</li>
+        <li>{zh ? '短虚线 = 各任务随机水平' : 'Short dashed tick = task chance level'}</li>
+      </ul>
+      <figcaption>
+        {zh
+          ? '静态跨被试平衡准确率对比：仅在 EEGMAT 脑力负荷上 ECG 信号较强，在睁闭眼与临床睡眠上仍以 EEG 为主导；UCDDB 上直接拼接 ECG 会拉低睡眠分期表现。'
+          : 'Static cross-subject balanced accuracy: ECG carries strong workload signal on EEGMAT, whereas EEG dominates eyes open/closed (ds008302) and clinical sleep (UCDDB), where naive joint features lower sleep accuracy.'}
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="r22-panel" id="eegmat-pulse">
+    <p class="r22-eyebrow">{zh ? 'EEGMAT（n=36，ODC-BY 1.0）· 冻结 LingSante-Pulse-1.0（MIT）' : 'EEGMAT (n = 36, ODC-BY 1.0) · Frozen LingSante-Pulse-1.0 (MIT)'}</p>
+    <h2 class="r22-title">{zh ? '多模态生理编码器：随机初始化对照、回放虚高与位置模板控制' : 'Multimodal health encoder: random-init controls, replay inflation, and positional controls'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '在 EEGMAT 上，冻结 LingSante-Pulse-1.0 相对随机初始化权重在 EEG 静态下提升 +4.72 pp（区间 [+1.48, +8.06]），在 ECG 静态下为 +4.35 pp（区间 [−0.93, +10.00]，跨零未决）。但在全乱序回放中，ECG 静态 63.3% 会被拉高到 75.6%（+12.24 pp），显示出心电在打乱回放下的强烈虚高。进一步检验 EEG×ECG 交互项时，交互模型（66.1%）并不优于简单加性融合（66.5%，差值 −0.46 pp）；而分块对齐相对时间平移的 +1.18 pp 表观优势在按位置去均值后完全消失（−0.74 pp），说明它来自固定位置模板而非跨模态微时序同步。'
+        : 'On EEGMAT, frozen LingSante-Pulse-1.0 beats random-initialized weights by +4.72 pp ([+1.48, +8.06]) on fixed EEG and +4.35 pp ([−0.93, +10.00], interval spans zero) on fixed ECG. Under full-shuffle replay, however, ECG jumps from 63.3% fixed to 75.6% (+12.24 pp), showing severe replay inflation on cardiac features. Adding cross-modal interaction terms (66.1%) fails to beat simple additive fusion (66.5%, −0.46 pp), and an apparent +1.18 pp advantage of aligned over time-shifted patch tokens reverses to −0.74 pp once fixed per-position token templates are demeaned.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '实验臂 / 对照（EEGMAT，n=36）' : 'Arm / contrast (EEGMAT, n = 36)'}</th>
+            <th scope="col">{zh ? '点估计' : 'Estimate'}</th>
+            <th scope="col">{zh ? '95% 被试区间' : '95% participant CI'}</th>
+            <th scope="col">{zh ? '判读' : 'Reading'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{zh ? '冻结 Pulse EEG · 静态' : 'Frozen Pulse EEG · fixed'}</th>
+            <td class="r22-num"><strong>{em.unimodal_pulse_replay.eeg_fixed.balanced_accuracy_pct.toFixed(2)}%</strong></td>
+            <td class="r22-num">{fmtCi(em.unimodal_pulse_replay.eeg_fixed.ci95_pct, 2)}</td>
+            <td>{zh ? `高于随机初始化 ${fmtDelta(em.unimodal_pulse_replay.eeg_pretrained_minus_random_fixed.delta_pp)}（已分辨）` : `${fmtDelta(em.unimodal_pulse_replay.eeg_pretrained_minus_random_fixed.delta_pp)} vs. random init (resolved)`}</td>
+          </tr>
+          <tr>
+            <th scope="row">{zh ? '冻结 Pulse ECG · 静态' : 'Frozen Pulse ECG · fixed'}</th>
+            <td class="r22-num"><strong>{em.unimodal_pulse_replay.ecg_fixed.balanced_accuracy_pct.toFixed(2)}%</strong></td>
+            <td class="r22-num">{fmtCi(em.unimodal_pulse_replay.ecg_fixed.ci95_pct, 2)}</td>
+            <td>{zh ? `高于随机初始化 ${fmtDelta(em.unimodal_pulse_replay.ecg_pretrained_minus_random_fixed.delta_pp)}（区间跨零）` : `${fmtDelta(em.unimodal_pulse_replay.ecg_pretrained_minus_random_fixed.delta_pp)} vs. random init (interval spans zero)`}</td>
+          </tr>
+          <tr>
+            <th scope="row">{zh ? '冻结 Pulse ECG · 全乱序回放 vs. 原序' : 'Frozen Pulse ECG · full shuffle vs. ordered'}</th>
+            <td class="r22-num"><strong>{em.unimodal_pulse_replay.ecg_full_shuffle.balanced_accuracy_pct.toFixed(2)}%</strong> / {em.unimodal_pulse_replay.ecg_ordered.balanced_accuracy_pct.toFixed(2)}%</td>
+            <td class="r22-num">{zh ? '差值 ' : 'Δ '}{fmtCi(em.unimodal_pulse_replay.ecg_full_minus_fixed.ci95_pp, 2)} pp</td>
+            <td>{zh ? `乱序相对静态虚高 ${fmtDelta(em.unimodal_pulse_replay.ecg_full_minus_fixed.delta_pp)}` : `Full shuffle inflates ${fmtDelta(em.unimodal_pulse_replay.ecg_full_minus_fixed.delta_pp)} over fixed`}</td>
+          </tr>
+          <tr>
+            <th scope="row">{zh ? '加性融合（EEG+ECG PCA）vs. 交互融合' : 'Additive (EEG+ECG PCA) vs. interaction'}</th>
+            <td class="r22-num"><strong>{em.fusion_models_fixed.additive_eeg_plus_ecg.balanced_accuracy_pct.toFixed(2)}%</strong> vs. {em.fusion_models_fixed.interaction_eeg_x_ecg.balanced_accuracy_pct.toFixed(2)}%</td>
+            <td class="r22-num">{zh ? '差值 ' : 'Δ '}{fmtCi(em.fusion_models_fixed.interaction_minus_additive.ci95_pp, 2)} pp</td>
+            <td>{zh ? `交互 − 加性 = ${fmtDelta(em.fusion_models_fixed.interaction_minus_additive.delta_pp)}（无额外增益）` : `Interaction − additive = ${fmtDelta(em.fusion_models_fixed.interaction_minus_additive.delta_pp)} (no gain)`}</td>
+          </tr>
+          <tr>
+            <th scope="row">{zh ? '分块对齐 − 平移（原始 vs. 位置去均值）' : 'Patch aligned − shifted (raw vs. position-demeaned)'}</th>
+            <td class="r22-num">{fmtDelta(em.patch_token_positional_control.aligned_minus_shifted_fixed.delta_pp)} → <strong>{fmtDelta(em.patch_token_positional_control.position_demeaned_aligned_minus_shifted_fixed.delta_pp)}</strong></td>
+            <td class="r22-num">{zh ? '差值 ' : 'Δ '}{fmtCi(em.patch_token_positional_control.position_demeaned_aligned_minus_shifted_fixed.ci95_pp, 2)} pp</td>
+            <td>{zh ? '表观对齐收益由固定位置模板导致' : 'Apparent alignment gain comes from fixed positional templates'}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="ucddb-sleep">
+    <p class="r22-eyebrow">{zh ? '外部开放许可队列 · ds008302、ds007262 与 UCDDB 临床睡眠' : 'External permissive cohorts · ds008302, ds007262, and PhysioNet UCDDB sleep'}</p>
+    <h2 class="r22-title">{zh ? '跨任务外部检验与夜间临床睡眠崩塌' : 'External checks across attention, 7-class workload, and overnight clinical sleep'}</h2>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '队列（许可，n）' : 'Cohort (license, n)'}</th>
+            <th scope="col">{zh ? '随机水平' : 'Chance'}</th>
+            <th scope="col">{zh ? 'EEG 静态' : 'EEG static'}</th>
+            <th scope="col">{zh ? 'ECG 静态' : 'ECG static'}</th>
+            <th scope="col">{zh ? '联合 / 关键回放对比' : 'Joint / key replay contrast'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="ds008302-attention">
+            <th scope="row">{zh ? `OpenNeuro ds008302 睁闭眼（CC0，n=${d8.n_participants}）` : `OpenNeuro ds008302 eyes open/closed (CC0, n=${d8.n_participants})`}</th>
+            <td class="r22-num">50.0%</td>
+            <td class="r22-num"><strong>{d8.eeg_stateless.balanced_accuracy_pct.toFixed(1)}%</strong> {fmtCi(d8.eeg_stateless.ci95_pct)}</td>
+            <td class="r22-num">{d8.ecg_stateless.balanced_accuracy_pct.toFixed(1)}% {fmtCi(d8.ecg_stateless.ci95_pct)}</td>
+            <td>{zh ? `EEG 顺序回放 ${d8.eeg_chronological.balanced_accuracy_pct.toFixed(1)}%，成对区组 ${d8.eeg_paired_bout_grouped.balanced_accuracy_pct.toFixed(1)}%，全混合 ${d8.eeg_fully_mixed.balanced_accuracy_pct.toFixed(1)}%` : `EEG chronological ${d8.eeg_chronological.balanced_accuracy_pct.toFixed(1)}%, paired-bout ${d8.eeg_paired_bout_grouped.balanced_accuracy_pct.toFixed(1)}%, fully mixed ${d8.eeg_fully_mixed.balanced_accuracy_pct.toFixed(1)}%`}</td>
+          </tr>
+          <tr id="ds007262-workload">
+            <th scope="row">{zh ? `OpenNeuro ds007262 7 类负荷（CC0，n=${d7.n_participants}）` : `OpenNeuro ds007262 7-class workload (CC0, n=${d7.n_participants})`}</th>
+            <td class="r22-num">{d7.chance_pct.toFixed(1)}%</td>
+            <td class="r22-num">{d7.pulse_eeg_fixed.balanced_accuracy_pct.toFixed(1)}% {fmtCi(d7.pulse_eeg_fixed.ci95_pct)}</td>
+            <td class="r22-num">{d7.pulse_ecg_fixed.balanced_accuracy_pct.toFixed(1)}% {fmtCi(d7.pulse_ecg_fixed.ci95_pct)}</td>
+            <td>{zh ? `加性融合 ${d7.pulse_additive_fixed.balanced_accuracy_pct.toFixed(1)}%（全部接近 ${d7.chance_pct.toFixed(1)}% 随机水平）` : `Additive fusion ${d7.pulse_additive_fixed.balanced_accuracy_pct.toFixed(1)}% (all arms near ${d7.chance_pct.toFixed(1)}% chance)`}</td>
+          </tr>
+          <tr>
+            <th scope="row">{zh ? `PhysioNet UCDDB 临床睡眠（ODC-BY，n=${uc.n_participants} 合并队列）` : `PhysioNet UCDDB clinical sleep (ODC-BY, n=${uc.n_participants} pooled)`}</th>
+            <td class="r22-num">20.0%</td>
+            <td class="r22-num"><strong>{uc.eeg_frozen.balanced_accuracy_pct.toFixed(1)}%</strong> {fmtCi(uc.eeg_frozen.ci95_pct)}</td>
+            <td class="r22-num">{uc.ecg_frozen.balanced_accuracy_pct.toFixed(1)}% {fmtCi(uc.ecg_frozen.ci95_pct)}</td>
+            <td>{zh ? `静态联合降至 ${uc.joint_frozen.balanced_accuracy_pct.toFixed(1)}%；按整夜时间顺序做 EMA 使 EEG 跌至 ${uc.eeg_chronology_ema.balanced_accuracy_pct.toFixed(1)}%（联合 ${uc.joint_chronology_ema.balanced_accuracy_pct.toFixed(1)}%）` : `Static joint drops to ${uc.joint_frozen.balanced_accuracy_pct.toFixed(1)}%; chronological overnight EMA collapses EEG to ${uc.eeg_chronology_ema.balanced_accuracy_pct.toFixed(1)}% (joint ${uc.joint_chronology_ema.balanced_accuracy_pct.toFixed(1)}%)`}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="cog-bci-gaps">
+    <p class="r22-eyebrow">{zh ? '连续性间隙核查 · COG-BCI 第 4 版（Zenodo 7413650，CC BY 4.0，n=29）' : 'Continuity gap audit · COG-BCI version 4 (Zenodo 7413650, CC BY 4.0, n = 29)'}</p>
+    <h2 class="r22-title">{zh ? '为什么“看似连续”的多模态任务数据不能直接假设零间隙' : 'Why multi-block EEG+ECG recordings cannot be assumed gap-free'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? `仅解析元数据头文件（读取 0 字节波形）核查 COG-BCI 第 4 版全部 ${cog.visits_total} 次访视（${cog.visits_timing_valid} 次时序有效）显示：${cog.visits_completely_adjacent}/${cog.visits_timing_valid} 次访视为完全无缝相邻；全部 ${cog.within_file_gap_count} 个文件内组块衔接均存在正向间隙（中位数 ${cog.within_file_gap_median_s.toFixed(2)} 秒，范围 ${cog.within_file_gap_range_s[0].toFixed(2)}–${cog.within_file_gap_range_s[1].toFixed(2)} 秒），且 ${cog.files_with_official_rest_events}/${cog.matb_headers_checked} 个 MATB 头文件含官方静息事件。做持续状态流评测前，必须像检查重复文件一样先核对组块间空白。`
+        : `A header-only audit (zero waveform bytes read) across all ${cog.visits_total} visits (${cog.visits_timing_valid} timing-valid) of COG-BCI version 4 finds ${cog.visits_completely_adjacent}/${cog.visits_timing_valid} completely adjacent visits: all ${cog.within_file_gap_count} within-file block transitions have positive gaps (median ${cog.within_file_gap_median_s.toFixed(2)} s, range ${cog.within_file_gap_range_s[0].toFixed(2)}–${cog.within_file_gap_range_s[1].toFixed(2)} s), and ${cog.files_with_official_rest_events}/${cog.matb_headers_checked} MATB headers contain official rest events. Continuous-stream benchmarks must audit inter-block gaps alongside exact duplicate checks.`}
+    </p>
+    <p class="r22-note">
+      {zh
+        ? '许可与边界说明：本专题仅收录具备明确开放许可的数据集（ODC-BY 1.0、CC0-1.0、CC BY 4.0）及 MIT 许可的 LingSante-Pulse-1.0；未声明许可或非商业限制数据集已刻意排除。PhysioNet UCDDB 严格按全部 25 名被试合并报告，不拆分单人子群。'
+        : 'Rights & scope: Only cohorts carrying explicit permissive licenses (ODC-BY 1.0, CC0-1.0, CC BY 4.0) and MIT-licensed LingSante-Pulse-1.0 are included; datasets with undeclared or non-commercial data licenses are intentionally excluded. PhysioNet UCDDB is reported strictly as a pooled n=25 cohort with no single-participant subgroup breakouts.'}
+      {' '}
+      <a href={hrefFor('/topics/online-adaptation/', locale)}>{zh ? '查看在线自适应与回放顺序专题 →' : 'See online adaptation & replay order →'}</a>
+    </p>
+  </section>
+</TopicLayout>

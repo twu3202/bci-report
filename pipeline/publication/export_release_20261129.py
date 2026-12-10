@@ -1,6 +1,6 @@
 """Deterministic exporter for the 2026-11-29 Pure-CPU Flagship & GEO Evidence Release.
 
-Exports 6 clean, strictly aggregate, cohort-only JSON artifacts (byte-identical in
+Exports five reviewed cohort-level JSON artifacts (byte-identical in
 site/src/data/ and site/public/data/) plus SHA-256 release manifests and export
 audits under research/publication_review_20261129/:
   1. model-scaling-20261129.json          (synthesized from published frozen-probe ladders; zero hand-copied numbers)
@@ -8,11 +8,12 @@ audits under research/publication_review_20261129/:
   3. neural-or-artifact-20261129.json     (W1: 7 core protocols peripheral-rim/EMG/confound/leakage audit)
   4. online-adaptation-20261129.json      (W2 + W2b: causal EMA-EA vs shuffled order mirage & tail harm)
   5. who-does-not-respond-20261129.json   (W3: binomial non-responder rates & rescue decomposition)
-  6. real-world-multimodal-20261129.json  (W4 ds009136 IMU, W5 ds007554 EEG+fNIRS+ECG, W6 INT8 quant,
-                                           Brain Treebank 5-patient sEEG, FALCON H2 17-month drift/leakage)
+
+The sixth historical export, real-world-multimodal-20261129.json, is withdrawn.
+Use multimodal_successor.py for the corrected file.
 
 Governance safeguards enforced:
-  - Zero participant IDs (anonymizes Brain Treebank sub_3..sub_10 to cohort-level indices).
+  - Zero participant IDs in the current exports.
   - Zero private path roots, hostnames, or ICLR 2027 strings.
   - Zero modification to any previously released JSON or CSV bytes.
 """
@@ -22,6 +23,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from multimodal_successor import OLD_FILE
 
 PROJECT = Path(__file__).resolve().parents[2]
 RAW = PROJECT / "research/site_round_20261129/raw"
@@ -73,6 +75,8 @@ def assert_clean_public(name: str, text: str) -> None:
 
 
 def write_artifact(slug: str, filename: str, payload: dict, source_files: list[Path]) -> dict:
+    if filename == OLD_FILE:
+        raise ValueError("The original multimodal export is withdrawn; use multimodal_successor.py")
     REVIEW.mkdir(parents=True, exist_ok=True)
     raw_bytes = (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     assert_clean_public(filename, raw_bytes.decode("utf-8"))
@@ -454,170 +458,6 @@ def build_who_does_not_respond() -> tuple[dict, list[Path]]:
     return payload, [p1]
 
 
-def build_real_world_multimodal() -> tuple[dict, list[Path]]:
-    p4 = RAW / "w4_daily_motion_imu_aggregate.json"
-    p5 = RAW / "w5_hybrid_eeg_fnirs_aggregate.json"
-    p6 = RAW / "w6_on_device_quantization_aggregate.json"
-    pbt = RAW / "braintreebank_seeg_cpu_results.json"
-    pfh = RAW / "falcon_h2_cpu_diagnostic.json"
-
-    d4 = json.loads(p4.read_text())
-    d5 = json.loads(p5.read_text())
-    d6 = json.loads(p6.read_text())
-    dbt = json.loads(pbt.read_text())
-    dfh = json.loads(pfh.read_text())
-
-    # W4: ds009136 Daily Motion + IMU
-    w4_conds = []
-    for ck, cv in d4["conditions"].items():
-        w4_conds.append({
-            "condition": ck,
-            "raw_auc": cv["raw_eeg_auc"]["mean"],
-            "raw_auc_ci95": cv["raw_eeg_auc"]["ci95"],
-            "imu_reg_auc": cv["imu_regressed_eeg_auc"]["mean"],
-            "imu_reg_delta": cv["imu_regression_delta_vs_raw"]["mean"],
-            "imu_reg_resolved": cv["imu_regression_delta_vs_raw"]["resolved"],
-            "acc_control_auc": cv["acc_only_negative_control_auc"]["mean"],
-            "imu_r2": cv["imu_explained_eeg_variance_r2"],
-            "eeg_rms_db_vs_stationary": cv.get("eeg_rms_inflation_db_vs_stationary", {}).get("mean"),
-            "drop_vs_stationary": cv.get("motion_drop_vs_stationary", {}).get("mean"),
-        })
-    w4_abstain = [
-        {
-            "coverage_pct": int(round(v["coverage"] * 100)),
-            "imu_gated_auc": v["imu_gated_raw_eeg_auc"]["mean"],
-            "eeg_rms_gated_auc": v["eeg_rms_gated_raw_eeg_auc"]["mean"],
-            "delta_imu_vs_full": v["delta_imu_gate_vs_cov100"]["mean"] if v.get("delta_imu_gate_vs_cov100") else 0.0,
-        }
-        for v in d4["selective_abstention_pooled_motion"].values()
-    ]
-
-    # W5: ds007554 Hybrid EEG + fNIRS + ECG
-    w5_wins = []
-    for wk, wv in d5["windows"].items():
-        cs, ws = wv["cross_subject_3class"], wv["within_subject_chrono_3class"]
-        w5_wins.append({
-            "window_sec": wv["window_sec"],
-            "cross_subject": {
-                "eeg_pct": pct(cs["eeg_only"]["mean"]),
-                "fnirs_pct": pct(cs["fnirs_only"]["mean"]),
-                "hybrid_pct": pct(cs["hybrid_blend"]["mean"]),
-                "hybrid_delta_pp": pct(cs["delta_hybrid_blend_vs_eeg"]["mean"]),
-                "ecg_control_pct": pct(cs["ecg_only_control"]["mean"]),
-            },
-            "within_subject_chrono": {
-                "eeg_pct": pct(ws["eeg_only"]["mean"]),
-                "fnirs_pct": pct(ws["fnirs_only"]["mean"]),
-                "hybrid_pct": pct(ws["hybrid_blend"]["mean"]),
-                "hybrid_delta_pp": pct(ws["delta_hybrid_blend_vs_eeg"]["mean"]),
-                "ecg_control_pct": pct(ws["ecg_only_control"]["mean"]),
-            },
-        })
-
-    # W6: On-device INT8 quantization
-    w6_core = []
-    for r in d6["core_protocols"]:
-        b = r["mcu_budget_eegnet"]
-        c, sp = r["clean_test"], r["outlier_pop_stress_test"]
-        w6_core.append({
-            "protocol": r["protocol"],
-            "n_participants": r["n_subjects"],
-            "flash_fp32_kb": b["flash_fp32_kb"],
-            "flash_int8_kb": b["flash_int8_kb"],
-            "peak_sram_int8_kb": b["peak_act_sram_int8_kb"],
-            "fits_cortex_m7_512kb": b["fits_cortex_m7_512kb_sram_int8"],
-            "dsp_share_pct": b["dsp_share_of_total_pct"],
-            "clean_fp32_pct": pct(c["fp32"]["score"]["mean"]),
-            "clean_minmax_int8_delta_pp": pct(c["int8_ptq_minmax"]["delta_vs_fp32"]["mean"]),
-            "clean_clipped_int8_delta_pp": pct(c["int8_ptq_clipped_p995"]["delta_vs_fp32"]["mean"]),
-            "clean_w4a8_delta_pp": pct(c["w4a8_clipped"]["delta_vs_fp32"]["mean"]),
-            "pop_fp32_pct": pct(sp["fp32"]["score"]["mean"]),
-            "pop_minmax_int8_delta_pp": pct(sp["int8_ptq_minmax"]["delta_vs_fp32"]["mean"]),
-            "pop_clipped_int8_delta_pp": pct(sp["int8_ptq_clipped_p995"]["delta_vs_fp32"]["mean"]),
-        })
-    r9 = d6["real_dry_motion_ds009136"]
-    w6_real = {
-        "dataset": "OpenNeuro ds009136 (real unclipped dry-EEG test)",
-        "n_participants": r9["n_subjects"],
-        "stationary_fp32_auc": r9["stationary_real_dry"]["fp32"]["auc"]["mean"],
-        "stationary_clipped_int8_delta": r9["stationary_real_dry"]["int8_ptq_clipped_p995"]["delta_vs_fp32"]["mean"],
-        "motion_fp32_auc": r9["daily_motion_real_dry"]["fp32"]["auc"]["mean"],
-        "motion_clipped_int8_delta": r9["daily_motion_real_dry"]["int8_ptq_clipped_p995"]["delta_vs_fp32"]["mean"],
-    }
-
-    # Brain Treebank sEEG (STRICTLY anonymized — zero sub_X IDs!)
-    bt_isc_vals = [
-        p["oof_speech_trace_isc_r"]
-        for mv in dbt["shared_movie_inter_subject_speech_isc"].values()
-        for p in mv
-    ]
-    bt_cm = dbt["within_patient_cross_movie_sub7"]
-    bt_clean = {
-        "dataset": "Brain Treebank (CC BY 4.0, shared-movie intracranial sEEG subset)",
-        "n_unique_patients": dbt["aggregate"]["n_unique_patients"],
-        "n_movie_trials": dbt["aggregate"]["n_trials"],
-        "total_valid_electrodes": dbt["aggregate"]["total_valid_electrodes"],
-        "chrono_roc_auc": dbt["aggregate"]["chrono_roc_auc_mean"],
-        "chrono_bal_acc_pct": pct(dbt["aggregate"]["chrono_bal_acc_mean"]),
-        "random_roc_auc": dbt["aggregate"]["random_roc_auc_mean"],
-        "random_inflation_auc": dbt["aggregate"]["inflation_roc_auc_mean"],
-        "trials_inflated_by_random_split": f"{sum(1 for t in dbt['trials'] if t['random_minus_chrono_roc_auc'] > 0)}/{len(dbt['trials'])}",
-        "speech_fraction_ridge_r": dbt["aggregate"]["speech_ridge_r_mean"],
-        "dual_movie_patient_transfer": {
-            "n_shared_electrodes": bt_cm["cars2_to_megamind"]["n_shared_electrodes"],
-            "movie_a_to_b_auc": bt_cm["cars2_to_megamind"]["roc_auc"],
-            "movie_a_to_b_bal_acc_pct": pct(bt_cm["cars2_to_megamind"]["bal_acc"]),
-            "movie_b_to_a_auc": bt_cm["megamind_to_cars2"]["roc_auc"],
-            "movie_b_to_a_bal_acc_pct": pct(bt_cm["megamind_to_cars2"]["bal_acc"]),
-        },
-        "shared_movie_isc_pairs": len(bt_isc_vals),
-        "shared_movie_isc_range_r": [round(min(bt_isc_vals) + 1e-12, 3), round(max(bt_isc_vals), 3)],
-        "shared_movie_isc_mean_r": round(sum(bt_isc_vals) / len(bt_isc_vals), 3),
-    }
-
-    # FALCON H2 17-month drift + exact leakage audit (strictly aggregate)
-    fh_leak = dfh["minival_leakage_audit"]
-    fh_drift = dfh["population_drift_over_17_months"]
-    fh_clean = {
-        "dataset": "FALCON H2 (DANDI 000950 v0.241029.1403, CC BY 4.0, 192-ch intracortical handwriting)",
-        "n_sessions": fh_drift["sessions_total"],
-        "span_days": fh_drift["total_days"],
-        "n_session_pairs": sum(v["n_pairs"] for v in fh_drift["by_lag_bucket"].values()),
-        "exact_minival_calib_overlap_arrays": f"{fh_leak['exact_spike_array_matches_in_calib']}/{fh_leak['total_minival_trials']}",
-        "exact_minival_calib_overlap_sessions": f"{fh_leak['sessions_affected']}/{fh_leak['sessions_total']}",
-        "drift_by_gap_days": fh_drift["by_lag_bucket"],
-    }
-
-    payload = {
-        "schema_version": "1.0.0",
-        "release_id": f"real-world-multimodal-{RELEASE_DATE.replace('-', '')}",
-        "release_date": RELEASE_DATE,
-        "backend": "Local Ubuntu / CPU (pure CPU, zero GPU)",
-        "daily_motion_imu_ds009136": {
-            "dataset": d4["dataset"],
-            "n_participants": d4["n_subjects"],
-            "n_stationary_trials": d4["n_stationary_trials_total"],
-            "conditions": w4_conds,
-            "selective_abstention": w4_abstain,
-        },
-        "hybrid_eeg_fnirs_ds007554": {
-            "dataset": d5["dataset"],
-            "tasks_3class": d5["tasks_3class"],
-            "chance_pct": 33.3,
-            "n_participants_eeg_fnirs": d5["n_subjects_eeg_fnirs"],
-            "n_participants_ecg": d5["n_subjects_with_ecg"],
-            "windows": w5_wins,
-        },
-        "on_device_quantization": {
-            "core_protocols": w6_core,
-            "real_dry_motion": w6_real,
-        },
-        "brain_treebank_seeg": bt_clean,
-        "falcon_h2_intracortical_drift": fh_clean,
-    }
-    return payload, [p4, p5, p6, pbt, pfh]
-
-
 def main() -> None:
     print(f"=== Exporting {RELEASE_DATE} Pure-CPU Flagship & GEO Artifacts ===")
     builders = [
@@ -626,12 +466,11 @@ def main() -> None:
         ("neural-or-artifact", "neural-or-artifact-20261129.json", build_neural_or_artifact),
         ("online-adaptation", "online-adaptation-20261129.json", build_online_adaptation),
         ("who-does-not-respond", "who-does-not-respond-20261129.json", build_who_does_not_respond),
-        ("real-world-multimodal", "real-world-multimodal-20261129.json", build_real_world_multimodal),
     ]
     for slug, fname, fn in builders:
         payload, srcs = fn()
         write_artifact(slug, fname, payload, srcs)
-    print("All 6 release artifacts exported cleanly.")
+    print("Five current artifacts exported. The withdrawn multimodal file was skipped.")
 
 
 if __name__ == "__main__":

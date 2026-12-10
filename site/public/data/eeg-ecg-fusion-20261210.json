@@ -1,0 +1,313 @@
+{
+  "schema_version": "bci-report-eeg-ecg-fusion-v1",
+  "release_id": "eeg-ecg-fusion-20261210",
+  "release_date": "2026-12-10",
+  "status": "frozen",
+  "scope": "Synchronized EEG+ECG decoding, replay-order sensitivity, and multimodal health foundation-model evaluation (frozen inclusionAI/LingSante-Pulse-1.0, MIT) across five permissive-license cohorts: EEGMAT (n=36), OpenNeuro ds008302 (n=117), OpenNeuro ds007262 (n=18), PhysioNet UCDDB clinical sleep (n=25, pooled), and COG-BCI version 4 N-back/MATB continuity gap audit (n=29, 87 visits).",
+  "excluded_cohorts_note": "Datasets without an explicit permissive data license or with non-commercial dataset restrictions were intentionally excluded from this public aggregate export.",
+  "encoder": {
+    "name": "LingSante-Pulse-1.0",
+    "repo": "inclusionAI/LingSante-Pulse-1.0",
+    "license": "MIT",
+    "assets_revision": "51582cc8487ab0e0f48d866bfc0124afbaf6562a",
+    "frozen": true,
+    "weights_distributed": false
+  },
+  "eegmat_pulse_and_fusion": {
+    "dataset": "PhysioNet EEGMAT 1.0.0",
+    "license": "ODC-BY 1.0",
+    "n_participants": 36,
+    "n_windows": 2160,
+    "chance_pct": 50.0,
+    "unimodal_pulse_replay": {
+      "eeg_fixed": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 58.89,
+        "ci95_pct": [
+          55.28,
+          62.36
+        ]
+      },
+      "eeg_full_shuffle": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 60.15,
+        "ci95_pct": [
+          55.89,
+          64.1
+        ]
+      },
+      "eeg_ordered": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 55.09,
+        "ci95_pct": [
+          52.04,
+          57.96
+        ]
+      },
+      "eeg_pretrained_minus_random_fixed": {
+        "n_participants": 36,
+        "delta_pp": 4.72,
+        "ci95_pp": [
+          1.48,
+          8.06
+        ],
+        "resolved": true
+      },
+      "ecg_fixed": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 63.33,
+        "ci95_pct": [
+          57.41,
+          69.49
+        ]
+      },
+      "ecg_full_shuffle": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 75.57,
+        "ci95_pct": [
+          68.62,
+          81.81
+        ]
+      },
+      "ecg_ordered": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 64.21,
+        "ci95_pct": [
+          58.89,
+          69.35
+        ]
+      },
+      "ecg_full_minus_fixed": {
+        "n_participants": 36,
+        "delta_pp": 12.24,
+        "ci95_pp": [
+          7.6,
+          16.88
+        ],
+        "resolved": true
+      },
+      "ecg_pretrained_minus_random_fixed": {
+        "n_participants": 36,
+        "delta_pp": 4.35,
+        "ci95_pp": [
+          -0.93,
+          10.0
+        ],
+        "resolved": false
+      }
+    },
+    "fusion_models_fixed": {
+      "ecg_pca": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 65.88,
+        "ci95_pct": [
+          60.32,
+          71.48
+        ]
+      },
+      "additive_eeg_plus_ecg": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 66.53,
+        "ci95_pct": [
+          60.83,
+          72.27
+        ]
+      },
+      "interaction_eeg_x_ecg": {
+        "n_participants": 36,
+        "balanced_accuracy_pct": 66.06,
+        "ci95_pct": [
+          60.56,
+          71.62
+        ]
+      },
+      "interaction_minus_additive": {
+        "n_participants": 36,
+        "delta_pp": -0.46,
+        "ci95_pp": [
+          -1.2,
+          0.23
+        ],
+        "resolved": false
+      }
+    },
+    "patch_token_positional_control": {
+      "aligned_minus_shifted_fixed": {
+        "n_participants": 36,
+        "delta_pp": 1.18,
+        "ci95_pp": [
+          0.42,
+          1.98
+        ],
+        "resolved": true
+      },
+      "position_demeaned_aligned_minus_shifted_fixed": {
+        "n_participants": 36,
+        "delta_pp": -0.74,
+        "ci95_pp": [
+          -1.35,
+          -0.18
+        ],
+        "resolved": true
+      },
+      "interpretation": "Apparent +1.18 pp advantage of aligned over time-shifted patch tokens disappears (-0.74 pp) once fixed per-position token templates are demeaned."
+    }
+  },
+  "ds008302_attention_eyes_open_closed": {
+    "dataset": "OpenNeuro ds008302 (Attention / Eyes Open vs Closed)",
+    "license": "CC0-1.0",
+    "n_participants": 117,
+    "n_windows": 4488,
+    "chance_pct": 50.0,
+    "eeg_stateless": {
+      "n_participants": 117,
+      "balanced_accuracy_pct": 81.53,
+      "ci95_pct": [
+        78.48,
+        84.5
+      ]
+    },
+    "eeg_chronological": {
+      "n_participants": 117,
+      "balanced_accuracy_pct": 72.62,
+      "ci95_pct": [
+        70.0,
+        75.17
+      ]
+    },
+    "eeg_paired_bout_grouped": {
+      "n_participants": 117,
+      "balanced_accuracy_pct": 77.14,
+      "ci95_pct": [
+        74.24,
+        79.9
+      ]
+    },
+    "eeg_fully_mixed": {
+      "n_participants": 117,
+      "balanced_accuracy_pct": 70.49,
+      "ci95_pct": [
+        68.0,
+        72.95
+      ]
+    },
+    "ecg_stateless": {
+      "n_participants": 117,
+      "balanced_accuracy_pct": 51.29,
+      "ci95_pct": [
+        50.0,
+        52.61
+      ]
+    },
+    "ecg_chronological": {
+      "n_participants": 117,
+      "balanced_accuracy_pct": 50.56,
+      "ci95_pct": [
+        49.39,
+        51.69
+      ]
+    }
+  },
+  "ds007262_7class_workload": {
+    "dataset": "OpenNeuro ds007262 (7-Class Cognitive Workload, EEG + ECG)",
+    "license": "CC0-1.0",
+    "n_participants": 18,
+    "n_windows": 3402,
+    "n_classes": 7,
+    "chance_pct": 14.29,
+    "pulse_eeg_fixed": {
+      "n_participants": 18,
+      "balanced_accuracy_pct": 14.79,
+      "ci95_pct": [
+        13.84,
+        15.73
+      ]
+    },
+    "pulse_ecg_fixed": {
+      "n_participants": 18,
+      "balanced_accuracy_pct": 14.11,
+      "ci95_pct": [
+        13.02,
+        15.2
+      ]
+    },
+    "pulse_additive_fixed": {
+      "n_participants": 18,
+      "balanced_accuracy_pct": 14.4,
+      "ci95_pct": [
+        13.55,
+        15.29
+      ]
+    },
+    "note": "Near-chance across all modalities on 7-class out-of-subject cognitive workload with frozen LingSante-Pulse-1.0."
+  },
+  "ucddb_clinical_sleep_eeg_ecg": {
+    "dataset": "PhysioNet UCDDB (5-Stage Overnight Clinical Sleep, EEG + ECG)",
+    "license": "ODC-BY 1.0",
+    "n_participants": 25,
+    "chance_pct": 20.0,
+    "eeg_frozen": {
+      "n_participants": 25,
+      "balanced_accuracy_pct": 60.04,
+      "ci95_pct": [
+        56.05,
+        63.42
+      ]
+    },
+    "ecg_frozen": {
+      "n_participants": 25,
+      "balanced_accuracy_pct": 26.35,
+      "ci95_pct": [
+        23.79,
+        28.97
+      ]
+    },
+    "joint_frozen": {
+      "n_participants": 25,
+      "balanced_accuracy_pct": 55.16,
+      "ci95_pct": [
+        51.82,
+        58.29
+      ]
+    },
+    "eeg_chronology_ema": {
+      "n_participants": 25,
+      "balanced_accuracy_pct": 28.49,
+      "ci95_pct": [
+        26.73,
+        30.34
+      ]
+    },
+    "joint_chronology_ema": {
+      "n_participants": 25,
+      "balanced_accuracy_pct": 29.34,
+      "ci95_pct": [
+        27.7,
+        31.1
+      ]
+    },
+    "note": "Pooled cohort across all 25 overnight patients; adding ECG directly to EEG features lowers frozen balanced accuracy from 60.04% to 55.16% (-4.88 pp)."
+  },
+  "cog_bci_v4_gap_audit": {
+    "dataset": "COG-BCI version 4 (Zenodo 7413650, N-back + MATB, EEG + ECG)",
+    "license": "CC BY 4.0",
+    "n_participants": 29,
+    "visits_total": 87,
+    "visits_timing_valid": 77,
+    "visits_completely_adjacent": 0,
+    "matb_headers_checked": 261,
+    "files_with_official_rest_events": 0,
+    "within_file_gap_count": 522,
+    "within_file_gap_median_s": 2.33,
+    "within_file_gap_range_s": [
+      0.54,
+      36.32
+    ],
+    "note": "Zero timing-valid visits are completely contiguous (median inter-block gap 2.33 s; range 0.54–36.32 s), flagging continuity assumptions for continuous-stream benchmarks."
+  },
+  "rights": {
+    "weights_distributed": false,
+    "raw_eeg_distributed": false,
+    "note": "Strictly cohort-level aggregates derived from permissive-license public datasets and MIT-licensed LingSante-Pulse-1.0."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "release_id": "open-register-update-20261210",
+  "release_date": "2026-12-10",
+  "json": {
+    "file": "open-register-20261210.json",
+    "sha256": "35642217bebc1237f72f699e84070348d8c2d9a0fa08b944ef9cc4b4566c9bc8",
+    "bytes": 1846775
+  },
+  "csv": {
+    "file": "open-register-20261210.csv",
+    "sha256": "a55b7d5aeaa5f67763acbbada33c127c838618a8c0480f3d2a51c9421d9e8fec",
+    "bytes": 49194
+  },
+  "counts": {
+    "total": 580,
+    "dataset": 502,
+    "model": 78,
+    "dataset_by_group": {
+      "corpus": 6,
+      "eegdash": 1,
+      "hf": 293,
+      "moabb": 135,
+      "site": 67
+    },
+    "dataset_by_level": {
+      "1": 437,
+      "2": 3,
+      "3": 9,
+      "4": 46,
+      "5": 7
+    },
+    "model_by_level": {
+      "1": 19,
+      "2": 15,
+      "3": 1,
+      "4": 31,
+      "5": 12
+    },
+    "by_status": {
+      "listed": 475,
+      "planned": 1,
+      "published": 93,
+      "score_held": 4,
+      "status_only": 7
+    }
+  }
+}

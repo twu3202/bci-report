@@ -6,9 +6,11 @@ edited `dist/` re-recorded itself as a pass. Pass `--accept` to adopt a new buil
 """
 import argparse
 import hashlib
+from html import unescape
 import json
 from pathlib import Path
 import re
+from zipfile import ZipFile
 
 from export_snapshot import validate_public
 from export_deployment_topics import serialized_export, EXPORT_AUDIT, OUTPUTS
@@ -33,6 +35,9 @@ import export_eegpt_core_update as eegpt_core
 import audit_eegpt_core_export as eegpt_core_audit
 from ssvep_followups import blocks_cca
 import nsp_guard
+import multimodal_successor as multimodal
+import export_cog_bci_audit as cog_bci
+import cohort_guard
 
 PROJECT = Path(__file__).resolve().parents[2]
 AUDIT = PROJECT/'research/publication_review_20260920/build-release-audit.json'
@@ -87,8 +92,8 @@ def release_1028_pages(root):
     pointers.setdefault(ts['placement']['pointer_from'], []).append(f"{ts['placement']['page']}#{ts['placement']['anchor']}")
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | set(dc['placement']['dataset_pages'].values()) | {'/releases/archive/', *registers}
-    # The register pages link the newest dated file; since 2026-11-29 that is open-register-20261129.json.
-    newest = RELEASE_1129[-1][0]
+    # The register pages link the newest dated file; since 2026-12-10 that is open-register-20261210.json.
+    newest = NEWEST_REGISTER_FILE
     checked = []
     for lang in ('', '/zh'):
         for page in sorted(pages):
@@ -144,8 +149,24 @@ RELEASE_1129 = (
     ('neural-or-artifact-20261129.json', 'neural-or-artifact-export-audit.json', 'neural-or-artifact-release-manifest.json'),
     ('online-adaptation-20261129.json', 'online-adaptation-export-audit.json', 'online-adaptation-release-manifest.json'),
     ('who-does-not-respond-20261129.json', 'who-does-not-respond-export-audit.json', 'who-does-not-respond-release-manifest.json'),
-    ('real-world-multimodal-20261129.json', 'real-world-multimodal-export-audit.json', 'real-world-multimodal-release-manifest.json'),
     ('open-register-20261129.json', 'register/open-register-export-audit.json', 'register/open-register-release-manifest.json'))
+
+REVIEW_1210 = PROJECT/'research/publication_review_20261210'
+RELEASE_1210_RESULTS = (
+    'foundation-probes-20261210.json',
+    'foundation-increment-20261210.json',
+    'identity-shortcut-20261210.json',
+    'online-adaptation-20261210.json',
+    'eeg-ecg-fusion-20261210.json',
+    'pediatric-ssvep-20261210.json',
+)
+NEWEST_REGISTER_FILE = 'open-register-20261210.json'
+WITHDRAWN_MULTIMODAL_LINK = re.compile(
+    rf"(?<![\w./-])(?:https?://bci\.report)?/data/{re.escape(multimodal.OLD_FILE)}\b", re.I
+)
+WITHDRAWN_MULTIMODAL_FIELD = re.compile(
+    r"\b(?:" + "|".join(multimodal.WITHDRAWN_FIELDS) + r")\b"
+)
 SWITCHED_1106 = {'signal-jepa-eegsimpleconv-update.json', 'nsp-components-update.json'}
 # The one measured value of the day that the thread rule's figure pattern also matches (orchestrator's decision): the
 # random-initialization mean of ST-EEGFormer Large on motor imagery and rest. Exactly that leaf, nothing else.
@@ -304,7 +325,7 @@ def release_1106_pages(root):
         add(page, aid)
     registers = ('/datasets/register/', '/methods/register/')
     pages = set(anchors) | set(pointers) | {'/releases/archive/', '/data-use/', *registers}
-    newest = RELEASE_1129[-1][0]
+    newest = NEWEST_REGISTER_FILE
     checked = []
     english_only = {'/data-use/'}   # src/pages/data-use.astro has no Chinese route
     for lang in ('', '/zh'):
@@ -338,7 +359,7 @@ def check_register_status(root):
 
 # Text is scanned for leaks; binary is inventoried and hashed only.
 # .md: the Markdown copy of every page (site/scripts/build-agent-files.mjs), scanned like the page.
-TEXT_SUFFIXES = {'.html', '.css', '.js', '.json', '.csv', '.svg', '.txt', '.xml', '.md'}
+TEXT_SUFFIXES = {'.html', '.css', '.js', '.json', '.csv', '.svg', '.txt', '.xml', '.md', '.cff'}
 BINARY_SUFFIXES = {'.ico', '.png', '.jpg', '.webp', '.woff2'}
 # Host control files. They carry no extension, are parsed by Cloudflare rather
 # than served, and still go through the same text scan as everything else —
@@ -654,7 +675,7 @@ def check(root):
         for page in ('/topics/online-streaming/', '/topics/code-modulated-vep/', '/topics/pretraining-exposure/'):
             html = root/(lang + page).lstrip('/')/'index.html'
             assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261122: no page {lang}{page}'
-    # The 2026-11-29 release: seven result/register exports, register CSV, and five new bilingual topics.
+    # The currently served 2026-11-29 exports, register CSV, and five new bilingual topics.
     for served, audit_path, manifest_path in RELEASE_1129:
         audit = json.loads((REVIEW_1129/audit_path).read_text())
         manifest = json.loads((REVIEW_1129/manifest_path).read_text())
@@ -670,6 +691,15 @@ def check(root):
         assert (PROJECT/'site/src/data'/served).read_bytes() == payload, f'{served}: source/download drift'
         assert manifest['release_id'] == doc['release_id'] and doc['release_id'].endswith('-20261129'), served
         expected.add(served)
+    assert not (root/'data'/multimodal.OLD_FILE).exists(), 'Withdrawn multimodal download is still served'
+    corrected = multimodal.verify_successor(root/'data'/multimodal.FILE)
+    assert (PROJECT/'site/src/data'/multimodal.FILE).read_bytes() == corrected, 'Multimodal correction source/download drift'
+    cohort_guard.assert_valid_cohorts(
+        json.loads(corrected),
+        label=multimodal.FILE,
+        allowed_single_paths=('$.falcon_h2_intracortical_drift',),
+    )
+    expected.add(multimodal.FILE)
     reg_1129 = json.loads((REVIEW_1129/'register/open-register-export-audit.json').read_text())
     assert sha(root/'data/open-register-20261129.csv') == reg_1129['csv_sha256'], 'Unreviewed register CSV (20261129)'
     expected.add('open-register-20261129.csv')
@@ -687,7 +717,60 @@ def check(root):
     for scope in ('dataset_labels', 'beta_split'):
         assert errata[scope]['file'] in expected, f'Erratum refers to an unpublished file: {scope}'
     expected.add(errata_name)
-    assert {p.name for p in (root/'data').iterdir()} == expected, 'Unexpected download route'
+    protocol_audit_name = 'protocol-audit-20261201.json'
+    protocol_audit_bytes = (root/'data'/protocol_audit_name).read_bytes()
+    assert protocol_audit_bytes == (PROJECT/'site/src/data'/protocol_audit_name).read_bytes(), 'Protocol audit source/download drift'
+    assert protocol_audit_bytes == (PROJECT/'research/site_release_20261201'/protocol_audit_name).read_bytes(), 'Unreviewed protocol audit bytes'
+    protocol_audit = json.loads(protocol_audit_bytes)
+    assert protocol_audit['release_id'] == 'protocol-audit-20261201'
+    assert set(protocol_audit['ssvep']) == {'beta', 'wearable'} and set(protocol_audit['replay']) == {'eegmat'}
+    assert len(protocol_audit['ssvep']['wearable']['matched_harmonic_front_end_contrasts']['rows']) == 2
+    assert len(protocol_audit['replay']['eegmat']['blocked_replay']['contrasts']) == 3
+    for cohort in (protocol_audit['ssvep']['beta']['participants'], protocol_audit['ssvep']['wearable']['participants'],
+                   protocol_audit['replay']['eegmat']['people']):
+        assert type(cohort) is int and cohort > 1, 'Protocol audit scores require more than one participant'
+    cohort_guard.assert_valid_cohorts(protocol_audit, label=protocol_audit_name)
+    expected.add(protocol_audit_name)
+    cog_bci_bytes = (root/'data'/cog_bci.FILENAME).read_bytes()
+    assert cog_bci_bytes == cog_bci.serialized_export(), 'COG-BCI audit does not match its receipts'
+    assert cog_bci_bytes == (PROJECT/'site/src/data'/cog_bci.FILENAME).read_bytes(), 'COG-BCI audit source/download drift'
+    expected.add(cog_bci.FILENAME)
+    manifest_1210 = json.loads((REVIEW_1210/'manifest.json').read_text())
+    for fname in RELEASE_1210_RESULTS:
+        fbytes = (root/'data'/fname).read_bytes()
+        assert fbytes == (PROJECT/'site/src/data'/fname).read_bytes(), f'{fname}: source/download drift'
+        assert sha(root/'data'/fname) == manifest_1210['files'][fname]['sha256'], f'Unreviewed 2026-12-10 download {fname}'
+        cohort_guard.assert_valid_cohorts(json.loads(fbytes), label=fname)
+        expected.add(fname)
+    for reg_name in ('open-register-20261210.json', 'open-register-20261210.csv'):
+        assert sha(root/'data'/reg_name) == manifest_1210['files'][reg_name]['sha256'], f'Unreviewed 2026-12-10 register {reg_name}'
+        expected.add(reg_name)
+    assert (PROJECT/'site/src/data/open-register-20261210.json').read_bytes() == (root/'data/open-register-20261210.json').read_bytes(), 'Register 20261210 source/download drift'
+    assert json.loads((root/'data/open-register-20261210.json').read_text())['status'] == 'frozen', 'Register 20261210: not frozen'
+    for lang in ('', '/zh'):
+        html = root/(lang + '/topics/eeg-ecg-fusion/').lstrip('/')/'index.html'
+        assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261210: no page {lang}/topics/eeg-ecg-fusion/'
+    catalog_path = root/'catalog.json'
+    assert catalog_path.is_file(), 'Missing generated /catalog.json'
+    catalog = json.loads(catalog_path.read_text())
+    assert catalog['schema_version'] == 'bci-report-catalog-v1', 'Unexpected catalog schema'
+    catalog_names = {entry['file'] for entry in catalog['files']}
+    assert catalog_names == expected, f'Catalog differs from expected downloads: extra={sorted(catalog_names - expected)}, missing={sorted(expected - catalog_names)}'
+    for entry in catalog['files']:
+        fbytes = (root/'data'/entry['file']).read_bytes()
+        assert entry['bytes'] == len(fbytes) and entry['sha256'] == hashlib.sha256(fbytes).hexdigest(), f"Catalog checksum mismatch: {entry['file']}"
+    assert (root/'CITATION.cff').read_bytes() == (PROJECT/'CITATION.cff').read_bytes(), 'Root CITATION.cff mirror drift'
+    assert (root/'llms-summary.txt').is_file() and (root/'zh/llms.txt').is_file(), 'Missing llms-summary.txt or zh/llms.txt'
+    actual = {p.name for p in (root/'data').iterdir()}
+    assert actual == expected, f'Download inventory differs: extra={sorted(actual - expected)}, missing={sorted(expected - actual)}'
+    cli_zip = root/'reproduce/bci-report-protocol-audit-20261201.zip'
+    cli_members = {'LICENSE', 'pipeline/tests/test_protocol_audit.py'}
+    cli_members.update(p.relative_to(PROJECT).as_posix() for p in (PROJECT/'pipeline/protocol_audit').rglob('*')
+                       if p.is_file() and p.suffix in {'.py', '.md', '.json'})
+    with ZipFile(cli_zip) as bundle:
+        assert sorted(bundle.namelist()) == sorted(cli_members), 'Unexpected protocol audit bundle member'
+        for member in cli_members:
+            assert bundle.read(member) == (PROJECT/member).read_bytes(), f'Protocol audit bundle drift: {member}'
     files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: str(p))
     # Path roots, not one machine's spellings. The list used to name this
     # operator's home directory and external volume, which made the check both
@@ -696,11 +779,15 @@ def check(root):
     forbidden = ['subjectResults','/Users/','/Volumes/','/home/','C:\\',
                  'train_subjects','test_subjects','y_true','y_pred']
     for path in files:
-        assert path.suffix in TEXT_SUFFIXES | BINARY_SUFFIXES or path.name in CONTROL_FILES, path
         assert not path.is_symlink(), f'symlink in payload: {path}'
+        if path == cli_zip:
+            continue
+        assert path.suffix in TEXT_SUFFIXES | BINARY_SUFFIXES or path.name in CONTROL_FILES, path
         if path.suffix in BINARY_SUFFIXES:
             continue
         content = path.read_text()
+        assert not WITHDRAWN_MULTIMODAL_LINK.search(unescape(content)), (path, 'withdrawn multimodal link')
+        assert not WITHDRAWN_MULTIMODAL_FIELD.search(content), (path, 'withdrawn Brain Treebank field')
         # A web address is not a filesystem path: the SEED terms page lives at bcmi.sjtu.edu.cn/home/seed/ (2026-10-20).
         assert not any(term in re.sub(r'https?://[^\s"\'<>]+', '', content) for term in forbidden), path
         # Private path roots (/mnt, /root, /private, ...), host and volume words and the thread commenter, everywhere.
@@ -708,7 +795,8 @@ def check(root):
         assert not re.search(r'ICLR\s*2027', content, re.IGNORECASE), path      # D4: nothing tied to those submissions
         assert not re.search(r'\bsub-\d{2,}\b',content), path
         if path.suffix=='.json': validate_public(json.loads(content))
-    nsp_surfaces = nsp_guard_scan(root, files)
+    nsp_surfaces = nsp_guard_scan(root, [path for path in files if path != cli_zip])
+    multimodal.verify_public_tree(root)
     for path in root.rglob('*.html'):
         for href in re.findall(r'href="(/[^"#]*)', path.read_text()):
             target = root/href.lstrip('/')
@@ -770,9 +858,10 @@ def check(root):
                   f'the NSP guard: sitewide digests absent from every built file; the NSP-scope digests, the checkpoint '
                   f'claim and the NSP plain-word list absent from the {nsp_surfaces} NSP surfaces, string by string; '
                   'the released EEGPT link unchanged on the pilot-studies copies',
-                  'no private path root, host or volume word, thread commenter or ICLR 2027 reference in any built '
+                  'no private path root, host or volume word, thread commenter or embargoed submission reference in any built '
                   'file; no unqualified 55 in the 2026-10-28 files or on the SSVEP page',
-                  'no symlinks in payload','hashes compared against the previous audit record'],
+                  'no symlinks in payload','hashes compared against the previous audit record',
+                  'multimodal correction matches its manifest and the withdrawn download and links are absent'],
         'built_artifact_sha256':{str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
     }
 

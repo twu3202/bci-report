@@ -1,6 +1,7 @@
 ---
 import evidence from '../../../data/evidence-update.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
+import SsvepProtocolAudit from '../../../components/SsvepProtocolAudit.astro';
 import ScoreBar from '../../../components/ScoreBar.astro';
 import IntervalPlot from '../../../components/IntervalPlot.astro';
 import { intervalPct, intervalPp, pct, pp } from '../../../data/topics';
@@ -186,7 +187,7 @@ const basis = e.rights.reviewBasis;
   eyebrow={copy.eyebrow}
   dek={copy.dek}
   activeSlug="fewer-electrodes"
-  dataFiles={['/data/evidence-update.json', ES_PATH]}
+  dataFiles={['/data/evidence-update.json', ES_PATH, '/data/protocol-audit-20261201.json']}
   answer={copy.answer}
 >
   <IntervalPlot
@@ -244,6 +245,8 @@ const basis = e.rights.reviewBasis;
   <CapShift locale={locale}/>
 
   <BetaCurves locale={locale} mode="electrodes-focus"/>
+
+  <SsvepProtocolAudit locale={locale}/>
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>

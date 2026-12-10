@@ -1,0 +1,164 @@
+{
+  "doi": "10.5281/zenodo.7413650",
+  "version": "4",
+  "source": "https://zenodo.org/records/7413650",
+  "archive_files": [
+    {
+      "name": "sub-01.zip",
+      "size": 1096627416,
+      "md5": "23f1f74cced86b40a0a956c67bba74fb"
+    },
+    {
+      "name": "sub-02.zip",
+      "size": 1077561911,
+      "md5": "f3f0b80c9752494c7e0eaba2b5cba63b"
+    },
+    {
+      "name": "sub-03.zip",
+      "size": 1091918375,
+      "md5": "3120766d0e2d65ef0299980381f4aa3e"
+    },
+    {
+      "name": "sub-04.zip",
+      "size": 1061048048,
+      "md5": "613ae1a3937261ba07ff239f80f6ebf9"
+    },
+    {
+      "name": "sub-05.zip",
+      "size": 1028766446,
+      "md5": "9395a89068a247dc1f28bee677a2522d"
+    },
+    {
+      "name": "sub-06.zip",
+      "size": 1047170742,
+      "md5": "da029812690e0e352d7b4a3f2f3231f3"
+    },
+    {
+      "name": "sub-07.zip",
+      "size": 1038697112,
+      "md5": "1c7778dd78b514108d20c39bd13f83b0"
+    },
+    {
+      "name": "sub-08.zip",
+      "size": 1075163598,
+      "md5": "3ddf5876b2ed252d7210be6bb5c54b79"
+    },
+    {
+      "name": "sub-09.zip",
+      "size": 1068933020,
+      "md5": "84e52f812865cc500f3c8d39b82a3d5f"
+    },
+    {
+      "name": "sub-10.zip",
+      "size": 1077684921,
+      "md5": "3470c8890aa6ae5bd684c2a4127554f8"
+    },
+    {
+      "name": "sub-11.zip",
+      "size": 1126840983,
+      "md5": "c63aab36869315fa7303c76c4bfaa0e6"
+    },
+    {
+      "name": "sub-12.zip",
+      "size": 1121359309,
+      "md5": "7fda5b987eb6374a257b142b839fcd28"
+    },
+    {
+      "name": "sub-13.zip",
+      "size": 1083674913,
+      "md5": "f0b00c46f9f2c6088e4d9a8b0affea81"
+    },
+    {
+      "name": "sub-14.zip",
+      "size": 1092417518,
+      "md5": "03e164e277d89070c30fa59424cd78c4"
+    },
+    {
+      "name": "sub-15.zip",
+      "size": 1109991868,
+      "md5": "1fd226373725dc3783d33a8c62ed06d6"
+    },
+    {
+      "name": "sub-16.zip",
+      "size": 1090030460,
+      "md5": "0dbab52411a3d8c2a07f7b2d749039c9"
+    },
+    {
+      "name": "sub-17.zip",
+      "size": 1090536096,
+      "md5": "1c81adb20356f3f1429df7d0dd7bb914"
+    },
+    {
+      "name": "sub-18.zip",
+      "size": 1109262532,
+      "md5": "76999fc70c7fd2d9ddbd9138deb14f8d"
+    },
+    {
+      "name": "sub-19.zip",
+      "size": 1117484516,
+      "md5": "fe9b49a82ce7c4b0fadb2b9e7900bb65"
+    },
+    {
+      "name": "sub-20.zip",
+      "size": 1116043019,
+      "md5": "6db83600139c2d075e96593d1a692ff1"
+    },
+    {
+      "name": "sub-21.zip",
+      "size": 1116697785,
+      "md5": "34a1bb2d9f95e5c7664c0fd6c2f00333"
+    },
+    {
+      "name": "sub-22.zip",
+      "size": 1144512791,
+      "md5": "4cfd73876a2de9b87a381260d750900d"
+    },
+    {
+      "name": "sub-23.zip",
+      "size": 1079124591,
+      "md5": "e2cdcf884ca801b10951a2ede52d53cb"
+    },
+    {
+      "name": "sub-24.zip",
+      "size": 1121684870,
+      "md5": "b3af9f114daa6f8a6022db580e9e012c"
+    },
+    {
+      "name": "sub-25.zip",
+      "size": 1089821633,
+      "md5": "bbe75eb0758ff331f0807b242ee3119c"
+    },
+    {
+      "name": "sub-26.zip",
+      "size": 1121018183,
+      "md5": "e650edc8edcbbb295f3fa49f0bc9c62d"
+    },
+    {
+      "name": "sub-27.zip",
+      "size": 1090533893,
+      "md5": "0751c82f0cbeb2ee07e8ecec66d2797c"
+    },
+    {
+      "name": "sub-28.zip",
+      "size": 1111741947,
+      "md5": "4d3862026ba6775f29b68a0c2b32e5f7"
+    },
+    {
+      "name": "sub-29.zip",
+      "size": 1091533809,
+      "md5": "cfee23041f75b86b9e7d6f671c633287"
+    }
+  ],
+  "metadata_files": [
+    {
+      "name": "notebook.mat",
+      "size": 4651,
+      "md5": "aed8373beb94cd719eb37c49d4fa0d54"
+    },
+    {
+      "name": "triggerlist.txt",
+      "size": 1922,
+      "md5": "6c3b173794158d0a3298ad602e162b7a"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import AgentLinks from './AgentLinks.astro';
 import ShareImage from './ShareImage.astro';
 import CiteMeta from './CiteMeta.astro';
 import CitePage from './CitePage.astro';
-import FooterElsewhere from './FooterElsewhere.astro';
+import SiteFooter from './SiteFooter.astro';
 import PageToc from './PageToc.astro';
 import '../styles/global.css';
 import '../styles/topics.css';
@@ -133,6 +133,6 @@ const structured = locale === 'en'
     </nav>
     <CitePage locale={locale} title={question} canonical={canonical} files={citeFiles} upstream="page"/>
   </main>
-  <footer><a class="brand" href={hrefFor('/', locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={dataFiles[0]} download>{t.downloadData}</a><a href={hrefFor('/explore/', locale)}>{t.nav.explore}</a><a href={hrefFor('/start/', locale)}>{t.nav.start}</a><a href={hrefFor('/glossary/', locale)}>{t.nav.glossary}</a><a href={hrefFor('/api/', locale)}>{t.nav.api}</a><a href={hrefFor('/releases/', locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#topic-content">{t.footerTop}</a><FooterElsewhere locale={locale}/></footer>
+  <SiteFooter locale={locale} topHref="#topic-content" downloadHref={dataFiles[0]}/>
 </body>
 </html>

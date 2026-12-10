@@ -38,14 +38,18 @@ const copy = {
     agentsH2: 'For agents and crawlers',
     // [href, what it is, English only]. The Chinese page marks the English-only files.
     agents: [
-      ['/llms.txt', 'an index of every page with its short answer', true],
+      ['/llms.txt', 'an index of every English page with its short answer', true],
+      ['/llms-summary.txt', 'compact single-fetch digest of all 25 topic short answers and core protocols', true],
+      ['/zh/llms.txt', 'Chinese-language index of all /zh/**/index.md pages', false],
       ['/llms-full.txt', 'every English page as Markdown, in one file', true],
+      ['/catalog.json', 'machine-readable JSON catalog of all files under /data/ with byte lengths and SHA-256 checksums', true],
+      ['/CITATION.cff', 'machine-readable citation metadata mirrored from the repository root', true],
       [null, 'Every page has a Markdown copy: add index.md to its URL (e.g. /topics/dry-vs-wet/index.md)', false],
       ['/sitemap.xml', 'every page, both languages, with last-modified dates', false],
       ['/releases.xml', 'an Atom feed with one entry per reviewed release', true],
     ] as [string | null, string, boolean][],
     releasesLink: 'Release archive, with the SHA-256 of every file →',
-    explorer: ['BCI Report Explorer on Hugging Face ↗', ': browse the same results, or query them through MCP tools. It reads one pinned release of the mirror and names it in every answer.'],
+    explorer: ['BCI Report Explorer on Hugging Face ↗', ' browses and queries the October 28, 2026 mirror snapshot (commit bb0545a). Each MCP answer names that revision. The Hugging Face dataset page tracks the mirror’s latest revision.'],
   },
   zh: {
     title: '数据 API', h1: 'BCI Report 数据 API：固定地址的静态 JSON 与 CSV',
@@ -71,14 +75,18 @@ const copy = {
     mirror: 'Hugging Face 镜像 ↗',
     agentsH2: '供智能体与爬虫使用',
     agents: [
-      ['/llms.txt', '列出每个页面及其简答的索引', true],
+      ['/llms.txt', '列出每个英文页面及其简答的总索引', true],
+      ['/llms-summary.txt', '适合单次抓取的精简摘要，收录全部 25 个专题简答与核心协议', true],
+      ['/zh/llms.txt', '全部中文页面（/zh/**/index.md）的中文索引与简答', false],
       ['/llms-full.txt', '全部英文页面的 Markdown，合为一个文件', true],
+      ['/catalog.json', '机读数据目录，含 /data/ 下全部文件的字节数与 SHA-256 校验和', true],
+      ['/CITATION.cff', '站点根目录的机器可读引用元数据副本', true],
       [null, '每个页面都有 Markdown 版本：在网址后加 index.md（例如 /topics/dry-vs-wet/index.md）', false],
       ['/sitemap.xml', '两种语言的全部页面，附最后修改日期', false],
       ['/releases.xml', 'Atom 订阅源，每次经过审核的发布一条', true],
     ] as [string | null, string, boolean][],
     releasesLink: '发布归档（附每个文件的 SHA-256）→',
-    explorer: ['Hugging Face 上的 BCI Report Explorer ↗', '（英文）：浏览同一批结果，或通过 MCP 工具查询。它读取镜像中固定的一次发布，并在每个回答里注明是哪一次。'],
+    explorer: ['Hugging Face 上的 BCI Report Explorer ↗', '（英文）可浏览或查询 2026 年 10 月 28 日的镜像快照（提交 bb0545a）。每个 MCP 回答注明所用版本。Hugging Face 数据集页面显示镜像的最新版本。'],
   },
 }[locale];
 const curl = `curl -sO ${base}experiments.json\ncurl -s ${base}context-update.json | jq '.results | keys'`;
@@ -89,7 +97,7 @@ const curl = `curl -sO ${base}experiments.json\ncurl -s ${base}context-update.js
 // */index.md; urllib and pd.read_csv were tested against /data/ that day. HTML pages
 // keep the check.
 const python = `import pandas as pd, requests\n\nmatrix = requests.get("${base}experiments.json", timeout=30).json()\nfor track in matrix["tracks"]:\n    print(track["id"], track["chanceLevel"], len(track["rows"]))\n\nmi_rest = pd.read_csv("${base}mi-rest-results.csv")`;
-const hf = `from datasets import load_dataset\n\nresults = load_dataset("Twu31/bci-report", "results")  # also: topics, contrasts, seed_sensitivity, foundation_models, eegpt_core, core_matrix_rows, core_matrix_contrasts, register`;
+const hf = `from datasets import load_dataset\n\nresults = load_dataset("Twu31/bci-report", "results")  # also: topics, contrasts, seed_sensitivity, foundation_models, eegpt_core, core_matrix_rows, core_matrix_contrasts, core_matrix_20261122, register`;
 const bibtex = `@misc{bcireport,\n  title        = {BCI Report: public EEG decoding results reported with their protocol},\n  author       = {{BCI Report}},\n  year         = {${latest.date.slice(0, 4)}},\n  howpublished = {\\url{${site.origin}}},\n  doi          = {${archive.conceptDoi}},\n  note         = {Release ${latest.id}}\n}`;
 const structured = {
   '@context': 'https://schema.org', '@type': 'WebAPI', name: `${site.name} data API`, url: new URL('/api/', site.origin).href,
@@ -116,14 +124,14 @@ const structured = {
   </section>
   <section class="topic-section" aria-labelledby="examples-heading">
     <h2 id="examples-heading">{copy.examplesH2}</h2>
-    <h3 class="code-label">{copy.curl}</h3><pre class="code" lang="en"><code>{curl}</code></pre>
-    <h3 class="code-label">{copy.python}</h3><pre class="code" lang="en"><code>{python}</code></pre>
-    <h3 class="code-label">{copy.hf}</h3><pre class="code" lang="en"><code>{hf}</code></pre>
+    <div class="code-copy-head"><h3 class="code-label">{copy.curl}</h3><button type="button" class="copy-btn" data-copy-target="api-code-curl" data-copied-label={locale === 'zh' ? '已复制' : 'Copied'}>{locale === 'zh' ? '复制' : 'Copy'}</button></div><div id="api-code-curl"><pre class="code" lang="en"><code>{curl}</code></pre></div>
+    <div class="code-copy-head"><h3 class="code-label">{copy.python}</h3><button type="button" class="copy-btn" data-copy-target="api-code-python" data-copied-label={locale === 'zh' ? '已复制' : 'Copied'}>{locale === 'zh' ? '复制' : 'Copy'}</button></div><div id="api-code-python"><pre class="code" lang="en"><code>{python}</code></pre></div>
+    <div class="code-copy-head"><h3 class="code-label">{copy.hf}</h3><button type="button" class="copy-btn" data-copy-target="api-code-hf" data-copied-label={locale === 'zh' ? '已复制' : 'Copied'}>{locale === 'zh' ? '复制' : 'Copy'}</button></div><div id="api-code-hf"><pre class="code" lang="en"><code>{hf}</code></pre></div>
   </section>
   <section class="topic-section" aria-labelledby="cite-heading">
-    <h2 id="cite-heading">{copy.citeH2}</h2>
+    <div class="code-copy-head"><h2 id="cite-heading">{copy.citeH2}</h2><button type="button" class="copy-btn" data-copy-target="api-code-bibtex" data-copied-label={locale === 'zh' ? '已复制 BibTeX' : 'BibTeX copied'}>{locale === 'zh' ? '复制 BibTeX' : 'Copy BibTeX'}</button></div>
     <p class="roadmap-p">{copy.citeP}</p>
-    <pre class="code" lang="en"><code>{bibtex}</code></pre>
+    <div id="api-code-bibtex"><pre class="code" lang="en"><code>{bibtex}</code></pre></div>
     <p class="citation-note"><a href={hrefFor('/datasets/', locale)}>{copy.datasetsLink}</a></p>
     <p class="citation-note"><a href={site.citationFile} target="_blank" rel="noreferrer">{copy.citeFile}</a> · <a href={site.repository} target="_blank" rel="noreferrer">{copy.code}</a> · <a href={site.mirror} target="_blank" rel="noreferrer">{copy.mirror}</a>{chrome[locale].englishMark}</p>
   </section>
@@ -132,4 +140,5 @@ const structured = {
     <ul class="entity-links">{copy.agents.map(([href, text, englishOnly]) => <li>{href ? <><a href={href}><code>{href}</code></a>{englishOnly && chrome[locale].englishMark}{locale === 'zh' ? '——' : ' — '}{text}</> : text}</li>)}</ul>
     <p class="citation-note" id="explorer"><a href={elsewhere.explorer} target="_blank" rel="noreferrer" hreflang="en">{copy.explorer[0]}</a>{copy.explorer[1]}</p>
   </section>
+  <script>import '../../../scripts/copy-actions';</script>
 </EntityLayout>

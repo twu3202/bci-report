@@ -36,6 +36,35 @@ const ladderTitleZh: Record<string, string> = {
   steegformer_params: 'ST-EEGFormer 家族：Small（25.3M）至 LargeV2（302.6M）',
   luna_params: 'LUNA 家族：Base（6.6M）vs. Large（40.4M）',
 };
+
+// Server-rendered log-scale parameter scaling chart (5M -> 2500M, 40% -> 65%)
+const MS_W = 680;
+const MS_H = 290;
+const MS_PL = 54;
+const MS_PR = 26;
+const MS_PT = 22;
+const MS_PB = 44;
+const msMinLog = Math.log10(4.5);
+const msMaxLog = Math.log10(2600);
+const msX = (paramsM: number) =>
+  MS_PL + ((Math.log10(paramsM) - msMinLog) / (msMaxLog - msMinLog)) * (MS_W - MS_PL - MS_PR);
+const msY = (pct: number) =>
+  MS_H - MS_PB - ((Math.max(40, Math.min(65, pct)) - 40) / 25) * (MS_H - MS_PT - MS_PB);
+const msXTicks = [
+  { m: 5, label: '5M' },
+  { m: 10, label: '10M' },
+  { m: 50, label: '50M' },
+  { m: 100, label: '100M' },
+  { m: 500, label: '500M' },
+  { m: 2000, label: '2B' },
+];
+const msYTicks = [40, 45, 50, 55, 60, 65];
+const msSeries = [
+  { key: 'labram_quark_params' as const, lineCls: 'r22-line-quark', dotCls: 'r22-dot-quark', swCls: 'sw-quark', en: 'LaBraM Quark (5.8M → 1.97B)', zh: 'LaBraM Quark（5.8M → 1.97B）' },
+  { key: 'reve_params' as const, lineCls: 'r22-line-reve', dotCls: 'r22-dot-reve', swCls: 'sw-reve', en: 'REVE (12.7M → 390M)', zh: 'REVE（12.7M → 390M）' },
+  { key: 'steegformer_params' as const, lineCls: 'r22-line-steeg', dotCls: 'r22-dot-steeg', swCls: 'sw-steeg', en: 'ST-EEGFormer (25.3M → 303M, BETA listed)', zh: 'ST-EEGFormer（25.3M → 303M，含 BETA）' },
+  { key: 'luna_params' as const, lineCls: 'r22-line-luna', dotCls: 'r22-dot-luna', swCls: 'sw-luna', en: 'LUNA (6.6M → 40.4M)', zh: 'LUNA（6.6M → 40.4M）' },
+];
 const answer = zh
   ? '在七项头皮 EEG 核心分类协议的冻结线性探针评测中，并没有出现普适的参数规模律。在同家族 LaBraM at Scale（Quark）内，参数从 [[5.8M]] 放大 338 倍至 [[1.97B]]，7 协议均值反而从 [[51.5%]] 降至 [[48.5%]]；固定 [[46.3M]] 扩大预训练语料（Quark-L / Atom-L / Molecule-L，[[50.7%]]→[[51.0%]]）与 LUNA（6.6M→40.4M，[[43.3%]]→[[43.8%]]）基本持平；而在 REVE（12.7M→390.0M，[[53.9%]]→[[61.3%]]）与 ST-EEGFormer（25.3M→303.0M，[[46.8%]]→[[51.5%]]）中，更大检查点确实取得了更高均值——说明参数缩放收益强依赖具体家族与训练配方，而非参数越大必然越好。'
   : 'Under frozen linear probing across seven scalp-EEG classification protocols, no universal parameter scaling law appears. Within LaBraM at Scale (Quark), scaling parameters 338× from [[5.8M]] to [[1.97B]] lowers the 7-protocol mean from [[51.5%]] to [[48.5%]]; fixed-size corpus scaling at [[46.3M]] (Quark-L / Atom-L / Molecule-L, [[50.7%]]→[[51.0%]]) and LUNA (6.6M→40.4M, [[43.3%]]→[[43.8%]]) stay nearly flat; whereas REVE (12.7M→390.0M, [[53.9%]]→[[61.3%]]) and ST-EEGFormer (25.3M→303.0M, [[46.8%]]→[[51.5%]]) do gain with larger checkpoints. Scaling returns depend on architecture and recipe, not parameter count alone.';
@@ -60,6 +89,65 @@ const answer = zh
         ? '仅在同一模型家族、同一评测划分与同一冻结线性探针口径下，才能直接检验参数量变化的效果；跨家族分数差异同时混杂了架构、预训练目标、语料构成与是否出现在预训练数据中等因素，不能合并拟合单一缩放曲线。'
         : 'Only checkpoints inside the same model family, evaluated under the same participant-disjoint splits and frozen-probe head, directly test parameter scaling. Cross-family differences confound architecture, objective, corpus composition, and pretraining exposure.'}
     </p>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${MS_W} ${MS_H}`}
+        role="img"
+        aria-label={zh ? '四个同家族冻结线性探针 7 协议均值随参数量（对数坐标）变化的轨迹图' : 'Within-family frozen-probe 7-protocol mean balanced accuracy versus log10 encoder parameter count'}
+      >
+        {msYTicks.map((yt) => (
+          <g>
+            <line class="r22-chart-grid" x1={MS_PL} y1={msY(yt)} x2={MS_W - MS_PR} y2={msY(yt)} />
+            <text class="r22-chart-lbl" x={MS_PL - 8} y={msY(yt) + 3.5} text-anchor="end">{yt}%</text>
+          </g>
+        ))}
+        {msXTicks.map((xt) => (
+          <g>
+            <line class="r22-chart-grid" x1={msX(xt.m)} y1={MS_PT} x2={msX(xt.m)} y2={MS_H - MS_PB} />
+            <text class="r22-chart-lbl" x={msX(xt.m)} y={MS_H - MS_PB + 16} text-anchor="middle">{xt.label}</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={MS_PL} y1={MS_PT} x2={MS_PL} y2={MS_H - MS_PB} />
+        <line class="r22-chart-axis" x1={MS_PL} y1={MS_H - MS_PB} x2={MS_W - MS_PR} y2={MS_H - MS_PB} />
+        <text class="r22-chart-lbl-strong" x={(MS_PL + MS_W - MS_PR) / 2} y={MS_H - 8} text-anchor="middle">
+          {zh ? '编码器参数量（对数坐标）' : 'Encoder parameters (log10 scale)'}
+        </text>
+        {msSeries.map((s) => {
+          const rows = L[s.key].rows;
+          const pts = rows.map((r) => `${msX(r.params_m).toFixed(1)},${msY(r.mean_7_protocols_pct).toFixed(1)}`).join(' ');
+          return (
+            <g>
+              <polyline class={s.lineCls} points={pts} />
+              {rows.map((r, idx) => {
+                const cx = msX(r.params_m);
+                const cy = msY(r.mean_7_protocols_pct);
+                const dy = s.key === 'labram_quark_params' && idx === 0 ? -9 : s.key === 'steegformer_params' ? 14 : -8;
+                return (
+                  <g>
+                    <circle class={s.dotCls} cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4.2" />
+                    {(idx === 0 || idx === rows.length - 1) && (
+                      <text class="r22-chart-num" x={cx.toFixed(1)} y={(cy + dy).toFixed(1)} text-anchor={idx === rows.length - 1 && r.params_m > 1000 ? 'end' : 'middle'}>
+                        {r.mean_7_protocols_pct.toFixed(1)}%
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        {msSeries.map((s) => <li><span class={`r22-swatch ${s.swCls}`}></span>{zh ? s.zh : s.en}</li>)}
+      </ul>
+      <figcaption>
+        {zh
+          ? '横轴为对数编码器参数量，纵轴为 7 项核心分类协议的冻结线性探针均值（仅连线同家族检查点，不作跨家族回归拟合；虚线表示 ST-EEGFormer 的预训练清单列出 BETA）。完整逐协议分项见下方各家族明细表。'
+          : 'Horizontal axis: encoder parameters (log10 scale); vertical axis: 7-protocol mean frozen-probe balanced accuracy. Lines connect checkpoints inside the same family only (dashed line flags ST-EEGFormer’s published BETA exposure). Per-protocol scores follow in the tables below.'}
+      </figcaption>
+    </figure>
 
     {(['labram_quark_params', 'reve_params', 'steegformer_params', 'luna_params'] as const).map((lk) => {
       const lad = L[lk];

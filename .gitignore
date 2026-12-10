@@ -64,6 +64,9 @@ data/news.db
 # Local Claude Code permission state (machine-specific).
 .claude/settings.local.json
 
+# Private Claude Code session archives. Local only.
+/claude-code-history/
+
 # --- Research handoffs from execution sessions. They hold unapproved results
 # --- (including sources under editorial hold) and private storage paths, and
 # --- they are not product content. They stay local. What is public from a

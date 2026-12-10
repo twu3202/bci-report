@@ -1,0 +1,94 @@
+---
+import Fig from './Fig.astro';
+import IntervalPlot from './IntervalPlot.astro';
+import type { Fmt } from '../data/entities';
+import { hrefFor, type Locale } from '../data/i18n';
+import evidence from '../data/protocol-audit-20261201.json';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const file = 'protocol-audit-20261201.json';
+const fig = (raw: number, fmt: Fmt) => ({ raw, fmt, src: file });
+const pairedFrontEnds = evidence.ssvep.wearable.matched_harmonic_front_end_contrasts;
+const contrastColumns = ['source_only', 'window_local', 'window_local_minus_source_only'] as const;
+const cohorts = [
+  { name: 'BETA', ...evidence.ssvep.beta },
+  { name: 'Wearable', ...evidence.ssvep.wearable },
+];
+const material = { dry: zh ? '干' : 'Dry', wet: zh ? '湿' : 'Wet' };
+const frontEnd: Record<string, string> = {
+  author_archive_window_prefix: zh ? '作者归档窗' : 'Author-archive window',
+  source_only: zh ? '作者归档窗' : 'Author-archive window',
+  window_local: zh ? '项目窗内滤波' : 'Project window-local filter',
+};
+const method: Record<string, string> = { CCA_3h: 'CCA · 3H', FBCCA_3h: 'FBCCA · 3H', FBCCA_5h: 'FBCCA · 5H' };
+const rows = cohorts.flatMap(cohort => cohort.rows.map(row => ({
+  ...row,
+  cohort: cohort.name,
+  recording: 'material' in row ? material[row.material as keyof typeof material] : null,
+})));
+const plotted = rows.filter(row => row.method !== 'FBCCA_5h' && row.front_end !== 'window_local');
+const limit = Math.max(5, 5 * Math.ceil(Math.max(...plotted.flatMap(row => row.interaction.interval_95.map(Math.abs))) / 5));
+const ticks: [string, string, string, string, string] = [`−${limit}`, `−${limit / 2}`, '0', `+${limit / 2}`, `+${limit} pp`];
+---
+<section class="topic-section" id="ssvep-protocol-audit" aria-labelledby="ssvep-audit-heading">
+  <div class="topic-heading">
+    <div><h2 id="ssvep-audit-heading">{zh ? '多四枚电极，短窗和长窗各增益多少？' : 'How much do four more electrodes help in short and long windows?'}</h2></div>
+    <p>{zh ? '对同一批试次用嵌套的四导和八导重评分。BETA 短窗为刺激后 0–0.50 s，Wearable 为 0.14–0.64 s。两组长窗都在刺激后 2.00 s 截止，分别长 2.00 s 和 1.86 s。' : 'The same trials are scored with nested four- and eight-electrode sets. The short window spans 0–0.50 s after onset on BETA and 0.14–0.64 s on Wearable. Both long windows end 2.00 s after onset, with durations of 2.00 s and 1.86 s, respectively.'}</p>
+  </div>
+  <IntervalPlot
+    caption={zh ? '配对窗长差，长窗八减四，再减短窗八减四' : 'Long-window eight-minus-four gain, less the short-window gain'}
+    legend={zh ? '作者归档窗，三谐波匹配比较。横线为按被试配对重抽样的逐点 95% 区间。' : 'Author-archive windows, with three harmonics in each decoder. Lines show pointwise 95% paired participant-bootstrap intervals.'}
+    domain={[-limit, limit]} ticks={ticks} reference={0}
+    rows={plotted.map(row => ({
+      label: [row.cohort, row.recording, method[row.method]].filter(Boolean).join(' · '),
+      value: row.interaction.mean,
+      interval: row.interaction.interval_95 as [number, number],
+      fig: fig(row.interaction.mean, 'ppr2'),
+      tone: row.method === 'CCA_3h' ? 'ink' : 'rust',
+    }))}
+  />
+  <h3 id="wearable-front-end-contrast">{zh ? 'Wearable 的解码器差异随窗内滤波改变多少？' : 'How much does window-local filtering change the decoder contrast on Wearable?'}</h3>
+  <p class="roadmap-p">{zh
+    ? '长窗的八减四收益减去短窗的八减四收益，得到每种解码器的交互。两种解码器均使用三谐波，先取 FBCCA 减 CCA，再按同一被试比较两个前端。'
+    : 'For each decoder, subtract the short-window eight-minus-four gain from the long-window gain. Take the FBCCA-minus-CCA difference with three harmonics in each decoder, then compare the two front ends within each participant.'}</p>
+  <div class="topic-table scroll" tabindex="0" role="region" aria-labelledby="wearable-front-end-contrast">
+    <table>
+      <caption>{zh ? '交互差及逐点 95% 配对区间，单位为百分点。' : 'Interaction contrasts and pointwise 95% paired intervals, in percentage points.'}</caption>
+      <thead><tr>
+        <th scope="col">{zh ? '电极' : 'Electrodes'}</th>
+        <th scope="col">{frontEnd.source_only}</th>
+        <th scope="col">{frontEnd.window_local}</th>
+        <th scope="col">{zh ? '窗内滤波减作者归档窗' : 'Window-local filter minus author-archive window'}</th>
+      </tr></thead>
+      <tbody>{pairedFrontEnds.rows.map(row => <tr>
+        <th scope="row">{material[row.material as keyof typeof material]}</th>
+        {contrastColumns.map(key => <td><Fig f={fig(row[key].mean, 'sgr2')} cls="metric"/> [<Fig f={fig(row[key].interval_95[0], 'sgr2')}/>, <Fig f={fig(row[key].interval_95[1], 'sgr2')}/>]</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>
+  <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '分窗准确率与电极收益，可横向滚动' : 'Scores and electrode gains by window, scrolls horizontally'}>
+    <table>
+      <caption>{zh ? '绝对平衡准确率及配对电极收益。3H 和 5H 表示三和五个谐波。' : 'Absolute balanced accuracy and paired electrode gains. 3H and 5H mean three and five harmonics.'}</caption>
+      <thead><tr>
+        <th scope="col">{zh ? '队列与配置' : 'Cohort and configuration'}</th>
+        <th scope="col">{zh ? '短窗四导 / 八导' : 'Short 4 / 8 electrodes'}</th>
+        <th scope="col">{zh ? '短窗收益' : 'Short gain'}</th>
+        <th scope="col">{zh ? '长窗四导 / 八导' : 'Long 4 / 8 electrodes'}</th>
+        <th scope="col">{zh ? '长窗收益' : 'Long gain'}</th>
+      </tr></thead>
+      <tbody>{rows.map(row => <tr>
+        <th scope="row">{[row.cohort, row.recording, method[row.method]].filter(Boolean).join(' · ')}<small>{frontEnd[row.front_end]}</small></th>
+        <td><Fig f={fig(row.short.ba4.mean, 'pct2raw')} cls="metric"/> / <Fig f={fig(row.short.ba8.mean, 'pct2raw')} cls="metric"/></td>
+        <td><Fig f={fig(row.short.gain.mean, 'ppr2')} cls="metric"/></td>
+        <td><Fig f={fig(row.long.ba4.mean, 'pct2raw')} cls="metric"/> / <Fig f={fig(row.long.ba8.mean, 'pct2raw')} cls="metric"/></td>
+        <td><Fig f={fig(row.long.gain.mean, 'ppr2')} cls="metric"/></td>
+      </tr>)}</tbody>
+    </table>
+  </div>
+  <p class="roadmap-p">{zh
+    ? '比较采用作者已处理的记录。项目的窗内滤波只读入当前窗，上游作者处理另有时间范围。Wearable 的干湿记录来自同一组人。四导是从同一八导记录中选出的子集。'
+    : 'The comparison uses the authors’ prepared recordings. The project’s window-local filter reads the current window, while upstream author processing has its own scope. Wearable’s dry and wet recordings come from the same participants. Four electrodes are a subset of the same eight-electrode recording.'}</p>
+  <p class="citation-note"><a href={`/data/${file}`} download>{zh ? '聚合数据与区间' : 'Aggregate data and intervals'}</a> · <a href={hrefFor('/methods/protocol-audit/', locale)}>{zh ? '协议审计方法' : 'Protocol audit methods'}</a> · <a href={evidence.references.beta_dataset}>BETA ↗</a> · <a href={evidence.references.wearable_dataset}>Wearable ↗</a></p>
+</section>

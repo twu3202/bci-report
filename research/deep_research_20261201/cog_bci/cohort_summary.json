@@ -1,0 +1,51 @@
+{
+  "additional_waveform_network_bytes": 0,
+  "all_task_central_index_crc_size_groups_containing_other_tasks": 36,
+  "all_task_central_index_repeated_crc_size_groups": 48,
+  "archive_failure_counts": {
+    "unexpected_fdt_location": 2
+  },
+  "archives_full_md5_not_verified_this_run": 28,
+  "archives_full_md5_verified_this_run": 1,
+  "archives_valid_for_scoped_scan": 27,
+  "elapsed_seconds": 342.335,
+  "fdt_members_indexed_all_tasks": 972,
+  "manifest_sha256": "cc11510a477a5b69795e85e61c95ce02bd71cd537fd655dc989871d6bf4ce17b",
+  "metadata_files_full_md5_verified": 2,
+  "nback_central_index_fdt_bytes_budgeted": {
+    "inflated_fdt": 10310809288,
+    "packed_fdt": 8661132072
+  },
+  "nback_channels_seen": [
+    64
+  ],
+  "nback_distinct_channel_schemas": 1,
+  "nback_exact_cross_condition_groups": 0,
+  "nback_exact_cross_subject_groups": 12,
+  "nback_exact_cross_visit_groups": 0,
+  "nback_exact_groups_with_different_readable_channel_schema": 0,
+  "nback_exact_groups_with_different_readable_event_timing": 0,
+  "nback_exact_groups_with_different_readable_set_headers": 12,
+  "nback_exact_repeated_record_count": 24,
+  "nback_exact_repeated_signal_groups": 12,
+  "nback_exact_unique_signals": 231,
+  "nback_record_issues": {
+    "invalid_source_units": 63
+  },
+  "nback_records_expected": 261,
+  "nback_records_sha256_hashed": 243,
+  "nback_records_with_metadata_issues": 63,
+  "nback_subjects_quarantined_for_exact_repeats": 4,
+  "nback_subjects_with_interruption_or_order_failure": 11,
+  "nback_subjects_with_montage_change": 0,
+  "nback_visit_tallies": {
+    "boundary_order_and_spans_valid_visits": 53,
+    "notebook_interrupted_visits": 4,
+    "notebook_order_valid_visits": 60
+  },
+  "nominal_subject_archives_expected": 29,
+  "nominal_units_eligible_for_condition_file_scoped_review": 12,
+  "nominal_units_eligible_for_reconstructed_visit_review": 11,
+  "scope": "cached_v4_nback_exact_sha256_and_all_task_zip_index",
+  "source_doi": "10.5281/zenodo.7413650"
+}

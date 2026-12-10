@@ -39,8 +39,18 @@ import register20261020 from './open-register-20261020.json';
 // that say which of them are served (release-switches.ts reads only payloads, so no page module enters this one).
 import register20261106 from './open-register-20261106.json';
 import register20261122 from './open-register-20261122.json';
-import registerNow from './open-register-20261129.json';
+import register20261129 from './open-register-20261129.json';
+import registerNow from './open-register-20261210.json';
 import errata from './errata-20261130.json';
+import protocolAudit from './protocol-audit-20261201.json';
+import cogBciAudit from './cog-bci-audit-20261201.json';
+import multimodalCorrection from './real-world-multimodal-20261201.json';
+import foundationProbes1210 from './foundation-probes-20261210.json';
+import foundationIncrement1210 from './foundation-increment-20261210.json';
+import identityShortcut1210 from './identity-shortcut-20261210.json';
+import onlineAdaptation1210 from './online-adaptation-20261210.json';
+import eegEcgFusion1210 from './eeg-ecg-fusion-20261210.json';
+import pediatricSsvep1210 from './pediatric-ssvep-20261210.json';
 import mvp from './mvp.json';
 import coreMatrix from './core-matrix-20261106.json';
 import { coreZhTable } from './core-matrix-zh';
@@ -59,21 +69,23 @@ import { coreMatrixFiles, coreMatrixPaths, fcGiant, fcReveSmall, nspReleased, ri
  * listed. Any link to a register page is guarded on `openRegister.json` being served (files.ts `isServed`).
  */
 export const openRegister = {
-  release: 'open-register-update-20261129',
-  json: 'open-register-20261129.json',
-  csv: 'open-register-20261129.csv',
+  release: 'open-register-update-20261210',
+  json: 'open-register-20261210.json',
+  csv: 'open-register-20261210.csv',
 } as const;
 /**
  * The register's earlier versions, newest first. Each stays served byte for byte under its dated name (the served bytes
  * cite that release's hold ids) and is listed with its own release, which ships it.
  */
 export const earlierRegisters = [
+  { release: 'open-register-update-20261129', json: 'open-register-20261129.json', csv: 'open-register-20261129.csv' },
   { release: 'open-register-update-20261122', json: 'open-register-20261122.json', csv: 'open-register-20261122.csv' },
   { release: 'open-register-update-20261106', json: 'open-register-20261106.json', csv: 'open-register-20261106.csv' },
   { release: 'open-register-update-20261028', json: 'open-register-20261028.json', csv: 'open-register-20261028.csv' },
   { release: 'open-register-update-20261020', json: 'open-register-20261020.json', csv: 'open-register-20261020.csv' },
 ] as const;
-const [register1122, register1106, register1028, register1020] = earlierRegisters;
+const [register1129, register1122, register1106, register1028, register1020] = earlierRegisters;
+const errataFile = `${errata.release_id}.json`;
 
 // The pilots a switch holds (pilot-switch.ts), named as the release text names them; none while every switch releases.
 const pilotsHeld = [...(bingoReleased ? [] : ['bingo']), ...(handwritingReleased ? [] : ['handwriting'])];
@@ -87,6 +99,23 @@ const methodPages = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net
 const coreDatasetPages = ['ds003810', 'eegmat', 'beta', 'ds006593', 'tmnred', 'eesm19', 'ds005342'].map(slug => `/datasets/${slug}/`);
 export const siteUpdates = [
   {
+    date: '2026-12-10',
+    paths: ['/', '/explore/', '/api/', '/methods/', '/methods/protocol-audit/', '/methods/register/',
+            '/datasets/register/', '/datasets/beta/', '/datasets/tmnred/', '/methods/singlem/',
+            '/topics/', '/topics/does-pretraining-help/', '/topics/pretraining-exposure/',
+            '/topics/neural-or-artifact/', '/topics/online-adaptation/', '/topics/who-does-not-respond/',
+            '/topics/eeg-ecg-fusion/', '/topics/model-scaling/', '/topics/auditory-attention/',
+            '/data-use/', '/releases/'],
+  },
+  {
+    date: '2026-12-01',
+    paths: ['/', '/api/', '/methods/', '/methods/protocol-audit/', '/protocols/beta-8ch/', '/topics/',
+            '/topics/beyond-scalp-eeg/', '/topics/on-the-move/', '/topics/online-streaming/',
+            '/topics/fewer-electrodes/', '/topics/dry-vs-wet/',
+            '/topics/online-adaptation/', '/topics/neural-or-artifact/', '/topics/data-quality/',
+            '/topics/pretraining-exposure/', '/topics/does-pretraining-help/', '/data-use/', '/releases/'],
+  },
+  {
     date: errata.date,
     paths: ['/', '/explore/', ...protocols.map(id => `/protocols/${id}/`), '/topics/',
             '/topics/pretraining-exposure/', '/topics/online-adaptation/', '/topics/neural-or-artifact/',
@@ -99,14 +128,18 @@ export const siteUpdates = [
             '/topics/auditory-attention/', '/topics/who-does-not-respond/',
             '/topics/on-the-move/', '/topics/beyond-scalp-eeg/', '/topics/online-streaming/',
             '/topics/pretraining-exposure/', '/topics/code-modulated-vep/',
-            '/datasets/register/', '/methods/register/', '/releases/', '/releases/archive/', '/api/'],
+            '/datasets/register/', '/methods/register/', '/releases/', '/api/'],
   },
   {
     date: '2026-11-22',
     paths: ['/', '/explore/', '/protocols/', ...protocols.map(id => `/protocols/${id}/`),
             '/topics/', '/topics/online-streaming/', '/topics/code-modulated-vep/', '/topics/pretraining-exposure/',
             '/topics/fewer-electrodes/', '/topics/on-the-move/', '/topics/data-quality/',
-            '/datasets/register/', '/methods/register/', '/releases/', '/releases/archive/', '/api/'],
+            '/datasets/register/', '/methods/register/', '/releases/', '/api/'],
+  },
+  {
+    date: '2026-11-21',
+    paths: ['/start/', '/glossary/'],
   },
   {
     date: '2026-11-06',
@@ -118,13 +151,13 @@ export const siteUpdates = [
     // random-initialization controls; the NSP panel on pilot-studies and its line on the eeg-fm-masking page; the cap shift
     // on fewer-electrodes, eldBETA's cohort on data-quality, ASEEG on clinical-groups, and new-ssvep-frequencies' margins
     // and article line; the dataset index's rows for results in a section; the register's newest file on both register
-    // pages; the release log and its archive, the API page and data use; and Wearable-102's dataset page, whose FBCCA rows
+    // pages; the release log, the API page and data use; and Wearable-102's dataset page, whose FBCCA rows
     // now name their own recipe (M40).
     paths: [...new Set(['/', '/topics/', '/protocols/', ...protocols.map(id => `/protocols/${id}/`), ...coreMatrixPaths,
             '/methods/labram/', ...(fcReveSmall ? ['/methods/reve/'] : []), ...(nspReleased ? ['/methods/eeg-fm-masking/'] : []),
             '/topics/does-pretraining-help/', '/topics/pilot-studies/', '/topics/fewer-electrodes/', '/topics/data-quality/',
             '/topics/clinical-groups/', '/topics/new-ssvep-frequencies/',
-            '/datasets/', '/datasets/wearable-ssvep-102/', '/datasets/register/', '/methods/register/', '/releases/', '/releases/archive/',
+            '/datasets/', '/datasets/wearable-ssvep-102/', '/datasets/register/', '/methods/register/', '/releases/',
             '/api/', '/data-use/'])],
   },
   {
@@ -137,12 +170,12 @@ export const siteUpdates = [
     // related line on beyond-scalp-eeg (D34); the register's
     // newest file on both register pages, and the model count on the methods hub; the home holds band's three new holds
     // (Kim's amplitude-dependent models, Damm's and NeBULA's one-person scores) and the data-quality card there and on the
-    // Questions hub, which names the new cases; the release log and its archive (D17), the API page and data use.
+    // Questions hub, which names the new cases; the release log (D17), the API page and data use.
     paths: ['/', '/topics/', '/topics/new-ssvep-frequencies/', '/topics/questions-in-language/', '/jev-style/', '/topics/fewer-electrodes/',
             '/datasets/wearable-ssvep-102/', '/topics/pilot-studies/',
             '/protocols/arithmetic-rest/', '/protocols/mi-rest/', '/protocols/p300-target/',
             '/topics/data-quality/', '/topics/beyond-scalp-eeg/', '/datasets/', '/datasets/kim2025-beta-range/', '/datasets/register/', '/methods/', '/methods/register/',
-            '/releases/', '/releases/archive/', '/api/', '/data-use/'],
+            '/releases/', '/api/', '/data-use/'],
   },
   {
     date: '2026-10-20',
@@ -327,8 +360,11 @@ export interface Release {
     | 'onlineStreaming20261122' | 'cvepThielen2021' | 'deploymentChecks20261122'
     | 'modelScaling20261129' | 'auditoryAttention20261129' | 'neuralOrArtifact20261129'
     | 'onlineAdaptation20261129' | 'whoDoesNotRespond20261129' | 'realWorldMultimodal20261129'
-    | 'errata';
+    | 'errata' | 'realWorldMultimodal20261201' | 'protocolAudit' | 'cogBciAudit'
+    | 'foundationProbes20261210' | 'foundationIncrement20261210' | 'identityShortcut20261210'
+    | 'onlineAdaptation20261210' | 'eegEcgFusion20261210' | 'pediatricSsvep20261210';
   files: string[];
+  withdrawn?: { file: string; sha256: string; successor: string };
   pages: string[];
   summary: Text;
   notes: Text[];
@@ -943,8 +979,114 @@ const r6Summary = (zh: boolean) => {
 
 export const releases: Release[] = [
   {
+    id: openRegister.release, date: '2026-12-10', payload: 'openRegister',
+    files: [openRegister.json, openRegister.csv],
+    pages: ['/datasets/register/', '/methods/register/'],
+    summary: {
+      en: 'Sixth frozen open register (580 rows: 502 datasets and 78 models): promotes DIVER-1, BENDR, MIRepNet, Schrag2026Pediatric, PhysioNet EEGMMIDB and STEW to step 4; adds LingSante-Pulse-1.0, PhysioNet UCDDB, OpenNeuro ds008302, OpenNeuro ds007262, COG-BCI version 4, Meta Universal Brain, TFM-Tokenizer, CuBiAAD and SeizeIT2; and points three multimodal rows to real-world-multimodal-20261201.json.',
+      zh: '第六版冻结开放登记册（580 行：502 个数据集与 78 个模型）：将 DIVER-1、BENDR、MIRepNet、Schrag2026Pediatric、PhysioNet EEGMMIDB 与 STEW 升阶至第 4 步；新增 LingSante-Pulse-1.0、PhysioNet UCDDB、OpenNeuro ds008302、OpenNeuro ds007262、COG-BCI 第 4 版、Meta Universal Brain、TFM-Tokenizer、CuBiAAD 与 SeizeIT2；并将三条多模态记录的证据链接指向 real-world-multimodal-20261201.json。',
+    },
+    notes: [
+      { en: 'open-register-20261129.json/.csv and all earlier dated register files stay served byte for byte.',
+        zh: 'open-register-20261129 及所有更早日期的登记册 JSON/CSV 均按原字节继续提供。' },
+    ],
+  },
+  {
+    id: foundationProbes1210.release_id, date: '2026-12-10', payload: 'foundationProbes20261210',
+    files: ['foundation-probes-20261210.json'],
+    pages: ['/topics/pretraining-exposure/', '/topics/does-pretraining-help/', '/methods/'],
+    summary: {
+      en: 'Frozen probes across all eight core protocols for three zero-core-overlap open-weight EEG encoders: DIVER-1 (1s Small, MIT, 37.6% BETA 8ch and +12.2 pp over random init on EEGMAT), BENDR (BSD-3-Clause, −7.5 pp on sleep) and MIRepNet (MIT, 5.2 ms CPU).',
+      zh: '三个核心协议零预训练重合的开源权重 EEG 编码器在八项核心协议上的冻结探针：DIVER-1（1s Small，MIT，BETA 8 通道 37.6%、EEGMAT 高于随机初始化 +12.2 pp）、BENDR（BSD-3-Clause，睡眠 −7.5 pp）与 MIRepNet（MIT，CPU 5.2 ms）。',
+    },
+    notes: [],
+  },
+  {
+    id: foundationIncrement1210.release_id, date: '2026-12-10', payload: 'foundationIncrement20261210',
+    files: ['foundation-increment-20261210.json'],
+    pages: ['/topics/does-pretraining-help/'],
+    summary: {
+      en: 'Frozen feature increment audit across five foundation encoders on motor imagery, arithmetic and sleep: paired contrasts of 5-band log power plus pretrained features (H+P) against log power alone (H) and matched random-init features (H+R_s).',
+      zh: '五个基础编码器在运动想象、心算与睡眠分期上的冻结特征增量核查：配对比较 5 频带对数功率叠加预训练特征（H+P）与单独对数功率（H）及匹配随机初始化（H+R_s）的差值。',
+    },
+    notes: [],
+  },
+  {
+    id: identityShortcut1210.release_id, date: '2026-12-10', payload: 'identityShortcut20261210',
+    files: ['identity-shortcut-20261210.json'],
+    pages: ['/topics/neural-or-artifact/'],
+    summary: {
+      en: 'Subject-identity fingerprinting and offline trait-centering audit: frozen ST-EEGFormer Large reaches 91.0% re-identification across 36 EEGMAT participants (chance 2.8%); per-participant centering collapses re-identification to 2.6% while raising task accuracy (+5.0 pp).',
+      zh: '被试身份指纹与离线特质中心化诊断：冻结 ST-EEGFormer Large 在 36 名 EEGMAT 被试上的身份重识别率达 91.0%（随机 2.8%）；按人去均值后重识别降至 2.6%，任务准确率反而提升 +5.0 pp。',
+    },
+    notes: [],
+  },
+  {
+    id: onlineAdaptation1210.release_id, date: '2026-12-10', payload: 'onlineAdaptation20261210',
+    files: ['online-adaptation-20261210.json'],
+    pages: ['/topics/online-adaptation/'],
+    summary: {
+      en: 'Strictly causal gradient-free Riemannian TTA comparison (Static, EMA-EA, Prior-Balanced EA, Bayesian Prototype TTA, Log-Euclidean RPA) across seven streams, paired with replay-order mechanism cohorts on EEGMMIDB (n=96), STEW (n=48), EEGMAT (n=36) and UCDDB (n=25).',
+      zh: '七条数据流上的严格因果免梯度黎曼测试时自适应对比（静态、EMA-EA、先验均衡 EA、贝叶斯原型 TTA、对数欧氏 RPA），并附 EEGMMIDB（96 人）、STEW（48 人）、EEGMAT（36 人）与 UCDDB（25 人）回放顺序机制队列。',
+    },
+    notes: [],
+  },
+  {
+    id: eegEcgFusion1210.release_id, date: '2026-12-10', payload: 'eegEcgFusion20261210',
+    files: ['eeg-ecg-fusion-20261210.json'],
+    pages: ['/topics/eeg-ecg-fusion/'],
+    summary: {
+      en: 'New topic on synchronized EEG+ECG decoding and frozen LingSante-Pulse-1.0 across five permissive cohorts: EEGMAT (n=36), OpenNeuro ds008302 (n=117), OpenNeuro ds007262 (n=18), PhysioNet UCDDB clinical sleep (n=25, pooled) and COG-BCI version 4 (n=29) continuity gap audit.',
+      zh: '新专题：五个开放许可队列上的同步 EEG+ECG 解码与冻结 LingSante-Pulse-1.0 评测（EEGMAT 36 人、OpenNeuro ds008302 117 人、ds007262 18 人、PhysioNet UCDDB 临床睡眠 25 人与 COG-BCI 第 4 版 29 人间隙核查）。',
+    },
+    notes: [],
+  },
+  {
+    id: pediatricSsvep1210.release_id, date: '2026-12-10', payload: 'pediatricSsvep20261210',
+    files: ['pediatric-ssvep-20261210.json'],
+    pages: ['/topics/who-does-not-respond/'],
+    summary: {
+      en: 'Pediatric SSVEP benchmark on Schrag2026Pediatric (n=47 ages 5–18, CC BY 4.0): 96.3% accuracy and 0% non-responders on cued 10 Hz vs. baseline, contrast-versus-comfort curves, and a −11.3 pp valid-command cost when children switch to personalized low-contrast game targets (n=43).',
+      zh: 'Schrag2026Pediatric 儿童青少年 SSVEP 评测（47 名 5–18 岁被试，CC BY 4.0）：10 Hz 提示对照静息准确率 96.3%、无响应者 0%，附对比度与舒适度权衡曲线及个性化低对比度游戏目标带来的 −11.3 pp 有效指令代价（43 人）。',
+    },
+    notes: [],
+  },
+  {
+    id: protocolAudit.release_id, date: '2026-12-01', payload: 'protocolAudit',
+    files: ['protocol-audit-20261201.json'],
+    pages: ['/methods/protocol-audit/', '/topics/fewer-electrodes/', '/topics/online-adaptation/'],
+    summary: {
+      en: 'Offline SSVEP decision deadlines, paired electrode gains and a matched comparison of input filtering. EEGMAT replay rebuilt from the published EDF files, with matched file interleaving and state-reset controls.',
+      zh: '离线 SSVEP 决策截止时间、配对电极收益及输入滤波的配对差。EEGMAT 从发布的 EDF 重建评测窗，配对比较文件交错与状态重置。',
+    },
+    notes: [],
+  },
+  {
+    id: cogBciAudit.release_id, date: '2026-12-01', payload: 'cogBciAudit',
+    files: ['cog-bci-audit-20261201.json'],
+    pages: ['/topics/data-quality/'],
+    summary: {
+      en: 'COG-BCI N-back file audit (version 4). Exact waveform repeats were identified and isolated before any evaluation split. The audit reports coverage and timing checks.',
+      zh: 'COG-BCI 第 4 版的 N-back 文件核查。在评测切分前识别并隔离精确重复的波形，报告文件覆盖和时序检查。',
+    },
+    notes: [{ en: 'Counts from the file audit. Decoding requires a separate evaluation.', zh: '文件核查提供覆盖计数。解码需另行评估。' }],
+  },
+  {
+    id: multimodalCorrection.release_id, date: multimodalCorrection.release_date, payload: 'realWorldMultimodal20261201',
+    files: [`${multimodalCorrection.release_id}.json`],
+    pages: ['/topics/beyond-scalp-eeg/', '/topics/on-the-move/', '/topics/online-streaming/'],
+    summary: {
+      en: 'Replaces the November 29 multimodal download. The Brain Treebank correction removes a single-participant comparison and the extrema of individual participant-pair correlations.',
+      zh: '替换 11 月 29 日的多模态下载。Brain Treebank 勘误删除了一项单名被试的比较及单个被试配对的相关系数极值。',
+    },
+    notes: [{
+      en: 'The temporal-split results across recordings, the shared-movie mean correlation and pair count, and the other four suites are unchanged.',
+      zh: '跨记录的时间划分结果、共享影片的相关均值和配对数，以及其余四组结果均保持原值。',
+    }],
+  },
+  {
     id: errata.release_id, date: errata.date, payload: 'errata',
-    files: ['errata-20261130.json'],
+    files: [errataFile],
     pages: ['/topics/pretraining-exposure/', '/protocols/beta-8ch/', '/explore/'],
     summary: {
       en: 'Corrects the SingLEM exposure labels and BETA cross-validation metadata. Explore links each comparison result to its source download.',
@@ -957,8 +1099,8 @@ export const releases: Release[] = [
   // auditory attention + CI RF-lag ablation, participant-level non-responder distributions, and real-world multimodal/edge
   // panels covering daily motion IMU, hybrid EEG+fNIRS+ECG, Brain Treebank sEEG, FALCON H2 diagnostics, and INT8 quantization).
   {
-    id: openRegister.release, date: '2026-11-29', payload: 'openRegister',
-    files: [openRegister.json, openRegister.csv],
+    id: register1129.release, date: '2026-11-29', payload: 'openRegister',
+    files: [register1129.json, register1129.csv],
     pages: ['/datasets/register/', '/methods/register/'],
     summary: {
       en: 'Fifth frozen open register (571 rows: 496 datasets and 75 models): promotes Brain Treebank sEEG to step 4, updates DIVER-1 MIT weights terms, and adds Zenodo AAD 3-Cohort (n=82), OpenNeuro ds009136 daily motion EEG+IMU, OpenNeuro ds007554 hybrid EEG+fNIRS+ECG, and FEMBA.',
@@ -994,8 +1136,8 @@ export const releases: Release[] = [
     files: ['online-adaptation-20261129.json'],
     pages: ['/topics/online-adaptation/'],
     summary: {
-      en: 'New topic assessing causal online Euclidean alignment (EMA-EA) across seven protocols (nine streams). The shuffled STEW replay scores 16.7 percentage points above chronological replay.',
-      zh: '新专题：在 7 项协议（9 条数据流）上评估因果在线欧氏对齐（EMA-EA）。STEW 的乱序回放比时间顺序回放高 16.7 pp。',
+      en: 'New topic assessing causal online Euclidean alignment (EMA-EA) across seven protocols (nine streams). For the same STEW windows, shuffled replay scores 16.7 percentage points above prepared-order replay.',
+      zh: '新专题：在 7 项协议（9 条数据流）上评估因果在线欧氏对齐（EMA-EA）。在同一批 STEW 窗口上，乱序回放比预处理顺序回放高 16.7 pp。',
     },
     notes: [],
   },
@@ -1020,8 +1162,13 @@ export const releases: Release[] = [
     notes: [],
   },
   {
-    id: 'real-world-multimodal-20261129', date: '2026-11-29', payload: 'realWorldMultimodal20261129',
-    files: ['real-world-multimodal-20261129.json'],
+    id: multimodalCorrection.correction.supersedes.release_id, date: '2026-11-29', payload: 'realWorldMultimodal20261129',
+    files: [],
+    withdrawn: {
+      file: multimodalCorrection.correction.supersedes.file,
+      sha256: multimodalCorrection.correction.supersedes.sha256,
+      successor: multimodalCorrection.release_id,
+    },
     pages: ['/topics/on-the-move/', '/topics/beyond-scalp-eeg/', '/topics/online-streaming/'],
     summary: {
       en: 'Five pure-CPU deployment and multimodal suites: daily motion EEG+IMU gating (OpenNeuro ds009136), hybrid EEG+fNIRS+ECG (OpenNeuro ds007554), Brain Treebank sEEG, FALCON H2 17-month drift, and on-device INT8 EEGNet quantization.',
@@ -1064,8 +1211,8 @@ export const releases: Release[] = [
     files: ['foundation-probes-20261122.json'],
     pages: ['/topics/pretraining-exposure/', '/explore/'],
     summary: {
-      en: 'Frozen probes across all eight core protocols for PhysioWave-T (EEG C1 MoE, Apache-2.0 weights) and ST-EEGFormer Small and LargeV2 (MIT weights, completing the four-size ladder), beside a unified 17-encoder pretraining exposure table.',
-      zh: 'PhysioWave-T（EEG C1 MoE，Apache-2.0 权重）与 ST-EEGFormer Small、LargeV2（MIT 权重，补齐四尺寸阶梯）在全部 8 项核心协议上的冻结探针结果，并汇总全部 17 个冻结基础编码器是否出现在预训练数据中的核查图谱。',
+      en: 'Frozen probes across all eight core protocols for PhysioWave-T (EEG C1 MoE, Apache-2.0 weights) and ST-EEGFormer Small and LargeV2 (MIT weights, completing the four-size ladder), alongside pretraining disclosures for 17 selected checkpoints.',
+      zh: 'PhysioWave-T（EEG C1 MoE，Apache-2.0 权重）与 ST-EEGFormer Small、LargeV2（MIT 权重，补齐四尺寸阶梯）在八项核心协议上的冻结探针结果，附 17 个选定检查点的预训练公开披露核查。',
     },
     notes: [
       { en: 'ST-EEGFormer variants list BETA in their published pretraining corpus (flagged exposed); PhysioWave-T notes exact E19_256 vs. slot-mapped E64_256 routing.',
@@ -1804,8 +1951,9 @@ const hlLpCount = hlWord(lp6.protocols.length);
 const hlEldPeople = hlFigure(eb6.cohort.participants_scored);
 const hlReg22Total = hlFigure(register20261122.counts.rows.total);
 const hlSeeds22 = hlWord(3);
-const hlReg29Total = hlFigure(registerNow.counts.rows.total);
+const hlReg29Total = hlFigure(register20261129.counts.rows.total);
 const hlNew29 = hlWord(5);
+const hlReg1210Total = hlFigure(registerNow.counts.rows.total);
 const hlBeside = (zh: boolean) => {
   const fm = fcReveSmall ? (zh ? 'LaBraM at Scale 与 REVE Small' : 'LaBraM at Scale and REVE Small') : 'LaBraM at Scale';
   return zh
@@ -1818,6 +1966,28 @@ const hlBeside = (zh: boolean) => {
  * payloads). A day leaves the index when it is no longer among the newest LATEST_DAYS, and its entry here is unused.
  */
 export const highlights: Record<string, Change[]> = {
+  '2026-12-10': [
+    { text: { en: 'Unexposed open encoders ([DIVER-1, BENDR and MIRepNet]) across core protocols, paired [frozen feature increments over log band power], and a subject-identity fingerprinting diagnostic.',
+              zh: '核心协议未列于预训练清单的开源编码器（[DIVER-1、BENDR 与 MIRepNet]）冻结探针、配对[对数频带功率叠加增量核查]与被试身份指纹诊断。' },
+      links: ['/topics/pretraining-exposure/#wave2-probes-20261210', '/topics/does-pretraining-help/#foundation-increment-20261210'] },
+    { text: { en: 'Gradient-free causal Riemannian TTA ([Bayesian prototype TTA and Log-Euclidean RPA]), replay-order mechanism cohorts on EEGMMIDB, STEW and UCDDB, and a [synchronized EEG+ECG fusion] topic.',
+              zh: '免梯度因果黎曼测试时自适应（[贝叶斯原型 TTA 与对数欧氏 RPA]）、EEGMMIDB/STEW/UCDDB 回放机制队列，以及[同步 EEG+ECG 融合]专题。' },
+      links: ['/topics/online-adaptation/#gradient-free-tta-20261210', '/topics/eeg-ecg-fusion/'] },
+    { text: { en: `Pediatric lifespan SSVEP ([Schrag2026Pediatric]) with contrast-versus-comfort curves and non-circular game audits, plus the frozen [open register] (${hlReg1210Total} rows).`,
+              zh: `儿童青少年 SSVEP 寿命扩展（[Schrag2026Pediatric]）对比度舒适度权衡与在线游戏核查，以及冻结[开放登记册]（${hlReg1210Total} 行）。` },
+      links: ['/topics/who-does-not-respond/#pediatric-ssvep-20261210', '/datasets/register/'] },
+  ],
+  '2026-12-01': [
+    { text: { en: 'Paired [SSVEP electrode gains] and [EEGMAT replay controls], with a method for auditing decision-time samples and replay state.',
+              zh: '新增配对 [SSVEP 电极收益]与 [EEGMAT 回放对照]，并提供核查决策时可用样本和回放状态的方法。' },
+      links: ['/topics/fewer-electrodes/#ssvep-protocol-audit', '/topics/online-adaptation/#eegmat-replay-audit'] },
+    { text: { en: 'Corrected the [Brain Treebank results] and replaced the multimodal download.',
+              zh: '更正 [Brain Treebank 结果]并替换多模态下载。' },
+      links: ['/topics/beyond-scalp-eeg/#brain-treebank-seeg-20261129'] },
+    { text: { en: 'The [COG-BCI N-back file audit] and the coverage of the [pretraining exposure map].',
+              zh: '[COG-BCI N-back 文件核查]与[预训练数据核查图谱]的覆盖范围。' },
+      links: ['/topics/data-quality/#cog-bci-intake', '/topics/pretraining-exposure/#exposure-map-17'] },
+  ],
   '2026-11-30': [
     { text: { en: 'Corrected [pretraining exposure] labels and [BETA protocol metadata], and linked each Explore result to its source file.',
               zh: '修正[预训练曝光]标签和 [BETA 协议说明]，并为探索页各结果链接实际源文件。' },
@@ -2139,6 +2309,19 @@ export interface Correction {
   href?: string;
 }
 
+const betaSplit = errata.beta_split;
+export const betaSplitErratum = {
+  date: errata.date,
+  files: [betaSplit.file],
+  protocols: betaSplit.protocols,
+  download: errataFile,
+  what: {
+    en: `BETA runs E2, E8 and E9 use ${betaSplit.folds} participant-disjoint folds, each training on ${betaSplit.train_participants_per_fold} people and testing on ${betaSplit.test_participants_per_fold}. Some mode fields in the original file give an incorrect count.`,
+    zh: `BETA 的 E2、E8 和 E9 使用被试不重叠的 ${betaSplit.folds} 折划分，每折训练 ${betaSplit.train_participants_per_fold} 人、测试 ${betaSplit.test_participants_per_fold} 人。原文件部分 mode 字段写错了折数。`,
+  },
+  href: '/protocols/beta-8ch/#core-matrix-20261122',
+} satisfies Correction & { protocols: string[]; download: string };
+
 /**
  * Corrections to wording in files already released. A release is a record of
  * fixed bytes (their hashes are on the releases page and in the Hugging Face
@@ -2147,17 +2330,42 @@ export interface Correction {
  */
 export const corrections: Correction[] = [
   {
+    date: multimodalCorrection.release_date, files: [multimodalCorrection.correction.supersedes.file],
+    what: { en: 'The original Brain Treebank results included a single-participant comparison and extrema for individual participant pairs. The site withdrew that download and published the corrected aggregate file.',
+            zh: '原 Brain Treebank 结果含一项单名被试的比较及单个配对的相关系数极值。本站已撤下该下载，并发布修正后的汇总文件。' },
+    href: `/releases/archive/#${multimodalCorrection.release_id}`,
+  },
+  {
+    date: '2026-12-01', files: ['beta-curves-20261122.json'],
+    what: { en: 'The cross-subject templates in BETA E2, E6 and E7 use seven participant-disjoint folds, each with 60 training participants and ten test participants. The original file’s regime_note gives the wrong fold sizes and count. Across 8 and 4 channels, the within-person calibration gains over FBCCA range from +2.2 to +9.3 percentage points.',
+            zh: 'BETA 的 E2、E6 和 E7 跨被试模板采用被试不重叠的七折划分，每折训练 60 人、测试 10 人。原文件的 regime_note 写错了每折人数与折数。8 通道和 4 通道的个体内校准结果比 FBCCA 高 +2.2 至 +9.3 pp（百分点）。' },
+    href: '/protocols/beta-8ch/#beta-curves-20261122',
+  },
+  {
+    date: '2026-12-01', files: ['online-adaptation-20261129.json', 'neural-or-artifact-20261129.json'],
+    what: { en: 'The protocol ID idle-7class refers to seven arithmetic difficulty classes in OpenNeuro ds007262. The original STEW replay follows the prepared data order. Waveform overlap verifies the order and stride within processed blocks. Acquisition order between recordings and the mapping from the processed mirror’s labels to the original ratings remain unverified.',
+            zh: '协议编号 idle-7class 对应 OpenNeuro ds007262 的七类心算难度。STEW 的原回放遵循预处理数据顺序。波形重叠核验了处理后数据的块内顺序与步长。记录之间的采集顺序以及镜像标签与原始评分的对应关系尚未核实。' },
+    href: '/topics/online-adaptation/#order-mirage',
+  },
+  {
+    date: '2026-12-01', files: ['foundation-probes-20261122.json'],
+    what: { en: 'The exposure table contains 17 selected checkpoints. Further scored checkpoints have exposure evidence in the earlier frozen-model and checkpoint exports.',
+            zh: '预训练核查表覆盖 17 个选定检查点。其他已评分检查点的预训练数据核查见此前的冻结模型与检查点导出。' },
+    href: '/topics/pretraining-exposure/#exposure-map-17',
+  },
+  {
+    date: '2026-12-01', files: ['deployment-topics.json'],
+    what: { en: 'Zhu et al. randomized headband order in Wearable-102, with 53 dry-first and 49 wet-first participants. The pooled dry–wet transfer contrasts leave period and procedure effects unresolved.',
+            zh: 'Zhu 等在 Wearable-102 中随机分配头带佩戴顺序，53 人先戴干电极，49 人先戴湿电极。干湿迁移的汇总对比尚无法单独估计记录阶段与流程的影响。' },
+    href: '/topics/dry-vs-wet/#methods-and-limits',
+  },
+  {
     date: errata.date, files: [errata.dataset_labels.file],
     what: { en: 'The exposure summary reversed the SingLEM labels for BETA and TMNRED. The public list includes TMNRED and eldBETA. BETA is a separate accession and is unlisted.',
             zh: '曝光汇总表写反了 SingLEM 的 BETA 与 TMNRED 标签。公开清单列出 TMNRED 与 eldBETA。BETA 是单独的登录号，未列于清单。' },
     href: '/topics/pretraining-exposure/#exposure-map-17',
   },
-  {
-    date: errata.date, files: [errata.beta_split.file],
-    what: { en: 'BETA runs E2, E8 and E9 use seven participant-disjoint folds, each training on 60 people and testing on ten. Some mode fields in the original file give an incorrect count.',
-            zh: 'BETA 的 E2、E8 和 E9 使用被试不重叠的七折划分，每折训练 60 人、测试 10 人。原文件部分 mode 字段写错了折数。' },
-    href: '/protocols/beta-8ch/#core-matrix-20261122',
-  },
+  betaSplitErratum,
   // 2026-11-06 (plan M8): EEGMAT's recording order, which the arithmetic-rest protocol page now states beside its other
   // limitations; and, while their study is served, the model directory's released notes on Signal-JEPA and EEGSimpleConv.
   {

@@ -402,11 +402,53 @@ const uid = `pt-${initialProtocol}`;
     </p>
   </div>
 
+  {/* Cross-protocol profile comparison (all 8 protocols side-by-side, never summed) */}
+  {!fixedProtocol && (
+    <details class="pt-contrasts-details" data-pt-all-wrap>
+      <summary>{zh ? '跨全部 8 个协议并排查看当前两种方法（不做综合汇总）' : 'Compare these two methods across all 8 protocols (never summed)'}</summary>
+      <div class="cite-copy-bar">
+        <button type="button" class="copy-btn" data-pt-csv>{zh ? '导出当前对比 CSV ↓' : 'Download comparison CSV ↓'}</button>
+      </div>
+      <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '跨 8 项协议方法并排对比表' : 'Side-by-side comparison of two methods across all 8 protocols'}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{copy.colProtocol}</th>
+              <th scope="col" data-pt-col-a>{methodA.name}</th>
+              <th scope="col" data-pt-col-b>{methodB.name}</th>
+              <th scope="col">{zh ? '随机水平' : 'Chance'}</th>
+              <th scope="col">{zh ? '已发布配对差' : 'Published paired contrast'}</th>
+            </tr>
+          </thead>
+          <tbody data-pt-all-body>
+            {methodMapData.protocols.map(p => {
+              const idleP = p.id === 'idle';
+              const aCell = idleP ? null : methodA.cells[p.id as AccuracyProtocolId];
+              const bCell = idleP ? null : methodB.cells[p.id as AccuracyProtocolId];
+              const aIdle = idleP ? methodA.idle : null;
+              const bIdle = idleP ? methodB.idle : null;
+              const pairHit = idleP ? null : lookupPairedContrast(p.id as AccuracyProtocolId, methodA.id, methodB.id);
+              return (
+                <tr>
+                  <th scope="row">{zh ? p.titleZh : p.titleEn}</th>
+                  <td class="num-cell">{idleP ? (aIdle ? `${fmtPct(aIdle.detectionPct)} / FA ${fmtPct(aIdle.falseActivationPct)}` : '—') : (aCell ? `${fmtPct(aCell.ba)} (${aCell.lo.toFixed(1)}–${aCell.hi.toFixed(1)}%)` : '—')}</td>
+                  <td class="num-cell">{idleP ? (bIdle ? `${fmtPct(bIdle.detectionPct)} / FA ${fmtPct(bIdle.falseActivationPct)}` : '—') : (bCell ? `${fmtPct(bCell.ba)} (${bCell.lo.toFixed(1)}–${bCell.hi.toFixed(1)}%)` : '—')}</td>
+                  <td class="num-cell">{p.chance !== null ? fmtPct(p.chance) : '—'}</td>
+                  <td class="num-cell">{pairHit ? `${fmtSignedPp(pairHit.meanPp)} [${fmtBound(pairHit.loPp)}, ${fmtBound(pairHit.hiPp)}]` : '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )}
+
   {/* No-JS & Agent Markdown fallback table of all published paired contrasts */}
   {contrastsForTable.length > 0 && (
     <details class="pt-contrasts-details">
       <summary>{copy.detailsSummary(contrastsForTable.length)}</summary>
-      <div class="topic-table scroll" tabindex="0">
+      <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '全部已发布配对差值表' : 'All published paired contrasts table'}>
         <table>
           <thead>
             <tr>

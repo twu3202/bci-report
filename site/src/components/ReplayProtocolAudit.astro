@@ -1,0 +1,78 @@
+---
+import Fig from './Fig.astro';
+import type { Fmt } from '../data/entities';
+import { hrefFor, type Locale } from '../data/i18n';
+import evidence from '../data/protocol-audit-20261201.json';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const file = 'protocol-audit-20261201.json';
+const eegmat = evidence.replay.eegmat;
+const blocked = eegmat.blocked_replay;
+const fig = (raw: number, fmt: Fmt) => ({ raw, fmt, src: file });
+const names: Record<string, string> = zh ? {
+  source_onset_reset_at_file: '文件内原顺序，文件边界重置',
+  within_file_shuffle_reset_at_file: '文件内打乱，文件边界重置',
+  source_onset_carry: '原顺序串接文件，携带状态',
+  full_window_shuffle_carry: '混合两文件全打乱，携带状态',
+  within_file_shuffle_carry: '文件内打乱，携带状态',
+  same_model_alpha_zero: '同一分类头，冻结对齐先验',
+  matched_grouped_carry: '按文件分组，保留匹配的文件内顺序，携带状态',
+  matched_grouped_reset: '按文件分组，保留匹配的文件内顺序，边界重置',
+  fixed_ends_block_shuffle_reset: '保留文件首尾块，重排中间块，边界重置',
+} : {
+  source_onset_reset_at_file: 'Source order, reset at file boundaries',
+  within_file_shuffle_reset_at_file: 'Within-file shuffle, reset at file boundaries',
+  source_onset_carry: 'Source order with files concatenated, carry state',
+  full_window_shuffle_carry: 'Full shuffle across files, carry state',
+  within_file_shuffle_carry: 'Within-file shuffle, carry state',
+  same_model_alpha_zero: 'Same fitted head, fixed alignment prior',
+  matched_grouped_carry: 'Grouped by file in matched within-file order, carry state',
+  matched_grouped_reset: 'Grouped by file in matched within-file order, reset at boundaries',
+  fixed_ends_block_shuffle_reset: 'Keep first and last blocks, shuffle interior blocks, reset at boundaries',
+};
+---
+<section class="r22-panel" id="eegmat-replay-audit" aria-labelledby="eegmat-audit-heading">
+  <h2 id="eegmat-audit-heading" class="r22-title">{zh ? 'EEGMAT：文件内顺序、跨文件打乱和状态重置' : 'EEGMAT: within-file order, shuffling across files, and state resets'}</h2>
+  <p class="r22-lede">{zh ? '从 PhysioNet 发布的 EDF 重建评测窗，使用同一个固定分类器，以 EMA 更新对齐状态。每名被试有独立的静息和心算文件。文件内样本顺序已核验，两个文件之间的实际间隔未知。' : 'We rebuild the windows from the EDFs published by PhysioNet and hold the source-fitted classifier fixed while EMA updates the alignment state. Each participant has separate rest and arithmetic files. Sample order is verified within each file. The acquisition gap between files is unknown.'}</p>
+  <div class="r22-table-wrap" tabindex="0" role="region" aria-label={zh ? 'EEGMAT 配对回放对照，可横向滚动' : 'EEGMAT paired replay contrasts, scrolls horizontally'}>
+    <table>
+      <caption><Fig f={fig(eegmat.people, 'count')}/> {zh ? '人，' : 'participants, '}<Fig f={fig(eegmat.windows, 'count')}/> {zh ? '窗' : 'windows'} · α = <Fig f={fig(eegmat.alpha, 'num3')}/></caption>
+      <thead><tr>
+        <th scope="col">{zh ? '回放' : 'Replay'}</th>
+        <th scope="col">{zh ? '配对参照' : 'Paired comparator'}</th>
+        <th scope="col">{zh ? '平衡准确率差及 95% 区间' : 'Balanced accuracy difference and 95% interval'}</th>
+      </tr></thead>
+      <tbody>{eegmat.contrasts.map(row => <tr>
+        <th scope="row">{names[row.observed]}</th>
+        <td>{names[row.comparator]}</td>
+        <td><Fig f={fig(row.mean, 'ppr2')} cls="metric"/> [<Fig f={fig(row.interval_95[0], 'sgr2')}/>, <Fig f={fig(row.interval_95[1], 'sgr2')}/>]</td>
+      </tr>)}</tbody>
+    </table>
+  </div>
+  <p class="r22-note">{zh ? '重置条件只改变各文件内部的顺序。跨文件全打乱还改变了连续任务标签和记录段的相邻关系。配对区间按被试重抽样，并以既有拟合和排列为条件。' : 'The reset comparison changes order only within files. A full shuffle across files also changes the adjacency of task labels and recording segments. Paired intervals resample participants conditional on the fitted models and fixed permutations.'}</p>
+  <h3 id="eegmat-matched-order-heading">{zh ? '固定文件内顺序后，跨文件交错的影响' : 'Interleaving files while holding within-file order fixed'}</h3>
+  <p class="r22-note">{zh
+    ? '每次全打乱后，按文件重新分组，同时保留各文件内部完全相同的排列。两种回放均在文件间携带状态。由于一个文件对应一种条件，交错同时改变记录段与条件标签的相邻关系，结果描述的是模拟回放。'
+    : 'After each full shuffle, group windows by source file while preserving the exact shuffled order within each file. Both replays carry state across files. Each file contains one condition, so interleaving changes the adjacency of both recordings and condition labels in this simulated replay.'}</p>
+  <div class="r22-table-wrap" tabindex="0" role="region" aria-labelledby="eegmat-matched-order-heading">
+    <table>
+      <caption>{zh ? '匹配排列与成块顺序对照' : 'Matched permutations and a block-order control'}</caption>
+      <thead><tr>
+        <th scope="col">{zh ? '回放' : 'Replay'}</th>
+        <th scope="col">{zh ? '配对参照' : 'Paired comparator'}</th>
+        <th scope="col">{zh ? '平衡准确率差及 95% 区间' : 'Balanced accuracy difference and 95% interval'}</th>
+      </tr></thead>
+      <tbody>{blocked.contrasts.map(row => <tr>
+        <th scope="row">{names[row.observed]}</th>
+        <td>{names[row.comparator]}</td>
+        <td><Fig f={fig(row.mean, 'ppr2')} cls="metric"/> [<Fig f={fig(row.interval_95[0], 'sgr2')}/>, <Fig f={fig(row.interval_95[1], 'sgr2')}/>]</td>
+      </tr>)}</tbody>
+    </table>
+  </div>
+  <p class="r22-note">{zh ? '成块对照以 ' : 'For the block control, each block contains '}<Fig f={fig(blocked.fixed_end_block_windows, 'count')}/>{zh
+    ? ' 个窗为一块，在文件边界重置。比较原顺序与固定首尾块、穷举中间块顺序后的平均得分。'
+    : ' windows, with resets at file boundaries. Compare source order with the mean across all interior-block orders while holding the first and last blocks fixed.'}</p>
+  <p class="r22-note"><a href={`/data/${file}`} download>{zh ? '聚合数据' : 'Aggregate data'}</a> · <a href={hrefFor('/methods/protocol-audit/', locale)}>{zh ? '协议审计方法' : 'Protocol audit methods'}</a> · <a href={evidence.references.eegmat_dataset}>PhysioNet EEGMAT ↗</a></p>
+</section>

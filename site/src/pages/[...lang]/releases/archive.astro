@@ -103,12 +103,17 @@ const entries = records();
           <p class="release-meta"><strong>{copy.added}</strong> {r.pages.map((p, i) => <>{i > 0 && ' · '}<a href={hrefFor(p, locale)}>{pageTitle(p, locale)}</a></>)}</p>
           {r.notes.map(n => <p class="release-meta"><strong>{copy.notes}</strong> {n[locale]}</p>)}
           {r.manifest && <p class="release-meta"><strong>{copy.manifest}</strong> <code class="hash">{r.manifest}</code></p>}
-          <div class="topic-table scroll release-files" tabindex="0" role="region" aria-label={copy.filesRegion(r.id)}>
+          {r.withdrawn && <p class="release-meta">
+            <strong>{locale === 'zh' ? '本站已撤回' : 'Withdrawn from this site'}</strong>
+            {' '}<code>{r.withdrawn.file}</code> · SHA-256 <code class="hash">{r.withdrawn.sha256}</code>
+            {' · '}<a href={`#${r.withdrawn.successor}`}>{locale === 'zh' ? '修正版发布记录' : 'Corrected release'}</a>
+          </p>}
+          {r.facts.length > 0 && <div class="topic-table scroll release-files" tabindex="0" role="region" aria-label={copy.filesRegion(r.id)}>
             <table>
               <thead><tr><th scope="col">{copy.colFile}</th><th scope="col">{copy.colSize}</th><th scope="col">{copy.colSha}</th></tr></thead>
               <tbody>{r.facts.map(f => <tr><th scope="row"><a href={`/data/${f.file}`} download>{f.file}</a></th><td>{kib(f.bytes)}</td><td><code class="hash" data-file={f.file}>{f.sha}</code></td></tr>)}</tbody>
             </table>
-          </div>
+          </div>}
         </article>
       ))}
       <p class="citation-note">{copy.rights} <a href="/data-use/">{copy.rightsLink}</a></p>

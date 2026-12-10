@@ -18,6 +18,7 @@ import { nspReleased } from '../../../data/release-switches';
 import CoreMethodPanel from '../../../components/CoreMethodPanel.astro';
 import FcMethodNote from '../../../components/FcMethodNote.astro';
 import NspPointer from '../../../components/NspPointer.astro';
+import ErrataNotice from '../../../components/ErrataNotice.astro';
 
 export const getStaticPaths = () => locales.flatMap(code => methods.map(m => ({
   params: { lang: code === defaultLocale ? undefined : code, slug: m.slug }, props: { method: m },
@@ -37,7 +38,8 @@ const used = m.url && m.url !== code ? m.url : undefined;
 const files = [...new Set([...m.groups.flatMap(g => [...(g.chance ? [g.chance] : []),
   ...g.rows.flatMap(r => [r.value, ...(r.interval ?? []), ...(r.of ? [r.of] : [])])].map(f => f.src)),
   // 2026-11-06: the day's files whose figures print on this page, by each payload's placement (cite-files-1106.ts).
-  ...citeFilesFor(path)])];
+  ...citeFilesFor(path),
+  ...(m.slug === 'singlem' ? ['errata-20261130.json'] : [])])];
 const addedHere = citeFilesFor(path);
 // "Measured on … · Protocols …": the dataset pages and the protocol pages this page's
 // groups are read on, in the order the groups meet them (since 2026-10-04).
@@ -151,6 +153,7 @@ const structured = {
   </section>}
   {exposureTables.length > 0 && <section class="topic-section" id="pretraining-exposure" aria-labelledby="exposure-heading">
     <div class="topic-heading"><div><h2 id="exposure-heading">{c.exposureH2}</h2></div><p>{c.exposureLede(exposureChecked)}</p></div>
+    {m.slug === 'singlem' && <ErrataNotice locale={locale} kind="singlem-labels"/>}
     {exposureTables.map(t => <>
       {(exposureTables.length > 1 || checkpoints.length > 1) && <h3 class="roadmap-h3" lang="en">{t.names.join(' · ')}</h3>}
       <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.exposureRegion(t.names.join(' · '))}>

@@ -1,0 +1,12 @@
+{
+  "schema": "bci-report.replay-schedule/v1",
+  "schedule_version": "synthetic.1",
+  "basis": "metadata",
+  "reset_basis": "metadata",
+  "steps": [
+    {"id": "a1", "reset_before": true},
+    {"id": "b0", "reset_before": true},
+    {"id": "a0", "reset_before": true},
+    {"id": "b1", "reset_before": false}
+  ]
+}

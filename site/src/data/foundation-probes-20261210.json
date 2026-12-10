@@ -1,0 +1,566 @@
+{
+  "schema_version": "bci-report-foundation-probes-v2",
+  "release_id": "foundation-probes-20261210",
+  "release_date": "2026-12-10",
+  "status": "frozen",
+  "scope": "Three zero-core-overlap open-weight EEG foundation encoders (DIVER-1 1s Small, BENDR, MIRepNet) evaluated as frozen probes across all eight core protocols under the exact core splits with 3-seed random-initialization controls on mi-rest, arithmetic-rest, and sleep-scalp plus warm 1-thread CPU latency measurements.",
+  "backend_label": "GPU feature extraction; warm 1-thread CPU latency benchmark",
+  "models": {
+    "diver-1-1s-small": {
+      "slug": "diver-1-1s-small",
+      "name": "DIVER-1 (1s Small)",
+      "params": 50640964,
+      "weights_licence": "MIT",
+      "source_url": "https://huggingface.co/braindecode/DIVER-1-1s-small",
+      "pretraining_corpus": "AJILE12 (nm000358), TUEG, HBN, NCHSDB, on004395",
+      "exposure_by_protocol": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      },
+      "cpu_warm_1thread_ms_2s": 56.978,
+      "elapsed_seconds": 85.48,
+      "cells": {
+        "mi-rest": {
+          "status": "complete",
+          "n_participants": 10,
+          "balanced_accuracy_pct": 60.1667,
+          "interval_95_pct": [
+            55.6667,
+            64.1667
+          ],
+          "macro_f1": 0.5875,
+          "feature_dim": 512,
+          "matched_channels": 15,
+          "source_channels": 15,
+          "random_init_3seed": {
+            "n_participants": 10,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 59.3611,
+            "interval_95_pct": [
+              56.0556,
+              62.3611
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 0.8056,
+              "ci95_pp": [
+                -2.1944,
+                3.6667
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "status": "complete",
+          "n_participants": 36,
+          "balanced_accuracy_pct": 67.5926,
+          "interval_95_pct": [
+            63.4259,
+            71.7593
+          ],
+          "macro_f1": 0.6482,
+          "feature_dim": 512,
+          "matched_channels": 19,
+          "source_channels": 19,
+          "random_init_3seed": {
+            "n_participants": 36,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 55.4321,
+            "interval_95_pct": [
+              53.1173,
+              57.6389
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 12.1605,
+              "ci95_pp": [
+                8.7191,
+                15.7562
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "p300-target": {
+          "status": "complete",
+          "n_participants": 21,
+          "balanced_accuracy_pct": 52.9762,
+          "interval_95_pct": [
+            50.9921,
+            55.1587
+          ],
+          "macro_f1": 0.5215,
+          "feature_dim": 512,
+          "matched_channels": 19,
+          "source_channels": 19
+        },
+        "semantic-target": {
+          "status": "complete",
+          "n_participants": 30,
+          "balanced_accuracy_pct": 55.3611,
+          "interval_95_pct": [
+            53.9722,
+            56.8063
+          ],
+          "macro_f1": 0.5467,
+          "feature_dim": 512,
+          "matched_channels": 30,
+          "source_channels": 30
+        },
+        "sleep-scalp": {
+          "status": "complete",
+          "n_participants": 20,
+          "balanced_accuracy_pct": 75.8667,
+          "interval_95_pct": [
+            74.2992,
+            77.3675
+          ],
+          "macro_f1": 0.7476,
+          "feature_dim": 512,
+          "matched_channels": 6,
+          "source_channels": 6,
+          "random_init_3seed": {
+            "n_participants": 20,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 64.1333,
+            "interval_95_pct": [
+              62.2444,
+              65.9222
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 11.7333,
+              "ci95_pp": [
+                10.3222,
+                13.0111
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "beta-8ch": {
+          "status": "complete",
+          "n_participants": 70,
+          "balanced_accuracy_pct": 37.6339,
+          "interval_95_pct": [
+            33.5,
+            41.8038
+          ],
+          "macro_f1": 0.3534,
+          "feature_dim": 512,
+          "matched_channels": 8,
+          "source_channels": 8
+        },
+        "beta-4ch": {
+          "status": "complete",
+          "n_participants": 70,
+          "balanced_accuracy_pct": 38.75,
+          "interval_95_pct": [
+            34.3926,
+            43.0982
+          ],
+          "macro_f1": 0.3631,
+          "feature_dim": 512,
+          "matched_channels": 4,
+          "source_channels": 4
+        },
+        "idle": {
+          "status": "complete",
+          "n_participants": 4,
+          "matched_channels": 17,
+          "source_channels": 17,
+          "detection_rate_pct": 16.6667,
+          "false_activation_pct": 1.6667,
+          "command_trials": 60,
+          "idle_trials": 60
+        }
+      }
+    },
+    "bendr": {
+      "slug": "bendr",
+      "name": "BENDR",
+      "params": 157142075,
+      "weights_licence": "BSD-3-Clause",
+      "source_url": "https://huggingface.co/braindecode/braindecode-bendr",
+      "pretraining_corpus": "TUEG v1.1/v1.2 (Temple University Hospital EEG)",
+      "exposure_by_protocol": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      },
+      "cpu_warm_1thread_ms_2s": 66.391,
+      "elapsed_seconds": 65.85,
+      "cells": {
+        "mi-rest": {
+          "status": "complete",
+          "n_participants": 10,
+          "balanced_accuracy_pct": 52.0833,
+          "interval_95_pct": [
+            50.0833,
+            54.0833
+          ],
+          "macro_f1": 0.5195,
+          "feature_dim": 512,
+          "matched_channels": 15,
+          "source_channels": 15,
+          "random_init_3seed": {
+            "n_participants": 10,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 51.6667,
+            "interval_95_pct": [
+              48.8056,
+              54.2785
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 0.4167,
+              "ci95_pp": [
+                -3.1667,
+                4.4722
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "status": "complete",
+          "n_participants": 36,
+          "balanced_accuracy_pct": 51.7593,
+          "interval_95_pct": [
+            49.5833,
+            53.9815
+          ],
+          "macro_f1": 0.5152,
+          "feature_dim": 512,
+          "matched_channels": 19,
+          "source_channels": 19,
+          "random_init_3seed": {
+            "n_participants": 36,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 50.3086,
+            "interval_95_pct": [
+              49.2284,
+              51.4043
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 1.4506,
+              "ci95_pp": [
+                -0.8333,
+                3.8426
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "p300-target": {
+          "status": "complete",
+          "n_participants": 21,
+          "balanced_accuracy_pct": 53.0159,
+          "interval_95_pct": [
+            51.3095,
+            54.7222
+          ],
+          "macro_f1": 0.5295,
+          "feature_dim": 512,
+          "matched_channels": 19,
+          "source_channels": 19
+        },
+        "semantic-target": {
+          "status": "complete",
+          "n_participants": 30,
+          "balanced_accuracy_pct": 51.7222,
+          "interval_95_pct": [
+            50.4167,
+            52.9444
+          ],
+          "macro_f1": 0.5157,
+          "feature_dim": 512,
+          "matched_channels": 19,
+          "source_channels": 30
+        },
+        "sleep-scalp": {
+          "status": "complete",
+          "n_participants": 20,
+          "balanced_accuracy_pct": 41.9333,
+          "interval_95_pct": [
+            40.4667,
+            43.3675
+          ],
+          "macro_f1": 0.3963,
+          "feature_dim": 512,
+          "matched_channels": 6,
+          "source_channels": 6,
+          "random_init_3seed": {
+            "n_participants": 20,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 49.4,
+            "interval_95_pct": [
+              47.2444,
+              51.4781
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": -7.4667,
+              "ci95_pp": [
+                -9.4444,
+                -5.4667
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "beta-8ch": {
+          "status": "complete",
+          "n_participants": 70,
+          "balanced_accuracy_pct": 4.4196,
+          "interval_95_pct": [
+            3.8929,
+            4.9464
+          ],
+          "macro_f1": 0.0383,
+          "feature_dim": 512,
+          "matched_channels": 2,
+          "source_channels": 8
+        },
+        "beta-4ch": {
+          "status": "complete",
+          "n_participants": 70,
+          "balanced_accuracy_pct": 4.4196,
+          "interval_95_pct": [
+            3.8929,
+            4.9464
+          ],
+          "macro_f1": 0.0383,
+          "feature_dim": 512,
+          "matched_channels": 2,
+          "source_channels": 4
+        },
+        "idle": {
+          "status": "complete",
+          "n_participants": 4,
+          "matched_channels": 9,
+          "source_channels": 17,
+          "detection_rate_pct": 0.0,
+          "false_activation_pct": 0.0,
+          "command_trials": 60,
+          "idle_trials": 60
+        }
+      }
+    },
+    "mirepnet": {
+      "slug": "mirepnet",
+      "name": "MIRepNet",
+      "params": 5143043,
+      "weights_licence": "MIT",
+      "source_url": "https://huggingface.co/braindecode/mirepnet-pretrained",
+      "pretraining_corpus": "7 public motor-imagery corpora (nm000171, on004362, nm000250, nm000146, nm000115, nm000338, nm000245)",
+      "exposure_by_protocol": {
+        "mi-rest": "not_exposed",
+        "arithmetic-rest": "not_exposed",
+        "p300-target": "not_exposed",
+        "semantic-target": "not_exposed",
+        "sleep-scalp": "not_exposed",
+        "beta-8ch": "not_exposed",
+        "beta-4ch": "not_exposed",
+        "idle": "not_exposed"
+      },
+      "cpu_warm_1thread_ms_2s": 5.236,
+      "elapsed_seconds": 13.44,
+      "cells": {
+        "mi-rest": {
+          "status": "complete",
+          "n_participants": 10,
+          "balanced_accuracy_pct": 56.9167,
+          "interval_95_pct": [
+            53.75,
+            60.5
+          ],
+          "macro_f1": 0.5272,
+          "feature_dim": 256,
+          "matched_channels": 15,
+          "source_channels": 15,
+          "random_init_3seed": {
+            "n_participants": 10,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 55.9722,
+            "interval_95_pct": [
+              54.0,
+              57.8333
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 0.9444,
+              "ci95_pp": [
+                -2.25,
+                4.3333
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "status": "complete",
+          "n_participants": 36,
+          "balanced_accuracy_pct": 59.3519,
+          "interval_95_pct": [
+            55.7407,
+            62.8704
+          ],
+          "macro_f1": 0.5796,
+          "feature_dim": 256,
+          "matched_channels": 15,
+          "source_channels": 19,
+          "random_init_3seed": {
+            "n_participants": 36,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 57.037,
+            "interval_95_pct": [
+              53.7654,
+              60.3704
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 2.3148,
+              "ci95_pp": [
+                -0.7562,
+                5.1852
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "p300-target": {
+          "status": "complete",
+          "n_participants": 21,
+          "balanced_accuracy_pct": 49.2063,
+          "interval_95_pct": [
+            47.4206,
+            51.1905
+          ],
+          "macro_f1": 0.4863,
+          "feature_dim": 256,
+          "matched_channels": 15,
+          "source_channels": 19
+        },
+        "semantic-target": {
+          "status": "complete",
+          "n_participants": 30,
+          "balanced_accuracy_pct": 53.7778,
+          "interval_95_pct": [
+            51.6667,
+            55.9167
+          ],
+          "macro_f1": 0.5293,
+          "feature_dim": 256,
+          "matched_channels": 23,
+          "source_channels": 30
+        },
+        "sleep-scalp": {
+          "status": "complete",
+          "n_participants": 20,
+          "balanced_accuracy_pct": 56.5333,
+          "interval_95_pct": [
+            53.9,
+            58.9667
+          ],
+          "macro_f1": 0.5311,
+          "feature_dim": 256,
+          "matched_channels": 4,
+          "source_channels": 6,
+          "random_init_3seed": {
+            "n_participants": 20,
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "balanced_accuracy_pct": 54.6222,
+            "interval_95_pct": [
+              51.8667,
+              57.2889
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 1.9111,
+              "ci95_pp": [
+                0.5222,
+                3.2444
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "beta-8ch": {
+          "status": "not_applicable",
+          "reason": "Zero electrode overlap between protocol montage and model channel template.",
+          "n_participants": 70,
+          "matched_channels": 0,
+          "source_channels": 8
+        },
+        "beta-4ch": {
+          "status": "not_applicable",
+          "reason": "Zero electrode overlap between protocol montage and model channel template.",
+          "n_participants": 70,
+          "matched_channels": 0,
+          "source_channels": 4
+        },
+        "idle": {
+          "status": "complete",
+          "n_participants": 4,
+          "matched_channels": 17,
+          "source_channels": 17,
+          "detection_rate_pct": 23.3333,
+          "false_activation_pct": 6.6667,
+          "command_trials": 60,
+          "idle_trials": 60
+        }
+      }
+    }
+  },
+  "rights": {
+    "weights_distributed": false,
+    "raw_eeg_distributed": false,
+    "terms": {
+      "diver-1-1s-small": "MIT (braindecode/DIVER-1-1s-small)",
+      "bendr": "BSD-3-Clause (braindecode/braindecode-bendr)",
+      "mirepnet": "MIT (braindecode/mirepnet-pretrained)"
+    },
+    "note": "Aggregate cohort statistics only; no model weights or raw recordings are redistributed."
+  }
+}

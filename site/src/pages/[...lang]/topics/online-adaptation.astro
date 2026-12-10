@@ -2,11 +2,13 @@
 /**
  * /topics/online-adaptation/:
  * W2 + W2b Strictly Causal Online Test-Time Adaptation (EMA-EA, Cumulative EA, Recentering,
- * Self-Training) vs. Non-Causal Batch EA & Chronological-vs-Shuffled Order Mirage.
- * Reads exclusively from site/src/data/online-adaptation-20261129.json.
+ * Self-Training) vs. Non-Causal Batch EA, with an original-vs-shuffled replay control.
+ * The historical matrix and the protocol audit use separate aggregate exports.
  */
 import oaData from '../../../data/online-adaptation-20261129.json';
+import oa1210 from '../../../data/online-adaptation-20261210.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
+import ReplayProtocolAudit from '../../../components/ReplayProtocolAudit.astro';
 import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
 import '../../../styles/release-20261122.css';
 
@@ -23,15 +25,56 @@ const protoName: Record<string, { en: string; zh: string }> = {
   'semantic-target': { en: 'Semantic N400 (balanced)', zh: '语义 N400（平衡流）' },
   'semantic-target__skew_1to4': { en: 'Semantic N400 (1:4 skew)', zh: '语义 N400（1:4 偏斜流）' },
   'sleep-scalp': { en: 'Sleep Staging (contiguous blocks)', zh: '睡眠分期（连续分期块）' },
-  'idle-7class': { en: 'Idle 7-Class (ds007262)', zh: '空闲 7 类（ds007262）' },
-  'workload-stew': { en: 'Cognitive Workload (contiguous blocks)', zh: '认知负荷 STEW（连续状态块）' },
+  'idle-7class': { en: 'Seven arithmetic difficulty classes (ds007262)', zh: '七类心算难度（ds007262）' },
+  'workload-stew': { en: 'Cognitive workload (STEW, processed blocks)', zh: '认知负荷（STEW，处理后分块）' },
 };
 const fmtD = (r: { delta_pp?: number; n_harmed_5pp?: number }) =>
   r?.delta_pp === undefined ? '—' : `${r.delta_pp >= 0 ? '+' : '−'}${Math.abs(r.delta_pp).toFixed(1)} pp (${r.n_harmed_5pp ?? 0})`;
 
+// Server-rendered diverging bar chart of Causal EMA-EA delta vs Static baseline across all 9 streams
+const OA_W = 680;
+const OA_ROW_H = 30;
+const OA_PT = 22;
+const OA_PB = 34;
+const OA_PL = 216;
+const OA_PR = 68;
+const OA_H = OA_PT + oaData.protocols.length * OA_ROW_H + OA_PB;
+const OA_MIN = -18;
+const OA_MAX = 8;
+const oaX = (pp: number) =>
+  OA_PL + ((Math.max(OA_MIN, Math.min(OA_MAX, pp)) - OA_MIN) / (OA_MAX - OA_MIN)) * (OA_W - OA_PL - OA_PR);
+const oaTicks = [-15, -10, -5, 0, 5];
+const oaShort: Record<string, { en: string; zh: string }> = {
+  'mi-rest': { en: 'MI vs. Rest (interleaved)', zh: '运动想象（交错）' },
+  'arithmetic-rest': { en: 'Arithmetic (EEGMAT)', zh: '心算（EEGMAT）' },
+  'p300-target': { en: 'P300 (balanced)', zh: 'P300（平衡）' },
+  'p300-target__skew_1to4': { en: 'P300 (1:4 skew)', zh: 'P300（1:4 偏斜）' },
+  'semantic-target': { en: 'Semantic N400 (balanced)', zh: '语义 N400（平衡）' },
+  'semantic-target__skew_1to4': { en: 'Semantic N400 (1:4 skew)', zh: '语义 N400（1:4 偏斜）' },
+  'sleep-scalp': { en: 'Sleep Staging (blocks)', zh: '睡眠分期（连续块）' },
+  'idle-7class': { en: '7-class Arith (ds007262)', zh: '七类心算（ds007262）' },
+  'workload-stew': { en: 'STEW Workload (blocks)', zh: 'STEW 认知负荷（分块）' },
+};
+
 const answer = zh
-  ? '使用固定黎曼切空间分类器时，因果 EMA-EA 相对静态基线在交错运动想象试次上为 [[+4.0 pp]]，在按时间顺序回放的睡眠分期和 STEW 认知负荷上分别为 [[−8.6 pp]] 和 [[−14.9 pp]]。其中分别有 17/20 和 35/48 人下降至少 5 pp。同一 STEW 记录打乱试次后，评测出的差值变为 [[+1.8 pp]]，比按时间顺序高 [[+16.7 pp]]。'
-  : 'With a fixed Riemannian tangent-space classifier, causal EMA-EA changes balanced accuracy versus the static baseline by [[+4.0 pp]] on interleaved motor imagery, [[−8.6 pp]] on chronological sleep staging and [[−14.9 pp]] on chronological STEW workload. Scores fell by at least five points for 17/20 and 35/48 participants on the latter tasks. Shuffling the same STEW inputs changes the estimated gain to [[+1.8 pp]], a [[+16.7 pp]] difference from chronological replay.';
+  ? '使用固定黎曼切空间分类器时，因果 EMA-EA 相对静态基线在交错运动想象试次上为 [[+4.0 pp]]，在睡眠分期和按预处理数据顺序回放的 STEW 认知负荷上分别为 [[−8.6 pp]] 和 [[−14.9 pp]]。后两项分别有 17/20 和 35/48 人下降至少 5 pp。打乱同一批 STEW 窗口后，得分比静态基线高 [[+1.8 pp]]，比预处理顺序回放高 [[+16.7 pp]]。'
+  : 'With a fixed Riemannian tangent-space classifier, causal EMA-EA changes balanced accuracy versus the static baseline by [[+4.0 pp]] on interleaved motor imagery, [[−8.6 pp]] on sleep staging and [[−14.9 pp]] on STEW workload replayed in prepared order. Scores fell by at least five points for 17/20 and 35/48 participants on the latter tasks. Shuffling the same STEW windows yields [[+1.8 pp]] above static, a [[+16.7 pp]] difference from prepared-order replay.';
+
+// Wave 2: Gradient-Free Riemannian TTA (4 causal rules across 7 streams) + Replay-Order Mechanisms
+const gtta = oa1210.gradient_free_tta;
+const rmech = oa1210.replay_order_mechanisms;
+const GT_W = 680;
+const GT_PL = 190;
+const GT_PR = 56;
+const GT_PT = 22;
+const GT_PB = 34;
+const GT_MIN = -10;
+const GT_MAX = 10;
+const gtX = (pp: number) => GT_PL + ((Math.max(GT_MIN, Math.min(GT_MAX, pp)) - GT_MIN) / (GT_MAX - GT_MIN)) * (GT_W - GT_PL - GT_PR);
+const gtTicks = [-10, -5, 0, 5, 10];
+const GT_H = GT_PT + gtta.protocols.length * 42 + GT_PB;
+const fmtPp = (v: number, resolved?: boolean) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp${resolved ? ' *' : ''}`;
+const chunkOrders = ['chunk_1', 'chunk_2', 'chunk_5', 'chunk_10', 'chunk_15', 'chunk_30', 'ordered'] as const;
 ---
 
 <TopicLayout
@@ -40,18 +83,24 @@ const answer = zh
   description={card.summary}
   path="/topics/online-adaptation/"
   eyebrow={card.kicker}
-  dek={zh ? '按真实时间流逐试次评测零标签、无反向传播的在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐参考，同时汇报尾部受损人数。' : 'Strictly causal trial-by-trial unsupervised adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across balanced, skewed, and contiguous-state streams, reporting tail harm.'}
+  dek={zh ? '在平衡、偏斜和连续分块的数据流上，逐试次评测零标签、无反向传播的在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练），并列出非因果离线批对齐参照与受损人数。' : 'Strictly causal trial-by-trial unsupervised adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across balanced, skewed, and contiguous-state streams, reporting tail harm.'}
   activeSlug="online-adaptation"
-  dataFiles={['/data/online-adaptation-20261129.json']}
+  dataFiles={['/data/online-adaptation-20261129.json', '/data/protocol-audit-20261201.json', '/data/online-adaptation-20261210.json']}
   answer={answer}
 >
   <section class="r22-panel" id="order-mirage">
-    <p class="r22-eyebrow">{zh ? '核心对照实验 · 真实时间顺序 vs. 人为打乱试次' : 'Controlled ablation · True chronological order vs. artificially shuffled trials'}</p>
+    <p class="r22-eyebrow">{zh ? '顺序对照实验' : 'Replay order control'}</p>
     <h2 class="r22-title">{zh ? '改变试次顺序后，EMA-EA 的成绩如何变化？' : 'How EMA-EA scores change when the trial order changes'}</h2>
     <p class="r22-lede">
       {zh
-        ? 'STEW 静态基线为 74.6%。按时间顺序更新时得分为 59.7%（−14.9 pp），同一批输入的乱序回放得分为 76.4%（+1.8 pp），两种顺序相差 +16.7 pp。乱序同时改变标签和记录段的相邻关系，也改变了近期窗口对协方差的贡献。这个对照测到了顺序敏感性，具体由哪些因素造成仍需进一步验证。'
-        : 'On STEW, the static baseline scores 74.6%. Chronological EMA-EA scores 59.7% (−14.9 pp) and shuffled EMA-EA scores 76.4% (+1.8 pp) on the same inputs, a +16.7 pp difference between the two replays. Shuffling changes which labels and recording blocks are adjacent, so it changes the recent covariance estimates. This comparison identifies order sensitivity. The contribution of individual mechanisms remains unresolved.'}
+        ? 'STEW 静态基线为 74.6%。EMA-EA 按预处理顺序回放得 59.7%（−14.9 pp），打乱同一批窗口后得 76.4%（+1.8 pp），相差 +16.7 pp。乱序同时改变了标签和记录块的相邻关系，两者对分数的各自影响仍待核实。'
+        : 'On STEW, the static baseline scores 74.6%. EMA-EA scores 59.7% (−14.9 pp) in prepared order and 76.4% (+1.8 pp) after shuffling the same windows, a +16.7 pp difference. Shuffling changes the adjacency of both labels and recording blocks. Their individual contributions to the scores remain unresolved.'}
+    </p>
+    <p class="r22-note">
+      {zh
+        ? '波形重叠核验了 STEW 处理后数据的块内顺序与步长。块间采集顺序及绝对采集时间尚未核实。IEEE DataPort 原始数据的 DOI 记录列出 CC BY 4.0。下表分类使用 MONSTER 处理版镜像提供的二元标签，其与原始评分的对应关系尚未核实。'
+        : 'Waveform overlap verifies the order and stride within the processed STEW blocks. Acquisition order across recordings and absolute timestamps remain unverified. The DOI metadata for the original IEEE DataPort dataset lists CC BY 4.0. The table uses binary labels from the processed MONSTER mirror, whose mapping to the original ratings remains unverified.'}
+      {' '}<a href="https://doi.org/10.21227/44r8-ya50">{zh ? '原始数据 ↗' : 'Original dataset ↗'}</a> · <a href="https://huggingface.co/datasets/monster-monash/STEW">{zh ? '处理版镜像 ↗' : 'Processed mirror ↗'}</a>
     </p>
 
     <div class="r22-table-wrap">
@@ -60,9 +109,9 @@ const answer = zh
           <tr>
             <th>{zh ? '协议' : 'Protocol'}</th>
             <th>{zh ? '锁定静态源模型' : 'Static source'}</th>
-            <th>{zh ? '真实时间顺序 EMA-EA' : 'Chronological EMA-EA'}</th>
+            <th>{zh ? '原回放顺序 EMA-EA' : 'Original replay EMA-EA'}</th>
             <th>{zh ? '打乱交错顺序 EMA-EA' : 'Shuffled EMA-EA'}</th>
-            <th>{zh ? '打乱虚高幅度' : 'Shuffled − chronological'}</th>
+            <th>{zh ? '乱序减原顺序' : 'Shuffled − original'}</th>
           </tr>
         </thead>
         <tbody>
@@ -80,9 +129,58 @@ const answer = zh
     </div>
   </section>
 
+  <ReplayProtocolAudit locale={locale}/>
+
   <section class="r22-panel" id="tta-matrix">
     <p class="r22-eyebrow">{zh ? '全协议在线自适应矩阵 · 均值变化与尾部受损人数（括号内为掉点 ≥ 5 pp 人数）' : 'Full online TTA matrix · Mean delta & tail harm (participants losing ≥ 5 pp in parentheses)'}</p>
     <h2 class="r22-title">{zh ? '因果在线对齐和非因果离线批对齐' : 'Causal online alignment and non-causal batch alignment'}</h2>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${OA_W} ${OA_H}`}
+        role="img"
+        aria-label={zh ? '因果 EMA-EA 相对静态基线的百分点变化发散条形图（含掉点 ≥ 5 pp 人数）' : 'Diverging bar chart of causal EMA-EA change in percentage points versus static source across nine streams'}
+      >
+        {oaTicks.map((tk) => (
+          <g>
+            <line class={tk === 0 ? 'r22-chart-zero' : 'r22-chart-grid'} x1={oaX(tk)} y1={OA_PT - 6} x2={oaX(tk)} y2={OA_H - OA_PB} />
+            <text class="r22-chart-lbl" x={oaX(tk)} y={OA_H - OA_PB + 15} text-anchor="middle">{tk > 0 ? `+${tk}` : tk < 0 ? `−${Math.abs(tk)}` : '0'} pp</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={OA_PL} y1={OA_H - OA_PB} x2={OA_W - OA_PR} y2={OA_H - OA_PB} />
+        {oaData.protocols.map((p, idx) => {
+          const rg = p.regimes as Record<string, any>;
+          const d = rg.causal_ea_ema01.delta_pp as number;
+          const harmed = rg.causal_ea_ema01.n_harmed_5pp as number;
+          const cy = OA_PT + idx * OA_ROW_H + OA_ROW_H / 2;
+          const x0 = oaX(0);
+          const x1 = oaX(d);
+          const bx = Math.min(x0, x1);
+          const bw = Math.max(1.5, Math.abs(x1 - x0));
+          const lbl = `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} pp (${harmed}/${p.n_participants})`;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={OA_PL - 10} y={cy + 3.5} text-anchor="end">
+                {oaShort[p.protocol]?.[locale] ?? p.protocol}
+              </text>
+              <rect class={d >= 0 ? 'r22-bar-pos' : 'r22-bar-neg'} x={bx.toFixed(1)} y={(cy - 7).toFixed(1)} width={bw.toFixed(1)} height="14" rx="2" />
+              <text class="r22-chart-num" x={d >= 0 ? (x1 + 6).toFixed(1) : (x0 + 6).toFixed(1)} y={cy + 3.5} text-anchor="start">{lbl}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '高于静态基线（+pp）' : 'Above static baseline (+pp)'}</li>
+        <li><span class="r22-swatch sw-neg"></span>{zh ? '低于静态基线（−pp）' : 'Below static baseline (−pp)'}</li>
+        <li>{zh ? '括号内 = 掉点 ≥ 5 pp 人数 / 队列总人数' : 'Parentheses = participants losing ≥ 5 pp / total n'}</li>
+      </ul>
+      <figcaption>
+        {zh
+          ? '因果 EMA-EA 相对锁定静态基线的平衡准确率变化（pp）及尾部受损人数：交错运动想象上升，而睡眠分期与分块 STEW 出现大幅退化。完整 5 种自适应方法见下表。'
+          : 'Balanced accuracy delta (pp) and tail harm count for causal EMA-EA versus the locked static baseline across nine streams: gains appear on interleaved MI, while contiguous sleep and STEW blocks degrade steeply.'}
+      </figcaption>
+    </figure>
 
     <div class="r22-table-wrap">
       <table class="r22-table">
@@ -117,6 +215,128 @@ const answer = zh
     </div>
   </section>
 
+  <section class="r22-panel" id="gradient-free-tta-20261210">
+    <p class="r22-eyebrow">{zh ? '免梯度因果黎曼 TTA 横向对照 · 7 条平衡 / 偏斜 / 夜间睡眠流（纯 CPU，先预测后更新）' : 'Gradient-free causal Riemannian TTA · 7 balanced, 1:4 skewed & sleep streams (pure CPU, predict-first)'}</p>
+    <h2 class="r22-title">{zh ? '先验均衡、贝叶斯原型与对数欧氏 RPA 能缓解 EMA-EA 的崩塌吗？' : 'Can prior-balanced EA, Bayesian prototype TTA, or Log-Euclidean RPA prevent EMA-EA collapse?'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '在同一组黎曼切空间源分类器下对比四种严格因果、零目标标签、零反向传播规则：标准 EMA-EA（α=0.10）、先验均衡 EA（OSPDIM 思路）、熵门控贝叶斯原型混合（BTTA-DG 思路）与对数欧氏重中心+离散度拉伸（RPA 思路）。没有任何单一规则在所有流上占优：交错运动想象上标准 EMA-EA（+4.4 pp）与先验均衡 EA（+4.3 pp）最佳；EEGMAT 心算上贝叶斯原型 TTA 达到 +7.9 pp（高出 EMA-EA +6.0 pp，已分辨）；P300 与夜间睡眠上标准 EMA-EA 分别下跌 −4.5 pp 与 −8.3 pp，而贝叶斯原型 TTA 把这两项崩塌分别压到 −0.1 pp 与 −1.9 pp，对数欧氏 RPA 也在 P300（−0.7 pp）与 1:4 偏斜语义流（+1.5 pp）上避免了 EMA-EA 的负增益。'
+        : 'Comparing four strictly causal, zero-label, gradient-free rules on matched Riemannian tangent-space classifiers shows that no single rule dominates every stream. On interleaved MI, standard EMA-EA (+4.4 pp) and Prior-Balanced EA (+4.3 pp) lead; on EEGMAT arithmetic, entropy-gated Bayesian prototype TTA (BTTA-DG style) jumps +7.9 pp (beating EMA-EA by +6.0 pp, resolved). Where standard EMA-EA harms P300 (−4.5 pp) and overnight sleep (−8.3 pp), Bayesian prototype TTA holds P300 near zero (−0.1 pp) and cuts sleep collapse to −1.9 pp, while Log-Euclidean RPA avoids the P300 drop (−0.7 pp) and avoids EMA-EA’s drop on 1:4 skewed semantic ERP (+1.5 pp, interval spans zero).'}
+    </p>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${GT_W} ${GT_H}`}
+        role="img"
+        aria-label={zh ? '四种免梯度因果黎曼 TTA 方法在七条流上相对静态基线的差值对比图' : 'Grouped diverging bar chart of causal EMA-EA, Bayesian prototype TTA, and Log-Euclidean RPA deltas versus static baseline across 7 streams'}
+      >
+        {gtTicks.map((tk) => (
+          <g>
+            <line class={tk === 0 ? 'r22-chart-zero' : 'r22-chart-grid'} x1={gtX(tk)} y1={GT_PT - 6} x2={gtX(tk)} y2={GT_H - GT_PB} />
+            <text class="r22-chart-lbl" x={gtX(tk)} y={GT_H - GT_PB + 16} text-anchor="middle">{tk > 0 ? `+${tk}` : tk < 0 ? `−${Math.abs(tk)}` : '0'} pp</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={GT_PL} y1={GT_H - GT_PB} x2={GT_W - GT_PR} y2={GT_H - GT_PB} />
+        {gtta.protocols.map((p, idx) => {
+          const y0 = GT_PT + idx * 42 + 4;
+          const x0 = gtX(0);
+          const dEa = p.regimes.causal_ea_ema01.vs_static.delta_pp as number;
+          const dBt = p.regimes.causal_btta_bayes.vs_static.delta_pp as number;
+          const dRp = p.regimes.causal_rpa_recenter_stretch.vs_static.delta_pp as number;
+          const lbl = oaShort[p.protocol] ? (zh ? oaShort[p.protocol].zh : oaShort[p.protocol].en) : p.protocol;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={GT_PL - 10} y={y0 + 18} text-anchor="end">{lbl}</text>
+              <rect class={dEa >= 0 ? 'r22-bar-base' : 'r22-bar-neg'} x={Math.min(x0, gtX(dEa)).toFixed(1)} y={y0} width={Math.max(2, Math.abs(gtX(dEa) - x0)).toFixed(1)} height="9" rx="2" />
+              <rect class={dBt >= 0 ? 'r22-bar-pos' : 'r22-bar-warn'} x={Math.min(x0, gtX(dBt)).toFixed(1)} y={y0 + 11} width={Math.max(2, Math.abs(gtX(dBt) - x0)).toFixed(1)} height="9" rx="2" />
+              <rect class="r22-bar-muted" x={Math.min(x0, gtX(dRp)).toFixed(1)} y={y0 + 22} width={Math.max(2, Math.abs(gtX(dRp) - x0)).toFixed(1)} height="9" rx="2" />
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zh ? '标准 EMA-EA（负值红色）' : 'Causal EMA-EA (red when < 0)'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '贝叶斯原型 TTA（BTTA-DG 思路）' : 'Bayesian Prototype TTA (BTTA-DG style)'}</li>
+        <li><span class="r22-swatch sw-muted"></span>{zh ? '对数欧氏 RPA（重中心 + 拉伸）' : 'Log-Euclidean RPA (recenter + stretch)'}</li>
+      </ul>
+      <figcaption>
+        {zh
+          ? '七条流上相对静态切空间分类器的配对差值（pp）：贝叶斯原型 TTA 在心算大幅增益并抑制睡眠/P300 崩塌；对数欧氏 RPA 避开了 P300 负迁移。'
+          : 'Paired deltas vs. static tangent-space baseline across seven streams: Bayesian prototype TTA boosts arithmetic and damps P300/sleep collapse, while Log-Euclidean RPA avoids P300 harm.'}
+      </figcaption>
+    </figure>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '数据流 (n)' : 'Stream (n)'}</th>
+            <th scope="col">{zh ? '静态基线' : 'Static'}</th>
+            <th scope="col">EMA-EA</th>
+            <th scope="col">{zh ? '先验均衡 EA' : 'PriorBal EA'}</th>
+            <th scope="col">{zh ? '贝叶斯原型 TTA' : 'Bayesian TTA'}</th>
+            <th scope="col">{zh ? '对数欧氏 RPA' : 'Log-Eucl RPA'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gtta.protocols.map((p) => {
+            const rg = p.regimes;
+            return (
+              <tr>
+                <th scope="row">{protoName[p.protocol] ? (zh ? protoName[p.protocol].zh : protoName[p.protocol].en) : p.protocol} (n={p.n_participants})</th>
+                <td class="r22-num">{rg.static_source.score_pct.toFixed(1)}%</td>
+                <td class={`r22-num ${rg.causal_ea_ema01.vs_static.resolved ? (rg.causal_ea_ema01.vs_static.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}`}>{fmtPp(rg.causal_ea_ema01.vs_static.delta_pp, rg.causal_ea_ema01.vs_static.resolved)}</td>
+                <td class={`r22-num ${rg.causal_prior_bal_ea.vs_static.resolved ? (rg.causal_prior_bal_ea.vs_static.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}`}>{fmtPp(rg.causal_prior_bal_ea.vs_static.delta_pp, rg.causal_prior_bal_ea.vs_static.resolved)}</td>
+                <td class={`r22-num ${rg.causal_btta_bayes.vs_static.resolved ? (rg.causal_btta_bayes.vs_static.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}`}><strong>{fmtPp(rg.causal_btta_bayes.vs_static.delta_pp, rg.causal_btta_bayes.vs_static.resolved)}</strong></td>
+                <td class={`r22-num ${rg.causal_rpa_recenter_stretch.vs_static.resolved ? (rg.causal_rpa_recenter_stretch.vs_static.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}`}>{fmtPp(rg.causal_rpa_recenter_stretch.vs_static.delta_pp, rg.causal_rpa_recenter_stretch.vs_static.resolved)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="replay-mechanisms-20261210">
+    <p class="r22-eyebrow">{zh ? '回放顺序崩塌机制 · EEGMMIDB (n=96) · STEW (n=48) · EEGMAT (n=36) · UCDDB (n=25)' : 'Replay-order collapse mechanism · EEGMMIDB (n=96), STEW (n=48), EEGMAT (n=36), UCDDB (n=25)'}</p>
+    <h2 class="r22-title">{zh ? '真正触发 EMA 崩塌的是“连续同类试次长度”，而非文件边界或窗重叠' : 'Contiguous same-class run length—not file boundaries or window overlap—drives EMA collapse'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? `在 PhysioNet EEGMMIDB（n=${rmech.eegmmidb_class_vs_run.n_participants}，${rmech.eegmmidb_class_vs_run.n_trials} 试次）中，将试次按文件/试次自然顺序回放时因果 EMA 提升至 ${rmech.eegmmidb_class_vs_run.orders.edf_onset_run_order.balanced_accuracy_pct.toFixed(1)}%（高于静态 ${rmech.eegmmidb_class_vs_run.fixed_balanced_accuracy_pct.toFixed(1)}%）；但把完全相同的试次改为按类别分组（class_grouped）后，得分立即跌至 ${rmech.eegmmidb_class_vs_run.orders.class_grouped.balanced_accuracy_pct.toFixed(1)}%（相对文件内匹配顺序下降 ${fmtPp(rmech.eegmmidb_class_vs_run.contrasts_pp.class_grouped_minus_matched_within_file.delta_pp, true)}），而先按 run 再按类（${rmech.eegmmidb_class_vs_run.orders.run_then_class.balanced_accuracy_pct.toFixed(1)}%）远高于先按类再按 run（${rmech.eegmmidb_class_vs_run.orders.class_then_run.balanced_accuracy_pct.toFixed(1)}%）。在 STEW 上做四相位无重叠稀疏采样后，全乱序仍比原分块高 +${rmech.stew_nonoverlapping_thinning.full_minus_native_blocked_pp.toFixed(1)} pp（排除滑动窗重叠假象）；而在整夜临床睡眠 PhysioNet UCDDB（n=${rmech.ucddb_overnight_sleep.n_participants} 合并队列）上，因果 EMA 在自然整夜时间顺序下从 ${rmech.ucddb_overnight_sleep.eeg_scores_pct.frozen.balanced_accuracy_pct.toFixed(1)}% 骤降至 ${rmech.ucddb_overnight_sleep.eeg_scores_pct.chronology.balanced_accuracy_pct.toFixed(1)}%（−${Math.abs(rmech.ucddb_overnight_sleep.chronology_minus_frozen_pp.delta_pp).toFixed(1)} pp），全乱序则虚高回 ${rmech.ucddb_overnight_sleep.eeg_scores_pct.full.balanced_accuracy_pct.toFixed(1)}%。`
+        : `On PhysioNet EEGMMIDB (n=${rmech.eegmmidb_class_vs_run.n_participants}, ${rmech.eegmmidb_class_vs_run.n_trials} trials), natural run-order replay lifts causal EMA to ${rmech.eegmmidb_class_vs_run.orders.edf_onset_run_order.balanced_accuracy_pct.toFixed(1)}% (vs. ${rmech.eegmmidb_class_vs_run.fixed_balanced_accuracy_pct.toFixed(1)}% frozen), whereas grouping the exact same trials by class drops accuracy to ${rmech.eegmmidb_class_vs_run.orders.class_grouped.balanced_accuracy_pct.toFixed(1)}% (${fmtPp(rmech.eegmmidb_class_vs_run.contrasts_pp.class_grouped_minus_matched_within_file.delta_pp, true)} vs. matched within-file order); run-then-class (${rmech.eegmmidb_class_vs_run.orders.run_then_class.balanced_accuracy_pct.toFixed(1)}%) beats class-then-run (${rmech.eegmmidb_class_vs_run.orders.class_then_run.balanced_accuracy_pct.toFixed(1)}%). Four-phase non-overlapping thinning on STEW preserves the full-shuffle inflation (+${rmech.stew_nonoverlapping_thinning.full_minus_native_blocked_pp.toFixed(1)} pp, ruling out window overlap), and on overnight clinical sleep (PhysioNet UCDDB, n=${rmech.ucddb_overnight_sleep.n_participants} pooled), chronological EMA collapses from ${rmech.ucddb_overnight_sleep.eeg_scores_pct.frozen.balanced_accuracy_pct.toFixed(1)}% to ${rmech.ucddb_overnight_sleep.eeg_scores_pct.chronology.balanced_accuracy_pct.toFixed(1)}% (−${Math.abs(rmech.ucddb_overnight_sleep.chronology_minus_frozen_pp.delta_pp).toFixed(1)} pp) while full shuffle masks it at ${rmech.ucddb_overnight_sleep.eeg_scores_pct.full.balanced_accuracy_pct.toFixed(1)}%.`}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zh ? '连续同态分块长度扫描（先预测后更新）' : 'Contiguous chunk-size sweep (predict-first)'}</th>
+            <th>{zh ? '冻结基线' : 'Frozen'}</th>
+            {chunkOrders.map((k) => <th>{k === 'ordered' ? (zh ? '原序' : 'Ordered') : k.replace('chunk_', 'L=')}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rmech.contiguous_chunk_sweeps.map((ds) => (
+            <tr>
+              <th scope="row">{ds.dataset === 'stew-monster-processed' ? `STEW (n=${ds.n_participants})` : `EEGMAT (n=${ds.n_participants})`}</th>
+              <td class="r22-num">{ds.frozen_balanced_accuracy_pct.toFixed(1)}%</td>
+              {chunkOrders.map((k) => {
+                const o = (ds.orders as Record<string, any>)[k];
+                return o ? (
+                  <td class={`r22-num ${o.minus_frozen_pp >= 0 ? 'r22-pos' : 'r22-neg'}`}>
+                    {o.balanced_accuracy_pct.toFixed(1)}%<br />
+                    <small>{o.minus_frozen_pp >= 0 ? '+' : '−'}{Math.abs(o.minus_frozen_pp).toFixed(1)}</small>
+                  </td>
+                ) : <td class="r22-num">—</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="r22-panel" id="methods-and-limits">
     <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
     <h2 class="r22-title">{zh ? '工程边界与监管自治分级对照' : 'Engineering scope & autonomous recalibration risk'}</h2>
@@ -129,7 +349,8 @@ const answer = zh
       {zh ? '延伸阅读：' : 'See also: '}
       <a href={hrefFor('/topics/model-adaptation/', locale)}>{topicCards[locale]['model-adaptation'].title} →</a> ·
       <a href={hrefFor('/topics/later-sessions/', locale)}>{topicCards[locale]['later-sessions'].title} →</a> ·
-      <a href="/data/online-adaptation-20261129.json"><code>online-adaptation-20261129.json</code></a>
+      <a href="/data/online-adaptation-20261129.json"><code>online-adaptation-20261129.json</code></a> ·
+      <a href="/data/online-adaptation-20261210.json"><code>online-adaptation-20261210.json</code></a>
     </p>
   </section>
 </TopicLayout>

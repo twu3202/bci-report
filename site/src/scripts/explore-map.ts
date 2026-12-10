@@ -341,6 +341,10 @@ function initPickTwo(root: HTMLElement, payload: ExplorePayload): PickTwoHandle 
   const svg = root.querySelector<SVGSVGElement>('[data-pt-svg]');
   const contrastBox = root.querySelector<HTMLElement>('[data-pt-contrast]');
   const summaryEl = root.querySelector<HTMLElement>('[data-pt-summary]');
+  const allColA = root.querySelector<HTMLElement>('[data-pt-col-a]');
+  const allColB = root.querySelector<HTMLElement>('[data-pt-col-b]');
+  const allBody = root.querySelector<HTMLTableSectionElement>('[data-pt-all-body]');
+  const csvBtn = root.querySelector<HTMLButtonElement>('[data-pt-csv]');
 
   const protoById = new Map(payload.protocols.map(p => [p.id, p]));
   const methodById = new Map(payload.methods.map(m => [m.id, m]));
@@ -558,7 +562,83 @@ function initPickTwo(root: HTMLElement, payload: ExplorePayload): PickTwoHandle 
           : `Current comparison (${proto.titleEn}, cohort n = 4): ${mA.name} command detection ${fmt1(iA.detectionPct)}%, idle false activation ${fmt1(iA.falseActivationPct)}%; ${mB.name} command detection ${fmt1(iB.detectionPct)}%, idle false activation ${fmt1(iB.falseActivationPct)}%.`;
       }
     }
+
+    // Update all-8-protocols side-by-side comparison table (never summed)
+    if (allBody) {
+      if (allColA) allColA.textContent = mA.name;
+      if (allColB) allColB.textContent = mB.name;
+      allBody.replaceChildren();
+      for (const p of payload.protocols) {
+        const idleP = p.id === 'idle';
+        const aCell = idleP ? null : mA.cells[p.id as AccuracyProtocolId];
+        const bCell = idleP ? null : mB.cells[p.id as AccuracyProtocolId];
+        const aIdle = idleP ? mA.idle : null;
+        const bIdle = idleP ? mB.idle : null;
+        const pairHit = idleP ? null : lookupContrast(payload.contrasts, p.id as AccuracyProtocolId, mA.id, mB.id);
+        const tr = document.createElement('tr');
+        const th = el('th', { scope: 'row' }, zh ? p.titleZh : p.titleEn);
+        const tdA = el(
+          'td',
+          { class: 'num-cell' },
+          idleP
+            ? (aIdle ? `${fmt1(aIdle.detectionPct)}% / FA ${fmt1(aIdle.falseActivationPct)}%` : '—')
+            : (aCell ? `${fmt1(aCell.ba)}% (${fmt1(aCell.lo)}–${fmt1(aCell.hi)}%)` : '—'),
+        );
+        const tdB = el(
+          'td',
+          { class: 'num-cell' },
+          idleP
+            ? (bIdle ? `${fmt1(bIdle.detectionPct)}% / FA ${fmt1(bIdle.falseActivationPct)}%` : '—')
+            : (bCell ? `${fmt1(bCell.ba)}% (${fmt1(bCell.lo)}–${fmt1(bCell.hi)}%)` : '—'),
+        );
+        const tdC = el('td', { class: 'num-cell' }, p.chance !== null ? `${fmt1(p.chance)}%` : '—');
+        const tdD = el(
+          'td',
+          { class: 'num-cell' },
+          pairHit ? `${fmtSignedPp(pairHit.meanPp)} [${fmtBound(pairHit.loPp)}, ${fmtBound(pairHit.hiPp)}]` : '—',
+        );
+        tr.append(th, tdA, tdB, tdC, tdD);
+        allBody.appendChild(tr);
+      }
+    }
   }
+
+  csvBtn?.addEventListener('click', () => {
+    const mA = methodById.get(currentA);
+    const mB = methodById.get(currentB);
+    if (!mA || !mB) return;
+    const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
+    const rows = [
+      ['protocol_id', 'protocol_title', 'chance_pct', 'method_a', 'a_value', 'a_ci95', 'method_b', 'b_value', 'b_ci95', 'paired_contrast_pp'].join(','),
+    ];
+    for (const p of payload.protocols) {
+      const idleP = p.id === 'idle';
+      const aCell = idleP ? null : mA.cells[p.id as AccuracyProtocolId];
+      const bCell = idleP ? null : mB.cells[p.id as AccuracyProtocolId];
+      const aIdle = idleP ? mA.idle : null;
+      const bIdle = idleP ? mB.idle : null;
+      const pairHit = idleP ? null : lookupContrast(payload.contrasts, p.id as AccuracyProtocolId, mA.id, mB.id);
+      rows.push([
+        p.id,
+        esc(p.titleEn),
+        p.chance !== null ? p.chance.toFixed(1) : '',
+        esc(mA.name),
+        idleP ? (aIdle ? `${aIdle.detectionPct.toFixed(1)}/${aIdle.falseActivationPct.toFixed(1)}` : '') : (aCell ? aCell.ba.toFixed(1) : ''),
+        idleP ? '' : (aCell ? `${aCell.lo.toFixed(1)}-${aCell.hi.toFixed(1)}` : ''),
+        esc(mB.name),
+        idleP ? (bIdle ? `${bIdle.detectionPct.toFixed(1)}/${bIdle.falseActivationPct.toFixed(1)}` : '') : (bCell ? bCell.ba.toFixed(1) : ''),
+        idleP ? '' : (bCell ? `${bCell.lo.toFixed(1)}-${bCell.hi.toFixed(1)}` : ''),
+        pairHit ? `${pairHit.meanPp.toFixed(2)} [${pairHit.loPp.toFixed(2)}, ${pairHit.hiPp.toFixed(2)}]` : '',
+      ].join(','));
+    }
+    const blob = new Blob([rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bci-report-compare-${mA.id}-vs-${mB.id}.csv`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   protoSel?.addEventListener('change', () => {
     currentProtocol = protoSel.value as AnyProtocolId;

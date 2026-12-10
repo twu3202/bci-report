@@ -24,6 +24,7 @@ import TopicGapCharts from '../../../components/TopicGapCharts.astro';
 import Fig from '../../../components/Fig.astro';
 import Parts from '../../../components/Parts.astro';
 import MuseFaultPanel from '../../../components/MuseFaultPanel.astro';
+import CogBciAuditPanel from '../../../components/CogBciAuditPanel.astro';
 import { chrome, hrefFor, localeOf, localeParams, registerCopy, topicCards, topicChrome } from '../../../data/i18n';
 import { datasetBySlug, formatFig, type Fig as FigValue } from '../../../data/entities';
 import {
@@ -438,7 +439,7 @@ const holdOf = (h: typeof kimHold) => h!;
   dek={copy.dek}
   activeSlug="data-quality"
   answer={copy.answer}
-  dataFiles={[`/data/${DQ}`, `/data/${DC}`, `/data/${ELD}`]}
+  dataFiles={[`/data/${DQ}`, `/data/${DC}`, `/data/${ELD}`, '/data/cog-bci-audit-20261201.json']}
 >
   <section class="topic-section" id={DQ_ANCHOR.shin} aria-labelledby="shin-heading" data-dq="shin2022">
     <div class="topic-heading"><div><p class="eyebrow">{copy.shinEyebrow}</p><h2 id="shin-heading">{copy.shinH2}</h2></div><p><Parts p={copy.shinLede()}/></p></div>
@@ -733,6 +734,7 @@ const holdOf = (h: typeof kimHold) => h!;
   </section>
 
   <MuseFaultPanel locale={locale} />
+  <CogBciAuditPanel locale={locale} />
 
   {rows && <section class="topic-section" id={DQ_ANCHOR.register} aria-labelledby="register-heading" data-dq="register">
     <div class="topic-heading"><div><h2 id="register-heading">{copy.registerH2}</h2></div><p>{copy.registerLede}</p></div>

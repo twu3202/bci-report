@@ -1,0 +1,49 @@
+---
+import Fig from './Fig.astro';
+import { type Locale } from '../data/i18n';
+import evidence from '../data/cog-bci-audit-20261201.json';
+
+const { locale } = Astro.props as { locale: Locale };
+const zh = locale === 'zh';
+const src = 'cog-bci-audit-20261201.json';
+const n = (raw: number) => ({ raw, fmt: 'count' as const, src });
+const audit = evidence.nback;
+---
+<section class="topic-section" id="cog-bci-intake" aria-labelledby="cog-bci-intake-heading">
+  <div class="topic-heading">
+    <div><h2 id="cog-bci-intake-heading">{zh ? 'COG-BCI 第 4 版的 N-back 文件核查' : 'COG-BCI N-back file audit (version 4)'}</h2></div>
+    <p>
+      {zh ? '在 ' : 'We hashed the full N-back waveforms in '}
+      <Fig f={n(audit.nominal_archives)} cls="fig"/>
+      {zh ? ' 份归档中核查到 ' : ' archives and found '}
+      <Fig f={n(audit.exact_repeat_groups)} cls="fig"/>
+      {zh ? ' 组波形字节相同的记录，涉及 ' : ' groups of byte-identical waveforms across '}
+      <Fig f={n(audit.nominal_units_quarantined_for_repeats)} cls="fig"/>
+      {zh ? ' 个发布编号。这些编号一并隔离。全部重复组的采集任务顺序记录均存在冲突。' : ' release IDs. We quarantined those IDs together. The notebook task order disagrees within every repeat group.'}
+    </p>
+  </div>
+  <dl class="entity-meta">
+    <div><dt>{zh ? '波形文件与唯一指纹' : 'Waveforms and distinct digests'}</dt>
+      <dd><Fig f={n(audit.full_waveform_digests)} cls="fig"/> / <Fig f={n(audit.unique_waveform_digests)} cls="fig"/></dd></div>
+    <div><dt>{zh ? '完整归档匹配官方 MD5' : 'Full archives matching the published MD5'}</dt>
+      <dd><Fig f={n(audit.archives_with_full_md5)} cls="fig"/></dd></div>
+    <div><dt>{zh ? '通过文件级初筛的名义单位' : 'Nominal units passing initial file checks'}</dt>
+      <dd><Fig f={n(audit.nominal_units_for_file_scoped_review)} cls="fig"/></dd></div>
+    <div><dt>{zh ? '其中可推断访视内条件顺序' : 'Of those, with inferred within-visit order'}</dt>
+      <dd><Fig f={n(audit.nominal_units_with_inferred_visit_order)} cls="fig"/></dd></div>
+  </dl>
+  <p class="roadmap-p">
+    {zh ? '其余归档核对官方文件大小与所读成员的 CRC。先前研究报告了 ' : 'For the other archives we checked the official size and the CRC of the members read. A prior study reported '}
+    <Fig f={n(audit.groups_seen_in_prior_audit)} cls="fig"/>
+    {zh ? ' 组 N-back 重复，本次复现这批结果并发现另一对发布编号之间的重复。' : ' N-back repeat groups. We reproduced those matches and found more repeats between another pair of release IDs.'}
+  </p>
+  <p class="roadmap-p">{zh
+    ? '0-back、1-back 和 2-back 是实验设定。访视内顺序由发布头与采集记录交叉核对，实际访视间隔仍待核实。此处只发布文件审计，解码评估有待单独验证。'
+    : 'The 0-back, 1-back and 2-back labels are assigned task conditions. Within-visit order is inferred from the released headers and notebook. The actual intervals between visits remain unverified. The results here describe file intake. Decoding still needs a separate evaluation.'}</p>
+  <p class="citation-note">
+    <a href={evidence.source.archive_url}>{zh ? 'Hinss 等，源归档及许可' : 'Hinss et al., source archive and licence'} ↗</a>
+    {' · '}<a href={evidence.source.descriptor_url}>{zh ? '数据说明' : 'Data descriptor'} ↗</a>
+    {' · '}<a href={evidence.source.prior_audit_url}>{zh ? 'Kaleli 等的重复记录审计' : 'Kaleli et al.’s duplicate audit'} ↗</a>
+    {' · '}<a href={'/data/' + src} download>{zh ? '下载聚合核查记录' : 'Download the aggregate audit'}</a>
+  </p>
+</section>

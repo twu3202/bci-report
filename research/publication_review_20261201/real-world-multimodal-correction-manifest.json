@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "release_id": "real-world-multimodal-20261201",
+  "release_date": "2026-12-01",
+  "artifact": "real-world-multimodal-20261201.json",
+  "sha256": "db7a84f6762171026b2f9dcf64b3cde8c5eace057d1534581133b215402fa580",
+  "bytes": 11925,
+  "historical_input": {
+    "release_id": "real-world-multimodal-20261129",
+    "file": "real-world-multimodal-20261129.json",
+    "sha256": "ddcf02d83f99e682dde627f5c1c41e249c9d2d9b441f03a55ebf833742e7baf0",
+    "status": "withdrawn_from_site",
+    "git_commit": "b6ddef21942147b6025b8b065a47f496723dbb44"
+  }
+}

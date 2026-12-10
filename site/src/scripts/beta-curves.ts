@@ -44,7 +44,57 @@ function initBetaCurves(root: HTMLElement): void {
   const plotW = 368;
   const xForWinIdx = (i: number, n: number) => x0 + (i / Math.max(1, n - 1)) * plotW;
 
-  function renderWindow() {
+  // Ordered ascending by channel count for intuitive slider movement (1ch -> 8ch)
+  const elecAsc = [...payload.e7].sort((a, b) => a.channels - b.channels);
+  const full8 = elecAsc[elecAsc.length - 1];
+
+  const elecSlider = root.querySelector<HTMLInputElement>('[data-beta-elec-slider]');
+  const elecValEl = root.querySelector<HTMLElement>('[data-beta-elec-val]');
+  const elecListEl = root.querySelector<HTMLElement>('[data-beta-elec-names]');
+  const elecSvg = root.querySelector<SVGSVGElement>('[data-beta-elec-svg]');
+
+  // Restore initial state from URL query parameters (?regime=beta-4ch&win=1.00&ch=4)
+  const initialParams = new URLSearchParams(window.location.search);
+  const paramRegime = initialParams.get('regime');
+  if (paramRegime === 'beta-8ch' || paramRegime === 'beta-4ch') {
+    regime = paramRegime;
+  }
+  const paramWin = Number(initialParams.get('win'));
+  if (winSlider && Number.isFinite(paramWin) && paramWin > 0) {
+    const pts = payload.e6[regime];
+    const matchIdx = pts.findIndex(p => Math.abs(p.window_s - paramWin) < 0.01);
+    if (matchIdx >= 0) winSlider.value = String(matchIdx);
+  }
+  const paramCh = Number(initialParams.get('ch'));
+  if (elecSlider && Number.isFinite(paramCh) && paramCh > 0) {
+    const matchIdx = elecAsc.findIndex(p => p.channels === paramCh);
+    if (matchIdx >= 0) elecSlider.value = String(matchIdx);
+  }
+
+  function syncUrlState(): void {
+    try {
+      const url = new URL(window.location.href);
+      const pts = payload.e6[regime];
+      const wIdx = Math.min(pts.length - 1, Math.max(0, Number(winSlider?.value ?? pts.length - 1)));
+      const eIdx = Math.min(elecAsc.length - 1, Math.max(0, Number(elecSlider?.value ?? elecAsc.length - 1)));
+      url.searchParams.set('regime', regime);
+      url.searchParams.set('win', pts[wIdx].window_s.toFixed(2));
+      url.searchParams.set('ch', String(elecAsc[eIdx].channels));
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {
+      // Ignore history errors in restricted environments
+    }
+  }
+
+  function updateRegimeButtons(): void {
+    for (const b of regBtns) {
+      const active = b.dataset.betaRegime === regime;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function renderWindow(pushUrl = false) {
     const pts = payload.e6[regime];
     const idx = Math.min(pts.length - 1, Math.max(0, Number(winSlider?.value ?? pts.length - 1)));
     const pt = pts[idx];
@@ -69,9 +119,10 @@ function initBetaCurves(root: HTMLElement): void {
       if (valNode && mData) valNode.textContent = `${mData.balanced_accuracy_pct.toFixed(1)}%`;
       if (subNode && mData) {
         const itr = mData.derived_itr_bpm !== undefined ? `${mData.derived_itr_bpm.toFixed(1)} bpm` : '—';
-        subNode.textContent = zh ? `ITR ${itr}` : `ITR ${itr}`;
+        subNode.textContent = `ITR ${itr}`;
       }
     }
+    if (pushUrl) syncUrlState();
   }
 
   for (const btn of regBtns) {
@@ -79,27 +130,19 @@ function initBetaCurves(root: HTMLElement): void {
       const r = btn.dataset.betaRegime;
       if (r !== 'beta-8ch' && r !== 'beta-4ch') return;
       regime = r;
-      for (const b of regBtns) b.classList.toggle('is-active', b === btn);
-      renderWindow();
+      updateRegimeButtons();
+      renderWindow(true);
     });
   }
-  winSlider?.addEventListener('input', renderWindow);
-  renderWindow();
+  winSlider?.addEventListener('input', () => renderWindow(true));
+  updateRegimeButtons();
+  renderWindow(false);
 
   // --- E7 Electrode-Count Curve ---
-  const elecSlider = root.querySelector<HTMLInputElement>('[data-beta-elec-slider]');
-  const elecValEl = root.querySelector<HTMLElement>('[data-beta-elec-val]');
-  const elecListEl = root.querySelector<HTMLElement>('[data-beta-elec-names]');
-  const elecSvg = root.querySelector<SVGSVGElement>('[data-beta-elec-svg]');
-
-  // Ordered ascending by channel count for intuitive slider movement (1ch -> 8ch)
-  const elecAsc = [...payload.e7].sort((a, b) => a.channels - b.channels);
-  const full8 = elecAsc[elecAsc.length - 1];
-
-  function renderElec() {
+  function renderElec(pushUrl = false) {
     const idx = Math.min(elecAsc.length - 1, Math.max(0, Number(elecSlider?.value ?? elecAsc.length - 1)));
     const pt = elecAsc[idx];
-    if (elecValEl) elecValEl.textContent = zh ? `${pt.channels} 导` : `${pt.channels} ch`;
+    if (elecValEl) elecValEl.textContent = zh ? `${pt.channels} 通道` : `${pt.channels} ch`;
     if (elecListEl) elecListEl.textContent = pt.channel_names.join(', ');
     if (elecSvg) {
       const line = elecSvg.querySelector<SVGLineElement>('[data-beta-elec-cursor]');
@@ -118,16 +161,17 @@ function initBetaCurves(root: HTMLElement): void {
       if (subNode && mData && base8) {
         const diff = mData.balanced_accuracy_pct - base8.balanced_accuracy_pct;
         if (pt.channels === full8.channels) {
-          subNode.textContent = zh ? '基线 (8 导)' : 'Baseline (8 ch)';
+          subNode.textContent = zh ? '基线（8 通道）' : 'Baseline (8 ch)';
         } else {
           subNode.textContent = `${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)} pp`;
         }
       }
     }
+    if (pushUrl) syncUrlState();
   }
 
-  elecSlider?.addEventListener('input', renderElec);
-  renderElec();
+  elecSlider?.addEventListener('input', () => renderElec(true));
+  renderElec(false);
 }
 
 for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-beta-curves]'))) {

@@ -1,0 +1,31 @@
+---
+/**
+ * Shared site footer used across layouts and standalone pages so every page
+ * exposes consistent links (Explore, Start, Glossary, API, Releases, Data use,
+ * Back to top, and external mirrors).
+ */
+import { chrome, hrefFor, type Locale } from '../data/i18n';
+import { site } from '../data/site';
+import FooterElsewhere from './FooterElsewhere.astro';
+
+interface Props {
+  locale: Locale;
+  topHref: string;
+  downloadHref?: string;
+}
+const { locale, topHref, downloadHref } = Astro.props;
+const t = chrome[locale];
+---
+<footer>
+  <a class="brand" href={hrefFor('/', locale)}>{site.name}</a>
+  <p>{t.footerTagline}</p>
+  {downloadHref && <a href={downloadHref} download>{t.downloadData}</a>}
+  <a href={hrefFor('/explore/', locale)}>{t.nav.explore}</a>
+  <a href={hrefFor('/start/', locale)}>{t.nav.start}</a>
+  <a href={hrefFor('/glossary/', locale)}>{t.nav.glossary}</a>
+  <a href={hrefFor('/api/', locale)}>{t.nav.api}</a>
+  <a href={hrefFor('/releases/', locale)}>{t.footerReleases}</a>
+  <a href="/data-use/">{t.footerDataUse}{t.englishMark}</a>
+  <a href={topHref}>{t.footerTop}</a>
+  <FooterElsewhere locale={locale}/>
+</footer>

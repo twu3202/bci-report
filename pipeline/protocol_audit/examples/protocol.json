@@ -1,0 +1,14 @@
+{
+  "schema": "bci-report.protocol/v1",
+  "dataset": "synthetic demonstration",
+  "profile": "4-sample decision",
+  "clock": "derived",
+  "reset_at": "recording",
+  "update_order": "predict_then_update",
+  "windows": [
+    {"id": "a0", "participant": "a", "recording": "r1", "start_sample": 0, "stop_sample": 4, "decision_sample": 4, "read_stop_sample": 8, "label": 0},
+    {"id": "a1", "participant": "a", "recording": "r1", "start_sample": 4, "stop_sample": 8, "decision_sample": 8, "read_stop_sample": 8, "label": 1},
+    {"id": "b0", "participant": "b", "recording": "r2", "start_sample": 0, "stop_sample": 4, "decision_sample": 4, "read_stop_sample": 4, "label": 0},
+    {"id": "b1", "participant": "b", "recording": "r2", "start_sample": 4, "stop_sample": 8, "decision_sample": 8, "read_stop_sample": 8, "label": 1}
+  ]
+}

@@ -19,6 +19,8 @@ import {
   type MethodFamily,
 } from '../../../data/method-map';
 import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import { site } from '../../../data/site';
+import { creator } from '../../../data/structured';
 import '../../../styles/fonts.css';
 import '../../../styles/explore.css';
 
@@ -252,12 +254,29 @@ const crumbs = [
   { label: copy.crumbHome, href: hrefFor('/', locale) },
   { label: copy.crumbExplore },
 ];
+const structured = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: `${site.name}: ${copy.docTitle}`,
+  description: copy.dek,
+  url: new URL('/explore/', site.origin).href,
+  applicationCategory: 'ScienceApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  creator,
+  about: {
+    '@type': 'Dataset',
+    name: `${site.name}: aggregate EEG decoding results`,
+    url: new URL('/', site.origin).href,
+  },
+};
 ---
 <EntityLayout
   locale={locale}
   path="/explore/"
   documentTitle={copy.docTitle}
   h1={copy.h1}
+  structured={structured}
   description={copy.desc}
   eyebrow={copy.eyebrow}
   dek={copy.dek}

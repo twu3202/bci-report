@@ -1,0 +1,21 @@
+{
+  "additional_waveform_network_bytes": 0,
+  "common_saved_eeg_channels": 62,
+  "distinct_full_saved_eeg_layouts": 2,
+  "distinct_orders_of_common_saved_eeg_channels": 1,
+  "duplicate_group_metadata_conflicts": {
+    "leading_source_offset_differs": 0,
+    "notebook_order_differs": 12,
+    "raw_acquisition_lsl_span_differs": 0,
+    "same_release_visit_label": 12
+  },
+  "duplicate_pair_shapes_record_groups_visits_conditions": [[3, 1, 3], [9, 3, 3]],
+  "file_scoped_review_units_checked": 17,
+  "independently_verified_calendar_gaps": 0,
+  "manifest_sha256": "cc11510a477a5b69795e85e61c95ce02bd71cd537fd655dc989871d6bf4ce17b",
+  "opaque_notebook_date_fields": 87,
+  "other_pair_is_disjoint": true,
+  "published_v4_nback_pair_group_count": 9,
+  "scope": "supplemental_metadata_only",
+  "source_doi": "10.5281/zenodo.7413650"
+}

@@ -48,7 +48,7 @@ import eegmatTen from './eegmat-ten-second-update.json';
 import datasetChecks from './dataset-checks-update.json';
 import { archive, site } from './site';
 import { plainAnswer } from './answer';
-import { latestRelease, releases } from './releases';
+import { betaSplitErratum, latestRelease, releases } from './releases';
 import { servedFiles } from './files';
 import { topicPages } from './topics';
 import { topicCards } from './i18n';
@@ -233,14 +233,16 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                      metrics: ['participant_mean_balanced_accuracy', 'pooled_balanced_accuracy', 'window_counts'] },
                    datasetChecksExport, eldbetaCohortExport,
                    { file: '/data/deployment-checks-20261122.json', release: 'deployment-checks-update-20261122',
-                     generated: '2026-11-22T06:30:00Z', metrics: ['pooled_fault_window_share'] }],
+                     generated: '2026-11-22T06:30:00Z', metrics: ['pooled_fault_window_share'] },
+                   { file: '/data/cog-bci-audit-20261201.json', release: 'cog-bci-audit-20261201',
+                     generated: '2026-12-01', metrics: ['file_coverage_counts', 'exact_waveform_repeat_groups'] }],
   // Beyond scalp EEG (owner decision, 2026-10-12): its own export only — human fNIRS, one macaque's intracortical
   // spiking and an fNIRS coverage check, each its own species, signal and metric; two sources status only.
   // Since 2026-11-29 also hybrid EEG+fNIRS+ECG (ds007554), Brain Treebank sEEG, and FALCON H2 diagnostics.
   'beyond-scalp-eeg': [{ file: '/data/beyond-scalp-update.json', release: beyond.release_id, generated: beyond.generated_at,
                          metrics: ['balanced_accuracy', 'class_recall', 'r_squared', 'rmse', 'mae', 'optical_value_counts'] },
-                       { file: '/data/real-world-multimodal-20261129.json', release: 'real-world-multimodal-20261129',
-                         generated: '2026-11-29T00:00:00Z',
+                       { file: '/data/real-world-multimodal-20261201.json', release: 'real-world-multimodal-20261201',
+                         generated: '2026-12-01',
                          metrics: ['balanced_accuracy', 'auroc', 'pearson_r', 'firing_rate_correlation'] }],
   // The pilot studies (owner decision, 2026-10-12): its own export only, every pilot outside every leaderboard and
   // model ranking. EEGPT's directory card on /methods/ links the Orthosis section and prints none of its figures.
@@ -276,41 +278,60 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                          metrics: ['person_mean_balanced_accuracy', 'macro_f1'] },
                        ...fmExports(['beta-8ch', 'beta-4ch', 'sleep-scalp'], true), eegptExport, electrodeShiftExport,
                        { file: '/data/beta-curves-20261122.json', release: 'beta-curves-update-20261122',
-                         generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'derived_itr_bpm'] }],
+                         generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'derived_itr_bpm'] },
+                       { file: '/data/protocol-audit-20261201.json', release: 'protocol-audit-20261201',
+                         generated: '2026-12-01', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
   // Since 2026-10-04: the v9 frozen encoders on sleep, BETA and EEGMAT, REVE Base against Large and the
   // masking ablation (every scored core protocol's CSV), with the released rows they are read against. Since
   // 2026-10-13 also EEGPT's attribution rows, beside the published LaBraM and CBraMod rows, and its sleep and BETA rows.
   'does-pretraining-help': [...fmExports(['mi-rest', 'beta-8ch', 'beta-4ch', 'arithmetic-rest', 'p300-target', 'semantic-target', 'sleep-scalp'], true), eegptExport,
-                            fcExport, riExport],
+                            fcExport, riExport,
+                            { file: '/data/foundation-increment-20261210.json', release: 'foundation-increment-20261210',
+                              generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+                            { file: '/data/foundation-probes-20261210.json', release: 'foundation-probes-20261210',
+                              generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
   'pretraining-exposure': [{ file: '/data/foundation-probes-20261122.json', release: 'foundation-probes-update-20261122',
                              generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1'] },
+                           { file: '/data/foundation-probes-20261210.json', release: 'foundation-probes-20261210',
+                             generated: '2026-12-10', metrics: ['balanced_accuracy', 'macro_f1', 'cpu_latency_ms'] },
                            { file: '/data/errata-20261130.json', release: 'errata-20261130',
-                             generated: '2026-11-30', metrics: [] }],
+                             generated: '2026-11-30', metrics: [] },
+                           ...fmExports([], false), fcExport],
   'code-modulated-vep': { file: '/data/cvep-thielen2021-20261122.json', release: 'cvep-thielen2021-update-20261122',
                           generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1', 'derived_itr_bpm'] },
   'online-streaming': [{ file: '/data/online-streaming-20261122.json', release: 'online-streaming-update-20261122',
                          generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'cpu_latency_ms'] },
-                       { file: '/data/real-world-multimodal-20261129.json', release: 'real-world-multimodal-20261129',
-                         generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'auroc', 'flash_bytes', 'peak_sram_bytes'] }],
+                       { file: '/data/real-world-multimodal-20261201.json', release: 'real-world-multimodal-20261201',
+                         generated: '2026-12-01', metrics: ['balanced_accuracy', 'auroc', 'flash_bytes', 'peak_sram_bytes'] }],
   'on-the-move': [{ file: '/data/evidence-update.json', release: evidence.release_id,
                     generated: evidence.generated_at,
                     metrics: ['signed_correlation_r', 'predictive_r_squared'] },
                   contextExport(['balanced_accuracy', 'macro_f1']),
                   { file: '/data/deployment-checks-20261122.json', release: 'deployment-checks-update-20261122',
                     generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'auroc', 'paired_difference_balanced_accuracy'] },
-                  { file: '/data/real-world-multimodal-20261129.json', release: 'real-world-multimodal-20261129',
-                    generated: '2026-11-29T00:00:00Z', metrics: ['auroc', 'imu_explained_variance_r2', 'selective_abstention_auroc'] }],
+                  { file: '/data/real-world-multimodal-20261201.json', release: 'real-world-multimodal-20261201',
+                    generated: '2026-12-01', metrics: ['auroc', 'imu_explained_variance_r2', 'selective_abstention_auroc'] }],
   // 2026-11-29 five new topics
   'model-scaling': { file: '/data/model-scaling-20261129.json', release: 'model-scaling-20261129',
                      generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'parameter_count'] },
-  'neural-or-artifact': { file: '/data/neural-or-artifact-20261129.json', release: 'neural-or-artifact-20261129',
+  'neural-or-artifact': [{ file: '/data/neural-or-artifact-20261129.json', release: 'neural-or-artifact-20261129',
+                           generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+                         { file: '/data/identity-shortcut-20261210.json', release: 'identity-shortcut-20261210',
+                           generated: '2026-12-10', metrics: ['reidentification_accuracy', 'balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
+  'online-adaptation': [{ file: '/data/online-adaptation-20261129.json', release: 'online-adaptation-20261129',
                           generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
-  'online-adaptation': { file: '/data/online-adaptation-20261129.json', release: 'online-adaptation-20261129',
-                         generated: '2026-11-29T00:00:00Z', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+                        { file: '/data/protocol-audit-20261201.json', release: 'protocol-audit-20261201',
+                          generated: '2026-12-01', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+                        { file: '/data/online-adaptation-20261210.json', release: 'online-adaptation-20261210',
+                          generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
   'auditory-attention': { file: '/data/auditory-attention-20261129.json', release: 'auditory-attention-20261129',
                           generated: '2026-11-29T00:00:00Z', metrics: ['decoding_accuracy', 'pearson_r'] },
-  'who-does-not-respond': { file: '/data/who-does-not-respond-20261129.json', release: 'who-does-not-respond-20261129',
-                            generated: '2026-11-29T00:00:00Z', metrics: ['non_responder_share', 'balanced_accuracy', 'paired_rescue_count'] },
+  'eeg-ecg-fusion': { file: '/data/eeg-ecg-fusion-20261210.json', release: 'eeg-ecg-fusion-20261210',
+                      generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'inter_block_gap_seconds'] },
+  'who-does-not-respond': [{ file: '/data/who-does-not-respond-20261129.json', release: 'who-does-not-respond-20261129',
+                             generated: '2026-11-29T00:00:00Z', metrics: ['non_responder_share', 'balanced_accuracy', 'paired_rescue_count'] },
+                           { file: '/data/pediatric-ssvep-20261210.json', release: 'pediatric-ssvep-20261210',
+                             generated: '2026-12-10', metrics: ['paired_accuracy', 'cca_correlation', 'comfort_score', 'valid_bci_command_share'] }],
   // The idle protocol of the core snapshot, the non-control batches, and since
   // 2026-10-04 route 1 of the roadmap, reliable decisions (its own export). The
   // roadmap section itself prints no figure and contributes nothing here.
@@ -377,6 +398,14 @@ export function topicDataset(id: string, name: string, description: string, path
     isAccessibleForFree: true,
     version: topic ? deployment.release_id : later[0].release,
     dateModified: dates.sort().at(-1)!.slice(0, 10),
+    ...(id === 'pretraining-exposure' ? {
+      correction: {
+        '@type': 'CorrectionComment',
+        datePublished: '2026-11-30',
+        text: 'Corrects SingLEM pretraining-exposure labels in foundation-probes-20261122.json (BETA 8-ch/4-ch not_exposed; TMNRED semantic-target exposed).',
+        url: abs('/data/errata-20261130.json'),
+      },
+    } : {}),
     measurementTechnique: TOPIC_TECHNIQUE[id] ?? 'Electroencephalography',
     keywords: [...(TOPIC_TECHNIQUE[id] ? ['fNIRS', 'intracortical recording'] : ['EEG']), 'brain-computer interface', 'benchmark', id],
     variableMeasured: [...new Set([...rows.map(r => r.metric), ...later.flatMap(l => l.metrics)])],
@@ -390,10 +419,19 @@ export function topicDataset(id: string, name: string, description: string, path
  * the distribution, and it is part of the home page's core-matrix Dataset.
  * Name, description and every field come from the released track.
  */
+export function protocolResultAdditions(id: string) {
+  return [
+    'core-matrix-20261122.json',
+    `core-matrix-20261122-${id}.csv`,
+    ...(id === 'beta-8ch' ? ['beta-curves-20261122.json'] : []),
+  ];
+}
+
 export function protocolDataset(t: typeof data.tracks[number], description: string, requestedCitation?: string) {
   const path = `/protocols/${t.id}/`;
   // Every file of the 2026-11-06 release whose figures print on this page (cite-files-1106.ts), by payload placement.
   const added = citeFilesFor(path);
+  const laterFiles = protocolResultAdditions(t.id);
   const onPage = (f: string) => added.includes(f);
   const dayOf = (f: string) => {
     const id = f === 'experiments.json' ? undefined : /^core-matrix-/.test(f) ? coreMatrix.release_id
@@ -403,7 +441,8 @@ export function protocolDataset(t: typeof data.tracks[number], description: stri
     const m = id?.match(/(\d{4})(\d{2})(\d{2})$/);
     return m ? `${m[1]}-${m[2]}-${m[3]}` : undefined;
   };
-  const modified = [eegptRelease.date, ...added.map(dayOf).filter((d): d is string => !!d)].sort().at(-1)!;
+  const laterDates = releases.filter(release => release.files.some(file => laterFiles.includes(file))).map(release => release.date);
+  const modified = [eegptRelease.date, ...added.map(dayOf).filter((d): d is string => !!d), ...laterDates].sort().at(-1)!;
   const rowNames = matrixTracks.find(x => x.id === t.id)!.rows.map(r => r.name);
   return {
     '@context': 'https://schema.org',
@@ -415,9 +454,16 @@ export function protocolDataset(t: typeof data.tracks[number], description: stri
     creator,
     isAccessibleForFree: true,
     version: data.releaseId,
-    // The page changed when the v9 rows joined it (2026-10-04), EEGPT's row (2026-10-13) and the day's files (2026-11-06);
-    // the core release keeps its version.
+    // Date of the most recent data in the distribution. The erratum is a separate record.
     dateModified: modified,
+    ...(betaSplitErratum.protocols.includes(t.id) ? {
+      correction: {
+        '@type': 'CorrectionComment',
+        datePublished: betaSplitErratum.date,
+        text: betaSplitErratum.what.en,
+        url: abs(`/data/${betaSplitErratum.download}`),
+      },
+    } : {}),
     measurementTechnique: 'Electroencephalography',
     keywords: [...new Set(['EEG', 'brain-computer interface', 'benchmark', t.title, t.dataset, ...rowNames,
                ...fmMatrixModels.map(m => m.name), eegptModel.name,
@@ -438,6 +484,7 @@ export function protocolDataset(t: typeof data.tracks[number], description: stri
       // 2026-11-06: the day's files this page prints, the union of every area's, and experiments.json where the page prints
       // its leaves beside the day's contrasts (the C3 ridge values on p300-target and semantic-target).
       ...added.map(f => download(`/data/${f}`, formatOf(f))),
+      ...laterFiles.map(f => download(`/data/${f}`, formatOf(f))),
     ],
   };
 }

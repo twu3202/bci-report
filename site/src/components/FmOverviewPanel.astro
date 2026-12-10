@@ -23,6 +23,9 @@ import {
   type FmRow,
 } from '../data/foundation-models';
 import { EEGPT_ANCHOR, EEGPT_JSON, EEGPT_SLUG, eegptCells, eegptModel } from '../data/eegpt-core';
+import fp22 from '../data/foundation-probes-20261122.json';
+import fp1210 from '../data/foundation-probes-20261210.json';
+import { FC_ANCHOR } from '../data/foundation-checkpoints';
 import { hrefFor, trackTitle, type Locale } from '../data/i18n';
 import type { Fig as FigValue } from '../data/entities';
 import '../styles/guidance.css';
@@ -139,6 +142,66 @@ const primaryRows: OverviewRow[] = [
 
 const ablationRows: OverviewRow[] = fmAblationModels.map(buildFmOverviewRow).sort(byName);
 
+const FP22_JSON = 'foundation-probes-20261122.json';
+const FP1210_JSON = 'foundation-probes-20261210.json';
+function buildProbeRow(srcJson: string, m: Record<string, any>, id: string): OverviewRow {
+  const cells: Record<string, OverviewCell> = {};
+  for (const p of fmProtocols) {
+    const c = m.cells[p.id];
+    const exp = (m.exposure_by_protocol as Record<string, string>)[p.id] ?? 'unknown';
+    const tm = trackMeta[p.id] as { chanceLevel?: number | null } | undefined;
+    const chance = tm?.chanceLevel ?? null;
+    if (!c || c.status === 'not_applicable') {
+      cells[p.id] = { status: 'not_run', isIdle: p.id === 'idle', chanceFlag: null, exposureStatus: exp };
+    } else if (p.id === 'idle') {
+      const det = c?.detection_rate_pct ?? c?.command_detection_pct;
+      const fa = c?.false_activation_pct ?? c?.idle_false_activation_pct;
+      cells[p.id] = det !== undefined
+        ? {
+            status: 'complete',
+            isIdle: true,
+            primary: { raw: det, fmt: 'pct1raw', src: srcJson },
+            idleFa: fa !== undefined ? { raw: fa, fmt: 'pct1raw', src: srcJson } : undefined,
+            chanceFlag: null,
+            exposureStatus: exp,
+          }
+        : { status: 'not_run', isIdle: true, chanceFlag: null, exposureStatus: exp };
+    } else {
+      const score = c.balanced_accuracy_pct as number;
+      const iv = c.interval_95_pct as [number, number] | undefined;
+      const flag: OverviewCell['chanceFlag'] =
+        chance === null ? null
+        : score <= chance ? 'at-or-below'
+        : iv && iv[0] <= chance ? 'interval-reaches'
+        : null;
+      cells[p.id] = {
+        status: 'complete',
+        isIdle: false,
+        primary: { raw: score, fmt: 'pct1raw', src: srcJson },
+        interval: iv ? [{ raw: iv[0], fmt: 'pct1raw', src: srcJson }, { raw: iv[1], fmt: 'pct1raw', src: srcJson }] : undefined,
+        chanceFlag: flag,
+        exposureStatus: exp,
+      };
+    }
+  }
+  return {
+    id,
+    name: m.name as string,
+    slug: id.startsWith('steegformer') ? 'steegformer' : id,
+    params: { raw: m.params as number, fmt: 'm2', src: srcJson },
+    note: m.weights_licence as string,
+    cells,
+  };
+}
+const fp22Rows: OverviewRow[] = [
+  ...(['physiowave-t', 'steegformer-small', 'steegformer-largeV2'] as const).map((id) =>
+    buildProbeRow(FP22_JSON, (fp22.models as Record<string, any>)[id], id)
+  ),
+  ...(['bendr', 'diver-1-1s-small', 'mirepnet'] as const).map((id) =>
+    buildProbeRow(FP1210_JSON, (fp1210.models as Record<string, any>)[id], id)
+  ),
+].sort(byName);
+
 const matrixCheckpoints = fmMatrixModels.length;
 const matrixModelFamilies = new Set(fmMatrixModels.map((m) => m.slug)).size;
 const ablationCheckpoints = fmAblationModels.length;
@@ -154,6 +217,8 @@ const copy = zh
       caption: '准确类协议列示平衡准确率与描述性 95% 区间；空闲协议列示指令检出率与空闲误触发率（FA）。按模型名称字母顺序排列。',
       colModel: '模型 / 检查点',
       ablationHead: '掩码消融同系列检查点（eeg-fm-masking）',
+      fp22Head: '补充冻结探针检查点（BENDR、DIVER-1、MIRepNet、PhysioWave-T 与 ST-EEGFormer 阶梯）',
+      moreCheckpointsNote: 'LaBraM at Scale（Quark-B/L/H/G、Atom-L、Molecule-L）与 REVE Small 的独立冻结探针结果见：',
       notRun: '未运行',
       notRunReason: '需 2 秒窗',
       exposedBadge: '在预训练清单中',
@@ -181,6 +246,8 @@ const copy = zh
       caption: 'Balanced accuracy with descriptive 95% interval on accuracy protocols; command detection and idle false activation (FA) on idle. Sorted alphabetically by model name.',
       colModel: 'Model / checkpoint',
       ablationHead: 'Masking-ablation siblings (eeg-fm-masking)',
+      fp22Head: 'Additional frozen-probe checkpoints (BENDR, DIVER-1, MIRepNet, PhysioWave-T & ST-EEGFormer ladder)',
+      moreCheckpointsNote: 'Additional frozen-probe suites for LaBraM at Scale (Quark-B/L/H/G, Atom-L, Molecule-L) and REVE Small live on:',
       notRun: 'Not run',
       notRunReason: '2 s window',
       exposedBadge: 'In pretraining list',
@@ -348,8 +415,81 @@ const termsLine = fmTermsSentence([...fmMatrixModels, ...fmAblationModels], loca
           </tr>
         ))}
       </tbody>
+      <tbody>
+        <tr class="fm-ov-subhead">
+          <th scope="rowgroup" colspan={fmProtocols.length + 1}>{copy.fp22Head}</th>
+        </tr>
+        {fp22Rows.map((row) => (
+          <tr>
+            <th scope="row">
+              {row.slug === 'steegformer' ? (
+                <a href={hrefFor('/methods/st-eegformer/', locale)} lang="en">{row.name}</a>
+              ) : (
+                <span lang="en">{row.name}</span>
+              )}
+              <small>
+                <Fig f={row.params} />
+                {row.note && ` · ${row.note}`}
+              </small>
+            </th>
+            {fmProtocols.map((p) => {
+              const cell = row.cells[p.id];
+              const cellCls = [
+                'fm-ov-cell',
+                cell.status === 'not_run' ? 'is-not-run' : '',
+                cell.chanceFlag === 'at-or-below' ? 'is-at-chance' : '',
+              ].filter(Boolean).join(' ');
+              return (
+                <td class={cellCls}>
+                  {cell.status === 'not_run' ? (
+                    <span class="metric">—</span>
+                  ) : cell.isIdle ? (
+                    <>
+                      {cell.primary && <Fig f={cell.primary} cls="metric" />}
+                      {cell.idleFa && (
+                        <span class="interval">
+                          {copy.faPrefix}
+                          <Fig f={cell.idleFa} />
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {cell.primary && <Fig f={cell.primary} cls="metric" />}
+                      {cell.interval && (
+                        <span class="interval">
+                          <Fig f={cell.interval[0]} />–<Fig f={cell.interval[1]} />
+                        </span>
+                      )}
+                      {cell.chanceFlag === 'at-or-below' && (
+                        <span class="fm-ov-badge is-chance">{copy.atChanceBadge}</span>
+                      )}
+                      {cell.chanceFlag === 'interval-reaches' && (
+                        <span class="fm-ov-badge is-chance">{copy.reachesChanceBadge}</span>
+                      )}
+                    </>
+                  )}
+                  {cell.exposureStatus === 'exposed' && (
+                    <span class="fm-ov-badge is-exposed">{copy.exposedBadge}</span>
+                  )}
+                  {cell.exposureStatus === 'unknown' && (
+                    <span class="fm-ov-badge is-unknown">{copy.unknownBadge}</span>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
     </table>
   </div>
+
+  <p class="protocol-note">
+    {copy.moreCheckpointsNote}{' '}
+    <a href={hrefFor(`/topics/does-pretraining-help/#${FC_ANCHOR}`, locale)}>{zh ? 'LaBraM at Scale 与 REVE Small →' : 'LaBraM at Scale & REVE Small →'}</a> ·
+    {' '}<a href={hrefFor('/topics/model-scaling/', locale)}>{zh ? '同家族参数缩放阶梯 →' : 'Within-family scaling ladders →'}</a> ·
+    {' '}<a href={hrefFor('/topics/pretraining-exposure/', locale)}>{zh ? '预训练数据重合核查 →' : 'Pretraining-exposure audit →'}</a>
+  </p>
 
   <div class="fm-overview-legend">
     <span><i class="fm-ov-badge is-exposed">{copy.exposedBadge}</i> {copy.legendExposed}</span>

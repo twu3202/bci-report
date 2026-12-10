@@ -15,8 +15,8 @@ import { fileFacts, pageTitle } from '../data/release-record';
  * release's line on /releases/), to the pages it added, and to every file it
  * ships with that file's size and the SHA-256 of the served bytes — computed at
  * build time from public/data, as the archive does (release-record.ts), so the
- * feed cannot list a hash for a file the site does not serve. Dates are release
- * dates at 00:00 UTC: a release is a day, not a moment.
+ * feed cannot list a hash for a file the site does not serve. A withdrawn entry
+ * keeps its publication date and takes the correction release's update date.
  */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const stamp = (date: string) => `${date}T00:00:00Z`;
@@ -29,9 +29,12 @@ export const GET: APIRoute = ({ site: origin }) => {
   const abs = (p: string) => new URL(p, base).href;
   const entries = releases.map(r => {
     const files = r.files.map(fileFacts);
+    const updated = r.withdrawn ? releases.find(next => next.id === r.withdrawn?.successor)?.date : r.date;
+    if (!updated || updated < r.date) throw new Error('Invalid successor date for ' + r.id);
     const content =
       `<p>${esc(r.summary.en)}</p>` +
       r.notes.map(n => `<p>${esc(n.en)}</p>`).join('') +
+      (r.withdrawn ? `<p>${esc(r.withdrawn.file)} was withdrawn from the site. <a href="${abs(`/releases/archive/#${r.withdrawn.successor}`)}">Corrected release</a>.</p>` : '') +
       `<p>Pages: ${r.pages.map(p => `<a href="${abs(p)}">${esc(pageName(p))}</a>`).join(' · ')}</p>` +
       `<ul>${files.map(f => `<li><a href="${abs(`/data/${f.file}`)}">${f.file}</a> — ${f.bytes} bytes, SHA-256 of the file as served <code>${f.sha}</code></li>`).join('')}</ul>`;
     return [
@@ -42,7 +45,7 @@ export const GET: APIRoute = ({ site: origin }) => {
       ...r.pages.map(p => `    <link rel="related" type="text/html" href="${abs(p)}"/>`),
       ...files.map(f => `    <link rel="enclosure" type="${typeOf(f.file)}" length="${f.bytes}" href="${abs(`/data/${f.file}`)}"/>`),
       `    <published>${stamp(r.date)}</published>`,
-      `    <updated>${stamp(r.date)}</updated>`,
+      `    <updated>${stamp(updated)}</updated>`,
       `    <summary>${esc(r.summary.en)}</summary>`,
       `    <content type="html">${esc(content)}</content>`,
       '  </entry>',

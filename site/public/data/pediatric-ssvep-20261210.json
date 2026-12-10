@@ -1,0 +1,311 @@
+{
+  "schema_version": "bci-report-pediatric-ssvep-v1",
+  "release_id": "pediatric-ssvep-20261210",
+  "release_date": "2026-12-10",
+  "dataset": {
+    "name": "Schrag2026Pediatric (BCI4Kids SSVEP)",
+    "doi": "10.5281/zenodo.20848097",
+    "license": "CC BY 4.0",
+    "age_range_years": [
+      5,
+      18
+    ],
+    "n_participants_total": 47,
+    "channels_used": [
+      "PO7",
+      "PO8",
+      "O1",
+      "OZ",
+      "O2"
+    ],
+    "sampling_rate_hz": 256
+  },
+  "t1_cued_10hz_vs_baseline": {
+    "n_participants": 47,
+    "chance_pct": 50.0,
+    "window_seconds": 2.0,
+    "total_paired_trials": 1880,
+    "overall_pair_acc_pct": {
+      "n_participants": 47,
+      "mean": 96.3298,
+      "ci95": [
+        93.9362,
+        98.2447
+      ]
+    },
+    "overall_delta_cca": {
+      "n_participants": 47,
+      "mean": 0.3404,
+      "ci95": [
+        0.3048,
+        0.3731
+      ]
+    },
+    "non_responders_p05_count": 0,
+    "non_responders_p05_pct": 0.0,
+    "by_age_band": {
+      "age_5_9": {
+        "n_participants": 12,
+        "pair_acc_pct": {
+          "n_participants": 12,
+          "mean": 93.3333,
+          "ci95": [
+            86.6667,
+            98.5417
+          ]
+        },
+        "delta_cca": {
+          "n_participants": 12,
+          "mean": 0.3186,
+          "ci95": [
+            0.249,
+            0.3802
+          ]
+        },
+        "non_responders_p05_count": 0,
+        "non_responders_p05_pct": 0.0
+      },
+      "age_10_13": {
+        "n_participants": 13,
+        "pair_acc_pct": {
+          "n_participants": 13,
+          "mean": 97.8846,
+          "ci95": [
+            95.7692,
+            99.6154
+          ]
+        },
+        "delta_cca": {
+          "n_participants": 13,
+          "mean": 0.3818,
+          "ci95": [
+            0.3126,
+            0.4455
+          ]
+        },
+        "non_responders_p05_count": 0,
+        "non_responders_p05_pct": 0.0
+      },
+      "age_14_18": {
+        "n_participants": 22,
+        "pair_acc_pct": {
+          "n_participants": 22,
+          "mean": 97.0455,
+          "ci95": [
+            93.8636,
+            99.2045
+          ]
+        },
+        "delta_cca": {
+          "n_participants": 22,
+          "mean": 0.3278,
+          "ci95": [
+            0.2783,
+            0.3745
+          ]
+        },
+        "non_responders_p05_count": 0,
+        "non_responders_p05_pct": 0.0
+      }
+    },
+    "by_stimulus_contrast": {
+      "C1": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.7183,
+          "ci95": [
+            0.6831,
+            0.7514
+          ]
+        },
+        "mean_comfort_score": {
+          "n_participants": 46,
+          "mean": 2.5139,
+          "ci95": [
+            2.2439,
+            2.8025
+          ]
+        }
+      },
+      "C2": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.7223,
+          "ci95": [
+            0.6854,
+            0.7554
+          ]
+        },
+        "mean_comfort_score": {
+          "n_participants": 46,
+          "mean": 2.8196,
+          "ci95": [
+            2.5677,
+            3.0815
+          ]
+        }
+      },
+      "C3": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.7043,
+          "ci95": [
+            0.6655,
+            0.7403
+          ]
+        },
+        "mean_comfort_score": {
+          "n_participants": 46,
+          "mean": 3.8179,
+          "ci95": [
+            3.6105,
+            4.0164
+          ]
+        }
+      },
+      "C4": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.6735,
+          "ci95": [
+            0.6369,
+            0.7089
+          ]
+        },
+        "mean_comfort_score": {
+          "n_participants": 46,
+          "mean": 4.3092,
+          "ci95": [
+            4.1006,
+            4.4976
+          ]
+        }
+      }
+    },
+    "by_stimulus_size": {
+      "S1": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.6625,
+          "ci95": [
+            0.6262,
+            0.6971
+          ]
+        }
+      },
+      "S2": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.7158,
+          "ci95": [
+            0.6784,
+            0.7503
+          ]
+        }
+      },
+      "S3": {
+        "n_participants": 47,
+        "stim_cca_r": {
+          "n_participants": 47,
+          "mean": 0.7307,
+          "ci95": [
+            0.6952,
+            0.763
+          ]
+        }
+      }
+    }
+  },
+  "game_standard_bw_vs_personalized": {
+    "n_participants": 43,
+    "note": "Free-choice 4-target online SSVEP game (6.25, 10, 11.11, 14.29 Hz). Evaluates non-circular online game outcomes and unsupervised CCA top-1 minus top-2 SNR margin; does not treat online classifier selections as supervised ground truth.",
+    "standard_bw_valid_bci_pct": {
+      "n_participants": 43,
+      "mean": 90.8675,
+      "ci95": [
+        87.1218,
+        94.3371
+      ]
+    },
+    "personalized_valid_bci_pct": {
+      "n_participants": 43,
+      "mean": 79.5824,
+      "ci95": [
+        74.5648,
+        84.3333
+      ]
+    },
+    "personalized_minus_bw_valid_pct": {
+      "n_participants": 43,
+      "delta": -11.285,
+      "ci95": [
+        -16.3678,
+        -6.7183
+      ],
+      "resolved": true
+    },
+    "standard_bw_keypress_pct": {
+      "n_participants": 43,
+      "mean": 1.1901,
+      "ci95": [
+        0.2192,
+        2.457
+      ]
+    },
+    "personalized_keypress_pct": {
+      "n_participants": 43,
+      "mean": 4.4921,
+      "ci95": [
+        1.9466,
+        7.5914
+      ]
+    },
+    "personalized_minus_bw_keypress_pct": {
+      "n_participants": 43,
+      "delta": 3.302,
+      "ci95": [
+        1.1369,
+        5.973
+      ],
+      "resolved": true
+    },
+    "standard_bw_cca_margin": {
+      "n_participants": 43,
+      "mean": 0.2088,
+      "ci95": [
+        0.1906,
+        0.2272
+      ]
+    },
+    "personalized_cca_margin": {
+      "n_participants": 43,
+      "mean": 0.1508,
+      "ci95": [
+        0.1354,
+        0.1662
+      ]
+    },
+    "personalized_minus_bw_cca_margin": {
+      "n_participants": 43,
+      "delta": -0.058,
+      "ci95": [
+        -0.0738,
+        -0.0421
+      ],
+      "resolved": true
+    }
+  },
+  "elapsed_seconds": 49.25,
+  "status": "frozen",
+  "rights": {
+    "raw_eeg_distributed": false,
+    "dataset_license": "CC BY 4.0 (Zenodo 20848097, Schrag et al. 2026, BCI4Kids)",
+    "note": "Aggregate cohort statistics only across n=47 pediatric participants (ages 5–18); zero participant identifiers or raw waveforms distributed."
+  }
+}

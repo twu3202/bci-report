@@ -1,0 +1,10 @@
+{
+  "additional_waveform_network_bytes": 0,
+  "archive_failure_counts": {},
+  "archives_full_md5_verified": 4,
+  "archives_targeted": 4,
+  "elapsed_seconds": 20.083,
+  "manifest_sha256": "cc11510a477a5b69795e85e61c95ce02bd71cd537fd655dc989871d6bf4ce17b",
+  "scope": "whole_zip_md5_of_archives_implicated_in_nback_exact_repeats",
+  "source_doi": "10.5281/zenodo.7413650"
+}

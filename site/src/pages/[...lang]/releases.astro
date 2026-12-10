@@ -9,8 +9,9 @@
 import SiteHeader from '../../components/SiteHeader.astro';
 import AgentLinks from '../../components/AgentLinks.astro';
 import ShareImage from '../../components/ShareImage.astro';
-import FooterElsewhere from '../../components/FooterElsewhere.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import { site } from '../../data/site';
+import { creator } from '../../data/structured';
 import { corrections, holds } from '../../data/releases';
 import { changeParts, date, earlierReleases, latestDays, pageTitle } from '../../data/release-record';
 import { alternates, chrome, hrefFor, htmlLang, localeOf, localeParams, localizePath, ogLocale, topicChrome } from '../../data/i18n';
@@ -45,7 +46,7 @@ const copy = {
     rights: 'Each batch’s source terms, consent and privacy review:',
     rightsLink: 'Data use & privacy',
     correctionsH2: 'Corrections',
-    correctionsLede: ['Each correction to released wording is also made on the page that shows it; the released files keep their original bytes, whose SHA-256 values are in ', 'the release archive', '.'],
+    correctionsLede: ['Corrections appear on the affected pages. Original hashes and any replacement downloads are in ', 'the release archive', '.'],
     colDate: 'Date', colFiles: 'Files', colCorrection: 'Correction', seePage: 'See the page →',
     correctionsRegion: 'Corrections, scrolls horizontally',
   },
@@ -66,7 +67,7 @@ const copy = {
     rights: '每一批的来源条款、同意书与隐私审查：',
     rightsLink: '数据使用与隐私（英文）',
     correctionsH2: '更正',
-    correctionsLede: ['对已发布措辞的每项更正也改在展示它的页面上；已发布的文件保持原有字节，其 SHA-256 见', '发布归档', '。'],
+    correctionsLede: ['更正已反映在相关页面上。原文件的 SHA-256 与替换下载见', '发布归档', '。'],
     colDate: '日期', colFiles: '文件', colCorrection: '更正内容', seePage: '查看页面 →',
     correctionsRegion: '更正，可横向滚动',
   },
@@ -78,6 +79,22 @@ const earlier = earlierReleases();
 const openHolds = holds.filter(h => !h.closed).sort((a, b) => b.opened.localeCompare(a.opened));
 const resolvedHolds = holds.filter(h => h.closed);
 const holdRow = (h: typeof holds[number]) => ({ id: `hold-${h.id}`, cls: h.closed ? 'hold-resolved' : 'hold-open', h });
+const structuredLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: copy.title,
+  url: new URL('/releases/', site.origin).href,
+  description: copy.description,
+  publisher: creator,
+});
+const crumbLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: copy.home, item: new URL(hrefFor('/', locale), site.origin).href },
+    { '@type': 'ListItem', position: 2, name: copy.title, item: canonical },
+  ],
+});
 ---
 <!doctype html>
 <html lang={htmlLang[locale]}>
@@ -103,6 +120,8 @@ const holdRow = (h: typeof holds[number]) => ({ id: `hold-${h.id}`, cls: h.close
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content={pageTitleFull}/>
   <meta name="twitter:description" content={copy.description}/>
+  <script type="application/ld+json" set:html={structuredLd}/>
+  <script type="application/ld+json" set:html={crumbLd}/>
 </head>
 <body>
   <a class="skip" href="#release-content">{t.skipToEvidence}</a>
@@ -168,6 +187,6 @@ const holdRow = (h: typeof holds[number]) => ({ id: `hold-${h.id}`, cls: h.close
       <p class="citation-note">{copy.rights} <a href="/data-use/">{copy.rightsLink}</a></p>
     </section>
   </main>
-  <footer><a class="brand" href={hrefFor('/', locale)}>{site.name}</a><p>{t.footerTagline}</p><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="#release-content">{t.footerTop}</a><FooterElsewhere locale={locale}/></footer>
+  <SiteFooter locale={locale} topHref="#release-content"/>
 </body>
 </html>

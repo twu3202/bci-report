@@ -20,6 +20,9 @@ import { fcReveSmall } from '../../../data/foundation-checkpoints';
 import mvp from '../../../data/mvp.json';
 import { EEGPT_JSON, eegptAttributionContrasts, eegptAttributionRows, eegptExposureTable, eegptFootnoteById, eegptText } from '../../../data/eegpt-core';
 import eegptCore from '../../../data/eegpt-core-update.json';
+import incData from '../../../data/foundation-increment-20261210.json';
+import fp1210 from '../../../data/foundation-probes-20261210.json';
+import '../../../styles/release-20261122.css';
 
 export const getStaticPaths = localeParams;
 const locale = localeOf(Astro.params.lang);
@@ -213,6 +216,42 @@ const card = topicCards[locale]['does-pretraining-help'];
 const lb = coreExposure('labram'), cb = coreExposure('cbramod');
 const checked = lb.checkedOn;
 const exposure = [...lb.urls.map(url => ({ label: 'LaBraM', url })), ...cb.urls.map(url => ({ label: 'CBraMod', url }))];
+
+// Wave 2: Frozen Feature Increment (H+P vs H vs H+R_s) across 5 encoders × 3 protocols + zero-overlap 3-seed controls
+const zhInc = locale === 'zh';
+const incTasks = [
+  { id: 'mi-rest', en: 'MI / rest (n=10)', zh: '运动想象 / 静息（n=10）' },
+  { id: 'arithmetic-rest', en: 'Arithmetic / rest (n=36)', zh: '心算 / 静息（n=36）' },
+  { id: 'sleep-scalp', en: 'Sleep staging (n=20)', zh: '睡眠分期（n=20）' },
+] as const;
+const incEncoders = [
+  { id: 'reve-large', name: 'REVE Large' },
+  { id: 'steegformer-large', name: 'ST-EEGFormer Large' },
+  { id: 'steegformer-base', name: 'ST-EEGFormer Base' },
+  { id: 'singlem', name: 'SingLEM' },
+  { id: 'eegmamba', name: 'EEGMamba' },
+] as const;
+const fmtPp1 = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const INC_W = 680;
+const INC_PL = 178;
+const INC_PR = 56;
+const INC_PT = 22;
+const INC_PB = 34;
+const INC_MIN = -6;
+const INC_MAX = 18;
+const incX = (v: number) => INC_PL + ((Math.max(INC_MIN, Math.min(INC_MAX, v)) - INC_MIN) / (INC_MAX - INC_MIN)) * (INC_W - INC_PL - INC_PR);
+const incTicks = [-5, 0, 5, 10, 15];
+const incChartRows = [
+  { labelEn: 'Sleep · ST-EEGFormer L', labelZh: '睡眠 · ST-EEGFormer L', task: 'sleep-scalp', enc: 'steegformer-large' },
+  { labelEn: 'Sleep · REVE Large', labelZh: '睡眠 · REVE Large', task: 'sleep-scalp', enc: 'reve-large' },
+  { labelEn: 'MI · SingLEM', labelZh: 'MI · SingLEM', task: 'mi-rest', enc: 'singlem' },
+  { labelEn: 'MI · REVE Large', labelZh: 'MI · REVE Large', task: 'mi-rest', enc: 'reve-large' },
+  { labelEn: 'EEGMAT · REVE Large', labelZh: 'EEGMAT · REVE Large', task: 'arithmetic-rest', enc: 'reve-large' },
+  { labelEn: 'EEGMAT · ST-EEGFormer L', labelZh: 'EEGMAT · ST-EEGFormer L', task: 'arithmetic-rest', enc: 'steegformer-large' },
+  { labelEn: 'EEGMAT · EEGMamba', labelZh: 'EEGMAT · EEGMamba', task: 'arithmetic-rest', enc: 'eegmamba' },
+] as const;
+const INC_H = INC_PT + incChartRows.length * 34 + INC_PB;
+const wave2RiModels = ['diver-1-1s-small', 'bendr', 'mirepnet'] as const;
 ---
 <TopicLayout
   locale={locale}
@@ -278,6 +317,146 @@ const exposure = [...lb.urls.map(url => ({ label: 'LaBraM', url })), ...cb.urls.
   <PretrainingV9 locale={locale}/>
 
   <FcTopicPanel locale={locale}/>
+
+  <section class="topic-section" id="spectral-surrogates" aria-labelledby="spectral-surrogates-heading">
+    <div class="topic-heading"><div><p class="eyebrow">{locale === 'zh' ? '外部方法研究' : 'External methods study'}</p><h2 id="spectral-surrogates-heading">{locale === 'zh' ? '保留频谱和交叉谱后，解码会怎样？' : 'What changes when power and cross-spectra are preserved?'}</h2></div></div>
+    <p>{locale === 'zh'
+      ? 'Maye-Lasserre 等人在每个频点对所有通道施加相同的随机相位旋转，使整窗功率谱和复数交叉谱保持不变，同时改变波形与事件的时间结构。在六项下游任务上，REVE-small 用原始信号或替代信号预训练后，都在原始 EEG 上拟合冻结读出。平均 Cohen κ 分别为 0.347 和 0.349，差值为 +0.002，95% 区间为 −0.008 至 +0.012。'
+      : 'Maye-Lasserre et al. applied the same random phase rotation across channels at each frequency, preserving whole-window power spectra and complex cross-spectra while changing waveforms and event timing. They pretrained REVE-small on original or surrogate signals, then fit a frozen-encoder readout on original EEG. Mean Cohen’s κ across six downstream tasks was 0.347 and 0.349, respectively, a paired difference of +0.002 with a 95% interval of −0.008 to +0.012.'}</p>
+    <p>{locale === 'zh'
+      ? '另一项对照中，作者在各自的信号条件下从头训练并测试 EEGNetv4，平均 κ 分别为 0.523 和 0.374。ERP 的两个冻结读出都接近机会水平，更广的 27 个语料对照也观察到替代信号预训练的平均分略低。本站的固定分类头对比回答的是预训练权重在同一架构上增加了多少表现。'
+      : 'In a separate control, the authors trained and tested EEGNetv4 from scratch on each corresponding input and obtained mean κ of 0.523 and 0.374. Both frozen ERP readouts were near chance, and an expanded 27-corpus analysis found a small mean decrease after surrogate pretraining. This site’s fixed-head comparisons measure the contribution of pretrained weights within the same architecture.'}
+      {' '}<a href="https://arxiv.org/html/2611.37346v1" lang="en">Promises &amp; Perils of EEG Foundation Models</a> ·
+      {' '}<a href={hrefFor('/topics/pretraining-exposure/#reve-corpus-disclosure', locale)}>{locale === 'zh' ? 'REVE 语料溯源' : 'REVE corpus provenance'}</a>
+    </p>
+  </section>
+
+  <section class="r22-panel" id="foundation-increment-20261210">
+    <p class="r22-eyebrow">{zhInc ? '冻结特征增量核查 · 5 频带对数功率叠加预训练特征（H+P vs. H vs. H+R_s）' : 'Frozen feature increment · 5-band log power + pretrained features (H+P vs. H vs. H+R_s)'}</p>
+    <h2 class="r22-title">{zhInc ? '把冻结基础编码器叠加到 5 频带对数功率上，预训练本身真的贡献了额外信息吗？' : 'Does adding frozen pretrained features to 5-band log power beat log power alone and matched random init?'}</h2>
+    <p class="r22-lede">
+      {zhInc
+        ? '只看冻结模型单独得分不足以说明预训练提供了经典频谱特征之外的新信息。下表在相同数据划分下比较：单独 5 频带对数功率（H）、拼接预训练编码器特征（H+P）以及拼接三随机种子同架构随机初始化特征（H+R_s）。在睡眠分期上，ST-EEGFormer Large（+13.8 pp 对 H / +8.0 pp 对 H+R_s）与 REVE Large（+10.4 pp / +10.0 pp）显示明确增益；在运动想象上，SingLEM 带来 +15.8 pp / +14.6 pp，而 REVE Large 相对 H 高 +13.3 pp 却只比随机初始化 H+R_s 高 +1.4 pp（区间跨零）；在 EEGMAT 上仅 REVE Large 带来有效增量（+4.9 pp / +5.9 pp），其余编码器叠加后反而不如或持平于 H。'
+        : 'Standalone frozen scores do not separate genuine pretrained information from architectural projection or simple spectral power. Under matched outer folds, we compare 5-band log power alone (H), log power plus pretrained features (H+P), and log power plus 3-seed random-init features (H+R_s). Pretraining adds strong real value on sleep staging (ST-EEGFormer Large +13.8 pp vs. H / +8.0 pp vs. H+R_s; REVE Large +10.4 / +10.0 pp) and SingLEM on MI (+15.8 / +14.6 pp), whereas REVE Large on MI gains +13.3 pp over H but only +1.4 pp over H+R_s (interval spans zero), and on EEGMAT only REVE Large reliably improves over H (+4.9 / +5.9 pp).'}
+    </p>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${INC_W} ${INC_H}`}
+        role="img"
+        aria-label={zhInc ? '五个基础编码器叠加至 5 频带对数功率后的增量对比图' : 'Diverging bar chart comparing H+P minus H and H+P minus H+R_s across sleep, motor imagery, and EEGMAT'}
+      >
+        {incTicks.map((tk) => (
+          <g>
+            <line class={tk === 0 ? 'r22-chart-zero' : 'r22-chart-grid'} x1={incX(tk)} y1={INC_PT - 6} x2={incX(tk)} y2={INC_H - INC_PB} />
+            <text class="r22-chart-lbl" x={incX(tk)} y={INC_H - INC_PB + 16} text-anchor="middle">{tk > 0 ? `+${tk}` : tk < 0 ? `−${Math.abs(tk)}` : '0'} pp</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={INC_PL} y1={INC_H - INC_PB} x2={INC_W - INC_PR} y2={INC_H - INC_PB} />
+        {incChartRows.map((r, idx) => {
+          const e = (incData.tasks as Record<string, any>)[r.task].encoders[r.enc].primary_E8_A;
+          const dH = e.H_plus_P_minus_H.delta_pp as number;
+          const dR = e.H_plus_P_minus_H_plus_R.delta_pp as number;
+          const y0 = INC_PT + idx * 34 + 3;
+          const x0 = incX(0);
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={INC_PL - 10} y={y0 + 16} text-anchor="end">{zhInc ? r.labelZh : r.labelEn}</text>
+              <rect class={dH >= 0 ? 'r22-bar-base' : 'r22-bar-neg'} x={Math.min(x0, incX(dH)).toFixed(1)} y={y0} width={Math.max(2, Math.abs(incX(dH) - x0)).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={(dH >= 0 ? incX(dH) + 5 : incX(dH) - 5).toFixed(1)} y={y0 + 9} text-anchor={dH >= 0 ? 'start' : 'end'}>{fmtPp1(dH)}</text>
+              <rect class={dR >= 0 ? 'r22-bar-pos' : 'r22-bar-warn'} x={Math.min(x0, incX(dR)).toFixed(1)} y={y0 + 12} width={Math.max(2, Math.abs(incX(dR) - x0)).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={(dR >= 0 ? incX(dR) + 5 : incX(dR) - 5).toFixed(1)} y={y0 + 21} text-anchor={dR >= 0 ? 'start' : 'end'}>{fmtPp1(dR)}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zhInc ? '(H+P) − H（相对 5 频带对数功率）' : '(H+P) − H (vs. 5-band log power)'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zhInc ? '(H+P) − (H+R_s)（扣除随机架构投影）' : '(H+P) − (H+R_s) (net of random init)'}</li>
+      </ul>
+      <figcaption>
+        {zhInc
+          ? '固定岭回归分类头下，将冻结预训练特征叠加至 5 频带对数功率的净增益。睡眠分期与 SingLEM 运动想象显示真实预训练增量；EEGMAT 上仅 REVE Large 胜过 5 频带基线。'
+          : 'Net balanced-accuracy gain of concatenating frozen pretrained features with 5-band log power under the fixed ridge readout. Sleep staging and SingLEM on MI show genuine pretraining increments; on EEGMAT only REVE Large improves over H.'}
+      </figcaption>
+    </figure>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th scope="col">{zhInc ? '任务 · 编码器' : 'Task · encoder'}</th>
+            <th scope="col">H</th>
+            <th scope="col">H+P</th>
+            <th scope="col">(H+P) − H</th>
+            <th scope="col">(H+P) − (H+R_s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {incTasks.flatMap((t) => {
+            const td = (incData.tasks as Record<string, any>)[t.id];
+            return incEncoders.map((enc) => {
+              const e = td.encoders[enc.id].primary_E8_A;
+              const dH = e.H_plus_P_minus_H;
+              const dR = e.H_plus_P_minus_H_plus_R;
+              return (
+                <tr>
+                  <th scope="row">{zhInc ? t.zh : t.en} · {enc.name}</th>
+                  <td class="r22-num">{td.H_A.mean_pct.toFixed(1)}%</td>
+                  <td class="r22-num"><strong>{e.H_plus_P.mean_pct.toFixed(1)}%</strong></td>
+                  <td class={`r22-num ${dH.resolved ? (dH.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}`}>
+                    {fmtPp1(dH.delta_pp)}{dH.resolved ? ' *' : ''}
+                  </td>
+                  <td class={`r22-num ${dR.resolved ? (dR.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}`}>
+                    {fmtPp1(dR.delta_pp)}{dR.resolved ? ' *' : ''}
+                  </td>
+                </tr>
+              );
+            });
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="r22-title">{zhInc ? '三个零重合开源编码器的三随机种子初始化对照（DIVER-1、BENDR、MIRepNet）' : 'Three-seed random-init controls for zero-overlap open encoders (DIVER-1, BENDR, MIRepNet)'}</h3>
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th>{zhInc ? '编码器（预训练重合）' : 'Encoder (core overlap)'}</th>
+            <th>{zhInc ? '运动想象 P − R' : 'MI P − R'}</th>
+            <th>{zhInc ? '心算 P − R' : 'Arithmetic P − R'}</th>
+            <th>{zhInc ? '睡眠分期 P − R' : 'Sleep P − R'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {wave2RiModels.map((slug) => {
+            const m = (fp1210.models as Record<string, any>)[slug];
+            const fmtCell = (pid: string) => {
+              const c = m.cells[pid];
+              const d = c.random_init_3seed.pretrained_minus_random;
+              return { text: `${c.balanced_accuracy_pct.toFixed(1)}% (${fmtPp1(d.delta_pp)}${d.resolved ? ' *' : ''})`, cls: d.resolved ? (d.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : '' };
+            };
+            const mi = fmtCell('mi-rest'), ar = fmtCell('arithmetic-rest'), sl = fmtCell('sleep-scalp');
+            return (
+              <tr>
+                <th scope="row">{m.name} <small>(0/8)</small></th>
+                <td class={`r22-num ${mi.cls}`}>{mi.text}</td>
+                <td class={`r22-num ${ar.cls}`}>{ar.text}</td>
+                <td class={`r22-num ${sl.cls}`}>{sl.text}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="r22-note">
+      {zhInc ? '带 * 表示 95% 配对被试 bootstrap 区间不跨零。数据文件：' : '* indicates the 95% paired participant-bootstrap interval excludes zero. Data files: '}
+      <a href="/data/foundation-increment-20261210.json"><code>foundation-increment-20261210.json</code></a> ·
+      <a href="/data/foundation-probes-20261210.json"><code>foundation-probes-20261210.json</code></a>
+    </p>
+  </section>
 
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <div class="topic-heading"><div><p class="eyebrow">{tc.methodsEyebrow}</p><h2 id="limits-heading">{copy.limitsH2}</h2></div></div>

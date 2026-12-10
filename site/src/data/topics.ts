@@ -147,6 +147,7 @@ export const topicPages = [
   // an fNIRS coverage check — in its own group with the pilot studies of the same version, which follow it here.
   { slug: 'beyond-scalp-eeg', group: 'beyond' },
   { slug: 'auditory-attention', group: 'beyond' },
+  { slug: 'eeg-ecg-fusion', group: 'beyond' },
   // Owner decision 1 (2026-10-12): four small pilots, none ranked — Orthosis error events in one cohort (with frozen
   // EEGPT against matched classical features), BINGO inner speech, the handwriting analysis, REFED stored clips.
   { slug: 'pilot-studies', group: 'beyond' },

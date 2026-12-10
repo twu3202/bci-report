@@ -1,13 +1,9 @@
 ---
-/**
- * /topics/pretraining-exposure/:
- * Unified 17-Encoder x 8-Protocol Pretraining Exposure Map + New 2026-11-22 Frozen Probes
- * (PhysioWave-T, ST-EEGFormer Small, ST-EEGFormer LargeV2) + 4-size ST-EEGFormer Ladder.
- * Reads from foundation-probes-20261122.json & foundation-checkpoints-update.json.
- */
 import fpData from '../../../data/foundation-probes-20261122.json';
+import fp1210 from '../../../data/foundation-probes-20261210.json';
 import errata from '../../../data/errata-20261130.json';
-import { fmRowsByProtocol } from '../../../data/foundation-models';
+import { FC_ANCHOR, FC_JSON, fcCells, fcRights } from '../../../data/foundation-checkpoints';
+import { FM_JSON, fmLicenceName, fmModelById, fmRowsByProtocol } from '../../../data/foundation-models';
 import TopicLayout from '../../../components/TopicLayout.astro';
 import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
 import '../../../styles/release-20261122.css';
@@ -35,6 +31,7 @@ const expBadge = (state: string) => {
 };
 
 const newSlugs = ['steegformer-small', 'steegformer-largeV2', 'physiowave-t'] as const;
+const wave2Slugs = ['diver-1-1s-small', 'bendr', 'mirepnet'] as const;
 
 // Build 4-size ST-EEGFormer ladder combining Base/Large from foundation-models-update.json
 // and Small/LargeV2 from foundation-probes-20261122.json
@@ -50,16 +47,31 @@ const ladderRows = [
   { name: 'ST-EEGFormer LargeV2 (+HBN)', params: fpData.models['steegformer-largeV2'].params, rel: '2026-11-22', get: (p: string) => (fpData.models['steegformer-largeV2'].cells as any)[p].balanced_accuracy_pct as number },
 ];
 
-const exposureRows = fpData.exposure_matrix_17_encoders.map(row => row.slug === errata.dataset_labels.checkpoint
-  ? { ...row, exposure: { ...row.exposure, ...errata.dataset_labels.exposure } }
-  : row);
+const checkpointLicences: Record<string, string | undefined> = {
+  'reve-small': fcRights.reveSmall?.licence,
+  'quark-giant': fcRights.las.weights,
+};
+const exposureRows = fpData.exposure_matrix_17_encoders.map(row => {
+  const model = fmModelById[row.slug];
+  const weightsLicence = model ? fmLicenceName(model) : checkpointLicences[row.slug] ?? row.weights_licence;
+  const exposure = row.slug === errata.dataset_labels.checkpoint
+    ? { ...row.exposure, ...errata.dataset_labels.exposure }
+    : row.exposure;
+  return { ...row, exposure, weightsLicence };
+});
 const nEnc = exposureRows.length;
+const matrixIds = new Set(exposureRows.map(row => row.slug));
+const scoredIds = new Set(PROTOS.flatMap(({ id }) => [
+  ...fmRowsByProtocol[id].filter(row => row.status === 'complete').map(row => row.model.id),
+  ...fcCells[id].map(cell => cell.model.id),
+]));
+const scoredOutside = [...scoredIds].filter(id => !matrixIds.has(id)).length;
 const nExposedBeta = exposureRows.filter((row) => row.exposure['beta-8ch'] === 'exposed').length;
 const nUnknown = exposureRows.filter((row) => row.exposure['beta-8ch'] === 'unknown').length;
 
 const answer = zh
-  ? `这张表覆盖核心协议上的 [[${nEnc}]] 个冻结 EEG 编码器。[[${nExposedBeta}]] 个 ST-EEGFormer 检查点的公开清单列出了 BETA，另有 [[${nUnknown}]] 个检查点在 BETA 上标为未知。SingLEM 的清单列出了 TMNRED 和 eldBETA；BETA 与 eldBETA 是两个独立的数据库。`
-  : `The table covers [[${nEnc}]] frozen EEG encoders on the core protocols. The published lists for [[${nExposedBeta}]] ST-EEGFormer checkpoints name BETA, and [[${nUnknown}]] checkpoints have unknown coverage on BETA. SingLEM lists TMNRED and eldBETA. BETA and eldBETA are separate databases.`;
+  ? `这张表覆盖核心协议上的 [[${nEnc}]] 个冻结 EEG 编码器检查点。表中 [[${nExposedBeta}]] 个 ST-EEGFormer 检查点的公开清单列出了 BETA，[[${nUnknown}]] 个检查点在 BETA 上标为未知。SingLEM 的清单列出了 TMNRED 和 eldBETA，后者与 BETA 是两个独立的数据库。`
+  : `The table covers [[${nEnc}]] frozen EEG encoder checkpoints on the core protocols. The published lists for [[${nExposedBeta}]] ST-EEGFormer checkpoints in the table name BETA, and [[${nUnknown}]] checkpoints are marked unknown for BETA. SingLEM lists TMNRED and eldBETA, a separate database from BETA.`;
 ---
 
 <TopicLayout
@@ -68,20 +80,27 @@ const answer = zh
   description={card.summary}
   path="/topics/pretraining-exposure/"
   eyebrow={card.kicker}
-  dek={zh ? '把所有冻结 EEG 基础编码器是否出现在预训练数据中的核查记录、新增的 PhysioWave-T 与 ST-EEGFormer 四尺寸阶梯放在同一视图中核查。' : 'A unified audit of dataset pretraining exposure across all 17 frozen EEG foundation encoders, beside the new PhysioWave-T and four-size ST-EEGFormer ladder probes.'}
+  dek={zh ? '核对 11 月 22 日图谱所收录的检查点及其公开预训练清单，并查看 PhysioWave-T 和 ST-EEGFormer 四尺寸阶梯的冻结探针结果。' : 'Check the public pretraining disclosures for checkpoints in the November 22 table, with frozen-probe results for PhysioWave-T and the four-size ST-EEGFormer ladder.'}
   activeSlug="pretraining-exposure"
-  dataFiles={['/data/foundation-probes-20261122.json']}
+  dataFiles={['/data/foundation-probes-20261122.json', '/data/foundation-probes-20261210.json']}
   answer={answer}
 >
   <section class="r22-panel" id="exposure-map-17">
-    <p class="r22-eyebrow">{zh ? '统一核查图谱 · 17 个冻结基础编码器 × 8 个核心协议' : 'Unified exposure map · 17 frozen foundation encoders × 8 core protocols'}</p>
+    <p class="r22-eyebrow">{zh ? `11 月 22 日图谱 · ${nEnc} 个检查点 × 8 项核心协议` : `November 22 table · ${nEnc} checkpoints × 8 core protocols`}</p>
     <h2 class="r22-title">{zh ? '各编码器公开的预训练清单列出了哪些数据集？' : 'Which datasets do the published pretraining lists name?'}</h2>
     <p class="r22-lede">
       {zh
-        ? '标签描述公开披露。未知表示清单不够完整或具体。公开清单未列出的记录仍可能经其他版本或数据来源进入预训练。'
-        : 'Labels describe public disclosures. Unknown indicates insufficient detail. Records unlisted in the public inventory may still enter training through aliases, related versions or undisclosed sources.'}
+        ? '标签描述数据集层面的公开披露。「公开清单列出」表示清单提到了该数据集。「未知」表示证据不足以落实到该检查点与数据集。公开清单未列出的记录仍可能经别名、关联版本或未披露来源进入预训练。'
+        : 'Labels describe public disclosures at the dataset level. Listed means the inventory names the dataset. Unknown indicates insufficient evidence for the checkpoint and dataset pair. Records can enter pretraining through aliases, related versions or undisclosed sources.'}
     </p>
     <p class="r22-note">{zh ? '11 月 30 日修正 SingLEM 的 BETA 和 TMNRED 标记。' : 'The November 30 erratum corrects the SingLEM entries for BETA and TMNRED.'} <a href="/data/errata-20261130.json">{zh ? '勘误数据' : 'Erratum JSON'}</a></p>
+    <p class="r22-note">
+      {zh ? `两份已发布导出中，至少还有 ${scoredOutside} 个拥有已完成评分的检查点 ID 未收录在这张表中。可核对额外基础模型的结果和 LaBraM at Scale 的数据集披露标记。` : `At least ${scoredOutside} additional checkpoint IDs have completed scores in two release exports and sit outside this table. See the additional frozen-probe results and the dataset disclosure flags for LaBraM at Scale.`}
+      {' '}<a href={hrefFor('/topics/does-pretraining-help/#v9-encoders', locale)}>{zh ? '额外基础模型' : 'Additional foundation models'}</a> ·
+      {' '}<a href={hrefFor(`/topics/does-pretraining-help/#${FC_ANCHOR}`, locale)}>LaBraM at Scale</a> ·
+      {' '}<a href={`/data/${FM_JSON}`}><code>{FM_JSON}</code></a> ·
+      {' '}<a href={`/data/${FC_JSON}`}><code>{FC_JSON}</code></a>
+    </p>
 
     <div class="r22-table-wrap">
       <table class="r22-exp-table">
@@ -99,7 +118,7 @@ const answer = zh
                 {row.name}
                 {row.release === '2026-11-22' && <span class="r22-badge b-new"> {zh ? '新增' : 'New'}</span>}
               </td>
-              <td><code>{row.weights_licence}</code></td>
+              <td><code>{row.weightsLicence}</code></td>
               {PROTOS.map((p) => {
                 const st = (row.exposure as Record<string, string>)[p.id];
                 const b = expBadge(st);
@@ -110,6 +129,25 @@ const answer = zh
         </tbody>
       </table>
     </div>
+    <p class="r22-note">
+      {zh ? '权重许可依据本站所评测版本的审查记录。' : 'Weight licences follow the review records for the evaluated versions.'}
+      {' '}<a href="/data-use/#sources-2026-10-04-v9">{zh ? '权重审查记录（英文）' : 'Checkpoint rights review'}</a> ·
+      {' '}<a href="/data-use/#sources-foundation-checkpoints">REVE Small / LaBraM at Scale</a>
+    </p>
+  </section>
+
+  <section class="r22-panel" id="reve-corpus-disclosure" aria-labelledby="reve-corpus-heading">
+    <h2 class="r22-title" id="reve-corpus-heading">{zh ? 'REVE 预训练语料能核查到哪一步？' : 'How much of REVE’s pretraining corpus can be traced?'}</h2>
+    <p class="r22-lede">{zh
+      ? 'REVE 论文报告使用了 92 个数据集，作者公开发布的副本包含 70 个。EEGDash 另行重建了 77 个数据集，发布了原始库的标识和逐数据集许可清单。其转换后的数据须同意逐数据集条款后访问，清单可直接查阅。三份记录的范围不同，当前 REVE 各检查点仍保留数据集层面的未知标记。'
+      : 'The REVE paper reports 92 datasets, and the authors’ public copy contains 70. EEGDash independently reconstructed a 77-dataset corpus with source identifiers and per-dataset terms. Its metadata is public and access to the converted data requires accepting those terms. The three inventories have different coverage, so the REVE checkpoint rows retain their unknown labels.'}</p>
+    <p class="r22-note">{zh
+      ? 'EEGDash 论文在七项 OpenEEGBench 任务上报告，重训 REVE-Base 的冻结线性探针平均机会校正平衡准确率为 0.331，原权重参考值为 0.333。全量微调时对应为 0.273 和 0.325，作者用自己的流程重跑原权重得到 0.301。这些外部结果使用固定的 OpenEEGBench 划分。'
+      : 'The EEGDash paper reports mean chance-adjusted balanced accuracy of 0.331 for its retrained REVE-Base frozen linear probe and 0.333 for the released-weights reference across seven OpenEEGBench tasks. With full fine-tuning the means were 0.273 and 0.325, and the authors obtained 0.301 when rerunning the released weights. These external results use the fixed OpenEEGBench splits.'}
+      {' '}<a href="https://arxiv.org/html/2611.06356v2">{zh ? 'EEGDash 论文' : 'EEGDash paper'}</a> ·
+      {' '}<a href="https://github.com/eegdash/eegdash-corpus/blob/main/corpus/reve-corpus.csv">{zh ? '语料标识及许可清单' : 'Corpus identifiers and terms'}</a> ·
+      {' '}<a href="https://huggingface.co/datasets/brain-bzh/reve-dataset">{zh ? 'REVE 作者公开的数据集副本' : 'Public dataset copy from the REVE authors'}</a>
+    </p>
   </section>
 
   <section class="r22-panel" id="new-probes-20261122">
@@ -205,13 +243,76 @@ const answer = zh
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="r22-panel" id="wave2-probes-20261210">
+    <p class="r22-eyebrow">{zh ? '零重合开源编码器 · DIVER-1、BENDR 与 MIRepNet（8 项核心协议全部未列于预训练清单）' : 'Zero-core-overlap open encoders · DIVER-1, BENDR & MIRepNet (0/8 core protocols listed in pretraining)'}</p>
+    <h2 class="r22-title">{zh ? '三个核心协议零重合冻结编码器：8 协议表现、随机初始化对照与单核 CPU 延迟' : 'Three zero-overlap frozen encoders: 8-protocol scores, 3-seed random-init controls, and CPU latency'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? 'DIVER-1（1s Small，MIT，50.6M）、BENDR（BSD-3-Clause，157.1M，仅 TUEG 预训练）与 MIRepNet（MIT，5.1M，7 个运动想象语料）的公开预训练清单均不含本站 8 项核心协议中的任何数据集。在这三个新加入的零重合编码器中，DIVER-1 在 40 类 BETA SSVEP 上达到 37.6%（8 通道）/ 38.8%（4 通道），远高于 2.5% 随机水平（仍低于免训练 FBCCA 约 41.5 pp / 33.5 pp，也低于上方同样未列 BETA 的 TUEG 掩码建模探针），并在心算（+12.2 pp）与睡眠（+11.7 pp）上大幅高于随机初始化；BENDR 在睡眠上出现显著负迁移（−7.5 pp）；MIRepNet 因电极模板与 BETA 后部电极零重合而标为不适用（单窗 CPU 仅 5.2 ms）。'
+        : 'DIVER-1 (1s Small, MIT, 50.6M), BENDR (BSD-3-Clause, 157.1M, TUEG-only), and MIRepNet (MIT, 5.1M, 7 MI corpora) name none of the eight core-protocol datasets in their published pretraining lists (0/8 overlap). Among these three newly added zero-overlap encoders, DIVER-1 reaches 37.6% (BETA 8ch) and 38.8% (BETA 4ch) — well above 2.5% chance yet still ~41.5 pp (8ch) and ~33.5 pp (4ch) below training-free FBCCA and below the TUEG-only eeg-fm-masking probes above — with resolved +12.2 pp (EEGMAT) and +11.7 pp (sleep) gains over 3-seed random init. BENDR exhibits resolved negative pretraining transfer on sleep (−7.5 pp), and MIRepNet is ultra-fast (5.2 ms CPU) but not applicable on BETA due to zero posterior electrode overlap.'}
+    </p>
+
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '编码器（参数 / 许可 / 2 秒 CPU）' : 'Encoder (params / licence / 2 s CPU)'}</th>
+            {PROTOS.map((p) => <th scope="col">{zh ? p.zh : p.en}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {wave2Slugs.map((slug) => {
+            const m = (fp1210.models as Record<string, any>)[slug];
+            return (
+              <tr>
+                <th scope="row">
+                  {m.name}<br />
+                  <small class="r22-num">{(m.params / 1e6).toFixed(1)}M · {m.weights_licence} · {m.cpu_warm_1thread_ms_2s.toFixed(1)} ms</small>
+                </th>
+                {PROTOS.map((p) => {
+                  const c = m.cells[p.id];
+                  if (c.status === 'not_applicable') {
+                    return <td class="r22-num"><small>{zh ? `不适用（${c.matched_channels}/${c.source_channels} 通道）` : `N/A (${c.matched_channels}/${c.source_channels} ch)`}</small></td>;
+                  }
+                  if (p.id === 'idle') {
+                    return (
+                      <td class="r22-num">
+                        {c.detection_rate_pct.toFixed(1)}%<br />
+                        <small>FA {c.false_activation_pct.toFixed(1)}%</small>
+                      </td>
+                    );
+                  }
+                  const ri = c.random_init_3seed?.pretrained_minus_random;
+                  return (
+                    <td class="r22-num">
+                      <strong>{c.balanced_accuracy_pct.toFixed(1)}%</strong>
+                      {ri && (
+                        <>
+                          <br />
+                          <small class={ri.resolved ? (ri.delta_pp >= 0 ? 'r22-pos' : 'r22-neg') : ''}>
+                            {ri.delta_pp >= 0 ? '+' : '−'}{Math.abs(ri.delta_pp).toFixed(1)} vs R
+                          </small>
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
 
     <p class="r22-note" id="methods-and-limits">
       {zh ? '参数规模对照与随机初始化对照见：' : 'For parameter-scaling ladders and random-initialization controls, see: '}
       <a href={hrefFor('/topics/model-scaling/', locale)}>{topicCards[locale]['model-scaling'].title} →</a> ·
       <a href={hrefFor('/topics/does-pretraining-help/', locale)}>{topicCards[locale]['does-pretraining-help'].title} →</a> ·
-      {zh ? '数据文件：' : 'Data file: '}
-      <a href="/data/foundation-probes-20261122.json"><code>foundation-probes-20261122.json</code></a>
+      {zh ? '数据文件：' : 'Data files: '}
+      <a href="/data/foundation-probes-20261122.json"><code>foundation-probes-20261122.json</code></a> ·
+      <a href="/data/foundation-probes-20261210.json"><code>foundation-probes-20261210.json</code></a>
     </p>
   </section>
 </TopicLayout>

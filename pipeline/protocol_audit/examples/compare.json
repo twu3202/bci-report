@@ -1,0 +1,9 @@
+{
+  "arms": {
+    "first_decoder": {"a0": 0, "a1": 1, "b0": 0, "b1": 0},
+    "second_decoder": {"a0": 0, "a1": 0, "b0": 0, "b1": 1}
+  },
+  "contrasts": {
+    "second_minus_first": {"second_decoder": 1, "first_decoder": -1}
+  }
+}

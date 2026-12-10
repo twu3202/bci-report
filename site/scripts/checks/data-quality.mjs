@@ -9,7 +9,7 @@
 //     (#shin2022, #kim2025-beta-range, #mind2026, #eldbeta, the one-person lead, #damm, #nebula, #zuco2), then the
 //     register rows and #methods-and-limits; Shin2022's, Kim's and MIND's questions as their h2s; the short answer states
 //     Shin2022's three figures, which the page shows again below it; the description is one or two sentences;
-//  2. every figure is a leaf of data-quality-update.json, dataset-checks-update.json or eldbeta-cohort-update.json under that file's name, printed in
+//  2. every figure is a leaf of its cited data-quality, dataset-checks, eldBETA or COG-BCI export, printed in
 //     its format, and the page's figures, in order, are the named fields each sentence and table cell reads; English and
 //     Chinese print the same figures; the served files are the reviewed ones, byte for byte;
 //  3. Shin2022: the three arms in the export's order with mean, interval and pooled value; the duration control
@@ -44,7 +44,7 @@
 //     page; the catalog line names Shin2022's register row, and the not-published list the register file, if and only if
 //     that row carries MOABB's counts; a frozen register without that finding fails;
 // 11. every table has a <thead>, a table inside <details> has four or more columns; no inline script, style attribute
-//     or handler; hreflang reciprocal; the cite block names the three releases, the cohort release first; both files are downloadable;
+//     or handler; hreflang reciprocal; the cite block names every release, newest first; each figures export is downloadable;
 // 12. no private path or host label, no ICLR 2027, OpenReview or submission reference, no "55%", not the thread
 //     commenter's name (blocks_cca.REFUSED_TEXT, read from its source), no version label or update word, no ranking
 //     word, no ", not" hedge in the English beyond Kim's sealing sentence; no rejected Chinese rendering, no ASCII full
@@ -61,6 +61,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const FILE = 'data-quality-update.json';
 const DCF = 'dataset-checks-update.json';
 const ECF = 'eldbeta-cohort-update.json';
+const COGF = 'cog-bci-audit-20261201.json';
 const PATH = 'topics/data-quality/';
 const KIM_PATH = 'datasets/kim2025-beta-range/';
 const H1 = { en: 'What do the files show once a public EEG dataset is checked end to end?', zh: '把公开 EEG 数据集从头到尾核一遍，文件里能看到什么？' };
@@ -155,15 +156,18 @@ export function checkDataQuality(distDir) {
   assert.equal(read(`data/${DCF}`), dcSrc, `${DCF}: the served copy is the reviewed one`);
   const ecSrc = srcOf(ECF);
   assert.equal(read(`data/${ECF}`), ecSrc, `${ECF}: the served copy is the reviewed one`);
+  const cogSrc = srcOf(COGF);
+  assert.equal(read(`data/${COGF}`), cogSrc, `${COGF}: the served copy is the reviewed one`);
   const D = JSON.parse(src), S = D.shin2022, E = D.eldbeta, Z = D.zuco2;
   const DC = JSON.parse(dcSrc), K = DC['kim2025-beta-range'], M = DC.mind2026, DM = DC.damm, NB = DC.nebula;
   const EC = JSON.parse(ecSrc), ER = EC.result, ES = EC.secondary, EI = EC.intake, EM = EC.method, ECo = EC.cohort;
-  const RELEASES = ['deployment-checks-update-20261122', EC.release_id, DC.release_id, D.release_id];
+  const cog = JSON.parse(cogSrc), C = cog.nback;
+  const RELEASES = [cog.release_id, 'deployment-checks-update-20261122', EC.release_id, DC.release_id, D.release_id];
   assert.equal(EC.release_id, 'eldbeta-cohort-update-20261106', 'the eldBETA cohort release');
   assert.equal(D.release_id, 'data-quality-update-20261020', 'the earlier release');
   assert.equal(DC.release_id, 'dataset-checks-update-20261028', 'the dataset checks’ release');
   const leavesOf = j => { const s = new Set(); (function walk(v) { if (typeof v === 'number') s.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); })(j); return s; };
-  const leaves = { [FILE]: leavesOf(D), [DCF]: leavesOf(DC), [ECF]: leavesOf(EC) };
+  const leaves = { [FILE]: leavesOf(D), [DCF]: leavesOf(DC), [ECF]: leavesOf(EC), [COGF]: leavesOf(C) };
   const arms = Object.fromEntries(S.arms.map(a => [a.arm, a]));
   const chain = Object.fromEntries(S.coverage_chain.map(c => [c.id, c]));
   // Chain counts that no other figure on the page shares: each may print once, in the chain table.
@@ -227,6 +231,9 @@ export function checkDataQuality(distDir) {
     ['the Damm holds', [CN(DM.design.published_participants)]],
     ['the NeBULA lede', [CN(ND.trials), ...ND.assistance_conditions.map(a => CN(ND.trials_by_condition[a])), CN(NB.eeg.channels), CN(NB.eeg.sampling_hz),
       CN(NB.arms.eeg_fits), CN(NB.arms.emg_and_fusion_fits)]],
+    ['the COG-BCI file audit', [C.nominal_archives, C.exact_repeat_groups, C.nominal_units_quarantined_for_repeats,
+      C.full_waveform_digests, C.unique_waveform_digests, C.archives_with_full_md5, C.nominal_units_for_file_scoped_review,
+      C.nominal_units_with_inferred_visit_order, C.groups_seen_in_prior_audit].map(x => A('count', x, COGF))],
     ['the method', [N(S.method.folds), N(S.method.training_participants_each_fold), N(S.method.window_samples), N(S.scope.sampling_hz)]],
     ['the Kim method', [CN(K.method.channels), CN(K.method.window_samples), CN(K.method.sampling_hz), CN(K.method.band_hz[0]), CN(K.method.band_hz[1])]],
     ['the MIND method', [CN(MPR.channels), CN(MPR.sampling_hz), CN(MPR.band_hz[0]), CN(MPR.band_hz[1]), CN(MPR.resampled_hz), CN(MPR.window_samples), CN(MPR.csp_components)]],
@@ -253,6 +260,8 @@ export function checkDataQuality(distDir) {
     const ids = [...main.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map(m => m[1]);
     ok(JSON.stringify(ids.filter(i => ORDER.includes(i))) === JSON.stringify(ORDER), `${where}: the sections in the dataset-checks file's order (${ids.join(', ')})`);
     ok(ids.indexOf('methods-and-limits') > ids.indexOf('zuco2'), `${where}: #methods-and-limits after the cases`);
+    ok(ids.indexOf('cog-bci-intake') > ids.indexOf('zuco2') && ids.indexOf('cog-bci-intake') < ids.indexOf('methods-and-limits'),
+      `${where}: the COG-BCI file audit follows the dataset checks`);
     const shin = sec('shin2022'), kim = sec('kim2025-beta-range'), mind = sec('mind2026'), lead = sec('one-person'), eld = sec('eldbeta');
     const damm = sec('damm'), neb = sec('nebula'), zuco = sec('zuco2'), methods = sec('methods-and-limits');
     ok(vis(el(shin, /<h2\b/, where)) === SHIN_H2[lang], `${where}: Shin2022's question`);
@@ -265,12 +274,12 @@ export function checkDataQuality(distDir) {
     ok(desc.length > 40 && desc.length <= 320, `${where}: a one- or two-sentence description (${desc.length})`);
     ok(desc.includes(fmt.pct2(KR.mean_participant_accuracy)) && desc.includes(fmt.pct2(KR.chance)), `${where}: the description gives Kim beta-range's figure and chance`);
     ok(desc.includes(fmt.pct2raw(ER.cca_pct)) && desc.includes(fmt.pct2raw(ER.fbcca_pct)), `${where}: the description gives eldBETA's two decoders`);
-    for (const f of [FILE, DCF, ECF]) ok(main.includes(`href="/data/${f}"`), `${where}: ${f} is downloadable`);
+    for (const f of Object.keys(leaves)) ok(main.includes(`href="/data/${f}"`), `${where}: ${f} is downloadable`);
 
     // 2. Every figure: a leaf of its export, in its format.
     let figs = 0;
     for (const [, file, f, raw, t] of main.matchAll(/data-fig="([^|"]+)\|(\w+)\|([^"]+)"[^>]*>([^<]*)</g)) {
-      ok(file === FILE || file === DCF || file === ECF, `${where}: a figure from ${file}`);
+      ok(Object.hasOwn(leaves, file), `${where}: a figure from ${file}`);
       ok(leaves[file]?.has(Number(raw)), `${where}: ${raw} is not a value in ${file}`);
       ok(fmt[f] && t === fmt[f](Number(raw)), `${where}: ${raw} printed as "${t}" (${f})`);
       figs++;
@@ -541,7 +550,7 @@ export function checkDataQuality(distDir) {
     ok(!/\sstyle="|<style[\s>]|\son[a-z]+=/i.test(html), `${where}: no inline style or handler`);
     ok(html.includes(`hreflang="zh-Hans" href="https://bci.report/zh/${PATH}"`) && html.includes(`hreflang="en" href="https://bci.report/${PATH}"`), `${where}: reciprocal hreflang`);
     const named = el(main, /<section class="cite-page"/, where).match(/data-releases="([^"]+)"/)[1].split(' ');
-    ok(JSON.stringify(sorted(named)) === JSON.stringify(sorted(RELEASES)) && named[0] === 'deployment-checks-update-20261122', `${where}: the cite block names the four releases, the newest first (${named.join(' ')})`);
+    ok(JSON.stringify(sorted(named)) === JSON.stringify(sorted(RELEASES)) && named[0] === RELEASES[0], `${where}: the cite block names all releases, newest first (${named.join(' ')})`);
 
     // 12. Words.
     const md = `${pfx}${PATH}index.md`;
@@ -632,5 +641,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const dir = process.argv[2];
   if (!dir) { console.error('usage: node scripts/checks/data-quality.mjs <build dir>'); process.exit(2); }
   const { checks, figures, kimFigs, kimBuilt, register } = checkDataQuality(dir);
-  console.log(`PASS: data quality — /topics/data-quality/ in both languages, ${checks} checks: ${figures} figures per page, every one a leaf of ${FILE}, ${DCF} or ${ECF} in its format, held to its field and the same in English and Chinese; the seven sections in the dataset-checks file's order; Shin2022's three arms with the duration control set apart as retrospective, the caveat once beside them, the coverage chain once in its table, the catalog line, the checks, holds, consent and ethics; Kim beta-range's CCA baseline with its intake, five checks (sealing as process separation), eight caveats once, its hold and rights; MIND on record IDs with both controls, four contrasts with record-ID resampling ranges named as such, the schedule facts, the secondary panel apart with no interval, its coverage and four licence statements side by side; eldBETA's cohort result with both D53 counts, the file checks, the caveats and the kept holds, its one-person hold closed with no line and no link; the one-person sentence once, before Damm and NeBULA, which carry whole counts, file facts and linked holds and no score; NeBULA's participant counts as stated, its Zenodo id never linked; ZuCo 2.0 with no figure; no hold reason printed; ${!register ? 'no register link (no register file served)' : register.page ? `each case linked to its row in ${register.file}` : `no register link (${register.file} served, the register page not built)`}; ${register?.finding ? 'MOABB’s counts named as findings on Shin2022’s register row, which carries them' : 'MOABB’s counts not said to be on Shin2022’s register row, which does not carry them'}; ${kimBuilt ? `/datasets/kim2025-beta-range/ with its names, cohort, pointer, ethics and consent and register row, no method link (${kimFigs} figures in both languages)` : 'Kim beta-range’s page not built'}; <thead> everywhere, CSP, hreflang, the cite block naming the three releases, the Markdown copy, and no private path, commenter, submission reference, version label, update or ranking word.`);
+  console.log(`PASS: data quality — /topics/data-quality/ in both languages, ${checks} checks: ${figures} figures per page, every one a leaf of ${FILE}, ${DCF}, ${ECF} or ${COGF} in its format, held to its field and the same in English and Chinese; the seven sections in the dataset-checks file's order; Shin2022's three arms with the duration control set apart as retrospective, the caveat once beside them, the coverage chain once in its table, the catalog line, the checks, holds, consent and ethics; Kim beta-range's CCA baseline with its intake, five checks (sealing as process separation), eight caveats once, its hold and rights; MIND on record IDs with both controls, four contrasts with record-ID resampling ranges named as such, the schedule facts, the secondary panel apart with no interval, its coverage and four licence statements side by side; eldBETA's cohort result with both D53 counts, the file checks, the caveats and the kept holds, its one-person hold closed with no line and no link; the one-person sentence once, before Damm and NeBULA, which carry whole counts, file facts and linked holds and no score; NeBULA's participant counts as stated, its Zenodo id never linked; ZuCo 2.0 with no figure; no hold reason printed; ${!register ? 'no register link (no register file served)' : register.page ? `each case linked to its row in ${register.file}` : `no register link (${register.file} served, the register page not built)`}; ${register?.finding ? 'MOABB’s counts named as findings on Shin2022’s register row, which carries them' : 'MOABB’s counts not said to be on Shin2022’s register row, which does not carry them'}; ${kimBuilt ? `/datasets/kim2025-beta-range/ with its names, cohort, pointer, ethics and consent and register row, no method link (${kimFigs} figures in both languages)` : 'Kim beta-range’s page not built'}; <thead> everywhere, CSP, hreflang, the cite block naming all releases, the Markdown copy, and no private path, commenter, submission reference, version label, update or ranking word.`);
 }

@@ -28,6 +28,25 @@ const lagOrder = [
   { id: '94_250ms', en: '94–250 ms (later lags)', zh: '94–250 ms（较晚延迟）' },
 ] as const;
 
+// Server-rendered SVG charts: (1) 3-cohort AAD accuracy across window lengths; (2) CI vs NH lag r_att/r_dist
+const AAD_W = 680;
+const AAD_H = 220;
+const AAD_PL = 152;
+const AAD_PR = 36;
+const AAD_PT = 22;
+const AAD_PB = 34;
+const aadX = (pct: number) => AAD_PL + ((Math.max(40, Math.min(100, pct)) - 40) / 60) * (AAD_W - AAD_PL - AAD_PR);
+const aadTicks = [40, 50, 60, 70, 80, 90, 100];
+
+const LAG_W = 680;
+const LAG_H = 215;
+const LAG_PL = 176;
+const LAG_PR = 42;
+const LAG_PT = 20;
+const LAG_PB = 34;
+const lagX = (r: number) => LAG_PL + (Math.max(0, Math.min(0.22, r)) / 0.22) * (LAG_W - LAG_PL - LAG_PR);
+const lagTicks = [0, 0.05, 0.1, 0.15, 0.2];
+
 const answer = zh
   ? '三组共 [[82]] 人，各组分别评估竞争说话人解码。正常听力队列全试次 / 离线 10 秒窗准确率为 [[90.8%]] / [[69.1%]]，助听器为 [[88.5%]] / [[68.6%]]，人工耳蜗为 [[59.7%]] / [[54.3%]]。人工耳蜗队列在 [[0–31 ms]] 内对两位说话人的包络相关都较高（r_att=[[0.192]]，r_dist=[[0.177]]）。这一模式与设备耦合伪迹一致；裁去早期延迟后，全试次准确率为 [[60.4%]]。'
   : 'We evaluated competing-speech decoding separately in three cohorts with [[82]] participants total. Full-trial / offline 10 s accuracy was [[90.8%]] / [[69.1%]] for typical hearing, [[88.5%]] / [[68.6%]] for hearing aids, and [[59.7%]] / [[54.3%]] for cochlear implants. Both speech envelopes correlate with implant-cohort EEG at [[0–31 ms]] (r_att=[[0.192]], r_dist=[[0.177]]), a pattern consistent with electrical coupling. Excluding early lags yielded [[60.4%]] full-trial accuracy in that cohort.';
@@ -47,6 +66,52 @@ const answer = zh
   <section class="r22-panel" id="aad-3cohort">
     <p class="r22-eyebrow">{zh ? '三听力队列总表（共 82 名被试）· 嵌套留一竞争试次交叉验证（1–8 Hz，64 Hz，反向 Ridge TRF）' : 'Three-cohort summary (n = 82) · Nested leave-one-competing-trial-out Ridge TRF (1–8 Hz, 64 Hz)'}</p>
     <h2 class="r22-title">{zh ? '三种听力队列各自的解码和单说话人到竞争说话人迁移' : 'Decoding within each cohort and transfer from single to competing speech'}</h2>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${AAD_W} ${AAD_H}`}
+        role="img"
+        aria-label={zh ? '正常听力、助听器与人工耳蜗三队列在全试次、10 秒与 2 秒窗下的准确率对比图' : 'Grouped bar chart of competing-speech accuracy for typical hearing, hearing aid, and cochlear implant cohorts across full-trial, 10 s, and 2 s windows'}
+      >
+        {aadTicks.map((tk) => (
+          <g>
+            <line class={tk === 50 ? 'r22-chart-chance' : 'r22-chart-grid'} x1={aadX(tk)} y1={AAD_PT - 6} x2={aadX(tk)} y2={AAD_H - AAD_PB} />
+            <text class="r22-chart-lbl" x={aadX(tk)} y={AAD_H - AAD_PB + 16} text-anchor="middle">{tk}%</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={AAD_PL} y1={AAD_H - AAD_PB} x2={AAD_W - AAD_PR} y2={AAD_H - AAD_PB} />
+        {cohorts.map((c, idx) => {
+          const d = (aadData.cohorts as Record<string, any>)[c.id];
+          const y0 = AAD_PT + idx * 54 + 4;
+          const full = d.offline_loto.full_trial_acc_pct as number;
+          const w10 = d.offline_loto.windows_acc_pct['10s'] as number;
+          const w2 = d.offline_loto.windows_acc_pct['2s'] as number;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={AAD_PL - 10} y={y0 + 22} text-anchor="end">{zh ? c.zh : c.en}</text>
+              <rect class="r22-bar-base" x={AAD_PL} y={y0} width={(aadX(full) - AAD_PL).toFixed(1)} height="11" rx="2" />
+              <text class="r22-chart-num" x={aadX(full) + 5} y={y0 + 9}>{full.toFixed(1)}%</text>
+              <rect class="r22-bar-pos" x={AAD_PL} y={y0 + 14} width={(aadX(w10) - AAD_PL).toFixed(1)} height="11" rx="2" />
+              <text class="r22-chart-num" x={aadX(w10) + 5} y={y0 + 23}>{w10.toFixed(1)}%</text>
+              <rect class="r22-bar-muted" x={AAD_PL} y={y0 + 28} width={(aadX(w2) - AAD_PL).toFixed(1)} height="11" rx="2" />
+              <text class="r22-chart-num" x={aadX(w2) + 5} y={y0 + 37}>{w2.toFixed(1)}%</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zh ? '离线全试次' : 'Offline full trial'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '10 秒决策窗' : '10 s window'}</li>
+        <li><span class="r22-swatch sw-muted"></span>{zh ? '2 秒决策窗' : '2 s window'}</li>
+        <li>{zh ? '虚线 = 50% 随机水平' : 'Dashed line = 50% chance'}</li>
+      </ul>
+      <figcaption>
+        {zh
+          ? '三个独立听力队列（共 n=82）在全试次、10 秒与 2 秒窗的离线听觉注意解码准确率对比。'
+          : 'Offline competing-speaker decoding accuracy across full-trial, 10 s, and 2 s windows for each of the three cohorts (n=82 total).'}
+      </figcaption>
+    </figure>
 
     <div class="r22-table-wrap">
       <table class="r22-table">
@@ -91,6 +156,47 @@ const answer = zh
         ? '竞争试次中，人工耳蜗队列的目标与干扰包络相关都较高。仅保留 94–250 ms 时，该组全试次准确率为 60.4%，10 秒窗为 54.2%。1–8 Hz 语音包络的自相关可能把刺激相关性延伸到更晚的延迟窗。要隔离该机制，需要独立刺激参考或设备对照。'
         : 'In competing trials, the implant cohort shows high correlations with both attended and distractor envelopes. With only 94–250 ms retained, full-trial and 10 s accuracy in that cohort are 60.4% and 54.2%. Autocorrelation in the 1–8 Hz speech envelope may extend stimulus-linked correlation into later lags. A separate stimulus reference or a device control would help isolate the mechanism.'}
     </p>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${LAG_W} ${LAG_H}`}
+        role="img"
+        aria-label={zh ? '人工耳蜗与正常听力队列在四组延迟窗下的目标包络相关 r_att 与干扰包络相关 r_dist 对比图' : 'Comparison of attended (r_att) and distractor (r_dist) envelope correlations across four lag regimes for cochlear implant versus typical hearing'}
+      >
+        {lagTicks.map((tk) => (
+          <g>
+            <line class="r22-chart-grid" x1={lagX(tk)} y1={LAG_PT - 6} x2={lagX(tk)} y2={LAG_H - LAG_PB} />
+            <text class="r22-chart-lbl" x={lagX(tk)} y={LAG_H - LAG_PB + 16} text-anchor="middle">{tk.toFixed(2)}</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={LAG_PL} y1={LAG_H - LAG_PB} x2={LAG_W - LAG_PR} y2={LAG_H - LAG_PB} />
+        {lagOrder.map((lg, idx) => {
+          const nh = (aadData.ci_rf_artifact_lag_ablation.typical_hearing.regimes as Record<string, any>)[lg.id];
+          const ci = (aadData.ci_rf_artifact_lag_ablation.cochlear_implant.regimes as Record<string, any>)[lg.id];
+          const y0 = LAG_PT + idx * 40 + 3;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={LAG_PL - 10} y={y0 + 16} text-anchor="end">{zh ? lg.zh : lg.en}</text>
+              <rect class="r22-bar-neg" x={LAG_PL} y={y0} width={(lagX(ci.r_attended) - LAG_PL).toFixed(1)} height="9" rx="2" />
+              <text class="r22-chart-num" x={lagX(ci.r_attended) + 5} y={y0 + 8}>{ci.r_attended.toFixed(3)}</text>
+              <rect class="r22-bar-warn" x={LAG_PL} y={y0 + 11} width={(lagX(ci.r_distractor) - LAG_PL).toFixed(1)} height="9" rx="2" />
+              <rect class="r22-bar-base" x={LAG_PL} y={y0 + 22} width={(lagX(nh.r_attended) - LAG_PL).toFixed(1)} height="7" rx="2" />
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-neg"></span>{zh ? 'CI 目标说话人 r_att' : 'CI attended r_att'}</li>
+        <li><span class="r22-swatch sw-tdca"></span>{zh ? 'CI 干扰说话人 r_dist' : 'CI distractor r_dist'}</li>
+        <li><span class="r22-swatch sw-base"></span>{zh ? 'NH 目标说话人 r_att（对照）' : 'NH attended r_att (reference)'}</li>
+      </ul>
+      <figcaption>
+        {zh
+          ? '在 0–31 ms 早期延迟窗，人工耳蜗队列对目标（0.192）和干扰（0.177）说话人包络的相关均远高于正常听力队列，呈现出一致的非选择性刺激耦合特征。'
+          : 'At 0–31 ms early lags, cochlear-implant EEG correlates strongly with both attended (0.192) and distractor (0.177) envelopes, well above typical hearing, consistent with non-selective electrical coupling.'}
+      </figcaption>
+    </figure>
 
     <div class="r22-table-wrap">
       <table class="r22-table">

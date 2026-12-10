@@ -1,0 +1,76 @@
+{
+  "release_date": "2026-12-10",
+  "files": {
+    "foundation-probes-20261210.json": {
+      "bytes": 16229,
+      "sha256": "7b034ac291fa069c5e5a2e818be36170c3c5dd457b5b3dd5dcca4ad5b12143f2",
+      "cohort_guard": "pass"
+    },
+    "foundation-increment-20261210.json": {
+      "bytes": 61212,
+      "sha256": "2a8c2afd6d92160333c34c7d38a79055a7f3eede9b8e4d74fe89a757a654bf71",
+      "cohort_guard": "pass"
+    },
+    "identity-shortcut-20261210.json": {
+      "bytes": 23586,
+      "sha256": "9bb61a7e34f91e09a674cb8e941c749c365d44b6d0287c45297854f6ea4aac8a",
+      "cohort_guard": "pass"
+    },
+    "online-adaptation-20261210.json": {
+      "bytes": 38677,
+      "sha256": "dd3adbd695cdcf4d7279f7ba2b0780940fae5627d276c316ad2aa1fd0fcefbfb",
+      "cohort_guard": "pass"
+    },
+    "eeg-ecg-fusion-20261210.json": {
+      "bytes": 8151,
+      "sha256": "0211d0f44a87391bf695ee79d2534b2ef144fb84a662abcb23c20c69d9058df3",
+      "cohort_guard": "pass"
+    },
+    "pediatric-ssvep-20261210.json": {
+      "bytes": 6756,
+      "sha256": "4dd625706ba25fada9191081a0b83d848d7ce4be847fb999696cb51ae63b61fa",
+      "cohort_guard": "pass"
+    },
+    "open-register-20261210.json": {
+      "bytes": 1846775,
+      "sha256": "35642217bebc1237f72f699e84070348d8c2d9a0fa08b944ef9cc4b4566c9bc8"
+    },
+    "open-register-20261210.csv": {
+      "bytes": 49194,
+      "sha256": "a55b7d5aeaa5f67763acbbada33c127c838618a8c0480f3d2a51c9421d9e8fec"
+    }
+  },
+  "register_counts": {
+    "total": 580,
+    "dataset": 502,
+    "model": 78,
+    "dataset_by_group": {
+      "corpus": 6,
+      "eegdash": 1,
+      "hf": 293,
+      "moabb": 135,
+      "site": 67
+    },
+    "dataset_by_level": {
+      "1": 437,
+      "2": 3,
+      "3": 9,
+      "4": 46,
+      "5": 7
+    },
+    "model_by_level": {
+      "1": 19,
+      "2": 15,
+      "3": 1,
+      "4": 31,
+      "5": 12
+    },
+    "by_status": {
+      "listed": 475,
+      "planned": 1,
+      "published": 93,
+      "score_held": 4,
+      "status_only": 7
+    }
+  }
+}

@@ -1,0 +1,104 @@
+---
+import EntityLayout from '../../../components/EntityLayout.astro';
+import Fig from '../../../components/Fig.astro';
+import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import { site } from '../../../data/site';
+import { creator } from '../../../data/structured';
+import evidence from '../../../data/protocol-audit-20261201.json';
+import sampleProtocol from '../../../../../pipeline/protocol_audit/examples/protocol.json';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const title = zh ? '离线 EEG 协议审计' : 'Offline EEG protocol audit';
+const dek = zh
+  ? '检查决策时可用的样本、试次回放顺序和状态重置，再对同一批试次比较分数。'
+  : 'Check sample visibility, replay order, and state resets before comparing scores on the same trials.';
+const sections = zh ? [
+  ['决策时可用的样本', '为每个窗记录结束位置、决策时刻和预处理读到的最后位置。审计分别报告读入的额外样本和未知的读取范围。还可以改动同一输入的窗后部分，检查给定输出是否随之改变。'],
+  ['回放顺序和状态', '记录时间戳的来源，以及何时重置状态、先预测还是先更新。若保留实际运行的操作记录，可以逐窗检查。EEGMAT 的全打乱和按文件分组对照保留相同的文件内排列，用来比较跨文件交错。'],
+  ['配对比较', '每个方案对同一批窗提供预测，先按被试计算平衡准确率，再计算配对差。区间按被试重抽样，以本次模型拟合为条件。'],
+] : [
+  ['Sample visibility', 'Record the window end, the decision sample, and the last sample read by preprocessing. The audit reports post-decision reads and unknown read ranges separately. A suffix perturbation can also test whether a specific output depends on samples beyond the window.'],
+  ['Replay order and state', 'Record where timestamps came from, when state resets, and whether prediction precedes the update. An instrumented trace can be checked window by window. The EEGMAT full shuffle and its grouped-by-file control share the same within-file order to compare how interleaving affects the replay.'],
+  ['Paired comparisons', 'Supply each arm’s predictions on the same set of windows. The tool computes participant-level balanced accuracy and paired contrasts. Intervals resample participants conditional on the fitted models.'],
+];
+const example = [
+  'python3 -m pipeline.protocol_audit audit pipeline/protocol_audit/examples/protocol.json',
+  'python3 -m pipeline.protocol_audit schedule pipeline/protocol_audit/examples/protocol.json --order onset',
+  'python3 -m pipeline.protocol_audit compare pipeline/protocol_audit/examples/protocol.json pipeline/protocol_audit/examples/compare.json',
+].join('\n');
+const source = 'protocol-audit-20261201.json';
+const edfCount = { raw: evidence.replay.eegmat.source_recordings, fmt: 'count' as const, src: source };
+const structured = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: title,
+  description: dek,
+  url: new URL('/methods/protocol-audit/', site.origin).href,
+  codeRepository: site.repository,
+  downloadUrl: new URL('/reproduce/bci-report-protocol-audit-20261201.zip', site.origin).href,
+  programmingLanguage: 'Python',
+  runtimePlatform: 'Python 3.9+',
+  license: 'https://opensource.org/licenses/MIT',
+  creator,
+};
+---
+<EntityLayout locale={locale} path="/methods/protocol-audit/" active="methods"
+  documentTitle={title} h1={title} description={dek} eyebrow={zh ? '评测方法' : 'Evaluation methods'} dek={dek}
+  structured={structured}
+  cite={{ files: [`/data/${source}`], upstream: 'datasets' }}
+  crumbs={[
+    { label: zh ? '首页' : 'Home', href: hrefFor('/', locale) },
+    { label: zh ? '方法' : 'Methods', href: hrefFor('/methods/', locale) },
+    { label: title },
+  ]}>
+  <section class="topic-section" aria-labelledby="audit-heading">
+    <h2 id="audit-heading">{zh ? '检查评测协议' : 'Check the evaluation protocol'}</h2>
+    <div class="method-grid-wide">{sections.map(([heading, detail]) => <article><h3>{heading}</h3><p>{detail}</p></article>)}</div>
+    <p class="roadmap-p">{zh ? '审计依据输入清单和操作记录。若上游滤波、重采样或数据生成方式未知，审计范围止于当前输入。' : 'The audit reads the supplied manifest and trace. Its coverage starts at the supplied data when upstream filtering, resampling, or data-generation history is unknown.'}</p>
+  </section>
+  <section class="topic-section" aria-labelledby="example-heading">
+    <div class="code-copy-head"><h2 id="example-heading">{zh ? '运行合成示例' : 'Run the synthetic example'}</h2><button type="button" class="copy-btn" data-copy-target="protocol-audit-example" data-copied-label={zh ? '已复制命令' : 'Commands copied'}>{zh ? '复制命令' : 'Copy commands'}</button></div>
+    <p>{zh ? '解压后在代码根目录运行，需 Python 3.9 或更新版本。示例故意让一个窗读取了决策时刻之后的样本。' : 'Extract the archive and run from its root with Python 3.9 or later. The example intentionally includes one window that reads past its decision sample.'}</p>
+    <pre id="protocol-audit-example" tabindex="0"><code>{example}</code></pre>
+    <p><a href="/reproduce/bci-report-protocol-audit-20261201.zip" download>{zh ? '下载 CLI 和合成示例' : 'Download the CLI and synthetic examples'}</a> · <a href={site.repository}>{zh ? 'BCI Report 源码' : 'BCI Report source code'} ↗</a></p>
+  </section>
+  <section class="topic-section" id="local-inspector" aria-labelledby="inspector-heading" data-pa-inspector data-pa-locale={locale} hidden>
+    <h2 id="inspector-heading">{zh ? '浏览器本地清单检查器（零上传）' : 'Local in-browser manifest inspector (zero upload)'}</h2>
+    <p class="roadmap-p">{zh ? '粘贴或修改任意 bci-report.protocol/v1 JSON 清单，完全在浏览器本地逐窗核查前瞻读取、决策时刻越界与未知预处理范围。' : 'Paste or edit any bci-report.protocol/v1 JSON manifest to inspect post-decision lookahead reads, stop-sample bounds, and unknown read ranges strictly locally in your browser.'}</p>
+    <textarea class="pa-textarea" data-pa-input rows="9" spellcheck="false" aria-label={zh ? '协议清单 JSON' : 'Protocol manifest JSON'}></textarea>
+    <div class="cite-copy-bar">
+      <button type="button" class="copy-btn" data-pa-run>{zh ? '检查清单' : 'Audit manifest'}</button>
+      <button type="button" class="copy-btn" data-pa-load-example>{zh ? '载入合成示例' : 'Load synthetic example'}</button>
+    </div>
+    <p class="pa-summary" data-pa-summary aria-live="polite"></p>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '逐窗审计结果表' : 'Per-window audit table'}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '窗 ID' : 'Window'}</th>
+            <th scope="col">{zh ? '被试 / 记录' : 'Participant / Rec'}</th>
+            <th scope="col">{zh ? '窗样本范围' : 'Window samples'}</th>
+            <th scope="col">{zh ? '决策时刻' : 'Decision'}</th>
+            <th scope="col">{zh ? '预处理读止' : 'Read stop'}</th>
+            <th scope="col">{zh ? '审计结论' : 'Status'}</th>
+          </tr>
+        </thead>
+        <tbody data-pa-rows></tbody>
+      </table>
+    </div>
+    <script type="application/json" data-pa-example set:html={JSON.stringify(sampleProtocol, null, 2)}></script>
+  </section>
+  <section class="topic-section" aria-labelledby="applications-heading">
+    <h2 id="applications-heading">{zh ? '应用到 EEG 评测' : 'Applications to EEG evaluation'}</h2>
+    <p>{zh ? 'EEGMAT 验证从 ' : 'For EEGMAT, verification rebuilt the evaluation windows from '}<Fig f={edfCount} cls="fig"/>{zh ? ' 份官方 EDF 重建评测窗，并核查了原顺序和冻结条件下的实际重置及操作顺序。' : ' published EDFs and checked observed resets and operation order in the chronological and frozen replays.'}</p>
+    <ul class="entity-links">
+      <li><a href={hrefFor('/topics/fewer-electrodes/#ssvep-protocol-audit', locale)}>{zh ? 'SSVEP 窗长与电极数' : 'SSVEP windows and electrode count'}</a></li>
+      <li><a href={hrefFor('/topics/fewer-electrodes/#wearable-front-end-contrast', locale)}>{zh ? 'Wearable 前端配对差' : 'Wearable paired front-end contrast'}</a></li>
+      <li><a href={hrefFor('/topics/online-adaptation/#eegmat-replay-audit', locale)}>{zh ? 'EEGMAT 回放顺序与状态重置' : 'EEGMAT replay order and state resets'}</a></li>
+    </ul>
+    <p class="citation-note"><a href={evidence.references.eegmat_dataset}>PhysioNet EEGMAT ↗</a> · <a href={`/data/${source}`} download>{zh ? '聚合验证记录' : 'Aggregate verification record'}</a></p>
+  </section>
+  <script>import '../../../scripts/protocol-audit-ui';</script>
+</EntityLayout>

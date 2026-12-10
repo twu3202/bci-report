@@ -4,7 +4,7 @@ import deployment from '../data/deployment-topics.json';
 import evidence from '../data/evidence-update.json';
 import clinical from '../data/clinical-update.json';
 import { site } from '../data/site';
-import { siteUpdates } from '../data/releases';
+import { latestRelease, siteUpdates } from '../data/releases';
 import { alternates, locales, localizePath, translatedPaths } from '../data/i18n';
 import { entityPaths } from '../data/entities';
 import { protocolPagesDate, protocolPaths } from '../data/protocols';
@@ -52,7 +52,9 @@ const unbuilt = new Set([...(registerPageBuilt ? [] : ['/datasets/register/']), 
 // Dataset and method pages that no update names keep the date they were first published.
 const ENTITY_FIRST_PUBLISHED = siteUpdates[siteUpdates.length - 1].date;
 const lastmodOf = (path: string) =>
-  updatedOn(path) ?? (path.startsWith('/protocols/') ? protocolPagesDate
+  // The archive renders every release record, including standalone errata.
+  path === '/releases/archive/' ? latestRelease.date
+  : updatedOn(path) ?? (path.startsWith('/protocols/') ? protocolPagesDate
   : ENTITY.test(path) ? ENTITY_FIRST_PUBLISHED
   : CLINICAL_PAGES.has(path) ? CLINICAL
   : EVIDENCE_PAGES.has(path) ? EVIDENCE

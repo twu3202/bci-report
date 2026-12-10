@@ -77,9 +77,10 @@ const structured = {
   crumbs={[{ label: c.home, href: hrefFor('/', locale) }, { label: c.methodsTitle }]}
   structured={structured}>
   {registerBuilt && <p class="citation-note" id="register-line"><a href={hrefFor('/methods/register/', locale)}>{registerCopy[locale].methodsLink.replace(/\s*→$/, '')}{locale === 'zh' ? '（' : ' ('}<Fig f={regFig(register!.counts.rows.model)} cls="num"/>{locale === 'zh' ? ' 行）→' : ' rows) →'}</a></p>}
+  <p class="citation-note"><a href={hrefFor('/methods/protocol-audit/', locale)}>{zh ? '离线 EEG 协议审计 →' : 'Offline EEG protocol audit →'}</a></p>
   <section class="topic-section" aria-labelledby="with-pages">
     <h2 id="with-pages">{c.methodsWithResults}</h2>
-    <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.datasetsRegion}>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={c.methodsRegion}>
       <table>
         <thead><tr><th scope="col">{c.colMethod}</th><th scope="col">{c.colFamily}</th><th scope="col">{c.colMeasuredOn}</th></tr></thead>
         <tbody>{methods.map(m => <tr>

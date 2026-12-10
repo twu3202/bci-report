@@ -2,9 +2,9 @@
 /**
  * Mounted on /topics/online-streaming/:
  * W6 On-Device INT8 Quantization & Cortex-M7 SRAM/Flash/DSP Audit (2026-11-29).
- * Reads exclusively from site/src/data/real-world-multimodal-20261129.json.
+ * Reads exclusively from site/src/data/real-world-multimodal-20261201.json.
  */
-import rwData from '../data/real-world-multimodal-20261129.json';
+import rwData from '../data/real-world-multimodal-20261201.json';
 import type { Locale } from '../data/i18n';
 import '../styles/release-20261122.css';
 
@@ -73,6 +73,6 @@ const protoLabel: Record<string, { en: string; zh: string }> = {
     {zh
       ? `真实干电极运动对照（ds009136，n=${q.real_dry_motion.n_participants}，测试集不做人工预限幅）：静止状态下 FP32 ROC-AUC 为 ${q.real_dry_motion.stationary_fp32_auc.toFixed(3)}（截断 INT8 变化 ${q.real_dry_motion.stationary_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.stationary_clipped_int8_delta.toFixed(4)}）；日常运动状态下 FP32 为 ${q.real_dry_motion.motion_fp32_auc.toFixed(3)}（截断 INT8 变化 ${q.real_dry_motion.motion_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.motion_clipped_int8_delta.toFixed(4)}）。数据文件：`
       : `Real unclipped dry-EEG motion control (ds009136, n=${q.real_dry_motion.n_participants}): stationary FP32 ROC-AUC is ${q.real_dry_motion.stationary_fp32_auc.toFixed(3)} (Clip-INT8 delta ${q.real_dry_motion.stationary_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.stationary_clipped_int8_delta.toFixed(4)}); pooled daily motion FP32 is ${q.real_dry_motion.motion_fp32_auc.toFixed(3)} (Clip-INT8 delta ${q.real_dry_motion.motion_clipped_int8_delta >= 0 ? '+' : ''}${q.real_dry_motion.motion_clipped_int8_delta.toFixed(4)}). Data file: `}
-    <a href="/data/real-world-multimodal-20261129.json"><code>real-world-multimodal-20261129.json</code></a>
+    <a href="/data/real-world-multimodal-20261201.json"><code>real-world-multimodal-20261201.json</code></a>
   </p>
 </section>

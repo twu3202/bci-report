@@ -11,8 +11,9 @@
 // page survives into its copy. What is left out on purpose: navigation, the
 // language switcher, SVG plot strips (their values are printed beside them),
 // and anything aria-hidden.
-import { parse, ELEMENT_NODE, TEXT_NODE } from 'ultrahtml';
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { parse, walkSync, ELEMENT_NODE, TEXT_NODE } from 'ultrahtml';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,35 +30,44 @@ const kids = n => (n.children ?? []);
 const SKIP = new Set(['script', 'style', 'svg', 'button', 'select', 'option', 'dialog', 'template', 'form', 'input', 'label', 'noscript', 'head']);
 const BLOCK = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'table', 'figure', 'figcaption', 'section', 'article',
   'div', 'header', 'footer', 'nav', 'main', 'dl', 'dt', 'dd', 'blockquote', 'pre', 'aside', 'details', 'summary', 'caption']);
-// Inside a table cell, a button or an in-page '#' link is not navigation: it is
-// the row's or the column's name. The home matrix heads each protocol column
-// with a '#benchmarks' link, and the results table names each model in a button
-// that opens its card; skipping them as controls left the copy's matrix with
-// unlabelled columns and its results table with no model names (until
-// 2026-10-02). In a cell they keep their text and lose the control.
+// Table controls can supply the row or column name. Keep their labels in the copy.
 let inTable = 0;
-const tableLabel = n => inTable > 0 && n.type === ELEMENT_NODE
-  && (n.name === 'button' || (n.name === 'a' && (n.attributes?.href ?? '').startsWith('#')));
-const skipped = n => n.type === ELEMENT_NODE && !tableLabel(n) && (SKIP.has(n.name) || n.attributes?.['aria-hidden'] === 'true'
-  || has(n, 'breadcrumbs') || has(n, 'skip') || has(n, 'lang') || has(n, 'visually-hidden') || has(n, 'toc-nav'));
+const skipped = n => n.type === ELEMENT_NODE && ((SKIP.has(n.name) && !(inTable > 0 && n.name === 'button'))
+  || n.attributes?.['aria-hidden'] === 'true'
+  || has(n, 'breadcrumbs') || has(n, 'skip') || has(n, 'lang') || has(n, 'visually-hidden') || has(n, 'toc-nav') || has(n, 'topic-switcher'));
 
 let origin = 'https://bci.report';
+let canonicalPage;
+let pageIds;
 const absolute = href => href.startsWith('/') ? origin + href : href;
+
+// Body references point to the canonical HTML, where these IDs are defined.
+function evidenceFragment(n, href) {
+  if (!pageIds.has(decode(href.slice(1))) || href === '#benchmarks' || has(n, 'button')
+    || n.attributes['aria-controls'] || 'data-jump' in n.attributes) return '';
+  let inEvidence = inTable > 0;
+  for (let parent = n.parent; parent && parent.name !== 'main'; parent = parent.parent) {
+    if (parent.name === 'nav' || has(parent, 'guide-toc') || has(parent, 'topic-actions')) return '';
+    inEvidence ||= parent.name === 'p' || has(parent, 'evidence');
+  }
+  return inEvidence ? new URL(href, canonicalPage).href : '';
+}
 
 function inline(nodes) {
   let out = '', prevElement = false;
   for (const n of nodes) {
     if (n.type === TEXT_NODE) { out += decode(n.value).replace(/\s+/g, ' '); prevElement = false; continue; }
     if (n.type !== ELEMENT_NODE || skipped(n)) continue;
-    // In-page jump links ("Methods & limits ↓") are navigation, not content —
-    // outside a table (see tableLabel).
-    if (n.name === 'a' && (n.attributes?.href ?? '').startsWith('#') && !tableLabel(n)) {
-      // An in-page link inside running text (a row's name, "(above)") keeps its words; a jump link ends in an arrow.
+    const href = n.attributes?.href ?? '';
+    if (n.name === 'a' && href.startsWith('#')) {
+      const target = evidenceFragment(n, href);
       const words = inline(kids(n));
-      if (!words.trim() || /[↓↑→←]\s*$/.test(words)) continue;
+      const label = target ? words.trim().replace(/\s*[↓↑→←↗]$/, '') : words;
+      if (!label.trim() || (!target && inTable === 0 && /[↓↑→←]\s*$/.test(label))) continue;
       if (prevElement && out && !/\s$/.test(out)) out += ' ';
       prevElement = true;
-      out += words;
+      if (target) out += `[${label}](${target})`;
+      else out += inTable > 0 ? label.replace(/\s*↗\s*$/, '') : label;
       continue;
     }
     // Two elements side by side (a figure and its label, two links) are two
@@ -65,14 +75,12 @@ function inline(nodes) {
     if (prevElement && out && !/\s$/.test(out)) out += ' ';
     prevElement = true;
     const inner = inline(kids(n));
-    // A name, without the control's "opens something" arrow.
-    if (tableLabel(n)) { out += inner.replace(/\s*↗\s*$/, ''); continue; }
     switch (n.name) {
+      case 'button': out += inner.replace(/\s*↗\s*$/, ''); break;
       case 'strong': case 'b': out += inner.trim() ? `**${inner.trim()}**` : ''; break;
       case 'em': case 'i': case 'cite': out += inner.trim() ? `*${inner.trim()}*` : ''; break;
       case 'code': out += `\`${inner.trim()}\``; break;
       case 'a': {
-        const href = n.attributes?.href ?? '';
         // A card: a link wrapping a heading and a summary becomes
         // "[heading](url): the rest", not one long link. A heading always marks a card;
         // a bold run only in a long link, where a Chinese character counts as two
@@ -103,21 +111,47 @@ function inline(nodes) {
   }
   return out;
 }
-// In-page links are dropped, which can leave the "·" that stood between two of them at
-// the end of a paragraph or doubled; those go too.
+// Dropped jump links can leave trailing or repeated "·" separators.
 const clean = s => s.replace(/\s+/g, ' ').replace(/\s+([,.;:)])/g, '$1').replace(/\(\s+/g, '(')
   .replace(/·(?:\s*·)+/g, '·').replace(/^[\s·]+|[\s·]+$/g, '').trim();
 const cell = n => { inTable++; try { return clean(inline(kids(n))).replace(/\|/g, '\\|'); } finally { inTable--; } };
 
+const rowElement = n => n.type === ELEMENT_NODE && n.name === 'tr';
+function logicalRows(rows) {
+  const grid = rows.map(() => []);
+  for (const [row, tr] of rows.entries()) {
+    let column = 0;
+    for (const n of kids(tr)) {
+      if (n.type !== ELEMENT_NODE || (n.name !== 'th' && n.name !== 'td')) continue;
+      while (grid[row][column] !== undefined) column++;
+      const columns = Math.min(1000, Math.max(1, Number.parseInt(n.attributes.colspan, 10) || 1));
+      const rowSpan = Number.parseInt(n.attributes.rowspan, 10);
+      const end = rowSpan === 0 ? rows.length : Math.min(rows.length, row + Math.max(1, rowSpan || 1));
+      // A pipe table has no merged cells. Write the value once and reserve its other slots.
+      grid[row][column] = cell(n);
+      for (let r = row; r < end; r++) {
+        for (let c = column; c < column + columns; c++) grid[r][c] ??= '';
+      }
+      column += columns;
+    }
+  }
+  return grid;
+}
+
 function table(n) {
-  const rows = [];
-  let caption = '';
-  const walk = x => { for (const k of kids(x)) if (k.type === ELEMENT_NODE) {
+  const groups = [];
+  let directRows = [], caption = '';
+  for (const k of kids(n)) {
+    if (k.type !== ELEMENT_NODE) continue;
     if (k.name === 'caption') caption = clean(inline(kids(k)));
-    else if (k.name === 'tr') rows.push(kids(k).filter(c => c.type === ELEMENT_NODE && (c.name === 'th' || c.name === 'td')).map(cell));
-    else walk(k);
-  } };
-  walk(n);
+    else if (rowElement(k)) directRows.push(k);
+    else if (k.name === 'thead' || k.name === 'tbody' || k.name === 'tfoot') {
+      groups.push(directRows, kids(k).filter(rowElement));
+      directRows = [];
+    }
+  }
+  groups.push(directRows);
+  const rows = groups.flatMap(logicalRows);
   if (!rows.length) return '';
   const width = Math.max(...rows.map(r => r.length));
   const pad = r => [...r, ...Array(width - r.length).fill('')];
@@ -217,10 +251,13 @@ const pages = [];
 for (const file of htmlFiles(dist)) {
   const html = readFileSync(file, 'utf8');
   const canonical = meta(html, /<link rel="canonical" href="([^"]+)"/);
-  origin = new URL(canonical).origin;
+  canonicalPage = new URL(canonical);
+  origin = canonicalPage.origin;
   const ast = parse(html);
   const main = find(ast, n => n.name === 'main');
   if (!main) continue;
+  pageIds = new Set();
+  walkSync(main, n => { if (n.attributes?.id) pageIds.add(decode(n.attributes.id)); });
   const title = meta(html, /<title>([^<]*)<\/title>/);
   const description = meta(html, /<meta name="description" content="([^"]*)"/);
   const lang = meta(html, /<html lang="([^"]+)"/);
@@ -249,7 +286,14 @@ const protocolsIndex = en.find(p => p.path === '/protocols/');
 const protocolOrder = [...protocolsIndex.md.matchAll(/\]\(https?:\/\/[^/]+(\/protocols\/[^/]+\/)\)/g)].map(m => m[1]);
 const protocolPages = by('/protocols/').sort((a, b) => protocolOrder.indexOf(a.path) - protocolOrder.indexOf(b.path));
 const api = en.find(p => p.path === '/api/');
-const apiFiles = [...api.md.matchAll(/^\| \[`([^`]+)`\]\(([^)]+)\) \| ([^|]+) \|/gm)].map(m => `- [${m[1]}](${m[2]}): ${m[3].trim()}`);
+const apiFileRows = [...api.md.matchAll(/^\| \[`([^`]+)`\]\(([^)]+)\) \| ([^|]+) \| \[`([^`]+)`\]\(([^)]+)\) \|/gm)].map(m => ({
+  file: m[1],
+  url: m[2],
+  description: m[3].trim(),
+  release: m[4].trim(),
+}));
+const apiFiles = apiFileRows.map(r => `- [${r.file}](${r.url}): ${r.description}`);
+const apiByFile = new Map(apiFileRows.map(r => [r.file, r]));
 const one = path => en.find(p => p.path === path);
 // The release log is two pages: /releases/, the short index (the newest release days, one line for every earlier
 // release, the corrections and the holds), and /releases/archive/, every release's record as released with the SHA-256
@@ -301,13 +345,14 @@ ${[protocolsIndex, ...protocolPages].map(p => line(p, p.description)).join('\n')
 
 ## Data
 
+- [Machine-readable catalog](${origin}/catalog.json): JSON manifest of every served file under \`/data/\` with byte length, SHA-256 checksum, media type, and release id.
 ${line(api, api.description)}
 ${apiFiles.join('\n')}
 
 ## Cite
 
 - [How to cite](${mdUrl(api)}): cite BCI Report, the release you used and the upstream dataset. The site version is \`${umbrella.version}\` (${umbrella.dateModified}). The Zenodo concept DOI (${umbrella.identifier}) points to the most recent deposit. Use the site's release records and checksums to identify the exact result files. BibTeX key \`${bibKey}\`.
-- [CITATION.cff](${citationFile}): the same citation, machine-readable (GitHub's "Cite this repository"). Aggregate results CC BY 4.0; the recordings keep their own licences.
+- [CITATION.cff](${citationFile}): the same citation, machine-readable (GitHub's "Cite this repository"), also mirrored at ${origin}/CITATION.cff. Aggregate results CC BY 4.0; the recordings keep their own licences.
 
 ## Mirrors
 
@@ -318,6 +363,8 @@ ${apiFiles.join('\n')}
 
 ## Optional
 
+- [Compact summary](${origin}/llms-summary.txt): single-fetch digest of all ${topics.length} topic short answers, protocols, citations, and mirrors.
+- [Chinese index](${origin}/zh/llms.txt): Chinese-language index of all \`/zh/**/index.md\` pages with Chinese short answers.
 - [Full text](${origin}/llms-full.txt): every English page listed here, as Markdown in one file.
 ${line(home, home.description)}
 ${['/explore/', '/start/', '/glossary/'].map(one).filter(Boolean).map(p => line(p, p.description)).join('\n')}
@@ -326,9 +373,148 @@ ${line(one('/data-use/'), one('/data-use/').description)}
 `;
 writeFileSync(join(dist, 'llms.txt'), llms);
 
+// --- llms-summary.txt: compact single-fetch digest (~20-35 KB) ------------------------------
+const summary = `# BCI Report — Compact Evidence Digest
+
+> Public EEG decoding results, plus first fNIRS and intracortical-spiking baselines, each reported with the protocol that produced it: cohort, electrode count, evaluation split, chance level, interval and known limits. No overall ranking: figures are comparable only within the same protocol.
+
+Version: \`${umbrella.version}\` (${umbrella.dateModified}) · Zenodo concept DOI: ${umbrella.identifier}
+Full English index: ${origin}/llms.txt · Chinese index: ${origin}/zh/llms.txt · Data catalog: ${origin}/catalog.json
+
+## Topic Short Answers (${topics.length} questions)
+
+${topics.map(p => `### ${p.h1}\nURL: ${p.canonical} (Markdown: ${mdUrl(p)})\n${p.answerText || p.description}`).join('\n\n')}
+
+## Core Protocols (${protocolPages.length})
+
+${protocolPages.map(p => `- [${p.h1}](${mdUrl(p)}): ${p.description}`).join('\n')}
+
+## Key Entry Points
+
+${[
+  ['Home & Core Matrix', home],
+  ['Interactive Explorer', one('/explore/')],
+  ['Methods & Frozen Encoders', one('/methods/')],
+  ['Datasets & Open Register', one('/datasets/')],
+  ['Data API & Downloads', api],
+  ['Releases', one('/releases/')],
+  ['Data Use & Privacy', one('/data-use/')],
+].filter(([, p]) => Boolean(p)).map(([label, p]) => `- [${label}](${mdUrl(p)}): ${p.description}`).join('\n')}
+`;
+writeFileSync(join(dist, 'llms-summary.txt'), summary);
+
+// --- /zh/llms.txt: Chinese agent index ------------------------------------------------------
+const zhPages = pages.filter(p => p.lang === 'zh-Hans');
+const zhBy = prefix => zhPages.filter(p => p.path.startsWith(prefix) && p.path !== prefix).sort((a, b) => a.path.localeCompare(b.path));
+const zhOne = path => zhPages.find(p => p.path === path);
+const zhHome = zhOne('/zh/');
+const zhTopicOrder = topicOrder.map(p => `/zh${p}`);
+const zhTopics = zhBy('/zh/topics/').sort((a, b) => zhTopicOrder.indexOf(a.path) - zhTopicOrder.indexOf(b.path));
+const zhProtocolOrder = protocolOrder.map(p => `/zh${p}`);
+const zhProtocols = zhBy('/zh/protocols/').sort((a, b) => zhProtocolOrder.indexOf(a.path) - zhProtocolOrder.indexOf(b.path));
+const zhApi = zhOne('/zh/api/');
+const zhLlms = `# BCI Report（中文索引）
+
+> 公开 EEG 解码评测结果（附 fNIRS 与皮层内脉冲基线），每个数字均附其协议：队列人数、通道数、评估划分、随机水平、描述性区间与已知局限。个人非商业研究项目；仅发布聚合结果，不含原始记录、个体分数或总排名。
+
+每个链接均为对应中文页面的 Markdown 副本；去掉 \`index.md\` 即为网页地址。英文总索引见 ${origin}/llms.txt，精简摘要见 ${origin}/llms-summary.txt，机读数据目录见 ${origin}/catalog.json。
+
+## 问题与专题
+
+${zhOne('/zh/topics/') ? line(zhOne('/zh/topics/'), zhOne('/zh/topics/').description) : ''}
+${zhTopics.map(p => line(p, p.answerText || p.description)).join('\n')}
+${zhOne('/zh/jev-style/') ? line(zhOne('/zh/jev-style/'), zhOne('/zh/jev-style/').description) : ''}
+
+## 协议
+
+${[zhOne('/zh/protocols/'), ...zhProtocols].filter(Boolean).map(p => line(p, p.description)).join('\n')}
+
+## 方法
+
+${[zhOne('/zh/methods/'), ...zhBy('/zh/methods/')].filter(Boolean).map(p => line(p, p.description)).join('\n')}
+
+## 数据集
+
+${[zhOne('/zh/datasets/'), ...zhBy('/zh/datasets/')].filter(Boolean).map(p => line(p, p.description)).join('\n')}
+
+## 数据与归档
+
+${zhApi ? line(zhApi, zhApi.description) : ''}
+- [机读数据目录](${origin}/catalog.json): 列出 \`/data/\` 下全部可下载文件的体积、SHA-256 校验和、媒体类型与发布编号。
+- [CITATION.cff](${origin}/CITATION.cff): 机器可读引用文件（当前版本 \`${umbrella.version}\`，${umbrella.dateModified}，Zenodo 概念 DOI：${umbrella.identifier}）。
+${['/zh/', '/zh/explore/', '/zh/start/', '/zh/glossary/', '/zh/releases/', '/zh/releases/archive/'].map(zhOne).filter(Boolean).map(p => line(p, p.description)).join('\n')}
+`;
+mkdirSync(join(dist, 'zh'), { recursive: true });
+writeFileSync(join(dist, 'zh', 'llms.txt'), zhLlms);
+
+// --- /data/catalog.json & /CITATION.cff -----------------------------------------------------
+const dataDir = join(dist, 'data');
+if (existsSync(dataDir)) {
+  const entries = readdirSync(dataDir)
+    .filter(name => name !== 'catalog.json' && statSync(join(dataDir, name)).isFile())
+    .sort()
+    .map(name => {
+      const buf = readFileSync(join(dataDir, name));
+      const info = apiByFile.get(name);
+      return {
+        file: name,
+        url: `${origin}/data/${name}`,
+        format: name.endsWith('.csv') ? 'text/csv' : 'application/json',
+        bytes: buf.length,
+        sha256: createHash('sha256').update(buf).digest('hex'),
+        release: info?.release ?? null,
+        description: info?.description ?? null,
+      };
+    });
+  const catalog = {
+    schema_version: 'bci-report-catalog-v1',
+    version: umbrella.version,
+    date_modified: umbrella.dateModified,
+    concept_doi: umbrella.identifier,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    count: entries.length,
+    files: entries,
+  };
+  writeFileSync(join(dist, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n');
+}
+const rootCff = fileURLToPath(new URL('../../CITATION.cff', import.meta.url));
+if (existsSync(rootCff)) {
+  writeFileSync(join(dist, 'CITATION.cff'), readFileSync(rootCff));
+}
+
+// --- Static search ES modules (lazy-loaded on Cmd+K / Search click; strict script-src 'self' CSP) ---
+const kindOf = p => {
+  const cleanPath = p.replace(/^\/zh(?=\/)/, '');
+  if (cleanPath.startsWith('/topics/') && cleanPath !== '/topics/') return 'topic';
+  if (cleanPath.startsWith('/protocols/') && cleanPath !== '/protocols/') return 'protocol';
+  if (cleanPath.startsWith('/methods/') && cleanPath !== '/methods/') return 'method';
+  if (cleanPath.startsWith('/datasets/') && cleanPath !== '/datasets/') return 'dataset';
+  return 'page';
+};
+const trimSnippet = (raw, max = 220) => {
+  const s = (raw || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  const trimmed = sp > max * 0.6 ? cut.slice(0, sp) : cut;
+  return trimmed.replace(/[\s,.;:，。；：]+$/, '') + '…';
+};
+for (const [langCode, list, fname] of [
+  ['en', en, 'search-index-en.js'],
+  ['zh', zhPages, 'search-index-zh.js'],
+]) {
+  const items = list.map(p => ({
+    u: p.path,
+    t: p.h1 || p.title,
+    k: kindOf(p.path),
+    d: trimSnippet(p.answerText || p.description || '', 220),
+  }));
+  writeFileSync(join(dist, fname), `export default ${JSON.stringify(items)};\n`);
+}
+
 // --- llms-full.txt: every English page in one file ------------------------------------------
 const full = [home, ...['/explore/', '/start/', '/glossary/'].map(one).filter(Boolean), one('/topics/'), ...topics, one('/jev-style/'), one('/datasets/'), ...by('/datasets/'), one('/methods/'), ...by('/methods/'), protocolsIndex, ...protocolPages, api, ...releaseLog, one('/data-use/')]
   .map(p => p.md.trim()).join('\n\n');
 writeFileSync(join(dist, 'llms-full.txt'), `# BCI Report — full text\n\n> Every English page of ${origin} as Markdown, in the order of ${origin}/llms.txt.\n\n${full}\n`);
 
-console.log(`agent files: ${pages.length} Markdown copies, llms.txt (${llms.length} bytes), llms-full.txt; in ${relative(process.cwd(), dist) || '.'}`);
+console.log(`agent files: ${pages.length} Markdown copies, llms.txt (${llms.length} bytes), llms-summary.txt (${summary.length} bytes), zh/llms.txt (${zhLlms.length} bytes), llms-full.txt (${full.length} bytes), catalog.json, CITATION.cff; in ${relative(process.cwd(), dist) || '.'}`);

@@ -30,7 +30,7 @@ independent review, and the site never computes a score of its own.
    `/methods/register/`) — method pages, the cross-protocol frozen
    foundation-encoder overview (`/methods/#foundation`), dataset register, live
    register search, field notes and method notes.
-6. **Questions** (`/topics/`) — seventeen question pages, each reading its own
+6. **Questions** (`/topics/`) — twenty-six question pages, each reading its own
    reviewed export(s) in `src/data/`, with a byte-identical download in
    `public/data/`; each batch has its own manifest and export audit in
    `research/publication_review_*`.
@@ -73,9 +73,13 @@ upload scope to `./dist` — the dry run's file list must equal the set
 The deploy command runs both local checks before uploading. After reviewing an
 intended change to the built files, run the publication audit at the repository
 root with `--accept` and include the updated audit record with the change.
+Before notifying IndexNow, it compares the live response bodies and media types
+with the staged HTML, Markdown, sitemap, Atom, agent files and audited downloads.
+The live check also verifies the withdrawn download returns 404 or 410.
 
 ```bash
 npm run cf -- login     # one-time; opens a browser for you to authorise
+npm run deploy -- --dry-run    # print the verification and notification plan
 npm run deploy          # uploads ./dist and nothing else
 npm run cf -- <other wrangler command>
 ```

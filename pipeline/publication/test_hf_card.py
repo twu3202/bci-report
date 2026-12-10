@@ -536,7 +536,7 @@ class CardRelease20261106(unittest.TestCase):
     def test_configs_files_and_tables(self):
         configs = self.card.split('---')[1]
         self.assertEqual(configs.count('config_name:'), 10)
-        for name, file in (('register', 'open-register-20261129.csv'), ('eegpt_core', 'eegpt-core.csv'),
+        for name, file in (('register', 'open-register-20261210.csv'), ('eegpt_core', 'eegpt-core.csv'),
                            ('core_matrix_rows', 'core-matrix-20261106.csv'),
                            ('core_matrix_contrasts', 'core-matrix-20261106-contrasts.csv'),
                            ('core_matrix_20261122', 'core-matrix-20261122.csv')):
@@ -544,7 +544,12 @@ class CardRelease20261106(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             result = build(out)
-            for name in self.files + ['open-register-20261028.csv', 'open-register-20261020.csv']:
+            self.assertFalse((out/'open-register-20261210.json').exists(), 'D3: never ship register JSON to HF')
+            for name in self.files + ['open-register-20261210.csv', 'open-register-20261129.csv',
+                                      'open-register-20261028.csv', 'open-register-20261020.csv',
+                                      'foundation-probes-20261210.json', 'foundation-increment-20261210.json',
+                                      'identity-shortcut-20261210.json', 'online-adaptation-20261210.json',
+                                      'eeg-ecg-fusion-20261210.json', 'pediatric-ssvep-20261210.json']:
                 self.assertEqual((out/name).read_bytes(), (PUBLISHED/name).read_bytes(), name)
             _, rows = load_tables()
             self.assertEqual(result['rows'], len(rows))

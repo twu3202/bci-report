@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "release_id": "real-world-multimodal-20261129",
-  "release_date": "2026-11-29",
+  "release_id": "real-world-multimodal-20261201",
+  "release_date": "2026-12-01",
   "backend": "Local Ubuntu / CPU (pure CPU, zero GPU)",
   "daily_motion_imu_ds009136": {
     "dataset": "OpenNeuro ds009136@1.0.0 (CC0 1.0)",
@@ -383,18 +383,7 @@
     "random_inflation_auc": 0.0124,
     "trials_inflated_by_random_split": "6/6",
     "speech_fraction_ridge_r": 0.5315,
-    "dual_movie_patient_transfer": {
-      "n_shared_electrodes": 248,
-      "movie_a_to_b_auc": 0.7988,
-      "movie_a_to_b_bal_acc_pct": 72.5,
-      "movie_b_to_a_auc": 0.8179,
-      "movie_b_to_a_bal_acc_pct": 57.7
-    },
     "shared_movie_isc_pairs": 6,
-    "shared_movie_isc_range_r": [
-      0.296,
-      0.487
-    ],
     "shared_movie_isc_mean_r": 0.39
   },
   "falcon_h2_intracortical_drift": {
@@ -426,5 +415,16 @@
         "mean_pearson_r": 0.3268
       }
     }
+  },
+  "correction": {
+    "supersedes": {
+      "release_id": "real-world-multimodal-20261129",
+      "file": "real-world-multimodal-20261129.json",
+      "sha256": "ddcf02d83f99e682dde627f5c1c41e249c9d2d9b441f03a55ebf833742e7baf0",
+      "status": "withdrawn_from_site"
+    },
+    "scope": "brain_treebank_seeg",
+    "reason": "The prior export included a single-participant comparison and single-pair correlation extrema.",
+    "retained": "Temporal-split results across recordings and the shared-movie mean correlation and pair count."
   }
 }

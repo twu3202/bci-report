@@ -35,7 +35,34 @@ function setupGlossaryPage() {
     entries.map((el) => [el, (el.dataset.search ?? el.textContent ?? '').toLowerCase()])
   );
 
-  function apply() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramCat = params.get('cat');
+    if (paramCat && pills.some(p => p.dataset.glossaryCat === paramCat)) {
+      activeCat = paramCat;
+      for (const p of pills) p.setAttribute('aria-pressed', p.dataset.glossaryCat === activeCat ? 'true' : 'false');
+    }
+    const paramQ = params.get('q');
+    if (paramQ && search) search.value = paramQ;
+  } catch {
+    // Ignore URL errors
+  }
+
+  function syncUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (activeCat !== 'all') url.searchParams.set('cat', activeCat);
+      else url.searchParams.delete('cat');
+      const qVal = (search?.value ?? '').trim();
+      if (qVal) url.searchParams.set('q', qVal);
+      else url.searchParams.delete('q');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {
+      // Ignore history errors
+    }
+  }
+
+  function apply(pushUrl = true) {
     const tokens = (search?.value ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
 
@@ -59,6 +86,7 @@ function setupGlossaryPage() {
         .replace('{shown}', String(shown))
         .replace('{total}', String(entries.length));
     }
+    if (pushUrl) syncUrl();
   }
 
   for (const pill of pills) {
@@ -67,11 +95,11 @@ function setupGlossaryPage() {
       for (const p of pills) {
         p.setAttribute('aria-pressed', p === pill ? 'true' : 'false');
       }
-      apply();
+      apply(true);
     });
   }
 
-  search?.addEventListener('input', apply);
+  search?.addEventListener('input', () => apply(true));
 
   function revealHash() {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -82,13 +110,13 @@ function setupGlossaryPage() {
     activeCat = 'all';
     for (const p of pills) p.setAttribute('aria-pressed', p.dataset.glossaryCat === 'all' ? 'true' : 'false');
     if (search) search.value = '';
-    apply();
+    apply(true);
     target.scrollIntoView();
   }
 
   window.addEventListener('hashchange', revealHash);
   root.hidden = false;
-  apply();
+  apply(false);
   revealHash();
 }
 

@@ -29,6 +29,14 @@ const ssvepCardNos = ssvepCards.placement.cards.map(c => c.card);
 const [ssvepFirst, ssvepLast] = [Math.min(...ssvepCardNos), Math.max(...ssvepCardNos)];
 
 const named: Record<string, Text> = {
+  'protocol-audit-20261201.json': {
+    en: 'Paired SSVEP electrode, time window and input-filtering contrasts, and EEGMAT replay on matched window orders and state-reset rules. Includes cohort counts, timing, intervals and source references.',
+    zh: 'SSVEP 的配对导联、时间窗与输入滤波对照，以及 EEGMAT 的配对回放顺序和状态重置对照。含队列数量、时间设置、区间和来源。',
+  },
+  'cog-bci-audit-20261201.json': {
+    en: 'COG-BCI N-back intake audit of version 4 with aggregate file coverage, exact repeats, checksum coverage, timing checks and provenance.',
+    zh: 'COG-BCI 第 4 版 N-back 文件接入核查，含覆盖计数、精确重复、校验范围、时序检查与来源。',
+  },
   'experiments.json': {
     en: 'The core matrix: every protocol with each method’s score, interval, cohort, electrode count, training mode and limitations, plus the model and dataset directories.',
     zh: '核心矩阵：每个协议下各方法的分数、区间、队列、电极数、训练方式与局限，以及模型目录和数据集目录。',
@@ -199,8 +207,8 @@ const newNamed: Record<string, Text> = {
     zh: 'PhysioWave-T（EEG C1 MoE）与 ST-EEGFormer Small、LargeV2（补齐四尺寸阶梯）在全部 8 项核心协议上的冻结探针结果，并附 17 个冻结基础编码器是否出现在预训练数据中的统一核查表。',
   },
   'beta-curves-20261122.json': {
-    en: 'BETA 40-target SSVEP curves on all 70 participants: 0.50–2.00 s window-length curves with derived Wolpaw ITR (0.5 s gaze shift), nested 8-to-1 electrode-count curves at 2.0 s, and calibrated within-person 4-fold eTRCA and TDCA companions beside cross-subject group templates.',
-    zh: 'BETA 40 目标 SSVEP 全部 70 名被试的三组曲线：0.50–2.00 秒窗口长度曲线与派生 Wolpaw ITR（0.5 秒注视切换）、2.0 秒下 8 至 1 通道嵌套电极缩减曲线，以及个体内 4 折校准 eTRCA/TDCA 对照。',
+    en: 'BETA 40-target SSVEP on all 70 participants: 0.50–2.00 s window curves with derived Wolpaw ITR (0.5 s gaze shift), 8-to-1 electrode curves at 2.0 s, and calibrated within-person four-fold eTRCA and TDCA beside cross-subject templates. The corrections log gives the actual cross-subject split: seven folds with 60 training and ten test participants each.',
+    zh: 'BETA 40 目标 SSVEP 全部 70 名被试的 0.50–2.00 秒窗口曲线与派生 Wolpaw ITR（0.5 秒注视切换）、2.0 秒下 8 至 1 通道曲线，以及与跨被试模板并列的个体内四折校准 eTRCA、TDCA。勘误记录给出实际的跨被试划分：七折，每折训练 60 人、测试 10 人。',
   },
   'online-streaming-20261122.json': {
     en: 'Strictly causal IIR (sosfilt) versus offline zero-phase (sosfiltfilt) paired deltas across six core protocols with a matched-order ERP control, beside single-machine 1-thread warm CPU inference latency across classical, compact neural and frozen foundation models.',
@@ -227,16 +235,40 @@ const newNamed: Record<string, Text> = {
     zh: '七项核心协议的非皮层捷径与混杂剥离配对审计：对比全通道基线、仅眼周/颞叶边缘通道、仅 >30 Hz 高频肌电带、仅内皮层通道、4–40 Hz 去首秒瞬态与跨折全局标准化泄漏对照。',
   },
   'online-adaptation-20261129.json': {
-    en: 'Strictly causal trial-by-trial unsupervised online adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across seven protocols, with tail-harm counts and a chronological-versus-shuffled order control.',
-    zh: '七项协议上严格因果逐试次无监督在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐的对照，含尾部受损人数及真实时间顺序 vs. 打乱试次顺序消融。',
+    en: 'Strictly causal trial-by-trial unsupervised online adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across seven protocols, with counts of participants harmed and a control comparing original and shuffled replay order.',
+    zh: '七项协议上严格因果逐试次无监督在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练）与非因果离线批对齐的对照，含受损人数和原顺序与乱序回放对比。',
   },
   'who-does-not-respond-20261129.json': {
     en: 'Exact one-sided per-participant binomial non-responder counts and rescue-versus-responder decompositions across seven core protocols and three auditory-attention hearing cohorts (n=82); strictly aggregate cohort counts.',
     zh: '七项核心协议与三听力队列（82 人）的单侧精确二项无响应人数统计及“救回无响应者 vs. 原有效用户增益”分解，严格仅含群体聚合计数。',
   },
-  'real-world-multimodal-20261129.json': {
-    en: 'Five pure-CPU hardware and multimodal suites: OpenNeuro ds009136 dry-EEG daily movements with synchronized 3-axis IMU regression and abstention, OpenNeuro ds007554 simultaneous 32-ch EEG + fNIRS + ECG, Compact EEGNet INT8 quantization under motion spikes, Brain Treebank 5-patient sEEG movie speech, and FALCON H2 17-month intracortical drift and overlap audit.',
-    zh: '五组纯 CPU 硬件与多模态实证：OpenNeuro ds009136 日常运动干电极与同步 IMU 门控、OpenNeuro ds007554 同步 32 通道 EEG+fNIRS+ECG、紧凑 EEGNet 在尖峰冲击下的 INT8 端侧量化、Brain Treebank 5 患者 sEEG 自然电影语音，以及 FALCON H2 17 个月皮层内漂移与数据重叠核查。',
+  'real-world-multimodal-20261201.json': {
+    en: 'Corrected aggregate download for five pure-CPU hardware and multimodal suites: OpenNeuro ds009136 dry-EEG daily movements with synchronized IMU, OpenNeuro ds007554 simultaneous EEG + fNIRS + ECG, Compact EEGNet INT8 quantization, Brain Treebank sEEG movie speech, and FALCON H2 intracortical drift and overlap.',
+    zh: '五组纯 CPU 硬件与多模态实证的修正汇总文件，包括 OpenNeuro ds009136 日常运动干电极与同步 IMU、OpenNeuro ds007554 同步 EEG+fNIRS+ECG、紧凑 EEGNet 的 INT8 量化、Brain Treebank sEEG 自然电影语音，以及 FALCON H2 皮层内信号漂移与数据重叠。',
+  },
+  'foundation-probes-20261210.json': {
+    en: 'Frozen probes across all eight core protocols for three zero-core-overlap open-weight EEG foundation encoders (DIVER-1 1s Small, BENDR, MIRepNet), with 3-seed random-initialization controls on motor imagery, arithmetic and sleep plus warm 1-thread CPU latency.',
+    zh: '三个核心协议零预训练重合的开源权重 EEG 基础编码器（DIVER-1 1s Small、BENDR、MIRepNet）在全部八项核心协议上的冻结探针结果，附运动想象、心算与睡眠上的三随机种子随机初始化对照及单线程热启动 CPU 延迟。',
+  },
+  'foundation-increment-20261210.json': {
+    en: 'Frozen feature increment audit across five foundation encoders on motor imagery, mental arithmetic and sleep staging: paired contrasts of 5-band log power plus pretrained features (H+P) against 5-band log power alone (H) and matched random-initialization concatenations (H+R_s).',
+    zh: '五个基础编码器在运动想象、心算与睡眠分期上的冻结特征增量核查：配对比较 5 频带对数功率叠加预训练特征（H+P）与单独 5 频带对数功率（H）及匹配随机初始化拼接（H+R_s）的差值。',
+  },
+  'identity-shortcut-20261210.json': {
+    en: 'Subject-identity fingerprinting and offline trait-centering diagnostic across five foundation encoders and 5-band log power on motor imagery, EEGMAT and sleep staging: participant re-identification accuracy beside downstream task balanced accuracy before and after per-participant mean-centering.',
+    zh: '五个基础编码器与 5 频带对数功率在运动想象、EEGMAT 与睡眠分期上的被试身份指纹与离线特质中心化诊断：报告按人去均值前后的被试重识别准确率与下游任务平衡准确率配对变化。',
+  },
+  'online-adaptation-20261210.json': {
+    en: 'Strictly causal gradient-free Riemannian test-time adaptation (Static, EMA-EA, Prior-Balanced EA, Bayesian Prototype TTA and Log-Euclidean RPA) across seven balanced, 1:4 skewed and sleep streams, alongside replay-order mechanism cohorts on EEGMMIDB (n=96), STEW (n=48), EEGMAT (n=36) and PhysioNet UCDDB (n=25).',
+    zh: '七条平衡、1:4 类别偏斜与夜间睡眠流上的严格因果免梯度黎曼测试时自适应对比（静态基线、EMA-EA、先验均衡 EA、贝叶斯原型 TTA 与对数欧氏 RPA），并附 EEGMMIDB（96 人）、STEW（48 人）、EEGMAT（36 人）与 PhysioNet UCDDB（25 人）上的回放顺序机制队列。',
+  },
+  'eeg-ecg-fusion-20261210.json': {
+    en: 'Synchronized EEG and ECG decoding and frozen LingSante-Pulse-1.0 evaluations across five permissive-license cohorts: EEGMAT (n=36, with random-init and patch-position controls), OpenNeuro ds008302 (n=117), OpenNeuro ds007262 (n=18), PhysioNet UCDDB clinical sleep (n=25, pooled) and COG-BCI version 4 (n=29) continuity gap audit.',
+    zh: '五个开放许可队列上的同步 EEG 与 ECG 解码及冻结 LingSante-Pulse-1.0 评测：EEGMAT（36 人，含随机初始化与分块位置模板对照）、OpenNeuro ds008302（117 人）、OpenNeuro ds007262（18 人）、PhysioNet UCDDB 临床睡眠（25 人合并队列）与 COG-BCI 第 4 版（29 人）连续性间隙核查。',
+  },
+  'pediatric-ssvep-20261210.json': {
+    en: 'Pediatric SSVEP benchmark on Schrag2026Pediatric (n=47 children ages 5–18, CC BY 4.0): cued 10 Hz vs. baseline accuracy and non-responder counts across three age bands, stimulus contrast-versus-comfort curves, and a non-circular paired audit of standard black-white versus personalized online games (n=43).',
+    zh: 'Schrag2026Pediatric 儿童青少年 SSVEP 评测（47 名 5–18 岁被试，CC BY 4.0）：三个年龄段的 10 Hz 提示对照静息准确率与无响应计数、刺激对比度与舒适度权衡曲线，以及标准黑白对比个性化在线游戏的无循环配对核查（43 人）。',
   },
 };
 Object.assign(named, newNamed);
@@ -259,6 +291,10 @@ const registerFile: Record<'json' | 'csv', Text> = {
     zh: '开放登记册的数据集部分，扁平表格，供电子表格与 Hugging Face 预览使用：每个数据集条目一行，含编号、分组、名称、托管方、所述许可、访问是否受限、核验到的最远一步、缺口、状态与页面。发现写在 JSON 中。',
   },
 };
+const combinedRegisterCsv: Text = {
+  en: 'The open register’s dataset and model entries in a single spreadsheet, with one row per entry. Columns include id, group, name, host, stated licence, access restrictions, furthest step checked, gaps, status and page. Findings are in the JSON.',
+  zh: '开放登记册的数据集和模型合为一张表，每条记录一行。各列含编号、分组、名称、托管方、所述许可、访问限制、核验到的最远步骤、缺口、状态和页面。发现写在 JSON 中。',
+};
 
 export function describeFile(file: string): Text {
   if (named[file]) return named[file];
@@ -272,6 +308,7 @@ export function describeFile(file: string): Text {
       zh: `${zhTrack[core[2]]}：本文件的各行，列与单位同核心结果 CSV，其后为发布、配方、角色、后端与协议说明。`,
     };
   }
+  if (/^open-register-(?:202611(?:22|29)|20261210)\.csv$/.test(file)) return combinedRegisterCsv;
   const register = file.match(/^open-register-\d{8}\.(json|csv)$/);
   if (register) return registerFile[register[1] as 'json' | 'csv'];
   // The v9 batch's per-protocol CSVs (releases.ts foundationModelFiles).

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import EntityLayout from '../../../components/EntityLayout.astro';
 import ResultGroups from '../../../components/ResultGroups.astro';
+import ErrataNotice from '../../../components/ErrataNotice.astro';
 import profiles from '../../../data/entity-profiles.json';
 import { bingoRights, datasets, handwritingRights, methodLabel, tr, type DatasetEntity } from '../../../data/entities';
 import { entityCopy } from '../../../data/entity-copy';
@@ -50,8 +51,9 @@ const pages = d.groups.map(g => g.path).filter((p, i, all) => all.findIndex(q =>
 const pageLabel = (p: string) => { const s = p.match(/^\/topics\/([^/]+)\//)?.[1]; return s ? topicCards[locale][s].question : (protocolLinkLabel(p, locale) ?? (locale === 'zh' ? '核心矩阵（首页）' : 'Core matrix (home page)')); };
 const files = [...new Set(d.groups.flatMap(g => g.rows.map(r => r.value.src)))];
 // Every file a printed figure is a leaf of, chance levels included; the cite block names their releases.
-const figFiles = [...new Set(d.groups.flatMap(g => [...(g.chance ? [g.chance] : []),
-  ...g.rows.flatMap(r => [r.value, ...(r.interval ?? []), ...(r.of ? [r.of] : [])])].map(f => f.src)))];
+const figFiles = [...new Set([...d.groups.flatMap(g => [...(g.chance ? [g.chance] : []),
+  ...g.rows.flatMap(r => [r.value, ...(r.interval ?? []), ...(r.of ? [r.of] : [])])].map(f => f.src)),
+  ...(d.slug === 'beta' || d.slug === 'tmnred' ? ['errata-20261130.json'] : [])])];
 // A citation the source asks for that the released credit line does not carry (see releases.ts).
 const requested = requestedCitations[d.slug];
 // The licence note as the home page's register prints it (directory-zh.json).
@@ -150,6 +152,8 @@ const structured = {
   </section>
   <section class="topic-section" aria-labelledby="results-heading">
     <div class="topic-heading"><div><h2 id="results-heading">{c.results}</h2></div><p>{c.resultsLede}</p></div>
+    {d.slug === 'beta' && <ErrataNotice locale={locale} kind="beta-split"/>}
+    {d.slug === 'tmnred' && <ErrataNotice locale={locale} kind="tmnred-singlem"/>}
     <ResultGroups locale={locale} groups={d.groups}/>
   </section>
   <section class="topic-section" id="methods-and-limits" aria-labelledby="source-heading">

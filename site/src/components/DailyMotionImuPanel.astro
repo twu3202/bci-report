@@ -2,9 +2,9 @@
 /**
  * Mounted on /topics/on-the-move/:
  * W4 Real-World Daily Movements Dry-EEG + Synchronized 3-Axis IMU (ds009136, CC0, n=20).
- * Reads exclusively from site/src/data/real-world-multimodal-20261129.json.
+ * Reads exclusively from site/src/data/real-world-multimodal-20261201.json.
  */
-import rwData from '../data/real-world-multimodal-20261129.json';
+import rwData from '../data/real-world-multimodal-20261201.json';
 import { hrefFor, type Locale } from '../data/i18n';
 import '../styles/release-20261122.css';
 
@@ -111,6 +111,6 @@ const sortedMoves = order.map((k) => moves.find((m) => m.condition === k)!).filt
     {zh ? '另见选择性拒识专题：' : 'See also selective abstention: '}
     <a href={hrefFor('/topics/when-not-to-act/', locale)}>{zh ? '何时不该执行 →' : 'When not to act →'}</a> ·
     {zh ? '数据文件：' : 'Data file: '}
-    <a href="/data/real-world-multimodal-20261129.json"><code>real-world-multimodal-20261129.json</code></a>
+    <a href="/data/real-world-multimodal-20261201.json"><code>real-world-multimodal-20261201.json</code></a>
   </p>
 </section>

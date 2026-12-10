@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "base": "HEAD",
+  "files_scanned": 119,
+  "skipped_ignored": [],
+  "carried_strings_skipped": {
+    "research/publication_review_20261210/register/open-register-export-audit.json": 4,
+    "site/public/data/open-register-20261210.csv": 4016,
+    "site/public/data/open-register-20261210.json": 29897,
+    "site/src/data/open-register-20261210.json": 29897
+  },
+  "message_checked": true,
+  "findings": []
+}

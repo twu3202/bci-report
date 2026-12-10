@@ -6,7 +6,8 @@
  *   - E2: Group (cross-subject) vs. Calibrated (within-person 4-fold LOBO) companion table
  */
 import betaCurves from '../data/beta-curves-20261122.json';
-import type { Locale } from '../data/i18n';
+import betaErrata from '../data/errata-20261130.json';
+import { hrefFor, type Locale } from '../data/i18n';
 import '../styles/release-20261122.css';
 
 export interface Props {
@@ -70,6 +71,13 @@ const clientData = JSON.stringify({
 
 const e2_8 = betaCurves.e2_group_vs_calibrated['beta-8ch'];
 const e2_4 = betaCurves.e2_group_vs_calibrated['beta-4ch'];
+const { folds, train_participants_per_fold: trainPeople, test_participants_per_fold: testPeople } = betaErrata.beta_split;
+const calibrationGains = [e2_8, e2_4].flatMap(({ contrasts }) => [
+  contrasts.etrca_cal_minus_fbcca.mean_pp,
+  contrasts.tdca_cal_minus_fbcca.mean_pp,
+]);
+const minGain = Math.min(...calibrationGains).toFixed(1);
+const maxGain = Math.max(...calibrationGains).toFixed(1);
 ---
 
 <section class="r22-panel" id="beta-curves-20261122" data-beta-curves>
@@ -85,8 +93,8 @@ const e2_4 = betaCurves.e2_group_vs_calibrated['beta-4ch'];
   </h2>
   <p class="r22-lede">
     {zh
-      ? '在全部 70 名被试（40 目标，随机基线 2.5%）上，跨被试（零个人校准）的模板法 eTRCA/TDCA 在 0.5–1.0 秒短窗口领先，而免训练 FBCCA 在 1.25 秒交叉反超并在 1.75 秒达到派生 ITR 峰值（84.0 bits/min）。拖动下方滑块查看任意工作点。'
-      : 'Across all 70 participants (40 targets, 2.5% chance), zero-calibration Group eTRCA and Group TDCA lead at short 0.50–1.00 s windows, while training-free FBCCA crosses over at 1.25 s and reaches its derived Wolpaw ITR peak at 1.75 s (84.0 bits/min). Drag the sliders to inspect any operating point.'}
+      ? '在全部 70 名被试（40 目标，随机基线 2.5%）上，跨被试 eTRCA 和 TDCA 在短窗口领先。免训练 FBCCA 在 8 通道的 1.25 秒、4 通道的 1.00 秒工作点首次超过两种模板法。8 通道 FBCCA 在 1.75 秒达到派生 ITR 峰值（84.0 bits/min）。'
+      : 'Across all 70 participants (40 targets, 2.5% chance), Group eTRCA and Group TDCA lead at short windows. Training-free FBCCA first exceeds both template methods at the 1.25 s point on 8 channels and at 1.00 s on 4 channels. On 8 channels, FBCCA reaches its peak derived Wolpaw ITR at 1.75 s (84.0 bits/min).'}
   </p>
 
   <div class="r22-grid-2">
@@ -228,10 +236,9 @@ const e2_4 = betaCurves.e2_group_vs_calibrated['beta-4ch'];
 
   <!-- E2 Calibrated Within-Person Companion Table -->
   <div class="r22-callout-warn">
-    <strong>{zh ? '跨被试零校准 vs. 个体内 4 折校准（严格分栏，不混排）：' : 'Cross-subject zero-calibration vs. within-person 4-fold calibration (kept in separate regimes): '}</strong>
     {zh
-      ? '核心矩阵中的跨人 eTRCA 与跨人 TDCA 仅使用其他 56 名被试拟合模板（0 秒个人校准）。若为每位新用户采集 3 个校准块（个体内留一区组交叉验证），eTRCA 与 TDCA 反超 FBCCA 达 +5.2 至 +9.3 pp（百分点）。'
-      : 'Core-matrix Group eTRCA and Group TDCA fit templates only on 56 other participants (zero personal calibration). When each user provides 3 personal calibration blocks (within-person 4-fold leave-one-block-out CV), calibrated eTRCA and TDCA move +5.2 to +9.3 pp above training-free FBCCA.'}
+      ? `窗口、电极数及下表的跨人 eTRCA 与 TDCA 均采用 ${folds} 折被试不重叠划分，每折用 ${trainPeople} 人训练、${testPeople} 人测试，无需个人校准。下表的个体内结果采用 4 折留一区组交叉验证，每人用 3 个区组校准、1 个区组测试。8 通道和 4 通道下，两种校准方法的点估计比免训练 FBCCA 高 +${minGain} 至 +${maxGain} pp（百分点）。`
+      : `Group eTRCA and Group TDCA use ${folds} participant-disjoint folds for both curves and the table below, with ${trainPeople} people for training and ${testPeople} for testing in each fold and zero personal calibration. In the table’s within-person comparison, four-fold leave-one-block-out CV uses three blocks for calibration and one for testing. Across the 8- and 4-channel setups, the calibrated methods’ point estimates exceed training-free FBCCA by +${minGain} to +${maxGain} percentage points.`}
   </div>
 
   <div class="r22-table-wrap">
@@ -271,6 +278,8 @@ const e2_4 = betaCurves.e2_group_vs_calibrated['beta-4ch'];
     {zh ? '数据文件：' : 'Data file: '}
     <a href="/data/beta-curves-20261122.json"><code>beta-curves-20261122.json</code></a>
     {zh ? ' · 所有区间均为 10,000 次被试级自助法 95% 区间。' : ' · All intervals are 10,000-draw participant-bootstrap 95% intervals.'}
+    {' '}
+    <a href={hrefFor('/releases/#corrections', locale)}>{zh ? '原文件的跨被试折数勘误' : 'Cross-subject fold-count erratum for the original file'}</a>
   </p>
 </section>
 

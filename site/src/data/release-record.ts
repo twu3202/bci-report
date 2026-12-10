@@ -52,7 +52,15 @@ import auditoryAttention29 from './auditory-attention-20261129.json';
 import neuralOrArtifact29 from './neural-or-artifact-20261129.json';
 import onlineAdaptation29 from './online-adaptation-20261129.json';
 import whoDoesNotRespond29 from './who-does-not-respond-20261129.json';
-import realWorldMultimodal29 from './real-world-multimodal-20261129.json';
+import multimodalCorrection from './real-world-multimodal-20261201.json';
+import protocolAudit from './protocol-audit-20261201.json';
+import cogBciAudit from './cog-bci-audit-20261201.json';
+import foundationProbes1210 from './foundation-probes-20261210.json';
+import foundationIncrement1210 from './foundation-increment-20261210.json';
+import identityShortcut1210 from './identity-shortcut-20261210.json';
+import onlineAdaptation1210 from './online-adaptation-20261210.json';
+import eegEcgFusion1210 from './eeg-ecg-fusion-20261210.json';
+import pediatricSsvep1210 from './pediatric-ssvep-20261210.json';
 import { NSP_PAYLOAD, nspReleased, riPayload, sjescPayload } from './release-switches';
 import { LATEST_DAYS, highlights, releaseDays, releases, type Change, type Release } from './releases';
 import { registerCopy, topicCards, translatedPaths, type Locale } from './i18n';
@@ -71,6 +79,8 @@ export const fileFacts = (file: string) => {
 // Each payload's release id and the review manifest it was built from, where the payload records one.
 type PayloadRecord = { id: string; manifest?: string };
 const payloads: Record<string, PayloadRecord> = {
+  protocolAudit: { id: protocolAudit.release_id },
+  cogBciAudit: { id: cogBciAudit.release_id, manifest: cogBciAudit.manifest_sha256 },
   errata: { id: errata.release_id },
   mvp: { id: data.releaseId }, deployment: { id: deployment.release_id },
   evidence: { id: evidence.release_id, manifest: evidence.provenance.manifest_sha256 },
@@ -119,7 +129,15 @@ const payloads: Record<string, PayloadRecord> = {
   neuralOrArtifact20261129: { id: neuralOrArtifact29.release_id },
   onlineAdaptation20261129: { id: onlineAdaptation29.release_id },
   whoDoesNotRespond20261129: { id: whoDoesNotRespond29.release_id },
-  realWorldMultimodal20261129: { id: realWorldMultimodal29.release_id },
+  realWorldMultimodal20261129: { id: multimodalCorrection.correction.supersedes.release_id },
+  realWorldMultimodal20261201: { id: multimodalCorrection.release_id },
+  // 2026-12-10 Wave 2 flagship research release
+  foundationProbes20261210: { id: foundationProbes1210.release_id },
+  foundationIncrement20261210: { id: foundationIncrement1210.release_id },
+  identityShortcut20261210: { id: identityShortcut1210.release_id },
+  onlineAdaptation20261210: { id: onlineAdaptation1210.release_id },
+  eegEcgFusion20261210: { id: eegEcgFusion1210.release_id },
+  pediatricSsvep20261210: { id: pediatricSsvep1210.release_id },
 };
 // The open register's releases: each ships one dated register file, read as served.
 const REGISTER_FILE = /^open-register-\d{8}\.json$/;
@@ -147,6 +165,7 @@ export const kib = (n: number) => n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)
 
 const hubTitle: Record<string, { en: string; zh: string }> = {
   '/protocols/': { en: 'Protocols', zh: '协议' }, '/methods/': { en: 'Methods', zh: '方法' }, '/datasets/': { en: 'Datasets', zh: '数据集' },
+  '/methods/protocol-audit/': { en: 'Offline EEG protocol audit', zh: '离线 EEG 协议审计' },
   '/explore/': { en: 'Explore', zh: '探索' }, '/protocols/beta-8ch/': { en: 'BETA 8-channel SSVEP', zh: 'BETA 8 通道 SSVEP' },
 };
 /** The title of a page a release names: a question, a hub, a register page, or the home page. */

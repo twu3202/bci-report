@@ -1,0 +1,39 @@
+{
+  "schema_version": "bci-report-cog-bci-audit-v1",
+  "release_id": "cog-bci-audit-20261201",
+  "status": "intake_audited",
+  "source": {
+    "title": "COG-BCI database",
+    "version": 4,
+    "doi": "10.5281/zenodo.7413650",
+    "licence": "CC BY 4.0",
+    "archive_url": "https://zenodo.org/records/7413650",
+    "descriptor_url": "https://doi.org/10.1038/s41597-022-01898-y",
+    "prior_audit_url": "https://www.mdpi.com/2306-5354/13/11/1338#sec2dot1dot2-bioengineering-13-01338"
+  },
+  "nback": {
+    "nominal_archives": 29,
+    "full_waveform_digests": 261,
+    "unique_waveform_digests": 249,
+    "exact_repeat_groups": 12,
+    "groups_seen_in_prior_audit": 9,
+    "groups_with_notebook_order_conflict": 12,
+    "nominal_units_quarantined_for_repeats": 4,
+    "archives_with_full_md5": 6,
+    "visits_with_decodable_task_order": 87,
+    "interrupted_visits": 8,
+    "visits_with_inferred_condition_order": 77,
+    "nominal_units_for_file_scoped_review": 17,
+    "nominal_units_with_inferred_visit_order": 16,
+    "common_eeg_channels_for_review": 62,
+    "calendar_gaps_independently_verified": false,
+    "decoding_score_computed": false
+  },
+  "manifest_sha256": "cc11510a477a5b69795e85e61c95ce02bd71cd537fd655dc989871d6bf4ce17b",
+  "receipt_sha256": {
+    "cohort_summary.json": "bb288774b259deb709270806c6cb73871ae7e9dfbba3428f8188258230612367",
+    "duplicate_archive_summary.json": "e655510de814edf14da7f6946812d48f3d311fc7cde87dd7ac3c24176ae26c0c",
+    "coverage_summary.json": "9100497dcb8f093cf6651deb937c188d9c8e50270a804a7ba280597774e31178",
+    "supplemental_metadata_summary.json": "d71c1e8dd618889bb0f3c163946228340a8da8a70a04eeeb3ae431a1dd71dfff"
+  }
+}

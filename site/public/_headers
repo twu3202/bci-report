@@ -38,10 +38,22 @@
   Content-Type: text/markdown; charset=utf-8
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+/llms-summary.txt
+  Content-Type: text/plain; charset=utf-8
+/zh/llms.txt
+  Content-Type: text/plain; charset=utf-8
 /llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+/CITATION.cff
   Content-Type: text/plain; charset=utf-8
 /releases.xml
   Content-Type: application/atom+xml; charset=utf-8
+/catalog.json
+  Content-Type: application/json; charset=utf-8
+/search-index-en.js
+  Content-Type: text/javascript; charset=utf-8
+/search-index-zh.js
+  Content-Type: text/javascript; charset=utf-8
 
 # The data API (/api/) promises "no key, no account", which a browser notebook
 # (Observable, JupyterLite, a page on another site) could not use while every

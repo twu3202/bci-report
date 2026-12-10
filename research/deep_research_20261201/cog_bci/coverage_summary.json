@@ -1,0 +1,70 @@
+{
+  "additional_nback_fdt_sha256_hashed": 18,
+  "additional_packed_and_inflated_fdt_bytes": {
+    "inflated_fdt": 814356396,
+    "packed_fdt": 674524291
+  },
+  "additional_waveform_network_bytes": 0,
+  "all_nback_metadata_records_validated": 261,
+  "all_task_central_index_crc_size_groups_containing_other_tasks": 36,
+  "all_task_central_index_cross_condition_or_task_crc_size_groups": 0,
+  "all_task_central_index_repeated_crc_size_groups": 48,
+  "all_task_fdt_central_index_members": 1044,
+  "completeness_only_zip_md5_verified": 2,
+  "elapsed_seconds": 35.724,
+  "manifest_sha256": "cc11510a477a5b69795e85e61c95ce02bd71cd537fd655dc989871d6bf4ce17b",
+  "nback_duplicate_nominal_units_quarantined": 4,
+  "nback_exact_repeated_groups_with_channel_schema_differences": 0,
+  "nback_exact_repeated_groups_with_event_timing_differences": 0,
+  "nback_exact_repeated_groups_with_set_header_differences": 12,
+  "nback_exact_repeated_signal_groups": 12,
+  "nback_saved_vs_acquisition_geometry": [
+    {
+      "acquisition_only_descriptor_names": [
+        "Cz",
+        "F10",
+        "F9",
+        "P10",
+        "P9"
+      ],
+      "lsl_descriptor_lanes": 64,
+      "records": 81,
+      "saved_fdt_lanes": 63,
+      "saved_only_eeglab_names": [
+        "CP5",
+        "FT10",
+        "FT9",
+        "TP10"
+      ]
+    },
+    {
+      "acquisition_only_descriptor_names": [
+        "F10",
+        "F9",
+        "P10",
+        "P9"
+      ],
+      "lsl_descriptor_lanes": 64,
+      "records": 180,
+      "saved_fdt_lanes": 64,
+      "saved_only_eeglab_names": [
+        "CP5",
+        "FT10",
+        "FT9",
+        "TP10"
+      ]
+    }
+  ],
+  "nback_total_fdt_sha256_hashed": 261,
+  "nback_unique_full_fdt_sha256": 249,
+  "nominal_units_eligible_for_condition_file_scoped_review": 17,
+  "nominal_units_eligible_for_reconstructed_visit_review": 16,
+  "notebook_and_reconstruction_visit_counts": {
+    "boundary_order_and_spans_valid_visits": 77,
+    "notebook_interrupted_visits": 8,
+    "notebook_order_valid_visits": 87
+  },
+  "scope": "remaining_nback_hashes_and_full_metadata_revalidation",
+  "source_doi": "10.5281/zenodo.7413650",
+  "unresolved_record_gate_issues": {}
+}

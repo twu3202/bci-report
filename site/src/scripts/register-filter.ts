@@ -28,7 +28,43 @@ function setup(form: HTMLFormElement) {
     return field instanceof HTMLSelectElement ? field.value : '';
   };
 
-  function apply() {
+  const setField = (name: string, val: string) => {
+    const field = form.elements.namedItem(name);
+    if (field instanceof HTMLInputElement) {
+      if (field.type === 'checkbox') field.checked = val === '1' || val === field.value;
+      else field.value = val;
+    } else if (field instanceof HTMLSelectElement) {
+      if ([...field.options].some(o => o.value === val)) field.value = val;
+    }
+  };
+
+  function restoreFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      for (const name of ['q', 'g', 'step', 'terms', 'gap']) {
+        const v = params.get(name);
+        if (v !== null) setField(name, v);
+      }
+    } catch {
+      // Ignore URL parsing errors
+    }
+  }
+
+  function syncUrl() {
+    try {
+      const url = new URL(window.location.href);
+      for (const name of ['q', 'g', 'step', 'terms', 'gap']) {
+        const v = value(name);
+        if (v) url.searchParams.set(name, v);
+        else url.searchParams.delete(name);
+      }
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {
+      // Ignore history errors
+    }
+  }
+
+  function apply(pushUrl = true) {
     const q = value('q');
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const g = value('g'), step = value('step'), terms = value('terms'), gap = value('gap');
@@ -51,6 +87,7 @@ function setup(form: HTMLFormElement) {
         .replace('{total}', rows.length.toLocaleString('en-US'));
       countEl.hidden = false;
     }
+    if (pushUrl) syncUrl();
   }
 
   function reveal() {
@@ -58,7 +95,7 @@ function setup(form: HTMLFormElement) {
     const target = id ? document.getElementById(id) : null;
     if (!target || !table!.contains(target) || !target.closest('[hidden]')) return;
     form.reset();
-    apply();
+    apply(true);
     target.scrollIntoView();
   }
 
@@ -67,21 +104,22 @@ function setup(form: HTMLFormElement) {
   if (searchField instanceof HTMLInputElement) {
     searchField.addEventListener('input', () => {
       window.clearTimeout(inputTimer);
-      inputTimer = window.setTimeout(apply, 60);
+      inputTimer = window.setTimeout(() => apply(true), 60);
     });
   }
 
-  form.addEventListener('change', apply);
+  form.addEventListener('change', () => apply(true));
   form.addEventListener('submit', e => e.preventDefault());
   // A reset changes the controls after the event; read them once it has.
   form.addEventListener('reset', () => {
     window.clearTimeout(inputTimer);
-    setTimeout(apply);
+    setTimeout(() => apply(true));
   });
   window.addEventListener('hashchange', reveal);
   form.hidden = false;
+  restoreFromUrl();
   // A browser may restore the choices of an earlier visit: the rows follow them.
-  apply();
+  apply(false);
   reveal();
 }
 

@@ -32,8 +32,8 @@ const chance = 1 / 12;
 
 const copy = {
   en: {
-    description: `Not in this dataset. With the same ${people} people, FBCCA scored ${pct(fbWet.value)} on wet and ${pct(fbDry.value)} on dry SSVEP recordings, and a wet-trained EEGNet fell ${dropMagnitude} on dry ones. Wearing order is a confound.`,
-    answer: `Not in this dataset. On a 12-target, two-second SSVEP task, with the same [[${people}]] people recorded on both sensor types, the training-free FBCCA reference scored [[${pct(fbWet.value)}]] on wet recordings and [[${pct(fbDry.value)}]] on dry ones. An EEGNet trained on wet recordings fell by [[${dropMagnitude}]] of balanced accuracy when tested on dry recordings (paired 95% interval [[${dropLo}]] to [[${dropHi}]]). Wearing order and time on task change together with sensor type, so the hardware’s own share of the gap cannot be separated.`,
+    description: `With the same ${people} people, FBCCA scored ${pct(fbWet.value)} on wet and ${pct(fbDry.value)} on dry SSVEP recordings, and a wet-trained EEGNet fell ${dropMagnitude} on dry recordings. The study randomized headband order.`,
+    answer: `On a 12-target, two-second SSVEP task, with the same [[${people}]] people recorded on both headbands, the training-free FBCCA reference scored [[${pct(fbWet.value)}]] on wet recordings and [[${pct(fbDry.value)}]] on dry ones. An EEGNet trained on wet recordings fell by [[${dropMagnitude}]] of balanced accuracy when tested on dry recordings (paired 95% interval [[${dropLo}]] to [[${dropHi}]]). The study randomized headband order. The pooled contrast reflects transfer between the two recording conditions, which also differed in procedure.`,
     plotCaption: `Wet and dry recordings of the same ${people} people.`,
     plotLegend: 'Participant-mean balanced accuracy on 12-target, two-second SSVEP. Dot: the estimate; line: participant bootstrap 95% interval; dashed line: chance, 1 in 12. Dark rows are wet recordings, rust rows dry.',
     plotRows: { fbWet: 'FBCCA · wet recording', fbDry: 'FBCCA · dry recording', ww: 'EEGNet · wet → wet', wd: 'EEGNet · wet → dry', dd: 'EEGNet · dry → dry', dw: 'EEGNet · dry → wet' },
@@ -69,15 +69,15 @@ const copy = {
     analyticNote: 'analytic or fixed reference',
     limitsH2: 'Limits',
     limits: [
-      ['Order remains a confound', 'Wearing order and time on task change with sensor type. Both order strata show the wet-trained drop.'],
+      ['Randomized headband order', 'Zhu et al. report that 53 participants wore the dry headband first and 49 wore the wet headband first. Participants in the wet-first sequence washed and dried their hair before switching. A separate spelling task and a 15–30 minute interval separated the two 12-target recordings. The pooled analysis leaves period and procedure effects unresolved.'],
       ['Amplitude units are unresolved', 'The release documents no physical amplitude unit, so the scale-dependent foundation-model runs remain held.'],
       ['One EEGNet seed', 'The source-trained EEGNet cells use one training seed. The paired intervals describe participant variation conditional on that fitted protocol.'],
     ],
     citationNote: 'Aggregate results computed from the official Tsinghua BCI Lab author mirror snapshot acquired 2026-09-20.',
   },
   zh: {
-    description: `在这个数据集上，并没有。同样 ${people} 名被试，FBCCA 在湿电极 SSVEP 记录上为 ${pct(fbWet.value)}、干电极上为 ${pct(fbDry.value)}；湿电极训练的 EEGNet 换到干电极上下降 ${dropMagnitude}。佩戴顺序是混杂因素。`,
-    answer: `在这个数据集上，并没有。在 12 目标、两秒的 SSVEP 任务中，同样 [[${people}]] 名被试分别用两种传感器记录：免训练的 FBCCA 参考方法在湿电极记录上为 [[${pct(fbWet.value)}]]，在干电极记录上为 [[${pct(fbDry.value)}]]。在湿电极记录上训练的 EEGNet，拿到干电极记录上测试时，平衡准确率下降了 [[${dropMagnitude}]]（百分点；配对 95% 区间 [[${dropLo}]] 至 [[${dropHi}]]）。传感器类型与佩戴顺序、任务时长相互混杂，无法单独估计硬件本身造成了多少差距。`,
+    description: `同样 ${people} 名被试，FBCCA 在湿电极 SSVEP 记录上为 ${pct(fbWet.value)}，在干电极上为 ${pct(fbDry.value)}。湿电极训练的 EEGNet 换到干电极上下降 ${dropMagnitude}。原研究随机分配头带佩戴顺序。`,
+    answer: `在 12 目标、两秒的 SSVEP 任务中，同样 [[${people}]] 名被试分别用两种头带记录。免训练的 FBCCA 在湿电极记录上为 [[${pct(fbWet.value)}]]，在干电极记录上为 [[${pct(fbDry.value)}]]。湿电极训练的 EEGNet 在干电极记录上测试时，平衡准确率下降 [[${dropMagnitude}]]（配对 95% 区间 [[${dropLo}]] 至 [[${dropHi}]]）。原研究随机分配佩戴顺序。汇总对比反映了两种记录条件间的迁移，两种条件的采集流程也有差异。`,
     plotCaption: `同样 ${people} 名被试的湿电极与干电极记录。`,
     plotLegend: '12 目标、两秒 SSVEP 上的被试平均平衡准确率。点为估计值，横线为被试 bootstrap 95% 区间，虚线为随机水平（12 选 1）。深色行为湿电极记录，锈色行为干电极记录。',
     plotRows: { fbWet: 'FBCCA · 湿电极记录', fbDry: 'FBCCA · 干电极记录', ww: 'EEGNet · 湿 → 湿', wd: 'EEGNet · 湿 → 干', dd: 'EEGNet · 干 → 干', dw: 'EEGNet · 干 → 湿' },
@@ -113,7 +113,7 @@ const copy = {
     analyticNote: '免训练或固定参考',
     limitsH2: '局限',
     limits: [
-      ['佩戴顺序仍是混杂因素', '佩戴顺序和任务时长随传感器类型一起变化。两个顺序分层都出现了湿电极训练后的下降。'],
+      ['随机分配头带佩戴顺序', 'Zhu 等报告，53 人先戴干电极头带，49 人先戴湿电极头带。先戴湿电极的被试在切换前洗发并吹干。两次 12 目标记录之间有另一项拼写任务，间隔为 15–30 分钟。汇总分析无法单独估计记录阶段与流程的影响。'],
       ['幅值单位尚未厘清', '该发布没有说明物理幅值单位，因此对幅值尺度敏感的基础模型实验暂不发布。'],
       ['EEGNet 只用了一个种子', '源域训练的 EEGNet 单元格只用了一个训练种子。配对区间描述的是在该已拟合协议条件下的被试间差异。'],
     ],

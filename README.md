@@ -31,8 +31,10 @@ The core matrix scores 14 baseline methods on eight fixed protocols drawn from
 seven public datasets with zero remaining unrun cells (86 filled, 26 not
 applicable, 0 not run), extended with cross-subject Group eTRCA and TDCA,
 three-seed means for core compact networks, six modern supervised architectures
-from `braindecode 2.0.0`, and 17 frozen EEG foundation encoders (including
-PhysioWave-T and the four-size ST-EEGFormer ladder). Around it, twenty-five
+from `braindecode 2.0.0`, and frozen EEG foundation encoders including
+PhysioWave-T and the four-size ST-EEGFormer ladder. The pretraining exposure map
+covers 17 selected checkpoints and links to disclosures for further checkpoints.
+Around the matrix, twenty-five
 bilingual questions each read their own reviewed export: deployment conditions,
 within-family model scaling ladders, neural-vs-artifact shortcut audits, causal
 online adaptation & state erasure, three-cohort auditory attention (n=82),

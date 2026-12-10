@@ -5,9 +5,9 @@
  *   1. W5: CMx7-MM simultaneous 32-ch EEG + 32-ch fNIRS + wireless ECG (OpenNeuro ds007554, CC0)
  *   2. Brain Treebank shared-movie intracranial sEEG (5 patients, 6 trials, 1,206 electrodes, CC BY 4.0)
  *   3. FALCON H2 17-month intracortical firing-rate drift + 42/42 minival == calib exact overlap audit
- * Reads exclusively from site/src/data/real-world-multimodal-20261129.json.
+ * Reads exclusively from site/src/data/real-world-multimodal-20261201.json.
  */
-import rwData from '../data/real-world-multimodal-20261129.json';
+import rwData from '../data/real-world-multimodal-20261201.json';
 import { hrefFor, type Locale } from '../data/i18n';
 import '../styles/release-20261122.css';
 
@@ -72,8 +72,8 @@ const lagLabels: Record<string, { en: string; zh: string }> = {
 </section>
 
 <section class="r22-panel" id="brain-treebank-seeg-20261129">
-  <p class="r22-eyebrow">{zh ? '颅内 sEEG · 自然电影语音与跨电影阈值漂移（Brain Treebank，CC BY 4.0）' : 'Intracranial sEEG · Naturalistic speech & cross-movie threshold drift (Brain Treebank, CC BY 4.0)'}</p>
-  <h2 class="r22-title">{zh ? '颅内 sEEG 高伽马语音解码：表征跨电影稳定，为什么阈值会失灵？' : 'Intracranial sEEG high-gamma speech decoding: why does ROC-AUC transfer while thresholds fail?'}</h2>
+  <p class="r22-eyebrow">{zh ? '颅内 sEEG · 自然电影语音（Brain Treebank，CC BY 4.0）' : 'Intracranial sEEG · Naturalistic movie speech (Brain Treebank, CC BY 4.0)'}</p>
+  <h2 class="r22-title">{zh ? '时间分块如何影响颅内 sEEG 语音解码结果？' : 'How do temporal splits affect speech decoding from intracranial sEEG?'}</h2>
   <p class="r22-lede">
     {zh
       ? `在 Brain Treebank 共享电影子集（${bt.n_unique_patients} 位癫痫监测患者，${bt.n_movie_trials} 段完整电影记录，共 ${bt.total_valid_electrodes} 根有效 sEEG 电极，70–150 Hz 高伽马对数功率，1 s 无重叠窗口）上，严格时间顺序 5 折分块交叉验证达到均值 ROC-AUC = ${bt.chrono_roc_auc.toFixed(3)}（平衡准确率 ${bt.chrono_bal_acc_pct.toFixed(1)}%，连续语速 Ridge r = ${bt.speech_fraction_ridge_r.toFixed(3)}）。`
@@ -93,21 +93,20 @@ const lagLabels: Record<string, { en: string; zh: string }> = {
         <tr>
           <th scope="row">{zh ? '时间分块 vs. 随机 5 折' : 'Chronological vs. random 5-fold CV'}</th>
           <td class="r22-num">AUC {bt.chrono_roc_auc.toFixed(3)} → {bt.random_roc_auc.toFixed(3)} (+{bt.random_inflation_auc.toFixed(3)})</td>
-          <td>{zh ? `全部 ${bt.trials_inflated_by_random_split} 段记录均被随机划分虚高，证实自然刺激颅内信号同样存在时间自相关泄漏。` : `All ${bt.trials_inflated_by_random_split} recordings inflate under random splits, confirming temporal autocorrelation leakage on invasive naturalistic sEEG.`}</td>
-        </tr>
-        <tr>
-          <th scope="row">{zh ? `跨电影免重训迁移（${bt.dual_movie_patient_transfer.n_shared_electrodes} 共享电极）` : `Cross-movie transfer without retraining (${bt.dual_movie_patient_transfer.n_shared_electrodes} shared electrodes)`}</th>
-          <td class="r22-num">AUC {bt.dual_movie_patient_transfer.movie_a_to_b_auc.toFixed(3)} / {bt.dual_movie_patient_transfer.movie_b_to_a_auc.toFixed(3)}{zh ? '；平衡准确率 ' : '; balanced accuracy '}{bt.dual_movie_patient_transfer.movie_a_to_b_bal_acc_pct.toFixed(1)}% / <strong>{bt.dual_movie_patient_transfer.movie_b_to_a_bal_acc_pct.toFixed(1)}%</strong></td>
-          <td>{zh ? '判别线性子空间跨电影几乎无损（AUC 0.799 / 0.818），但未重新校准概率阈值时平衡准确率骤降至 57.7%。' : 'The linear discriminative subspace transfers almost intact across movies (AUC 0.799 / 0.818), yet an uncalibrated 0.5 threshold collapses balanced accuracy to 57.7%.'}</td>
+          <td>{zh ? `随机划分的 AUC 在 ${bt.trials_inflated_by_random_split} 段记录中高于时间分块划分。` : `Random splits yielded a higher AUC in ${bt.trials_inflated_by_random_split} recordings.`}</td>
         </tr>
         <tr>
           <th scope="row">{zh ? `跨患者同电影神经语音一致性（${bt.shared_movie_isc_pairs} 对）` : `Cross-patient shared-movie ISC (${bt.shared_movie_isc_pairs} pairs)`}</th>
-          <td class="r22-num">r = {bt.shared_movie_isc_range_r[0].toFixed(2)}–{bt.shared_movie_isc_range_r[1].toFixed(2)}{zh ? `（均值 ${bt.shared_movie_isc_mean_r.toFixed(3)}）` : ` (mean ${bt.shared_movie_isc_mean_r.toFixed(3)})`}</td>
-          <td>{zh ? '电极植入位置完全不同的患者，其交叉验证预测的电影锁定神经语音轨迹仍高度一致。' : 'Different patients with distinct sEEG electrode placements still yield strongly correlated movie-locked out-of-fold speech traces.'}</td>
+          <td class="r22-num">{zh ? '均值 r = ' : 'Mean r = '}{bt.shared_movie_isc_mean_r.toFixed(3)}</td>
+          <td>{zh ? '同一影片中，不同患者在测试折上的语音预测之间的平均相关系数。同一患者可以参与多个配对。' : 'Mean correlation between patients’ out-of-fold speech predictions for the same movie. A patient can contribute to more than one pair.'}</td>
         </tr>
       </tbody>
     </table>
   </div>
+  <p class="r22-note">
+    {zh ? '勘误移除 11 月 29 日表格中的单名被试跨影片比较和配对相关极值。当前表格汇总多段记录和多组配对。' : 'The correction removes the November 29 comparison across movies from one participant and the pairwise correlation extrema. The current table summarizes multiple recordings and participant pairs.'}
+    {' '}<a href="https://braintreebank.dev/">{zh ? '原始数据与研究' : 'Original data and study'}</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+  </p>
 </section>
 
 <section class="r22-panel" id="falcon-h2-drift-20261129">
@@ -144,7 +143,7 @@ const lagLabels: Record<string, { en: string; zh: string }> = {
 
   <p class="r22-note">
     {zh ? '数据文件：' : 'Data file: '}
-    <a href="/data/real-world-multimodal-20261129.json"><code>real-world-multimodal-20261129.json</code></a> ·
+    <a href="/data/real-world-multimodal-20261201.json"><code>real-world-multimodal-20261201.json</code></a> ·
     {zh ? '更多跨会话漂移讨论见 ' : 'See also cross-session scalp drift: '}
     <a href={hrefFor('/topics/later-sessions/', locale)}>{zh ? '后续会话 →' : 'Later sessions →'}</a>
   </p>

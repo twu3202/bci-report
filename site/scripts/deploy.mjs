@@ -3,7 +3,7 @@
 //
 //   npm run deploy                 deploy, verify, ping
 //   npm run deploy -- --no-ping    deploy and verify only
-//   npm run deploy -- --dry-run    show what would be pinged; deploy nothing
+//   npm run deploy -- --dry-run    show the verification and IndexNow plan
 //   npm run deploy -- --no-deploy  verify production and ping, for a deploy already made
 //
 // Why each step is here:
@@ -39,6 +39,9 @@ const noPing = args.has('--no-ping');
 const noDeploy = args.has('--no-deploy');
 
 const die = msg => { console.error(`deploy: ${msg}`); process.exit(1); };
+for (const arg of args) {
+  if (!['--dry-run', '--no-ping', '--no-deploy'].includes(arg)) die('unknown option: ' + arg);
+}
 const runCheck = (program, check) => new Promise((resolve, reject) => {
   const child = spawn(program, [check], { cwd: root, stdio: 'inherit' });
   child.on('error', reject);
@@ -55,14 +58,37 @@ if (!existsSync(join(dist, keyFile))) die(`${keyFile} is missing from dist/ — 
 
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
 const pageUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+if (!pageUrls.length) die('sitemap.xml contains no page URLs');
 const origin = new URL(pageUrls[0]).origin;
+const feedUrl = new URL('releases.xml', origin).href;
 // The release feed is not a page, so the sitemap does not list it, but it
 // changes exactly when a release does and should be recrawled then.
-const urls = [...pageUrls, ...(existsSync(join(dist, 'releases.xml')) ? [`${origin}/releases.xml`] : [])];
+const urls = [...pageUrls, feedUrl];
+const auditedAssets = [
+  ['data/protocol-audit-20261201.json', { mime: 'application/json' }],
+  ['data/cog-bci-audit-20261201.json', { mime: 'application/json' }],
+  ['data/real-world-multimodal-20261201.json', { mime: 'application/json' }],
+  ['reproduce/bci-report-protocol-audit-20261201.zip', { mime: 'application/zip' }],
+].filter(([file]) => existsSync(join(root, 'public', file)));
+const withdrawnDownload = auditedAssets.some(([file]) => file === 'data/real-world-multimodal-20261201.json')
+  ? `${origin}/data/real-world-multimodal-20261129.json` : null;
 const fileOf = url => {
   const path = decodeURIComponent(new URL(url).pathname);
   return join(dist, path.endsWith('/') ? `${path}index.html` : path);
 };
+const markdownUrls = pageUrls.map(u => new URL('index.md', u).href);
+const expectedFormats = new Map([
+  ...pageUrls.map(u => [u, { mime: 'text/html' }]),
+  [feedUrl, { mime: 'application/atom+xml', utf8: true }],
+  [new URL('sitemap.xml', origin).href, { mime: 'application/xml' }],
+  [new URL('llms.txt', origin).href, { mime: 'text/plain', utf8: true }],
+  [new URL('llms-full.txt', origin).href, { mime: 'text/plain', utf8: true }],
+  ...markdownUrls.map(u => [u, { mime: 'text/markdown', utf8: true }]),
+  ...auditedAssets.map(([file, format]) => [new URL(file, origin).href, format]),
+]);
+for (const u of expectedFormats.keys()) {
+  if (!existsSync(fileOf(u))) die('the planned verification file is missing from dist/: ' + u);
+}
 const normalise = html => html.replace(/\/_astro\/[^"')\s]+/g, '/_astro/*');
 const fingerprint = bytes => createHash('sha256').update(normalise(bytes.toString('utf8'))).digest('hex');
 const current = Object.fromEntries(urls.map(u => [u, fingerprint(readFileSync(fileOf(u)))]));
@@ -75,13 +101,15 @@ const toSubmit = [...changed, ...removed];
 
 console.log(`deploy: ${pageUrls.length} pages in the sitemap and ${urls.length - pageUrls.length} feed; ${changed.length} new or changed, ${removed.length} removed since the last submission.`);
 if (dryRun) {
+  console.log('deploy: would verify ' + expectedFormats.size + ' responses, including ' + markdownUrls.length + ' Markdown copies, sitemap and llms files.');
+  if (withdrawnDownload) console.log('deploy: would verify 404 or 410 for ' + withdrawnDownload);
   for (const u of toSubmit) console.log(`  would submit ${u}`);
   process.exit(0);
 }
 
 // --- Deploy --------------------------------------------------------------------
 const logPath = join(root, '.deploy.log');
-if (!noDeploy) {
+if (!noDeploy || !noPing) {
   const venvPython = join(root, '../.venv/bin/python');
   const python = process.env.BCI_REPORT_PYTHON || (existsSync(venvPython) ? venvPython : 'python3');
   await runCheck(process.execPath, 'scripts/check-workbench.mjs').catch(e => die(e.message));
@@ -119,36 +147,82 @@ if (!noDeploy) await new Promise((resolve, reject) => {
 // 300-second stream timeout and the uncaught error ended the run before IndexNow:
 // each request now gives up after 30 s and counts as a failed attempt, and six
 // pages are checked at a time.
-const get = u => fetch(u, { headers: { 'cache-control': 'no-cache', 'accept-encoding': 'gzip, br' }, signal: AbortSignal.timeout(30_000) });
+const get = u => fetch(u, {
+  headers: { 'cache-control': 'no-cache', 'accept-encoding': 'gzip, br' },
+  redirect: 'manual',
+  signal: AbortSignal.timeout(30_000),
+});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // When Node's own request fails (seen on 2026-10-08: connect and body timeouts on
 // a link where curl was fine), the same URL is fetched once more with curl. The
 // bytes must still equal dist/ exactly; only the transport differs.
-const viaCurl = u => new Promise(resolve => execFile('curl', ['-sf', '--compressed', '--max-time', '40', '-H', 'cache-control: no-cache', u],
-  { encoding: 'buffer', maxBuffer: 64 << 20 }, (err, out) => resolve(err ? null : out)));
-const bodyOf = async u => {
-  try { const res = await get(u); if (res.ok) return Buffer.from(await res.arrayBuffer()); } catch { /* fall through to curl */ }
+const viaCurl = u => new Promise(resolve => execFile('curl', ['-sf', '--compressed', '--max-time', '40',
+  '-H', 'cache-control: no-cache', '--write-out', '\n%{http_code}\t%{content_type}', u],
+  { encoding: 'buffer', maxBuffer: 64 << 20 }, (err, out) => {
+    if (err) { resolve(null); return; }
+    const separator = out.lastIndexOf(0x0a);
+    const [status, contentType] = out.subarray(separator + 1).toString().split('\t');
+    resolve(separator >= 0 && status === '200' ? { body: out.subarray(0, separator), contentType } : null);
+  }));
+const responseOf = async u => {
+  try {
+    const res = await get(u);
+    if (res.status === 200) {
+      return { body: Buffer.from(await res.arrayBuffer()), contentType: res.headers.get('content-type') };
+    }
+    await res.body?.cancel();
+  } catch { /* fall through to curl */ }
   return viaCurl(u);
 };
+const correctType = (actual, expected) => {
+  const [mime, ...params] = (actual ?? '').toLowerCase().split(';').map(part => part.trim());
+  return mime === expected.mime && (!expected.utf8 || params.some(part => /^charset\s*=\s*(?:utf-8|"utf-8")$/.test(part)));
+};
+const statusOf = async u => {
+  try {
+    const res = await fetch(u, {
+      headers: { 'cache-control': 'no-cache' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30_000),
+    });
+    await res.body?.cancel();
+    return res.status;
+  } catch {
+    return new Promise(resolve => execFile('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}',
+      '--max-time', '40', '-H', 'cache-control: no-cache', u],
+    (err, out) => resolve(err ? null : Number(out))));
+  }
+};
 const mismatched = [];
-const queue = [...(changed.length ? changed : urls.slice(0, 3))];
+const queue = [...expectedFormats];
 await Promise.all(Array.from({ length: 6 }, async () => {
-  for (let u; (u = queue.shift()) !== undefined;) {
+  for (let target; (target = queue.shift()) !== undefined;) {
+    const [u, format] = target;
     const want = readFileSync(fileOf(u));
     let ok = false;
     for (let attempt = 0; attempt < 6 && !ok; attempt++) {
       if (attempt) await sleep(3000);
-      ok = !!(await bodyOf(u))?.equals(want);
+      const response = await responseOf(u);
+      ok = !!response && response.body.equals(want) && correctType(response.contentType, format);
     }
     if (!ok) mismatched.push(u);
   }
 }));
+if (withdrawnDownload) {
+  let withdrawn = false;
+  for (let attempt = 0; attempt < 6 && !withdrawn; attempt++) {
+    if (attempt) await sleep(3000);
+    withdrawn = [404, 410].includes(await statusOf(withdrawnDownload));
+  }
+  if (!withdrawn) mismatched.push(withdrawnDownload);
+}
 // The key file goes through the same curl fallback: on 2026-10-12 one transient
 // failure here stopped a verified deploy before IndexNow.
-const keyBody = await bodyOf(`${origin}/${keyFile}`);
-const keyLive = !!keyBody && keyBody.toString('utf8').trim() === key;
+const keyResponse = await responseOf(`${origin}/${keyFile}`);
+const keyLive = keyResponse?.body.toString('utf8').trim() === key;
 if (mismatched.length) die(`production does not match dist/ for:\n  ${mismatched.join('\n  ')}\nNothing was submitted to IndexNow.`);
-console.log(`deploy: production matches dist/ for ${changed.length || 3} checked page(s).`);
+console.log(`deploy: production matches dist/ for ${expectedFormats.size} checked responses, including ${markdownUrls.length} Markdown copies.`);
+if (withdrawnDownload) console.log('deploy: the withdrawn multimodal download is unavailable.');
 
 // --- IndexNow ----------------------------------------------------------------------
 if (noPing) { console.log('deploy: --no-ping, IndexNow skipped.'); process.exit(0); }

@@ -1,0 +1,37 @@
+---
+/**
+ * Standardized erratum notice driven from site/src/data/errata-20261130.json.
+ * Surfaces corrections consistently on affected method, dataset, and topic pages.
+ */
+import errata from '../data/errata-20261130.json';
+import { hrefFor, type Locale } from '../data/i18n';
+
+interface Props {
+  locale: Locale;
+  kind: 'singlem-labels' | 'beta-split' | 'tmnred-singlem';
+}
+const { locale, kind } = Astro.props;
+const zh = locale === 'zh';
+
+const text = {
+  'singlem-labels': {
+    en: 'The November 30 erratum corrects SingLEM’s summary labels in foundation-probes-20261122.json: BETA (8-ch and 4-ch) are not listed in SingLEM’s published corpus (eldBETA is a separate database), whereas TMNRED (semantic-target) is listed.',
+    zh: '11 月 30 日勘误修正了 foundation-probes-20261122.json 中 SingLEM 的汇总标记：BETA（8 通道与 4 通道）不在 SingLEM 公开语料清单中（清单中的 eldBETA 为独立数据库），TMNRED（语义目标）在公开清单中。',
+  },
+  'beta-split': {
+    en: `The November 30 erratum clarifies the BETA evaluation split in core-matrix-20261122.json: E2, E8 and E9 ran on ${errata.beta_split.folds} participant-disjoint folds (${errata.beta_split.train_participants_per_fold} train / ${errata.beta_split.test_participants_per_fold} test per fold) rather than 5 folds.`,
+    zh: `11 月 30 日勘误说明了 core-matrix-20261122.json 的 BETA 划分口径：E2、E8 与 E9 均在 ${errata.beta_split.folds} 折被试不重叠划分（每折 ${errata.beta_split.train_participants_per_fold} 名训练 / ${errata.beta_split.test_participants_per_fold} 名测试）上运行，而非 5 折。`,
+  },
+  'tmnred-singlem': {
+    en: 'The November 30 erratum updates SingLEM’s exposure label for TMNRED in foundation-probes-20261122.json to listed in the published pretraining corpus (matching SingLEM’s own pretraining-exposure table).',
+    zh: '11 月 30 日勘误将 foundation-probes-20261122.json 中 SingLEM 对 TMNRED 的预训练数据重合标记更正为“见于公开预训练清单”（与 SingLEM 方法页的核查表一致）。',
+  },
+}[kind][locale];
+---
+<aside class="errata-notice" data-errata={errata.release_id} aria-label={zh ? '勘误说明' : 'Erratum notice'}>
+  <p><strong>{zh ? '勘误说明：' : 'Erratum: '}</strong>{text}</p>
+  <p>
+    <a href={`/data/${errata.release_id}.json`}><code>{errata.release_id}.json</code></a> ·
+    {' '}<a href={hrefFor('/releases/#corrections', locale)}>{zh ? '全部更正记录 →' : 'All corrections →'}</a>
+  </p>
+</aside>

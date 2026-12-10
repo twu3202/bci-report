@@ -81,6 +81,7 @@ export const entityCopy = {
     allDatasets: 'All datasets →',
     allMethods: 'All methods →',
     datasetsRegion: 'Datasets, scrolls horizontally',
+    methodsRegion: 'Methods, scrolls horizontally',
     resultsRegion: (g: string) => `${g}, scrolls horizontally`,
     groupsCount: (n: number) => (n === 1 ? '1 group' : `${n} groups`),
     // Method pages: the datasets and protocol pages a page's groups are read on (since 2026-10-04).
@@ -216,6 +217,7 @@ export const entityCopy = {
     allDatasets: '全部数据集 →',
     allMethods: '全部方法 →',
     datasetsRegion: '数据集，可横向滚动',
+    methodsRegion: '方法，可横向滚动',
     resultsRegion: (g: string) => `${g}，可横向滚动`,
     groupsCount: (n: number) => `${n} 组`,
     measuredOn: '测量所用数据集：',
