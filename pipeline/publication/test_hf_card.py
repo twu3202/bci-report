@@ -536,7 +536,7 @@ class CardRelease20261106(unittest.TestCase):
     def test_configs_files_and_tables(self):
         configs = self.card.split('---')[1]
         self.assertEqual(configs.count('config_name:'), 10)
-        for name, file in (('register', 'open-register-20261210.csv'), ('eegpt_core', 'eegpt-core.csv'),
+        for name, file in (('register', 'open-register-20261219.csv'), ('eegpt_core', 'eegpt-core.csv'),
                            ('core_matrix_rows', 'core-matrix-20261106.csv'),
                            ('core_matrix_contrasts', 'core-matrix-20261106-contrasts.csv'),
                            ('core_matrix_20261122', 'core-matrix-20261122.csv')):
@@ -549,7 +549,8 @@ class CardRelease20261106(unittest.TestCase):
                                       'open-register-20261028.csv', 'open-register-20261020.csv',
                                       'foundation-probes-20261210.json', 'foundation-increment-20261210.json',
                                       'identity-shortcut-20261210.json', 'online-adaptation-20261210.json',
-                                      'eeg-ecg-fusion-20261210.json', 'pediatric-ssvep-20261210.json']:
+                                      'eeg-ecg-fusion-20261210.json', 'pediatric-ssvep-20261210.json', 'source-intake-20261212.json',
+                                      'external-benchmarks-20261212.json', 'pursue-ke-wang-20261212.json']:
                 self.assertEqual((out/name).read_bytes(), (PUBLISHED/name).read_bytes(), name)
             _, rows = load_tables()
             self.assertEqual(result['rows'], len(rows))
@@ -765,6 +766,40 @@ class CardRelease20261122To20261130(unittest.TestCase):
             # Stacked core-matrix-20261122.csv has 52 rows across 8 protocols.
             stacked = list(csv.reader((out/self.core22_csv).open()))
             self.assertEqual(len(stacked) - 1, 52)
+
+
+class CardRelease20261219(unittest.TestCase):
+    """The 2026-12-19 Plan C / Wave 3 additions on the card and built mirror:
+    all 9 audited JSONs ship byte-for-byte, open-register-20261219.csv ships while
+    zero open-register-*.json files ship (owner decision D3), and all refusal rules hold."""
+
+    @classmethod
+    def setUpClass(cls):
+        from build_hf_dataset import RELEASE_20261219, release_20261219_section
+        cls.r19_files = list(RELEASE_20261219)
+        cls.s19 = release_20261219_section()
+        snapshot = json.loads((PUBLISHED/'experiments.json').read_text())
+        _, rows = load_tables()
+        cls.card = card(snapshot, len(rows), topic_payload())
+
+    def test_section_in_card_and_refusal_clean(self):
+        from ssvep_followups import blocks_cca
+        import nsp_guard
+        self.assertEqual(self.card.count(self.s19), 1)
+        for name in self.r19_files + ['open-register-20261219.csv']:
+            self.assertIn(f'`{name}`', self.card, name)
+        cleaned = re.sub(r'https?://\S+', ' ', self.s19)
+        self.assertEqual({m.group(0).lower() for m in blocks_cca.REFUSED_TEXT.finditer(cleaned)}, set())
+        self.assertEqual(nsp_guard.refused(self.card), set())
+        self.assertNotRegex(cleaned, '(?i)' + 'work' + 'station' + r'|ICLR|openreview|\btrx|\bgal4|bci_arena')
+
+    def test_built_mirror_bytes_and_d3_rule(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(out)
+            for name in self.r19_files + ['open-register-20261219.csv']:
+                self.assertEqual((out/name).read_bytes(), (PUBLISHED/name).read_bytes(), name)
+            self.assertEqual(list(out.glob('open-register-*.json')), [])
 
 
 if __name__ == '__main__':

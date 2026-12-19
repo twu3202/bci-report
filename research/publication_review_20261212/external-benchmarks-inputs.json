@@ -1,0 +1,26 @@
+{
+  "study_ids": [
+    "cog-bci-third-visit",
+    "eegmat-minirocket",
+    "kalunga-frequency-and-fixation",
+    "kalunga-braincodes",
+    "paired-ear-scalp-imagery",
+    "p300-toeplitz-lda"
+  ],
+  "input_sha256": {
+    "cog/aggregate.json": "ba86b0a77d1c1ab5513b73e7b58c6738f3808d51e5ebe072cb53cf5953ec5885",
+    "model_run/aggregate.json": "bc23896c147b4e22a0c44c5c97d365cb3ca2c556d52b1bd8b2e19ba11b8b2da8",
+    "kalunga/aggregate.json": "bb03bf270e84ad4187206f17ef84e482a69ef82c175e22f5a632b3ee8669353c",
+    "checkpoint/kalunga-results.json": "8f05167f289f5948f4a0b1dc16a3abed296f45daf7184a1742f0eda135361bb8",
+    "ear_mi/aggregate.json": "bafc4408a27e28fdb230ac815ed80aaef517b6fd5b9ccfc358dc02dc77212fea",
+    "toeplitz/aggregate.json": "cabe62066616654cf073d86e5ec04fbf9380d07bcd683fe08d319c86be87b09d",
+    "scanlon/technical-summary.json": "b9e3ff8d2ab73767feb490b08af067d3f1a86533d0ed5911ebe7046aa3c70456",
+    "wang/technical-summary.json": "8078575b3d5e78ed3c72519ea5bbc4df4311e076eb3302fbeb22cae3a703ecd9",
+    "reviews/braincodes-replay.json": "bfa434eeba047412c54e9f699176337f5bcb6b866c3684ee4cca80866f016eb4",
+    "reviews/toeplitz-replay.json": "df1814fa5d0c878b172913701000f75503f5d551a029d33412256bde12798c54",
+    "ear_mi/schedule.json": "6932facfd7c8b163a321b1421a0da06b0a962c89ae592fe34b0bfb581b0d3126",
+    "reviews/ear-replay.json": "5468346d53a6555d8a307786440478bbb9f2d2bf4326f9d924586cb3e461cef5",
+    "reviews/ear-schedule-support.json": "00a8f5188688885cdd3854fc12a31edfeeec6c48db49ca8166cdfeb2ac601379",
+    "pursue/technical-summary.json": "3c5ac929210c94b46e80601775184bc7b852ebb7ff05962f7ff4b91fe7e83863"
+  }
+}

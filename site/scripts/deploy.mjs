@@ -64,14 +64,7 @@ const feedUrl = new URL('releases.xml', origin).href;
 // The release feed is not a page, so the sitemap does not list it, but it
 // changes exactly when a release does and should be recrawled then.
 const urls = [...pageUrls, feedUrl];
-const auditedAssets = [
-  ['data/protocol-audit-20261201.json', { mime: 'application/json' }],
-  ['data/cog-bci-audit-20261201.json', { mime: 'application/json' }],
-  ['data/real-world-multimodal-20261201.json', { mime: 'application/json' }],
-  ['reproduce/bci-report-protocol-audit-20261201.zip', { mime: 'application/zip' }],
-].filter(([file]) => existsSync(join(root, 'public', file)));
-const withdrawnDownload = auditedAssets.some(([file]) => file === 'data/real-world-multimodal-20261201.json')
-  ? `${origin}/data/real-world-multimodal-20261129.json` : null;
+const withdrawnDownload = `${origin}/data/real-world-multimodal-20261129.json`;
 const fileOf = url => {
   const path = decodeURIComponent(new URL(url).pathname);
   return join(dist, path.endsWith('/') ? `${path}index.html` : path);
@@ -81,11 +74,49 @@ const expectedFormats = new Map([
   ...pageUrls.map(u => [u, { mime: 'text/html' }]),
   [feedUrl, { mime: 'application/atom+xml', utf8: true }],
   [new URL('sitemap.xml', origin).href, { mime: 'application/xml' }],
-  [new URL('llms.txt', origin).href, { mime: 'text/plain', utf8: true }],
-  [new URL('llms-full.txt', origin).href, { mime: 'text/plain', utf8: true }],
+  ...['llms.txt', 'llms-full.txt', 'llms-summary.txt', 'zh/llms.txt', 'CITATION.cff']
+    .map(file => [new URL(file, origin).href, { mime: 'text/plain', utf8: true }]),
+  [new URL('robots.txt', origin).href, { mime: 'text/plain' }],
+  [new URL('catalog.json', origin).href, { mime: 'application/json', utf8: true }],
+  ...['search-index-en.js', 'search-index-zh.js']
+    .map(file => [new URL(file, origin).href, { mime: 'text/javascript', utf8: true }]),
   ...markdownUrls.map(u => [u, { mime: 'text/markdown', utf8: true }]),
-  ...auditedAssets.map(([file, format]) => [new URL(file, origin).href, format]),
 ]);
+// Cross-check the catalog against the release inputs and the built downloads.
+// A missed copy or catalog row must fail locally, before Wrangler or IndexNow.
+const filesIn = dir => readdirSync(dir, { withFileTypes: true })
+  .filter(entry => entry.isFile()).map(entry => entry.name);
+const catalogFile = join(dist, 'catalog.json');
+if (!existsSync(catalogFile)) die('catalog.json is missing from dist/ — rebuild.');
+const catalog = JSON.parse(readFileSync(catalogFile, 'utf8'));
+if (!Array.isArray(catalog.files) || !catalog.files.length || catalog.count !== catalog.files.length) {
+  die('catalog.json has an invalid file count.');
+}
+const catalogFiles = new Set();
+for (const { file, url, format, bytes, sha256 } of catalog.files) {
+  const mime = file?.endsWith('.csv') ? 'text/csv' : 'application/json';
+  if (!/^[\w.-]+\.(json|csv)$/.test(file) || format !== mime ||
+      url !== `${origin}/data/${file}` || catalogFiles.has(file)) {
+    die('catalog.json has an invalid or duplicate download: ' + file);
+  }
+  catalogFiles.add(file);
+  const path = join(dist, 'data', file);
+  if (!existsSync(path)) die('the planned verification file is missing from dist/: ' + url);
+  const body = readFileSync(path);
+  if (body.length !== bytes || createHash('sha256').update(body).digest('hex') !== sha256) {
+    die('catalog.json byte length or SHA-256 differs from dist/: ' + url);
+  }
+  expectedFormats.set(url, { mime });
+}
+for (const base of [join(root, 'public'), dist]) {
+  for (const file of filesIn(join(base, 'data'))) {
+    if (!catalogFiles.has(file)) die('download is missing from catalog.json: ' + file);
+  }
+  for (const file of filesIn(join(base, 'reproduce')).filter(name => name.endsWith('.zip'))) {
+    expectedFormats.set(new URL('reproduce/' + file, origin).href, { mime: 'application/zip' });
+  }
+}
+if (expectedFormats.has(withdrawnDownload)) die('dist/ includes a withdrawn download: ' + withdrawnDownload);
 for (const u of expectedFormats.keys()) {
   if (!existsSync(fileOf(u))) die('the planned verification file is missing from dist/: ' + u);
 }
@@ -101,8 +132,8 @@ const toSubmit = [...changed, ...removed];
 
 console.log(`deploy: ${pageUrls.length} pages in the sitemap and ${urls.length - pageUrls.length} feed; ${changed.length} new or changed, ${removed.length} removed since the last submission.`);
 if (dryRun) {
-  console.log('deploy: would verify ' + expectedFormats.size + ' responses, including ' + markdownUrls.length + ' Markdown copies, sitemap and llms files.');
-  if (withdrawnDownload) console.log('deploy: would verify 404 or 410 for ' + withdrawnDownload);
+  console.log(`deploy: would verify ${expectedFormats.size} responses, including ${markdownUrls.length} Markdown copies and ${catalog.count} catalog downloads.`);
+  console.log('deploy: would verify 404 or 410 for ' + withdrawnDownload);
   for (const u of toSubmit) console.log(`  would submit ${u}`);
   process.exit(0);
 }
@@ -208,21 +239,19 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     if (!ok) mismatched.push(u);
   }
 }));
-if (withdrawnDownload) {
-  let withdrawn = false;
-  for (let attempt = 0; attempt < 6 && !withdrawn; attempt++) {
-    if (attempt) await sleep(3000);
-    withdrawn = [404, 410].includes(await statusOf(withdrawnDownload));
-  }
-  if (!withdrawn) mismatched.push(withdrawnDownload);
+let withdrawn = false;
+for (let attempt = 0; attempt < 6 && !withdrawn; attempt++) {
+  if (attempt) await sleep(3000);
+  withdrawn = [404, 410].includes(await statusOf(withdrawnDownload));
 }
+if (!withdrawn) mismatched.push(withdrawnDownload);
 // The key file goes through the same curl fallback: on 2026-10-12 one transient
 // failure here stopped a verified deploy before IndexNow.
 const keyResponse = await responseOf(`${origin}/${keyFile}`);
 const keyLive = keyResponse?.body.toString('utf8').trim() === key;
 if (mismatched.length) die(`production does not match dist/ for:\n  ${mismatched.join('\n  ')}\nNothing was submitted to IndexNow.`);
-console.log(`deploy: production matches dist/ for ${expectedFormats.size} checked responses, including ${markdownUrls.length} Markdown copies.`);
-if (withdrawnDownload) console.log('deploy: the withdrawn multimodal download is unavailable.');
+console.log(`deploy: production matches dist/ for ${expectedFormats.size} checked responses, including ${markdownUrls.length} Markdown copies and ${catalog.count} catalog downloads.`);
+console.log('deploy: the withdrawn multimodal download is unavailable.');
 
 // --- IndexNow ----------------------------------------------------------------------
 if (noPing) { console.log('deploy: --no-ping, IndexNow skipped.'); process.exit(0); }

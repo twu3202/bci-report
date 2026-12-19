@@ -115,6 +115,26 @@ export const modelStatusOverrides: Record<string, StatusOverride> = {
     page: { path: `/protocols/mi-rest/#${SJESC_ANCHOR}`, label: { en: 'Its rows on the two protocol pages →', zh: '它在两个协议页上的结果 →' } },
     note,
   }])) : {}),
+  'BENDR': {
+    released: 'Research candidate',
+    status: 'Evaluated',
+    checked: '2026-12-10',
+    page: { path: '/topics/pretraining-exposure/#wave2-probes-20261210', label: { en: 'Frozen probes on the pretraining-exposure page →', zh: '预训练数据核查页上的冻结探针结果 →' } },
+    note: {
+      en: 'Scored as a frozen probe across all eight core protocols with random-initialization controls in foundation-probes-20261210.json.',
+      zh: '已在 foundation-probes-20261210.json 中作为冻结探针在全部 8 个核心协议上完成评测并附随机初始化对照。',
+    },
+  },
+  'EEG-Conformer': {
+    released: 'Research candidate',
+    status: 'Evaluated',
+    checked: '2026-11-22',
+    page: { path: '/protocols/mi-rest/#core-matrix-20261122', label: { en: 'Core-matrix supplement rows →', zh: '核心矩阵补充行 →' } },
+    note: {
+      en: 'Evaluated from scratch across core protocols in core-matrix-20261122.json (with three-seed replications).',
+      zh: '已在 core-matrix-20261122.json 中在核心协议上完成从零训练评测（附三随机种子复验）。',
+    },
+  },
 };
 if (sjescReleased && sjescDirectory?.page !== `/protocols/mi-rest/#${SJESC_ANCHOR}`) throw new Error('directory-status.ts: the Signal-JEPA and EEGSimpleConv cards link their section');
 

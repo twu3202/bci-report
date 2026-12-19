@@ -1,0 +1,666 @@
+{
+  "schema_version": "bci-report-foundation-probes-v2",
+  "release_id": "foundation-probes-20261219",
+  "release_date": "2026-12-19",
+  "models": {
+    "pratibha-2": {
+      "name": "PRATIBHA-2 (MANAS-2)",
+      "repo": "MannasAI/pratibha-2",
+      "params": 92813824,
+      "code_licence": "Apache-2.0",
+      "weights_licence": "Apache-2.0",
+      "pretraining_corpus_note": "Published clinical hospital EEG corpora (TUH EEG and ICU monitoring records; 0/8 core-protocol overlap)",
+      "core_protocol_overlap": "0/8",
+      "cpu_warm_1thread_ms_2s": 70.31,
+      "elapsed_s": 82.2,
+      "cells": {
+        "mi-rest": {
+          "n_participants": 10,
+          "balanced_accuracy_pct": 65.0,
+          "interval_95_pct": [
+            61.0833,
+            69.25
+          ],
+          "macro_f1": 0.6211,
+          "feature_dim": 512,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              58.75,
+              62.58,
+              61.92
+            ],
+            "mean_ba_pct": 61.0833,
+            "interval_95_pct": [
+              57.3611,
+              64.3333
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 3.9167,
+              "ci95_pp": [
+                -1.25,
+                8.2778
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "n_participants": 36,
+          "balanced_accuracy_pct": 68.6111,
+          "interval_95_pct": [
+            64.2581,
+            72.8241
+          ],
+          "macro_f1": 0.6542,
+          "feature_dim": 512,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              54.54,
+              52.78,
+              49.91
+            ],
+            "mean_ba_pct": 52.4074,
+            "interval_95_pct": [
+              50.2623,
+              54.3364
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 16.2037,
+              "ci95_pp": [
+                12.3299,
+                20.0158
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "p300-target": {
+          "n_participants": 21,
+          "balanced_accuracy_pct": 53.5714,
+          "interval_95_pct": [
+            51.9444,
+            55.3175
+          ],
+          "macro_f1": 0.5249,
+          "feature_dim": 512
+        },
+        "semantic-target": {
+          "n_participants": 30,
+          "balanced_accuracy_pct": 57.6667,
+          "interval_95_pct": [
+            55.9167,
+            59.3889
+          ],
+          "macro_f1": 0.5649,
+          "feature_dim": 512
+        },
+        "sleep-scalp": {
+          "n_participants": 20,
+          "balanced_accuracy_pct": 79.1,
+          "interval_95_pct": [
+            77.6,
+            80.5
+          ],
+          "macro_f1": 0.7834,
+          "feature_dim": 512,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              57.0,
+              57.17,
+              56.93
+            ],
+            "mean_ba_pct": 57.0333,
+            "interval_95_pct": [
+              55.5889,
+              58.4778
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 22.0667,
+              "ci95_pp": [
+                20.0111,
+                24.2003
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "beta-8ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 40.7679,
+          "interval_95_pct": [
+            36.5623,
+            44.9821
+          ],
+          "macro_f1": 0.3849,
+          "feature_dim": 512
+        },
+        "beta-4ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 40.5982,
+          "interval_95_pct": [
+            36.25,
+            44.9821
+          ],
+          "macro_f1": 0.383,
+          "feature_dim": 512
+        },
+        "idle": {
+          "n_participants": 4,
+          "detection_rate_pct": 72.78,
+          "false_activation_pct": 23.33
+        }
+      }
+    },
+    "braincodes": {
+      "name": "BrainCodes (+ BioCodec)",
+      "repo": "microsoft/BrainCodes",
+      "params": 5030082,
+      "code_licence": "MIT",
+      "weights_licence": "MIT",
+      "pretraining_corpus_note": "HBN-EEG 800+ hrs (0/8 core-protocol overlap)",
+      "core_protocol_overlap": "0/8",
+      "cpu_warm_1thread_ms_2s": 55.04,
+      "elapsed_s": 62.8,
+      "cells": {
+        "mi-rest": {
+          "n_participants": 10,
+          "balanced_accuracy_pct": 53.5,
+          "interval_95_pct": [
+            50.75,
+            56.4167
+          ],
+          "macro_f1": 0.5229,
+          "feature_dim": 1920,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              49.33,
+              50.5,
+              51.0
+            ],
+            "mean_ba_pct": 50.2778,
+            "interval_95_pct": [
+              48.75,
+              51.7778
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 3.2222,
+              "ci95_pp": [
+                0.0833,
+                6.6111
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "n_participants": 36,
+          "balanced_accuracy_pct": 61.0185,
+          "interval_95_pct": [
+            57.0833,
+            65.0926
+          ],
+          "macro_f1": 0.5875,
+          "feature_dim": 2432,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              53.15,
+              55.05,
+              55.05
+            ],
+            "mean_ba_pct": 54.4136,
+            "interval_95_pct": [
+              52.6698,
+              56.1883
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 6.6049,
+              "ci95_pp": [
+                2.608,
+                10.5559
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "p300-target": {
+          "n_participants": 21,
+          "balanced_accuracy_pct": 49.5238,
+          "interval_95_pct": [
+            47.3413,
+            51.4683
+          ],
+          "macro_f1": 0.4894,
+          "feature_dim": 2432
+        },
+        "semantic-target": {
+          "n_participants": 30,
+          "balanced_accuracy_pct": 52.25,
+          "interval_95_pct": [
+            50.75,
+            53.75
+          ],
+          "macro_f1": 0.5167,
+          "feature_dim": 3840
+        },
+        "sleep-scalp": {
+          "n_participants": 20,
+          "balanced_accuracy_pct": 74.1667,
+          "interval_95_pct": [
+            72.4,
+            75.9667
+          ],
+          "macro_f1": 0.73,
+          "feature_dim": 768,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              64.3,
+              64.17,
+              64.53
+            ],
+            "mean_ba_pct": 64.3333,
+            "interval_95_pct": [
+              61.9667,
+              66.4556
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 9.8333,
+              "ci95_pp": [
+                8.5219,
+                11.2333
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "beta-8ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 6.9464,
+          "interval_95_pct": [
+            6.2946,
+            7.6161
+          ],
+          "macro_f1": 0.0578,
+          "feature_dim": 1024
+        },
+        "beta-4ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 7.1339,
+          "interval_95_pct": [
+            6.3926,
+            7.9286
+          ],
+          "macro_f1": 0.0586,
+          "feature_dim": 512
+        },
+        "idle": {
+          "n_participants": 4,
+          "detection_rate_pct": 54.44,
+          "false_activation_pct": 22.22
+        }
+      }
+    },
+    "mendr": {
+      "name": "MENDR",
+      "repo": "MatthewChen37/MENDR",
+      "params": 1296459,
+      "code_licence": "MIT",
+      "weights_licence": "MIT",
+      "pretraining_corpus_note": "TUH EEG Corpus >4,000 hrs (0/8 core-protocol overlap; exact 19ch spatial_proj on EEGMAT, fresh spatial_proj on non-19ch)",
+      "core_protocol_overlap": "0/8",
+      "cpu_warm_1thread_ms_2s": 6.22,
+      "elapsed_s": 79.5,
+      "cells": {
+        "mi-rest": {
+          "n_participants": 10,
+          "balanced_accuracy_pct": 58.6667,
+          "interval_95_pct": [
+            55.4167,
+            61.8333
+          ],
+          "macro_f1": 0.5499,
+          "feature_dim": 192,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              58.92,
+              62.08,
+              59.58
+            ],
+            "mean_ba_pct": 60.1944,
+            "interval_95_pct": [
+              56.1944,
+              64.6389
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": -1.5278,
+              "ci95_pp": [
+                -6.9174,
+                3.2507
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "n_participants": 36,
+          "balanced_accuracy_pct": 64.0741,
+          "interval_95_pct": [
+            59.9074,
+            68.2407
+          ],
+          "macro_f1": 0.6137,
+          "feature_dim": 192,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              64.26,
+              69.4,
+              65.23
+            ],
+            "mean_ba_pct": 66.2963,
+            "interval_95_pct": [
+              61.9444,
+              70.787
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": -2.2222,
+              "ci95_pp": [
+                -6.3893,
+                2.1914
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "p300-target": {
+          "n_participants": 21,
+          "balanced_accuracy_pct": 51.7063,
+          "interval_95_pct": [
+            50.0397,
+            53.5317
+          ],
+          "macro_f1": 0.4977,
+          "feature_dim": 192
+        },
+        "semantic-target": {
+          "n_participants": 30,
+          "balanced_accuracy_pct": 52.2222,
+          "interval_95_pct": [
+            50.8889,
+            53.5278
+          ],
+          "macro_f1": 0.5142,
+          "feature_dim": 192
+        },
+        "sleep-scalp": {
+          "n_participants": 20,
+          "balanced_accuracy_pct": 66.8,
+          "interval_95_pct": [
+            64.1333,
+            69.3008
+          ],
+          "macro_f1": 0.6495,
+          "feature_dim": 192,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              49.97,
+              50.2,
+              49.83
+            ],
+            "mean_ba_pct": 50.0,
+            "interval_95_pct": [
+              47.1,
+              52.9111
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 16.8,
+              "ci95_pp": [
+                13.9111,
+                19.6556
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "beta-8ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 6.6071,
+          "interval_95_pct": [
+            5.875,
+            7.3839
+          ],
+          "macro_f1": 0.0478,
+          "feature_dim": 192
+        },
+        "beta-4ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 6.2589,
+          "interval_95_pct": [
+            5.5355,
+            7.0179
+          ],
+          "macro_f1": 0.0439,
+          "feature_dim": 192
+        },
+        "idle": {
+          "n_participants": 4,
+          "detection_rate_pct": 67.22,
+          "false_activation_pct": 24.44
+        }
+      }
+    },
+    "mantis-8m": {
+      "name": "Mantis-8M (General Time-Series FM)",
+      "repo": "paris-noah/Mantis-8M",
+      "params": 8103936,
+      "code_licence": "Apache-2.0",
+      "weights_licence": "Apache-2.0",
+      "pretraining_corpus_note": "Public multi-domain time-series archives (UCR, UEA, SleepEEG, etc.; includes real EEG; none of BCI Report's 8 core datasets named in published pretraining list)",
+      "core_protocol_overlap": "0/8",
+      "cpu_warm_1thread_ms_2s": 78.5,
+      "elapsed_s": 121.2,
+      "cells": {
+        "mi-rest": {
+          "n_participants": 10,
+          "balanced_accuracy_pct": 59.5833,
+          "interval_95_pct": [
+            54.1667,
+            65.1687
+          ],
+          "macro_f1": 0.5862,
+          "feature_dim": 3840,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              64.42,
+              64.25,
+              64.33
+            ],
+            "mean_ba_pct": 64.3333,
+            "interval_95_pct": [
+              60.1111,
+              68.584
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": -4.75,
+              "ci95_pp": [
+                -8.0,
+                -1.8333
+              ],
+              "resolved": true
+            }
+          }
+        },
+        "arithmetic-rest": {
+          "n_participants": 36,
+          "balanced_accuracy_pct": 57.037,
+          "interval_95_pct": [
+            54.3056,
+            59.7222
+          ],
+          "macro_f1": 0.5653,
+          "feature_dim": 4864,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              59.68,
+              60.28,
+              57.92
+            ],
+            "mean_ba_pct": 59.2901,
+            "interval_95_pct": [
+              56.0185,
+              62.6389
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": -2.2531,
+              "ci95_pp": [
+                -5.4475,
+                0.8333
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "p300-target": {
+          "n_participants": 21,
+          "balanced_accuracy_pct": 51.5873,
+          "interval_95_pct": [
+            50.0794,
+            53.1349
+          ],
+          "macro_f1": 0.5101,
+          "feature_dim": 4864
+        },
+        "semantic-target": {
+          "n_participants": 30,
+          "balanced_accuracy_pct": 52.6389,
+          "interval_95_pct": [
+            51.3889,
+            53.8611
+          ],
+          "macro_f1": 0.5239,
+          "feature_dim": 7680
+        },
+        "sleep-scalp": {
+          "n_participants": 20,
+          "balanced_accuracy_pct": 73.4,
+          "interval_95_pct": [
+            71.4992,
+            75.2667
+          ],
+          "macro_f1": 0.7248,
+          "feature_dim": 1536,
+          "random_init_3seed": {
+            "seeds": [
+              20260919,
+              20260920,
+              20260921
+            ],
+            "per_seed_ba_pct": [
+              73.1,
+              72.87,
+              71.8
+            ],
+            "mean_ba_pct": 72.5889,
+            "interval_95_pct": [
+              70.3775,
+              74.6444
+            ],
+            "pretrained_minus_random": {
+              "delta_pp": 0.8111,
+              "ci95_pp": [
+                -0.3,
+                1.8778
+              ],
+              "resolved": false
+            }
+          }
+        },
+        "beta-8ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 6.8929,
+          "interval_95_pct": [
+            6.2411,
+            7.5536
+          ],
+          "macro_f1": 0.06,
+          "feature_dim": 2048
+        },
+        "beta-4ch": {
+          "n_participants": 70,
+          "balanced_accuracy_pct": 7.1696,
+          "interval_95_pct": [
+            6.5,
+            7.8571
+          ],
+          "macro_f1": 0.0604,
+          "feature_dim": 1024
+        },
+        "idle": {
+          "n_participants": 4,
+          "detection_rate_pct": 55.0,
+          "false_activation_pct": 32.78
+        }
+      }
+    }
+  },
+  "total_elapsed_s": 346.1,
+  "status": "frozen",
+  "rights": {
+    "weights_distributed": false,
+    "raw_eeg_distributed": false,
+    "note": "All four encoders are open-weight (Apache-2.0 or MIT) whose published pretraining lists name no core BCI Report dataset; Mantis-8M is a general-domain time-series foundation model pretrained on multi-domain archives (UCR/UEA/SleepEEG, including real EEG). Aggregate scores only."
+  }
+}

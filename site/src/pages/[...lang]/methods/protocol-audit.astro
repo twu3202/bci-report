@@ -1,4 +1,5 @@
 ---
+import ExternalBenchmarkResults from '../../../components/ExternalBenchmarkResults.astro';
 import EntityLayout from '../../../components/EntityLayout.astro';
 import Fig from '../../../components/Fig.astro';
 import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
@@ -47,7 +48,7 @@ const structured = {
 <EntityLayout locale={locale} path="/methods/protocol-audit/" active="methods"
   documentTitle={title} h1={title} description={dek} eyebrow={zh ? '评测方法' : 'Evaluation methods'} dek={dek}
   structured={structured}
-  cite={{ files: [`/data/${source}`], upstream: 'datasets' }}
+  cite={{ files: ['/data/external-benchmarks-20261212.json', `/data/${source}`], upstream: 'datasets' }}
   crumbs={[
     { label: zh ? '首页' : 'Home', href: hrefFor('/', locale) },
     { label: zh ? '方法' : 'Methods', href: hrefFor('/methods/', locale) },
@@ -58,6 +59,8 @@ const structured = {
     <div class="method-grid-wide">{sections.map(([heading, detail]) => <article><h3>{heading}</h3><p>{detail}</p></article>)}</div>
     <p class="roadmap-p">{zh ? '审计依据输入清单和操作记录。若上游滤波、重采样或数据生成方式未知，审计范围止于当前输入。' : 'The audit reads the supplied manifest and trace. Its coverage starts at the supplied data when upstream filtering, resampling, or data-generation history is unknown.'}</p>
   </section>
+  <p class="roadmap-p"><a href={hrefFor('/methods/pursue-ke-wang/', locale)}>{zh ? 'PURSUE、Ke 与 Wang 的配对评测、排程对照和校准条件' : 'Paired evaluations, schedule controls and calibration conditions in PURSUE, Ke and Wang'}</a></p>
+  <ExternalBenchmarkResults locale={locale} />
   <section class="topic-section" aria-labelledby="example-heading">
     <div class="code-copy-head"><h2 id="example-heading">{zh ? '运行合成示例' : 'Run the synthetic example'}</h2><button type="button" class="copy-btn" data-copy-target="protocol-audit-example" data-copied-label={zh ? '已复制命令' : 'Commands copied'}>{zh ? '复制命令' : 'Copy commands'}</button></div>
     <p>{zh ? '解压后在代码根目录运行，需 Python 3.9 或更新版本。示例故意让一个窗读取了决策时刻之后的样本。' : 'Extract the archive and run from its root with Python 3.9 or later. The example intentionally includes one window that reads past its decision sample.'}</p>
@@ -102,3 +105,10 @@ const structured = {
   </section>
   <script>import '../../../scripts/protocol-audit-ui';</script>
 </EntityLayout>
+<style>
+  #protocol-audit-example,
+  #protocol-audit-example code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

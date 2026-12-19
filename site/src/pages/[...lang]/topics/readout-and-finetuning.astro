@@ -1,0 +1,181 @@
+---
+/**
+ * /topics/readout-and-finetuning/
+ * M4: Frozen Mean-Pool Ridge vs. RHOP vs. Attention Pooling vs. Rank-8 LoRA vs.
+ * Full End-to-End Fine-Tuning (Pretrained vs. Matched Random Initialization) on PRATIBHA-2 (92.8M, Apache-2.0).
+ * Reads exclusively from site/src/data/readout-finetune-20261219.json.
+ */
+import m4Data from '../../../data/readout-finetune-20261219.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['readout-and-finetuning'];
+
+const em = m4Data.protocols['arithmetic-rest'];
+const mi = m4Data.protocols['mi-rest'];
+const sl = m4Data.protocols['sleep-scalp'];
+
+const fmtDelta = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const fmtNum = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
+const fmtCi = (ci: number[]) => `[${fmtNum(ci[0])}, ${fmtNum(ci[1])}]`;
+
+const regimeLabels: Record<string, { en: string; zh: string }> = {
+  frozen_mean_ridge: { en: 'Frozen mean-pool + Ridge (bci.report default)', zh: '冻结均值池化 + 岭回归（本站默认探针）' },
+  frozen_rhop_ridge: { en: 'Frozen Riemannian High-Order Pooling (RHOP + Ridge)', zh: '冻结黎曼高阶池化（RHOP + 岭回归）' },
+  frozen_attn_pool: { en: 'Frozen tokens + 4-query attention pooling head', zh: '冻结特征 + 4 查询注意力池化头' },
+  lora_r8: { en: 'Rank-8 LoRA (top 6 transformer blocks)', zh: '秩 8 LoRA（顶层 6 个 Transformer 块）' },
+  full_ft_pretrained: { en: 'Full fine-tuning (pretrained 92.8M)', zh: '全参数微调（预训练 92.8M 权重）' },
+  full_ft_random: { en: 'Full fine-tuning (matched random initialization)', zh: '全参数微调（匹配随机初始化对照）' },
+};
+
+const regimeOrder = [
+  'frozen_mean_ridge',
+  'frozen_rhop_ridge',
+  'frozen_attn_pool',
+  'lora_r8',
+  'full_ft_pretrained',
+  'full_ft_random',
+] as const;
+
+const W = 680;
+const H = 310;
+const PL = 185;
+const PR = 44;
+const PT = 22;
+const PB = 34;
+const xOf = (pct: number) => PL + (Math.max(0, Math.min(90, pct)) / 90) * (W - PL - PR);
+const ticks = [0, 15, 30, 45, 60, 75, 90];
+
+const chartRows = [
+  { en: 'EEGMAT · Frozen Mean', zh: '心算 · 冻结均值', val: em.regimes.frozen_mean_ridge.mean_pct, cls: 'r22-bar-base' },
+  { en: 'EEGMAT · Full FT (Pre)', zh: '心算 · 全微调（预训练）', val: em.regimes.full_ft_pretrained.mean_pct, cls: 'r22-bar-pos' },
+  { en: 'EEGMAT · Full FT (Rand)', zh: '心算 · 全微调（随机）', val: em.regimes.full_ft_random.mean_pct, cls: 'r22-bar-warn' },
+  { en: 'MI · Frozen Mean', zh: '运动想象 · 冻结均值', val: mi.regimes.frozen_mean_ridge.mean_pct, cls: 'r22-bar-base' },
+  { en: 'MI · Frozen Attn Pool', zh: '运动想象 · 冻结注意力池化', val: mi.regimes.frozen_attn_pool.mean_pct, cls: 'r22-bar-pos' },
+  { en: 'MI · Full FT (Pre)', zh: '运动想象 · 全微调（预训练）', val: mi.regimes.full_ft_pretrained.mean_pct, cls: 'r22-bar-pos' },
+  { en: 'MI · Full FT (Rand)', zh: '运动想象 · 全微调（随机）', val: mi.regimes.full_ft_random.mean_pct, cls: 'r22-bar-warn' },
+  { en: 'Sleep · Frozen Mean', zh: '睡眠 · 冻结均值', val: sl.regimes.frozen_mean_ridge.mean_pct, cls: 'r22-bar-base' },
+  { en: 'Sleep · Full FT (Pre)', zh: '睡眠 · 全微调（预训练）', val: sl.regimes.full_ft_pretrained.mean_pct, cls: 'r22-bar-pos' },
+  { en: 'Sleep · Full FT (Rand)', zh: '睡眠 · 全微调（随机）', val: sl.regimes.full_ft_random.mean_pct, cls: 'r22-bar-warn' },
+];
+
+const answer = zh
+  ? `“冻结均值探针是否低估 EEG 基础模型”取决于任务的空间局部性。在零数据重叠的 92.8M 基础模型 PRATIBHA-2 上：对于全脑持续状态任务（EEGMAT 心算，n=36），冻结均值探针（[[${em.regimes.frozen_mean_ridge.mean_pct.toFixed(1)}%]]）与全参数微调仅差 [[${fmtDelta(em.regimes.full_ft_pretrained.vs_frozen_mean.delta_pp)}]]（后者为 [[${em.regimes.full_ft_pretrained.mean_pct.toFixed(1)}%]]），且预训练贡献了 [[${fmtDelta(em.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)}]] 净增益（相对随机初始化全参数微调 [[${em.regimes.full_ft_random.mean_pct.toFixed(1)}%]]）。而在高度局部化的运动想象（ds003810，n=10）上，均匀通道均值确实低估了表征：仅把冻结特征的读出改为 4 查询注意力池化就跃升 [[${fmtDelta(mi.regimes.frozen_attn_pool.vs_frozen_mean.delta_pp)}]]（[[${mi.regimes.frozen_mean_ridge.mean_pct.toFixed(1)}%]] → [[${mi.regimes.frozen_attn_pool.mean_pct.toFixed(1)}%]]），全参数微调达到 [[${mi.regimes.full_ft_pretrained.mean_pct.toFixed(1)}%]]（高出 [[${fmtDelta(mi.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)}]]，相对随机初始化全参数微调 [[${mi.regimes.full_ft_random.mean_pct.toFixed(1)}%]]）。睡眠分期（EESM19，n=20）上冻结均值探针达到 [[${sl.regimes.frozen_mean_ridge.mean_pct.toFixed(1)}%]]，全参数微调预训练（十五分段中均匀取三段）为 [[${sl.regimes.full_ft_pretrained.mean_pct.toFixed(1)}%]]（净增益 [[${fmtDelta(sl.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)}]]，相对随机初始化 [[${sl.regimes.full_ft_random.mean_pct.toFixed(1)}%]]）。`
+  : `Whether frozen mean-pool probes understate an EEG foundation model depends on spatial localization. On zero-overlap PRATIBHA-2 (92.8M, Apache-2.0): for global mental arithmetic (EEGMAT, n=36), frozen mean-pool ridge ([[${em.regimes.frozen_mean_ridge.mean_pct.toFixed(1)}%]]) sits within [[${fmtDelta(em.regimes.full_ft_pretrained.vs_frozen_mean.delta_pp)}]] of full fine-tuning ([[${em.regimes.full_ft_pretrained.mean_pct.toFixed(1)}%]]), while pretraining delivers [[${fmtDelta(em.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)}]] over random-init full fine-tuning ([[${em.regimes.full_ft_random.mean_pct.toFixed(1)}%]]). On spatially localized motor imagery (ds003810, n=10), uniform mean-pooling understates the encoder: swapping only the frozen readout to 4-query attention pooling jumps [[${fmtDelta(mi.regimes.frozen_attn_pool.vs_frozen_mean.delta_pp)}]] ([[${mi.regimes.frozen_mean_ridge.mean_pct.toFixed(1)}%]] → [[${mi.regimes.frozen_attn_pool.mean_pct.toFixed(1)}%]]), and full fine-tuning reaches [[${mi.regimes.full_ft_pretrained.mean_pct.toFixed(1)}%]] ([[${fmtDelta(mi.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)}]] above random-init full fine-tuning at [[${mi.regimes.full_ft_random.mean_pct.toFixed(1)}%]]). On sleep staging (EESM19, n=20), frozen mean-pool hits [[${sl.regimes.frozen_mean_ridge.mean_pct.toFixed(1)}%]] vs. [[${sl.regimes.full_ft_pretrained.mean_pct.toFixed(1)}%]] pretrained full fine-tuning (averaging three of fifteen segments; [[${fmtDelta(sl.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)}]] over random-init [[${sl.regimes.full_ft_random.mean_pct.toFixed(1)}%]]).`;
+
+const protocols = [
+  { key: 'arithmetic-rest', titleEn: 'EEGMAT Mental Arithmetic (n=36, 19 ch, chance 50.0%)', titleZh: 'EEGMAT 心算与静息（n=36，19 导联，随机 50.0%）', data: em },
+  { key: 'mi-rest', titleEn: 'ds003810 Motor Imagery (n=10, 15 ch, chance 50.0%)', titleZh: 'ds003810 运动想象（n=10，15 导联，随机 50.0%）', data: mi },
+  { key: 'sleep-scalp', titleEn: 'EESM19 Scalp Sleep Staging (n=20, 6 ch, chance 20.0%)', titleZh: 'EESM19 头皮睡眠分期（n=20，6 导联，随机 20.0%）', data: sl },
+];
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/readout-and-finetuning/"
+  eyebrow={card.kicker}
+  dek={zh
+    ? '在零重叠 92.8M EEG 基础模型 PRATIBHA-2 上，把“读出池化（均值 / RHOP / 注意力）”与“参数更新（LoRA / 全微调）”和“预训练净贡献（匹配随机初始化全微调）”彻底拆解。'
+    : 'Separating readout pooling (mean, RHOP, attention) from parameter updates (LoRA, full fine-tuning) and genuine pretraining lift (matched random-init full fine-tuning) on zero-overlap PRATIBHA-2 (92.8M).'}
+  activeSlug="readout-and-finetuning"
+  dataFiles={['/data/readout-finetune-20261219.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="readout-overview">
+    <p class="r22-eyebrow">{zh ? '六种读出与微调方案 · PRATIBHA-2（92.8M，0/8 核心协议重叠）' : 'Six readout & update regimes · PRATIBHA-2 (92.8M, 0/8 core overlap)'}</p>
+    <h2 class="r22-title">{zh ? '全局任务靠均值就够，局部运动想象需要注意力读出，预训练净贡献始终显著' : 'Mean pooling suffices on global states; attention readout unlocks motor imagery; pretraining lift stays large'}</h2>
+
+    <figure class="r22-fig">
+      <svg class="r22-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? '三项核心协议上冻结均值、注意力池化、预训练全微调与随机全微调的对比' : 'Comparison of frozen mean, attention pooling, pretrained full fine-tuning, and random-init full fine-tuning across three protocols'}>
+        {ticks.map((tk) => (
+          <g>
+            <line class="r22-chart-grid" x1={xOf(tk)} y1={PT - 6} x2={xOf(tk)} y2={H - PB} />
+            <text class="r22-chart-lbl" x={xOf(tk)} y={H - PB + 16} text-anchor="middle">{tk}%</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={PL} y1={H - PB} x2={W - PR} y2={H - PB} />
+        {chartRows.map((row, idx) => {
+          const y0 = PT + idx * 25 + 2;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={PL - 10} y={y0 + 11} text-anchor="end">{zh ? row.zh : row.en}</text>
+              <rect class={row.cls} x={PL} y={y0} width={(xOf(row.val) - PL).toFixed(1)} height="13" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.val) + 5} y={y0 + 11}>{row.val.toFixed(1)}%</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zh ? '冻结均值探针' : 'Frozen mean-pool probe'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '注意力读出 / 预训练微调' : 'Attention readout / pretrained fine-tuning'}</li>
+        <li><span class="r22-swatch sw-warn"></span>{zh ? '匹配随机初始化全微调对照' : 'Matched random-init full fine-tuning control'}</li>
+      </ul>
+    </figure>
+  </section>
+
+  {protocols.map((p) => (
+    <section class="r22-panel" id={`m4-${p.key}`}>
+      <p class="r22-eyebrow">{zh ? '5 折被试互斥交叉验证 · 10,000 次配对重抽样区间' : '5-fold participant-disjoint CV · 10,000-draw paired bootstrap'}</p>
+      <h2 class="r22-title">{zh ? p.titleZh : p.titleEn}</h2>
+      <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? p.titleZh : p.titleEn}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{zh ? '读出 / 更新方案' : 'Readout / update regime'}</th>
+              <th scope="col">{zh ? '平衡准确率 (95% CI)' : 'Balanced accuracy (95% CI)'}</th>
+              <th scope="col">{zh ? 'Δ vs. 冻结均值 (95% CI)' : 'Δ vs. frozen mean (95% CI)'}</th>
+              <th scope="col">{zh ? '可训练参数' : 'Trainable params'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {regimeOrder.map((rk) => {
+              const r = (p.data.regimes as Record<string, any>)[rk];
+              if (!r) return null;
+              return (
+                <tr>
+                  <th scope="row">{zh ? regimeLabels[rk].zh : regimeLabels[rk].en}</th>
+                  <td class="num"><strong>{r.mean_pct.toFixed(2)}%</strong> <small>{fmtCi(r.ci95_pct)}</small></td>
+                  <td class="num">{r.vs_frozen_mean ? <><strong>{fmtDelta(r.vs_frozen_mean.delta_pp)}</strong> <small>{fmtCi(r.vs_frozen_mean.ci95_pp)}</small></> : '—'}</td>
+                  <td class="num">{r.trainable_params ? r.trainable_params.toLocaleString('en-US') : '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="citation-note">
+        {zh
+          ? `预训练全微调 − 随机初始化全微调：${fmtDelta(p.data.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)} ${fmtCi(p.data.regimes.full_ft_pretrained.vs_full_ft_random.ci95_pp)}（${p.data.regimes.full_ft_pretrained.vs_full_ft_random.n_higher}/${p.data.n_participants} 人更高）。`
+          : `Pretrained full FT − random-init full FT: ${fmtDelta(p.data.regimes.full_ft_pretrained.vs_full_ft_random.delta_pp)} ${fmtCi(p.data.regimes.full_ft_pretrained.vs_full_ft_random.ci95_pp)} (${p.data.regimes.full_ft_pretrained.vs_full_ft_random.n_higher}/${p.data.n_participants} people higher).`}
+        {p.key === 'sleep-scalp' && (zh
+          ? ' 注：睡眠 30 秒窗上，冻结读出池化全部 15 个 2 秒分段，而 LoRA 与全微调（预训练/随机）按均匀采样的 3 个 2 秒分段平均 logits，以控制五折端到端微调算力；预训练与随机初始化全微调在分段数上严格对齐。'
+          : ' Note: on 30 s sleep epochs, frozen readouts pool all 15 two-second segments, whereas LoRA and full fine-tuning (pretrained and random-init) train and average logits over 3 evenly spaced 2 s segments per epoch; pretrained vs. random-init full FT is strictly matched at 3 segments.')}
+      </p>
+    </section>
+  ))}
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
+    <h2 class="r22-title">{zh ? '微调预算、秩 8 LoRA 范围与随机初始化对照' : 'Fine-tuning budget, rank-8 LoRA scope, and random-init controls'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '六种方案均在零数据重叠的 PRATIBHA-2（92.8M）和完全相同的 5 折被试互斥划分上评测：冻结方案对比均匀通道均值、二阶特征池化（RHOP）与 4 查询注意力池化（lr=1×10⁻³，25 轮）；参数更新方案均采用相同架构、10 轮 AdamW 与余弦退火调度，分别测试秩 8 LoRA（lr=3×10⁻⁴）、全参数预训练微调（lr=5×10⁻⁵）与随机初始化从头训练对照（lr=2×10⁻⁴，以更高学习率避免随机权重欠拟合）。在 EESM19 30 秒睡眠帧上，冻结读出池化全部 15 个 2 秒分段，而 LoRA 与全参数微调（含随机初始化对照）按均匀采样的 3 个 2 秒分段平均 logits，因此冻结均值与微调行在睡眠任务上并非相同时间覆盖率，但预训练与随机初始化全参数微调在分段数上严格对齐。'
+        : 'All six regimes share the zero-overlap PRATIBHA-2 (92.8M) backbone and identical 5-fold participant-disjoint splits: frozen readouts compare uniform mean pooling, second-order RHOP pooling, and 4-query attention pooling (lr = 1e-3, 25 epochs), while trainable updates share the same architecture, 10-epoch AdamW + cosine schedule, and batch size with regime-appropriate learning rates: rank-8 LoRA (lr = 3e-4), pretrained full fine-tuning (lr = 5e-5), and random-init from-scratch training (lr = 2e-4, 4× higher to avoid underfitting random weights). On 30 s EESM19 sleep epochs, frozen readouts pool all 15 two-second segments whereas LoRA and full fine-tuning (pretrained and random-init) average logits over 3 evenly spaced 2 s segments, so pretrained vs. random-init full FT is strictly matched in segment coverage while frozen vs. fine-tuned sleep rows differ in temporal segment coverage.'}
+    </p>
+  </section>
+
+  <p class="citation-note">
+    {zh ? '参见：' : 'See also: '}
+    <a href={hrefFor('/topics/does-pretraining-help/', locale)}>{zh ? '预训练有用吗？' : 'Does pretraining help?'}</a>
+    {' · '}
+    <a href={hrefFor('/topics/model-adaptation/', locale)}>{zh ? '模型适配（LaBraM）' : 'Model adaptation (LaBraM)'}</a>
+    {' · '}
+    <a href="/data/readout-finetune-20261219.json" download><code>readout-finetune-20261219.json</code> ↓</a>
+  </p>
+</TopicLayout>

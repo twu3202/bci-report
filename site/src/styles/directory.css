@@ -145,3 +145,6 @@
   .method-grid{grid-template-columns:1fr}
   .methods{padding-top:30px;margin-top:44px}
 }
+@media(prefers-color-scheme:dark){
+  .dataset-row:hover{background:#2a241e}
+}

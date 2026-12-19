@@ -61,6 +61,18 @@ import identityShortcut1210 from './identity-shortcut-20261210.json';
 import onlineAdaptation1210 from './online-adaptation-20261210.json';
 import eegEcgFusion1210 from './eeg-ecg-fusion-20261210.json';
 import pediatricSsvep1210 from './pediatric-ssvep-20261210.json';
+import sourceIntake from './source-intake-20261212.json';
+import externalBenchmarks from './external-benchmarks-20261212.json';
+import threeStudies from './pursue-ke-wang-20261212.json';
+import causalDeid1219 from './causal-deid-20261219.json';
+import foundationProbes1219 from './foundation-probes-20261219.json';
+import crossDataset1219 from './cross-dataset-transfer-20261219.json';
+import electrodeFailure1219 from './electrode-failure-20261219.json';
+import readoutFinetune1219 from './readout-finetune-20261219.json';
+import clinicalWearable1219 from './clinical-wearable-20261219.json';
+import hmcSleepOrder1219 from './hmc-sleep-order-20261219.json';
+import eegDecoderTests1219 from './eeg-decoder-tests-20261219.json';
+import errata1219 from './errata-20261219.json';
 import { NSP_PAYLOAD, nspReleased, riPayload, sjescPayload } from './release-switches';
 import { LATEST_DAYS, highlights, releaseDays, releases, type Change, type Release } from './releases';
 import { registerCopy, topicCards, translatedPaths, type Locale } from './i18n';
@@ -138,6 +150,19 @@ const payloads: Record<string, PayloadRecord> = {
   onlineAdaptation20261210: { id: onlineAdaptation1210.release_id },
   eegEcgFusion20261210: { id: eegEcgFusion1210.release_id },
   pediatricSsvep20261210: { id: pediatricSsvep1210.release_id },
+  sourceIntake20261212: { id: sourceIntake.release_id },
+  externalBenchmarks20261212: { id: externalBenchmarks.release_id },
+  pursueKeWang20261212: { id: threeStudies.release_id, manifest: threeStudies.manifest_sha256 },
+  // 2026-12-19 Plan C / Wave 3 release
+  causalDeid20261219: { id: causalDeid1219.release_id },
+  foundationProbes20261219: { id: foundationProbes1219.release_id },
+  crossDatasetTransfer20261219: { id: crossDataset1219.release_id },
+  electrodeFailure20261219: { id: electrodeFailure1219.release_id },
+  readoutFinetune20261219: { id: readoutFinetune1219.release_id },
+  clinicalWearable20261219: { id: clinicalWearable1219.release_id },
+  hmcSleepOrder20261219: { id: hmcSleepOrder1219.release_id },
+  eegDecoderTests20261219: { id: eegDecoderTests1219.release_id },
+  errata20261219: { id: errata1219.release_id },
 };
 // The open register's releases: each ships one dated register file, read as served.
 const REGISTER_FILE = /^open-register-\d{8}\.json$/;
@@ -166,7 +191,11 @@ export const kib = (n: number) => n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)
 const hubTitle: Record<string, { en: string; zh: string }> = {
   '/protocols/': { en: 'Protocols', zh: '协议' }, '/methods/': { en: 'Methods', zh: '方法' }, '/datasets/': { en: 'Datasets', zh: '数据集' },
   '/methods/protocol-audit/': { en: 'Offline EEG protocol audit', zh: '离线 EEG 协议审计' },
+  '/methods/pursue-ke-wang/': { en: 'PURSUE, Ke and Wang EEG studies', zh: 'PURSUE、Ke 与 Wang 三项 EEG 评测' },
+  '/methods/eeg-decoder-tests/': { en: 'Five EEG decoder tests', zh: '五项 EEG 解码器检验' },
+  '/methods/protocol-audit/#external-benchmarks': { en: 'External benchmark results', zh: '外部数据集评测结果' },
   '/explore/': { en: 'Explore', zh: '探索' }, '/protocols/beta-8ch/': { en: 'BETA 8-channel SSVEP', zh: 'BETA 8 通道 SSVEP' },
+  '/releases/': { en: 'Releases', zh: '发布记录' }, '/start/': { en: 'Start here', zh: '从这里开始' },
 };
 /** The title of a page a release names: a question, a hub, a register page, or the home page. */
 export const pageTitle = (p: string, locale: Locale) => {

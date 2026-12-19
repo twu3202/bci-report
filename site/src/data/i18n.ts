@@ -183,6 +183,10 @@ export const translatedPaths = [
   '/topics/shared-encoder/',
   // A decoder trained on an earlier session, tested on a later one.
   '/topics/later-sessions/',
+  '/topics/cross-dataset-transfer/',
+  '/topics/readout-and-finetuning/',
+  '/topics/identity-and-privacy/',
+  '/topics/electrode-failure/',
   // Route 3 of the decision-research plan, questions in language (owner approval of the results).
   '/topics/questions-in-language/',
   // Route 3's follow-ups on SSVEP frequencies the decoder never trained on (owner decision D1).
@@ -201,8 +205,12 @@ export const translatedPaths = [
   '/datasets/register/',
   '/methods/register/',
   '/methods/protocol-audit/',
+  '/methods/pursue-ke-wang/',
+  '/methods/eeg-decoder-tests/',
   // Interactive explorer (2D method profile map, protocol scatter, pick-two compare), guided start and glossary.
   '/explore/',
+  '/benchmark/',
+  '/publications/',
   '/start/',
   '/glossary/',
   '/releases/',
@@ -257,7 +265,7 @@ export function alternates(path: string, origin: string) {
 /* --- Shared chrome -------------------------------------------------------- */
 
 /** The header link a page marks as current (SiteHeader.astro). */
-export type NavKey = 'home' | 'explore' | 'topics' | 'protocols' | 'methods' | 'datasets' | 'register' | 'start' | 'glossary' | 'releases' | 'api' | 'data-use';
+export type NavKey = 'home' | 'explore' | 'benchmark' | 'publications' | 'topics' | 'protocols' | 'methods' | 'datasets' | 'register' | 'start' | 'glossary' | 'releases' | 'api' | 'data-use';
 
 interface Chrome {
   skipToResults: string;
@@ -487,7 +495,7 @@ export const home = {
       `Questions beyond the matrix cover transfer, calibration and model adaptation, reliability, clinical groups and data quality, signals other than scalp EEG, and small pilot studies. ` +
       `The open register lists every EEG dataset and model we know of, with how far each has been checked.`,
     // A visible caption: the four counts are the core matrix's, not the site's.
-    statsCaption: 'Core matrix',
+    statsCaption: 'Core matrix shown below',
     // The line under them: the v9 encoders on the same protocols, a count of their own, never added in.
     // Before and after the count, which the page prints in a span of its own. No leading '+':
     // under 'Methods 9' it invited reading 9 + 13 (review of 2026-10-06).
@@ -508,7 +516,7 @@ export const home = {
     holdsH2: 'What is held back, and why',
     holdsRegister: 'Full holds register →',
     correctionsLink: (n: number) => `Corrections (${n}) →`,
-    matrixEyebrow: 'Core benchmark matrix',
+    matrixEyebrow: 'Core benchmark matrix · November 6, 2026',
     matrixH2: (c: HomeCounts) => `${c.methods} methods × ${c.protocols} protocols`,
     matrixLede: 'Balanced accuracy in percent, and command detection on idle.',
     matrixRegion: 'Coverage matrix of methods against protocols, scrolls horizontally',
@@ -517,7 +525,7 @@ export const home = {
     colDetection: 'detection',
     colChance: (c: number) => `chance ${c}%`,
     covered: (k: number, n: number) => `${k} of ${n}`,
-    notRunCell: (m: string, t: string) => `${m} has not been run on ${t}`,
+    notRunCell: (m: string, t: string) => `See the November 22 result for ${m} on ${t}`,
     notApplicableCell: (m: string, t: string, why: string) => `${m} does not apply to ${t}: ${why}`,
     atChance: '≤ chance',
     // The encoders are the matrix checkpoints of the further models; the masking ablation's siblings make the release's
@@ -525,7 +533,7 @@ export const home = {
     matrixAdded: (n: number, partly: string, models: number, ablation: number) => `${n} further foundation encoders, run as frozen probes on the same eight protocols${partly ? ` (${partly})` : ''}. They are checkpoints of ${models} models; ${ablation} more checkpoints of one of them form a masking ablation, ${n + ablation} in all. They sit outside the matrix.`,
     matrixAddedLink: 'The foundation-encoder rows on the first protocol →',
     keyBar: "Bar = position between that protocol's chance level and 100%",
-    keyNotRun: 'Not run',
+    keyNotRun: '↗ Reported in the supplement',
     keyNotApplicable: 'Not applicable to this protocol',
     matrixDownload: 'Core matrix · JSON ↓',
     matrixCaveat:
@@ -636,7 +644,7 @@ export const home = {
       `也有以冻结探针方式运行的 ${c.added} 个基础模型编码器。` +
       `矩阵之外的问题页涵盖迁移、校准与模型适配、可靠性、临床分组与数据质量、头皮 EEG 之外的信号，以及小规模试点研究。` +
       `开放登记册列出我们知道的每个 EEG 数据集和模型，并写明每一项核验到了哪一步。`,
-    statsCaption: '核心矩阵',
+    statsCaption: '下方核心矩阵',
     statsAdded: ['另有 ', ' 个基础模型编码器在同样的协议上（冻结）→'] as const,
     stats: { protocols: '协议', datasets: '数据集', comparisons: '比较', methods: '方法' },
     siteCountsLead: '全站：',
@@ -650,7 +658,7 @@ export const home = {
     holdsH2: '暂缓发布的内容，以及原因',
     holdsRegister: '完整暂缓登记册 →',
     correctionsLink: (n: number) => `更正（${n}）→`,
-    matrixEyebrow: '核心基准矩阵',
+    matrixEyebrow: '核心基准矩阵 · 2026 年 11 月 6 日',
     matrixH2: (c: HomeCounts) => `${c.methods} 种方法 × ${c.protocols} 个协议`,
     matrixLede: '数值为平衡准确率（%），空闲一列为指令检出率。',
     matrixRegion: '方法与协议的覆盖矩阵，可横向滚动',
@@ -659,13 +667,13 @@ export const home = {
     colDetection: '检出率',
     colChance: (c: number) => `随机水平 ${c}%`,
     covered: (k: number, n: number) => `${k} / ${n}`,
-    notRunCell: (m: string, t: string) => `${m} 尚未在「${t}」上运行`,
+    notRunCell: (m: string, t: string) => `查看 11 月 22 日补充发布的 ${m} 在「${t}」上的结果`,
     notApplicableCell: (m: string, t: string, why: string) => `${m} 不适用于「${t}」：${why}`,
     atChance: '≤ 随机',
     matrixAdded: (n: number, partly: string, models: number, ablation: number) => `另外 ${n} 个基础模型编码器，以冻结探针的方式在同样的 8 个协议上运行${partly ? `（${partly}）` : ''}。它们是 ${models} 个模型的检查点；其中一个模型另有 ${ablation} 个检查点组成掩码消融，共 ${n + ablation} 个。它们不在核心矩阵之内。`,
     matrixAddedLink: '第一个协议上的基础模型编码器各行 →',
     keyBar: '条长 = 在该协议随机水平与 100% 之间的位置',
-    keyNotRun: '未运行',
+    keyNotRun: '↗ 见补充结果',
     keyNotApplicable: '不适用于该协议',
     matrixDownload: '核心矩阵 · JSON ↓',
     matrixCaveat:
@@ -954,6 +962,22 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: 'Does a decoder trained on an earlier session still work later?',
       summary: 'Trained on a person’s earlier session and tested on a later one, with no labels from it: motor imagery across recording sessions, with simple baselines and frozen CBraMod; target detection at the publisher’s nominal later visits; and continuous cursor tracking, where a constant baseline does better.',
       detail: 'Motor imagery, WBCIC-SHU, 51 and 11 people · RSVP, 15 people · cursor tracking, a negative result' },
+    'cross-dataset-transfer': { kicker: 'Cross-lab & clinical transfer', title: 'Cross-dataset transfer',
+      question: 'Does an EEG decoder trained in one lab still work on a different dataset or clinical cohort?',
+      summary: 'Bidirectional zero-shot cross-dataset transfer on identical shared electrodes: sleep staging across BOAS and EESM19, motor imagery across OpenBMI and ds003810, and P300 ERP transfer between healthy adults and ALS patients on bigP3BCI.',
+      detail: '3 cross-cohort pairs · sleep, motor imagery & ALS P300 · classical vs. frozen encoders' },
+    'readout-and-finetuning': { kicker: 'Readout & fine-tuning', title: 'Frozen probes vs. fine-tuning',
+      question: 'Do frozen mean-pool probes understate EEG foundation models—and how much is pretraining?',
+      summary: 'A factorial audit on a zero-overlap 92.8M EEG foundation model (PRATIBHA-2) comparing frozen mean-pool ridge, Riemannian high-order pooling (RHOP), attention pooling, rank-8 LoRA, and full fine-tuning against matched random-initialization controls.',
+      detail: '3 core protocols · 6 readout & update regimes · matched random-init full fine-tuning' },
+    'identity-and-privacy': { kicker: 'Privacy & state erasure', title: 'Online de-identification',
+      question: 'Can causal de-identification remove EEG user identity without erasing the brain state?',
+      summary: 'Online causal de-identification audited across interleaved motor imagery, contiguous arithmetic, and overnight sleep: causal EMA removes identity but erases sustained states, fixed calibration-prefix centering backfires into a participant watermark, and training-only subspace erasure fails on unseen people.',
+      detail: '3 tasks · 6 representations · 8 causal regimes · 4-way privacy-utility paradox' },
+    'electrode-failure': { kicker: 'Hardware fault tolerance', title: 'Electrode failure & recovery',
+      question: 'What happens when electrodes flatline or pop off at test time—and does interpolation rescue every decoder?',
+      summary: 'Clean-trained decoders tested under channel omission, zero-masking, 50 Hz pop-off noise, and spherical spline recovery: omission exceeds zero-masking by up to 19 pp on foundation encoders, while splines rescue band-power yet collapse Riemannian tangent space.',
+      detail: '3 core protocols · 5 models · omission vs. zero-mask vs. pop-off vs. spherical spline' },
     // Broadened on 2026-10-03 (owner decision): the OpenBMI next-session result
     // sits beside the wearable SSVEP one, which keeps every figure it had.
     'calibration-budget': { kicker: 'Calibration budget', title: 'How much calibration?',
@@ -1088,6 +1112,22 @@ export const topicCards: Record<Locale, Record<string, { kicker: string; title: 
       question: '在较早会话上训练的解码器，到后来还管用吗？',
       summary: '用同一个人较早的会话训练、在较晚的会话上测试，不使用后一次会话的任何标签：跨记录会话的运动想象（简单基线与冻结的 CBraMod）；在发布者标称的后续访次上的目标检测；以及连续光标追踪——在这里，一个常数基线反而更好。',
       detail: '运动想象，WBCIC-SHU，51 与 11 名被试 · RSVP，15 名被试 · 光标追踪，阴性结果' },
+    'cross-dataset-transfer': { kicker: '跨实验室与临床迁移', title: '跨数据集与跨设备迁移',
+      question: '在一个实验室训练的 EEG 解码器，换到另一个数据集或临床队列还管用吗？',
+      summary: '在完全相同的共享电极上做双向零样本跨库迁移：BOAS 与 EESM19 睡眠分期、OpenBMI 与 ds003810 运动想象，以及 bigP3BCI 健康成人与渐冻症（ALS）患者之间的 P300 迁移。',
+      detail: '3 组跨队列配对 · 睡眠、运动想象与 ALS P300 · 经典基线与冻结编码器' },
+    'readout-and-finetuning': { kicker: '读出与微调机制', title: '冻结探针与端到端微调',
+      question: '冻结均值池化探针会低估 EEG 基础模型吗——微调收益又有多少来自预训练？',
+      summary: '在零数据重叠的 92.8M 基础模型（PRATIBHA-2）上做因素对照，比较冻结均值岭回归、黎曼高阶池化（RHOP）、注意力池化、秩 8 LoRA 与全参数微调，并配对随机初始化全参数微调对照。',
+      detail: '3 项核心协议 · 6 种读出与更新方案 · 配对随机初始化全参数微调' },
+    'identity-and-privacy': { kicker: '隐私与状态抹除', title: '在线去标识与隐私悖论',
+      question: '因果在线去标识能消除 EEG 身份指纹而不抹掉脑状态吗？',
+      summary: '在交替运动想象、连续心算与整夜睡眠上系统审计在线去标识：因果 EMA 去除身份却抹掉持续脑状态，固定校准前缀中心化反向制造高辨识度身份水印，而训练集子空间投影无法泛化到未见被试。',
+      detail: '3 项任务 · 6 种表征 · 8 种因果策略 · 隐私×效用四重悖论' },
+    'electrode-failure': { kicker: '硬件故障容错', title: '电极脱落与插值恢复',
+      question: '测试时电极断连或脱落噪声会发生什么——球面样条插值能救回所有解码器吗？',
+      summary: '干净数据训练的解码器在真实通道省略、置零掩码、未标记 50 Hz 脱落噪声与球面样条插值下的实测：坐标感知基础模型用真实省略比置零高出最多 19 pp；样条插值能救回频带功率与基础模型，却因协方差秩亏摧毁黎曼切空间分类器。',
+      detail: '3 项核心协议 · 5 种模型 · 省略 vs. 置零 vs. 脱落噪声 vs. 球面样条' },
     'calibration-budget': { kicker: '校准预算', title: '需要多少校准？',
       question: 'EEG 解码器需要多少校准数据？',
       summary: '可穿戴 SSVEP 任务上的 12、24 或 48 个校准试次，以及同一被试下一次运动想象会话中最多 40 个校准试次：增益因方法而异，也有人下降。',
@@ -1192,6 +1232,10 @@ export const topicQuestionPhrases: Record<string, string> = {
   'fewer-electrodes': '更少的电极、|或耳道内电极，|能比得上|完整的|头皮电极吗？',
   'on-the-move': '走路或跑步时，EEG 解码|还管用吗？',
   'later-sessions': '在较早会话上|训练的解码器，|到后来|还管用吗？',
+  'cross-dataset-transfer': '在一个实验室|训练的 EEG 解码器，|换到另一个|数据集或|临床队列|还管用吗？',
+  'readout-and-finetuning': '冻结均值池化|探针会低估 EEG 基础模型吗——|微调收益|又有多少|来自预训练？',
+  'identity-and-privacy': '因果在线去标识|能消除 EEG 身份指纹|而不抹掉|脑状态吗？',
+  'electrode-failure': '测试时电极断连|或脱落噪声|会发生什么——|球面样条插值|能救回所有|解码器吗？',
   'calibration-budget': 'EEG 解码器|需要多少|校准数据？',
   'model-adaptation': '新被试、|第二天：|预训练模型|该更新|哪一部分？',
   'when-not-to-act': '没有人下指令时，EEG 解码器|误触发|有多频繁？',

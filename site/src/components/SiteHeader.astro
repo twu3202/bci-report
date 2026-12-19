@@ -32,7 +32,7 @@ const translated = isTranslated(path);
 const switchTo = (code: Locale) => localizePath(translated ? path : '/', code);
 ---
 <header class="site-header">
-  <a class="brand" href={hrefFor('/', locale)}><img class="mark" src="/logo.svg" width="28" height="28" alt="" /><span>{site.name}</span></a>
+  <a class="brand" href={hrefFor('/', locale)}><picture><source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)" /><img class="mark" src="/logo.svg" width="28" height="28" alt="" /></picture><span>{site.name}</span></a>
   <nav aria-label={t.mainNav}>
     <a href={anchor('overview')} aria-current={current('home')}>{t.nav.results}</a>
     <a href={hrefFor('/explore/', locale)} aria-current={current('explore')}>{t.nav.explore}</a>

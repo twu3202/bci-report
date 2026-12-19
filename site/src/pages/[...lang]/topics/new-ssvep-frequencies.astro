@@ -564,6 +564,7 @@ need(scRights.datasets.beta.citation === beta.citation && fbcca.cards.every((n: 
 
   <section class="topic-section" id="related" aria-labelledby="related-heading">
     <div class="topic-heading"><div><h2 id="related-heading">{copy.relatedH2}</h2></div></div>
+    <p><a href={hrefFor('/methods/pursue-ke-wang/#ke', locale)}>{locale === 'zh' ? 'Ke 双眼 SSVEP：频率集合相同的配对目标能否区分？' : 'Ke binocular SSVEP: can the decoder distinguish targets sharing the same frequency pair?'}</a></p>
     <ul class="rd-rules" data-ssvep-note="related">{copy.related.map(x => <li>{x.text}<a href={hrefFor(x.href, locale)}>{x.link}</a></li>)}</ul>
     {article && <p class="citation-note" id="nsf-article">{articleCopy[0]}<a href={article.url} target="_blank" rel="noreferrer" hreflang="en">{articleCopy[1]}</a></p>}
   </section>

@@ -1,0 +1,80 @@
+---
+import EntityLayout from '../../../components/EntityLayout.astro';
+import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import { archive, elsewhere } from '../../../data/site';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const link = (path: string) => hrefFor(path, locale);
+const title = zh ? '研究引用与公开出版物' : 'Research citations and publications';
+const intro = zh ? '引用本站的实测结果时，请注明所用版本，并分别引用原始数据和比较方法。下列记录区分项目归档、技术文章和上游研究论文。' : 'When using a BCI Report measurement, identify its release and credit the original data and methods. The records below distinguish the project archive, technical writing and upstream research papers.';
+const snapshot = { id: 'open-register-update-20261210', doi: '10.5281/zenodo.25060192' };
+const bibtex = [
+  '@misc{bcireport20261210,',
+  '  author    = {{BCI Report}},',
+  '  title     = {{BCI Report}: public EEG decoding results reported with their protocol},',
+  '  publisher = {Zenodo},',
+  '  year      = {2026},',
+  '  version   = {' + snapshot.id + '},',
+  '  doi       = {' + snapshot.doi + '}',
+  '}',
+].join('\n');
+const betaArticle = elsewhere.articles.find(article => article.id === 'cca-and-frozen-eeg-foundation-models-on-beta')!;
+---
+<EntityLayout locale={locale} path="/publications/" active="publications" documentTitle={title} h1={title}
+  eyebrow={zh ? '研究资料' : 'Research resources'} description={intro} dek={intro}
+  crumbs={[{label: zh ? '首页' : 'Home', href: link('/')}, {label: zh ? '研究引用' : 'Publications'}]}>
+  <section class="topic-section" aria-labelledby="cite-archive">
+    <h2 id="cite-archive">{zh ? '引用项目或固定的归档版本' : 'Cite the project or a specific archive'}</h2>
+    <p>{zh ? '项目的 Zenodo 概念 DOI 指向整个版本系列。要复现具体数字，请引用实际使用的版本，并给出协议页、文件名和校验值。' : 'The Zenodo concept DOI identifies the project across versions. To reproduce a specific number, cite the release used and give its protocol page, filename and checksum.'}
+      {' '}<a href={archive.conceptUrl}>{archive.conceptDoi}</a>{' · '}<a href="/CITATION.cff">CITATION.cff</a>{' · '}
+      <a href={link('/releases/archive/')}>{zh ? '各发布版本与文件哈希' : 'Release records and file hashes'}</a></p>
+    <p>{zh ? '2026 年 12 月 10 日的固定归档版本为' : 'The fixed archive of 10 December 2026 is '}
+      <code>{snapshot.id}</code>{zh ? '。此版本收录该次 GitHub 发布的 ZIP。BETA 与 EEGMAT 评分包另于 12 月 12 日生成，引用时请附各自的下载地址、版本和 SHA-256。' : '. This record contains the ZIP of that GitHub release. The BETA and EEGMAT scorers were built on 12 December. Include the download URL, version and SHA-256 of the scorer used.'}
+      {' '}<a href={'https://doi.org/' + snapshot.doi}>{snapshot.doi}</a>{' · '}<a href={link('/benchmark/#run-beta')}>{zh ? '评分包与 SHA-256' : 'Scorer and SHA-256'}</a></p>
+    <h3>{zh ? '12 月 10 日固定版本的 BibTeX' : 'BibTeX for the 10 December snapshot'}</h3>
+    <pre class="code"><code>{bibtex}</code></pre>
+  </section>
+  <section class="topic-section" aria-labelledby="beta-citations">
+    <h2 id="beta-citations">{zh ? 'BETA 八导结果该引用什么？' : 'What should a BETA scorer result cite?'}</h2>
+    <ul class="entity-links">
+      <li>{zh ? '记录与版本。Bingchuan Liu 等人，' : 'Recordings and version. Bingchuan Liu and colleagues, '}
+        <a href="https://doi.org/10.6084/m9.figshare.12264401.v3">The BETA database {zh ? '（Figshare 第三版）' : '(third Figshare release)'}</a>{zh ? '，Figshare。数据集论文发表于 ' : ', Figshare. The dataset paper appeared in '}
+        <em>Frontiers in Neuroscience</em> (2020).
+        {' '}<a href="https://doi.org/10.3389/fnins.2020.00627">BETA: A Large Benchmark Database Toward SSVEP-BCI Application</a>.</li>
+      <li>{zh ? '参考解码器。Xiaogang Chen 等人，' : 'Reference decoder. Xiaogang Chen and colleagues, '}
+        <a href="https://doi.org/10.1088/1741-2560/12/4/046008">Filter bank canonical correlation analysis for implementing a high-speed SSVEP-based brain–computer interface</a>{', '}<em>Journal of Neural Engineering</em> (2015).</li>
+      <li>{zh ? '本站对照行和本次运行。FBCCA 参考行出自 ' : 'BCI Report baseline and your run. The FBCCA reference row comes from '}
+        <a href={link('/releases/archive/#core-matrix-update-20261106')}><code>core-matrix-update-20261106</code></a>{zh
+          ? '。在自己的方法旁注明评分器版本 beta-8ch-external-v1、解码器来源和版本，并附本次运行的 JSON。'
+          : '. Alongside your own method, cite scorer version beta-8ch-external-v1, identify the decoder source and revision, and include the JSON from your run.'}</li>
+    </ul>
+    <p><a href={link('/protocols/beta-8ch/')}>{zh ? '八导 BETA 的协议、指标和限制' : 'Eight-channel BETA protocol, metrics and limitations'}</a></p>
+  </section>
+  <section class="topic-section" aria-labelledby="eegmat-citations">
+    <h2 id="eegmat-citations">{zh ? 'EEGMAT 心算与静息结果该引用什么？' : 'What should an EEGMAT result cite?'}</h2>
+    <p><a href="https://physionet.org/content/eegmat/1.0.0/">EEG During Mental Arithmetic Tasks, v1.0.0</a>
+      {' · '}<a href="https://doi.org/10.3390/data4010014">Zyma et al. (2019)</a>
+      {' · '}<a href="https://doi.org/10.1038/s44360-026-00096-z">PhysioNet (2026)</a></p>
+    <p>{zh
+      ? '引用所用算法和评分器 eegmat-arithmetic-rest-external-v1，并指明五折、整人留出。历史对照 E5/P2 报告四项比较校正后的 98.75% 区间，评分包同时提供单项比较的 95% 区间。'
+      : 'Credit the decoder and scorer eegmat-arithmetic-rest-external-v1 and identify the five participant-disjoint folds. Historical contrast E5/P2 uses a 98.75% interval adjusted for four comparisons. The scorer reports a nominal 95% interval for one comparison.'}
+      {' '}<a href={link('/benchmark/#run-eegmat')}>{zh ? '评分器及示例' : 'Scorer and example'}</a>
+      {' · '}<a href="/data/core-matrix-20261106.json">{zh ? '原始配对比较' : 'Original paired comparisons'}</a></p>
+  </section>
+  <section class="topic-section" aria-labelledby="research-reading">
+    <h2 id="research-reading">{zh ? '配合结果阅读的公开文章' : 'Public reading alongside the results'}</h2>
+    <p><a href="https://arxiv.org/html/2612.07565v1">{zh ? 'Amini 等人的运动想象 EEG 重复试次研究' : 'Amini et al. on duplicate motor-imagery EEG trials'}</a>{zh
+      ? '。该预印本在介绍 Shin2022 中逐字节相同的重复记录时引用了 BCI Report 的'
+      : ' cites the BCI Report analysis of byte-identical runs in Shin2022. See the '}
+      <a href={link('/topics/data-quality/')}>{zh ? '数据质量核查' : 'data-quality analysis'}</a>{zh ? '。' : '.'}</p>
+    <p><a href={betaArticle.url}>CCA and frozen EEG foundation models on BETA</a>{zh
+      ? '。Twu31 在 Hugging Face 发表的项目技术文章（2026 年 10 月 11 日），解读原始 BETA 快照中的 CCA 与冻结编码器测量。'
+      : ' is a BCI Report community article by Twu31 on Hugging Face (11 October 2026). It interprets the CCA and frozen-encoder measurements in the original BETA snapshot.'}</p>
+    <p><a href="https://doi.org/10.1088/1741-2552/aebd1d">Lee et al., A comprehensive review of biosignal foundation models</a>{zh
+      ? '。这篇独立研究在表 10 报告 ALBM 全量微调结果。本站的同协议对照解释了这些结果与冻结探针在训练方式和不确定性口径上的区别。'
+      : ' reports an independent full fine-tuning comparison on ALBM in Table 10. The four-model comparison explains how its training and uncertainty measures differ from the frozen probes here.'}
+      {' '}<a href={link('/explore/#same-protocol-encoders')}>{zh ? '四模型同协议对照' : 'Four-model protocol comparison'}</a></p>
+  </section>
+</EntityLayout>

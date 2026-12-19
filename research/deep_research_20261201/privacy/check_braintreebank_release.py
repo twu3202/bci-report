@@ -56,7 +56,7 @@ KNOWN_LINK_KEYS = {"url", "href", "src", "contenturl", "download", "downloadurl"
 DOCUMENTS = {".html", ".md", ".json", ".jsonld", ".xml", ".csv", ".tsv", ".txt", ".js", ".mjs", ".py",
              ".css", ".svg", ".map", ".yaml", ".yml", ".cff", ".ndjson", ".jsonl"}
 INERT_SUFFIXES = {".png", ".jpg", ".jpeg", ".ico", ".webp", ".avif", ".woff", ".woff2"}
-SPECIAL_TEXT = {"_headers", "_redirects", "license"}
+SPECIAL_TEXT = {"_headers", "_redirects", "license", "license-data", "fbcca-license", "sha256sums"}
 COMPRESSED = {".gz": gzip.open, ".bz2": bz2.open, ".xz": lzma.open}
 FORMATS = DOCUMENTS | INERT_SUFFIXES | set(COMPRESSED) | {".zip", ".tar", ".tgz"}
 MAX_MEMBER_BYTES = 64 * 1024 * 1024

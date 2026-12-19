@@ -2,6 +2,7 @@
 import EntityLayout from '../../../components/EntityLayout.astro';
 import { describeFile, servedFiles } from '../../../data/files';
 import { releases } from '../../../data/releases';
+import { topicPages } from '../../../data/topics';
 import { chrome, hrefFor, localeOf, localeParams } from '../../../data/i18n';
 import { archive, elsewhere, site } from '../../../data/site';
 import { creator } from '../../../data/structured';
@@ -39,8 +40,10 @@ const copy = {
     // [href, what it is, English only]. The Chinese page marks the English-only files.
     agents: [
       ['/llms.txt', 'an index of every English page with its short answer', true],
-      ['/llms-summary.txt', 'compact single-fetch digest of all 25 topic short answers and core protocols', true],
+      ['/llms-summary.txt', `compact single-fetch digest of all ${topicPages.length} topic short answers and core protocols`, true],
+      ['/llms-core.txt', 'ultra-compact core matrix and key topic verdicts (< 8 KB)', true],
       ['/zh/llms.txt', 'Chinese-language index of all /zh/**/index.md pages', false],
+      ['/zh/llms-summary.txt', `Chinese compact single-fetch digest of all ${topicPages.length} topic short answers`, false],
       ['/llms-full.txt', 'every English page as Markdown, in one file', true],
       ['/catalog.json', 'machine-readable JSON catalog of all files under /data/ with byte lengths and SHA-256 checksums', true],
       ['/CITATION.cff', 'machine-readable citation metadata mirrored from the repository root', true],
@@ -76,8 +79,10 @@ const copy = {
     agentsH2: '供智能体与爬虫使用',
     agents: [
       ['/llms.txt', '列出每个英文页面及其简答的总索引', true],
-      ['/llms-summary.txt', '适合单次抓取的精简摘要，收录全部 25 个专题简答与核心协议', true],
+      ['/llms-summary.txt', `适合单次抓取的精简摘要，收录全部 ${topicPages.length} 个专题简答与核心协议`, true],
+      ['/llms-core.txt', '超精简核心矩阵与关键专题结论（< 8 KB）', true],
       ['/zh/llms.txt', '全部中文页面（/zh/**/index.md）的中文索引与简答', false],
+      ['/zh/llms-summary.txt', `适合单次抓取的中文精简摘要，收录全部 ${topicPages.length} 个专题简答`, false],
       ['/llms-full.txt', '全部英文页面的 Markdown，合为一个文件', true],
       ['/catalog.json', '机读数据目录，含 /data/ 下全部文件的字节数与 SHA-256 校验和', true],
       ['/CITATION.cff', '站点根目录的机器可读引用元数据副本', true],

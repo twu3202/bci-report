@@ -6,6 +6,7 @@
  * Reads exclusively from site/src/data/auditory-attention-20261129.json.
  */
 import aadData from '../../../data/auditory-attention-20261129.json';
+import cwData from '../../../data/clinical-wearable-20261219.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
 import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
 import '../../../styles/release-20261122.css';
@@ -60,7 +61,7 @@ const answer = zh
   eyebrow={card.kicker}
   dek={zh ? '正常听力（n=29）、助听器（n=29）与人工耳蜗（n=24）三队列听觉注意解码、严格因果 IIR 对比、单说话人→竞争迁移，以及人工耳蜗延迟窗对照。' : 'Three-cohort competing-speaker AAD (typical hearing n=29, hearing aid n=29, cochlear implant n=24), causal IIR vs. zero-phase filtering, single-to-competing transfer, and cochlear-implant lag ablation.'}
   activeSlug="auditory-attention"
-  dataFiles={['/data/auditory-attention-20261129.json']}
+  dataFiles={['/data/auditory-attention-20261129.json', '/data/clinical-wearable-20261219.json']}
   answer={answer}
 >
   <section class="r22-panel" id="aad-3cohort">
@@ -226,6 +227,17 @@ const answer = zh
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="r22-panel" id="cubiaad-20261219">
+    <p class="r22-eyebrow">{zh ? '新增开放队列 · CuBiAAD（OpenNeuro ds008892，CC0-1.0，n=29，346 次会话）' : 'Added permissive cohort · CuBiAAD (OpenNeuro ds008892, CC0-1.0, n=29, 346 sessions)'}</p>
+    <h2 class="r22-title">{zh ? '多会话双耳空间听觉注意（左 vs. 右说话人）：跨被试与跨会话基线' : 'Multi-session spatial auditory attention (Left vs. Right speaker): cross-subject & cross-session'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? `在 OpenNeuro ds008892（29 名 32 通道 EEG 被试、346 次会话、2,076 个 10 秒窗，随机水平 50.0%）上，空间左右注意解码在 5 折被试互斥验证下：5 频带对数功率为 ${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.logpower_ridge.mean_pct.toFixed(1)}%，原始黎曼切空间为 ${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.riemann_ts_raw.mean_pct.toFixed(1)}%，而欧氏对齐黎曼切空间（TS+EA）提升至 ${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.riemann_ts_ea.mean_pct.toFixed(1)}%（比对数功率高 +${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.riemann_ts_ea.vs_logpower.delta_pp.toFixed(1)} pp）。但在同一被试的跨会话（奇偶会话划分）中，未对齐切空间跌至 ${cwData.studies.cubiaad_auditory_attention.within_subject_cross_session.riemann_ts_raw.mean_pct.toFixed(1)}%（低于对数功率 ${cwData.studies.cubiaad_auditory_attention.within_subject_cross_session.logpower_ridge.mean_pct.toFixed(1)}%）。`
+        : `On OpenNeuro ds008892 (n=29 32-ch EEG participants, 346 sessions, 2,076 10-second windows, chance 50.0%), 5-fold cross-subject spatial left-vs-right decoding reaches ${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.logpower_ridge.mean_pct.toFixed(1)}% with 5-band log power, ${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.riemann_ts_raw.mean_pct.toFixed(1)}% with raw Riemannian TS, and ${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.riemann_ts_ea.mean_pct.toFixed(1)}% with Euclidean-aligned TS+EA (+${cwData.studies.cubiaad_auditory_attention.cross_subject_5fold.riemann_ts_ea.vs_logpower.delta_pp.toFixed(1)} pp over log power). Under within-subject odd/even cross-session transfer, unaligned TS falls to ${cwData.studies.cubiaad_auditory_attention.within_subject_cross_session.riemann_ts_raw.mean_pct.toFixed(1)}% (below log power at ${cwData.studies.cubiaad_auditory_attention.within_subject_cross_session.logpower_ridge.mean_pct.toFixed(1)}%).`}
+    </p>
+    <p class="r22-note"><a href="/data/clinical-wearable-20261219.json" download><code>clinical-wearable-20261219.json</code> ↓</a></p>
   </section>
 
   <section class="r22-panel" id="methods-and-limits">

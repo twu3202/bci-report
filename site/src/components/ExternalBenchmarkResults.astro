@@ -1,0 +1,67 @@
+---
+import Fig from './Fig.astro';
+import payload from '../data/external-benchmarks-20261212.json';
+import translatedCopy from '../data/external-benchmarks-zh-20261212.json';
+import type { Fig as Figure } from '../data/entities';
+import type { Locale } from '../data/i18n';
+
+const { locale } = Astro.props as { locale: Locale };
+const zh = locale === 'zh';
+const words: Record<string, string> = translatedCopy;
+const local = (english: string) => zh ? words[english] : english;
+const src = payload.release_id + '.json';
+const figure = (raw: number, fmt: Figure['fmt']): Figure => ({ raw, fmt, src });
+const formats: Record<string, Figure['fmt']> = { '%': 'pct2raw', pp: 'ppr2', AUROC: 'auc3', 'delta AUROC': 'sgn3', 'tail fraction': 'num3' };
+---
+<section class="topic-section" id="external-benchmarks" aria-labelledby="external-benchmarks-title">
+  <h2 id="external-benchmarks-title">{zh ? '在留出记录上检验解码器' : 'Testing decoders on held-out recordings'}</h2>
+  <p>{zh
+    ? '每项主比较使用同一批测试窗。百分数默认表示平衡准确率，误触发率等其他指标逐行注明。先按人计算，再对被试取平均。差值按表中方向配对计算，pp 表示百分点。95% 区间按人重抽样。置换结果单独标出。'
+    : 'The primary comparisons use the same test windows for both arms. Percentages give balanced accuracy unless the row names another measure. Scores are averaged across participants. Differences are paired in the direction shown (pp = percentage points), with 95% intervals from resampling participants. Permutation summaries are labeled separately.'}</p>
+  <nav aria-label={zh ? '本节实验' : 'Experiments in this section'}>
+    <ul>{payload.studies.map(study => <li><a href={'#' + study.id}>{local(study.title)}</a></li>)}
+      <li><a href="#waveform-pilots">{zh ? '两人波形试读' : 'Two-person waveform checks'}</a></li>
+    </ul>
+  </nav>
+  {payload.studies.map(study => (
+    <article class="study" id={study.id}>
+      <h3>{local(study.title)}</h3>
+      <p>{local(study.design)}</p>
+      <p>{zh ? '评测规模：' : 'Evaluation set: '}<Fig f={figure(study.n_participants, 'count')} cls="fig"/>{zh ? ' 人，' : ' people, '}<Fig f={figure(study.n_test_windows, 'count')} cls="fig"/>{zh ? ' 个测试窗。' : ' test windows.'}</p>
+      <div class="topic-table scroll" tabindex="0" role="region" aria-label={local(study.title)}>
+        <table>
+          <thead><tr>
+            <th scope="col">{zh ? '方法或对照' : 'Method or contrast'}</th>
+            <th scope="col">{zh ? '估计值' : 'Estimate'}</th>
+            <th scope="col">{zh ? '95% 被试重抽样区间' : '95% participant-bootstrap interval'}</th>
+          </tr></thead>
+          <tbody>{study.rows.map(row => {
+            const fmt = formats[row.unit];
+            if (!fmt) throw new Error('Unknown benchmark unit ' + row.unit);
+            return <tr>
+              <th scope="row">{local(row.label)}</th>
+              <td><Fig f={figure(row.estimate, fmt)} cls="fig"/></td>
+              <td>{row.interval_95
+                ? <><Fig f={figure(row.interval_95[0], fmt)} cls="fig"/>{zh ? ' 至 ' : ' to '}<Fig f={figure(row.interval_95[1], fmt)} cls="fig"/></>
+                : (zh ? '未估计' : 'Not estimated')}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      <p>{local(study.reading)}</p>
+      <p class="citation-note">{study.references.map((ref, i) => <>{i > 0 && ' · '}<a href={ref.url}>{local(ref.label)}</a></>)}</p>
+    </article>
+  ))}
+  <div class="study" id="waveform-pilots">
+    <h3>{zh ? '两人波形试读' : 'Two-person waveform checks'}</h3>
+    {payload.intake_checks.map(check => <p><strong>{check.name}</strong>{' '}{local(check.finding)}{' '}
+      <a href={check.url}>{zh ? '数据来源' : 'Dataset'}</a></p>)}
+  </div>
+  <p><a href={'/data/' + src} download>{zh ? '下载协议、分数与对照（JSON）' : 'Download protocols, scores and controls (JSON)'}</a></p>
+</section>
+<style>
+  .study { margin: 1.8rem 0; }
+  .study h3 { margin-bottom: .4rem; }
+  .study th[scope="row"] { font-weight: 500; }
+  .study td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style>

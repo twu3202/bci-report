@@ -1,0 +1,37 @@
+{
+  "release_id": "pursue-ke-wang-20261212",
+  "release_date": "2026-12-12",
+  "studies": [
+    "pursue",
+    "ke",
+    "wang"
+  ],
+  "review_files": {
+    "pursue": "reviews/pursue-replay.json",
+    "ke": "reviews/ke-replay.json",
+    "wang": "reviews/wang-replay.json"
+  },
+  "input_sha256": {
+    "ke/aggregate.json": "fd4a1eb4c2009da0547e47325b0e9e543316dc1d5aa94423986c76267f8af3cf",
+    "ke/alignment.json": "4aeece368130655b539168ea9d22b69d51f8d4cf85cf556bea82939ee6ce41de",
+    "ke/calibration-sensitivity.json": "723372b79750b525b47c0445b5a134262fbfeafcd5fa67577d5eedd833bc446a",
+    "ke/extraction.json": "06bc77b448b974928c9f4b9138e96a35ee0ce47b81efcde14feddd6f606715ce",
+    "ke/methods/README.md": "9f968d180552ccb122a37ee18530c898ee25af97950cee118d901eaab7d49e46",
+    "ke/protocol.md": "428828a853c280553a54e84e2e28497560c390f9943fecb328990260ecba6302",
+    "ke/window-sensitivity.json": "de1448727c1f30e90599da385de04c0bf315f048629efb3c114d21d1b09d86d9",
+    "pursue/aggregate.json": "39a8c4bf9a23ca04ed4f86acec8599a4a3a7815aa738b8756d6acc2815ea0b89",
+    "pursue/equal-prior.json": "5948089f7edb27aa007b7351318233b532e92cb564da1b694dabdfc96517e107",
+    "pursue/protocol.md": "2389d504f848bee6811919b20250145e5974c94539084f4aefd973b28726ecb9",
+    "reviews/ke-calibration-replay.json": "9e0ce86bd7e38aec102d20bca88b885ea21736a26d961facf09f377138fdbf34",
+    "reviews/ke-replay.json": "5f9556304f934342459f4fa6516d1c3ff1fd49dc49b8f186473d22c6eb4bedeb",
+    "reviews/ke-shift-alignment.json": "0b2e2381db158c899747898713cfe609f99daaea92ab869d47e3d80850b78cda",
+    "reviews/ke-window-replay.json": "7787e248d6647c7156fafb390687afd19a79169bc5bbabd1e078f91191bf0db5",
+    "reviews/pursue-prior-replay.json": "a8a9754dad58d891c0a7fd031928aab1ccdd6cc7189d91903f510de0841bf1a0",
+    "reviews/pursue-replay.json": "a1ecc7b283be00168fd22ccae75766420df5b35b8de1272444523fb6daec900d",
+    "reviews/pursue-threshold.json": "5ae31d788c07fc9dccc2e86c0f03e1dae4f7daa1bf834f2a7a36c277a5a56b5d",
+    "reviews/wang-replay.json": "b14e422fc33bce2d79face9dadd69185981a1cec7c2d0c44b21c4315db0fc783",
+    "wang/aggregate.json": "e732484f11eec8d4ef56cf7bb157eb00842a86e3618b4112454470efbd0373d7",
+    "wang/models/neural-protocol.md": "f6074e2e71836bd2ed0dc4ca47589b0723c4fce56ee2e938baa2bdee98640af5",
+    "wang/protocol.md": "875fff9c9175217cbce945fa15f52943b19efc8d83847b969e7a9d5fff55e057"
+  }
+}

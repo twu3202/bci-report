@@ -120,8 +120,10 @@ export const topicPages = [
   // Owner decision: a decoder trained on an earlier session, tested on a later one (the large-source batch's
   // WBCIC-SHU, longitudinal RSVP and Forenzo results).
   { slug: 'later-sessions', group: 'transfer' },
+  { slug: 'cross-dataset-transfer', group: 'transfer' },
   { slug: 'calibration-budget', group: 'adapting' },
   { slug: 'model-adaptation', group: 'adapting' },
+  { slug: 'readout-and-finetuning', group: 'adapting' },
   { slug: 'does-pretraining-help', group: 'adapting' },
   { slug: 'model-scaling', group: 'adapting' },
   { slug: 'pretraining-exposure', group: 'adapting' },
@@ -136,6 +138,8 @@ export const topicPages = [
   { slug: 'when-not-to-act', group: 'reliability' },
   { slug: 'online-streaming', group: 'reliability' },
   { slug: 'neural-or-artifact', group: 'reliability' },
+  { slug: 'identity-and-privacy', group: 'reliability' },
+  { slug: 'electrode-failure', group: 'reliability' },
   { slug: 'who-does-not-respond', group: 'reliability' },
   // Since 2026-10-03 (owner decision): Dreem sleep staging, two simple baselines.
   { slug: 'sleep-staging', group: 'reliability' },

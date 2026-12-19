@@ -1,0 +1,187 @@
+{
+  "schema_version": "bci-report-hmc-sleep-order-v1",
+  "release_id": "hmc-sleep-order-20261219",
+  "release_date": "2026-12-19",
+  "status": "frozen",
+  "scope": "Large-cohort sleep staging verification on PhysioNet HMC v1.1 (n=150 recordings, 135,743 30s epochs) and UCDDB (n=25 recordings): 2x2 order-mechanism factorial (stage-string autocorrelation vs. within-stage drift), bout-age collapse audit, and stage-residualized EMA recovery.",
+  "cohorts": {
+    "hmc": {
+      "name": "PhysioNet HMC Sleep Staging v1.1",
+      "license": "CC BY 4.0",
+      "url": "https://physionet.org/content/hmc-sleep-staging/1.1/",
+      "n_recordings": 150,
+      "scored_windows": 135743,
+      "stage_counts": {
+        "W": 23532,
+        "N1": 15433,
+        "N2": 49334,
+        "N3": 26466,
+        "REM": 20978
+      },
+      "chance_pct": 20.0,
+      "verified_summary_pp": {
+        "native": -25.23,
+        "mixed": 3.03,
+        "residual_vs_standard": 25.11,
+        "residual_vs_frozen": -0.12,
+        "late_minus_early": -33.75,
+        "within_minus_stage": 28.02
+      },
+      "arms": {
+        "joint": {
+          "frozen_pct": 55.98,
+          "frozen_ci95_pct": [
+            54.03,
+            57.88
+          ],
+          "standard_ema_native_pct": 30.76,
+          "standard_ema_native_ci95_pct": [
+            29.95,
+            31.56
+          ],
+          "residual_ema_pct": 55.87,
+          "residual_ema_ci95_pct": [
+            53.98,
+            57.68
+          ],
+          "factorial_native_pct": 30.76,
+          "factorial_stage_string_only_pct": 32.16,
+          "factorial_within_stage_only_pct": 60.18,
+          "factorial_fully_shuffled_pct": 59.01,
+          "residual_minus_standard_pp": 25.11,
+          "residual_minus_standard_ci95_pp": [
+            23.27,
+            26.91
+          ],
+          "residual_minus_frozen_pp": -0.12,
+          "residual_minus_frozen_ci95_pp": [
+            -0.58,
+            0.34
+          ]
+        },
+        "eeg": {
+          "frozen_pct": 60.66,
+          "frozen_ci95_pct": [
+            59.09,
+            62.18
+          ],
+          "standard_ema_native_pct": 30.81,
+          "standard_ema_native_ci95_pct": [
+            29.96,
+            31.67
+          ],
+          "residual_ema_pct": 60.72,
+          "residual_ema_ci95_pct": [
+            59.14,
+            62.23
+          ],
+          "factorial_native_pct": 30.81,
+          "factorial_stage_string_only_pct": 31.7,
+          "factorial_within_stage_only_pct": 60.03,
+          "factorial_fully_shuffled_pct": 59.33,
+          "residual_minus_standard_pp": 29.91,
+          "residual_minus_standard_ci95_pp": [
+            28.38,
+            31.43
+          ],
+          "residual_minus_frozen_pp": 0.06,
+          "residual_minus_frozen_ci95_pp": [
+            -0.48,
+            0.59
+          ]
+        }
+      }
+    },
+    "ucddb": {
+      "name": "PhysioNet UCDDB Sleep Apnea v1.0.0",
+      "license": "ODC-BY 1.0",
+      "url": "https://physionet.org/content/ucddb/1.0.0/",
+      "n_recordings": 25,
+      "scored_windows": 20684,
+      "stage_counts": {
+        "W": 4617,
+        "N1": 3403,
+        "N2": 6985,
+        "N3": 2663,
+        "REM": 3016
+      },
+      "chance_pct": 20.0,
+      "verified_summary_pp": {
+        "native": -25.82,
+        "mixed": 3.52,
+        "residual_vs_standard": 24.94,
+        "residual_vs_frozen": -0.88,
+        "late_minus_early": -26.9,
+        "within_minus_stage": 28.38
+      },
+      "arms": {
+        "joint": {
+          "frozen_pct": 55.16,
+          "frozen_ci95_pct": [
+            51.82,
+            58.28
+          ],
+          "standard_ema_native_pct": 29.34,
+          "standard_ema_native_ci95_pct": [
+            27.68,
+            31.09
+          ],
+          "residual_ema_pct": 54.28,
+          "residual_ema_ci95_pct": [
+            51.09,
+            57.32
+          ],
+          "factorial_native_pct": 29.34,
+          "factorial_stage_string_only_pct": 31.5,
+          "factorial_within_stage_only_pct": 59.88,
+          "factorial_fully_shuffled_pct": 58.68,
+          "residual_minus_standard_pp": 24.94,
+          "residual_minus_standard_ci95_pp": [
+            21.71,
+            28.08
+          ],
+          "residual_minus_frozen_pp": -0.88,
+          "residual_minus_frozen_ci95_pp": [
+            -1.97,
+            0.32
+          ]
+        },
+        "eeg": {
+          "frozen_pct": 60.04,
+          "frozen_ci95_pct": [
+            56.0,
+            63.38
+          ],
+          "standard_ema_native_pct": 28.49,
+          "standard_ema_native_ci95_pct": [
+            26.68,
+            30.3
+          ],
+          "residual_ema_pct": 58.92,
+          "residual_ema_ci95_pct": [
+            54.83,
+            62.45
+          ],
+          "factorial_native_pct": 28.49,
+          "factorial_stage_string_only_pct": 30.84,
+          "factorial_within_stage_only_pct": 60.47,
+          "factorial_fully_shuffled_pct": 60.13,
+          "residual_minus_standard_pp": 30.43,
+          "residual_minus_standard_ci95_pp": [
+            26.56,
+            33.85
+          ],
+          "residual_minus_frozen_pp": -1.12,
+          "residual_minus_frozen_ci95_pp": [
+            -2.22,
+            -0.01
+          ]
+        }
+      }
+    }
+  },
+  "rights": {
+    "raw_eeg_distributed": false,
+    "note": "Cohort-level aggregates exported from verified offline replay receipts (10/10 protocol unit tests passing)."
+  }
+}

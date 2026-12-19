@@ -9,6 +9,8 @@
  * comparison on resting EEG beside age and sex, from its own release (src/data/clinical-aseeg.ts, with the same guard).
  */
 import clinical from '../../../data/clinical-update.json';
+import cwData from '../../../data/clinical-wearable-20261219.json';
+import { hrefFor } from '../../../data/i18n';
 import TopicLayout from '../../../components/TopicLayout.astro';
 import ScoreBar from '../../../components/ScoreBar.astro';
 import IntervalPlot from '../../../components/IntervalPlot.astro';
@@ -163,7 +165,7 @@ const rows = [
   eyebrow={copy.eyebrow}
   dek={copy.dek}
   activeSlug="clinical-groups"
-  dataFiles={['/data/clinical-update.json', IES_PATH, AS_PATH]}
+  dataFiles={['/data/clinical-update.json', IES_PATH, AS_PATH, '/data/clinical-wearable-20261219.json']}
   answer={copy.answer}
 >
   <IntervalPlot
@@ -329,5 +331,74 @@ const rows = [
         <p><a href={ac.links.record.href} target="_blank" rel="noreferrer">{ac.links.record.text}</a> · <a href={ac.links.descriptor.href} target="_blank" rel="noreferrer">{ac.links.descriptor.text}</a> · <a href={ac.links.paper.href} target="_blank" rel="noreferrer">{ac.links.paper.text}</a> · <a href={ac.links.licence.href} target="_blank" rel="noreferrer">{ac.links.licence.text}</a> · <a href={ac.links.dataUse.href}>{ac.links.dataUse.text}</a></p></article>
     </div>
     <p class="citation-note">{tc.dataSource} <a href={AS_PATH} download>{tc.reviewedAggregate}</a> · {tc.schema} {ac.schema}{tc.period}</p>
+  </section>
+
+  <section class="topic-section" id="ds004504-dementia-20261219" aria-labelledby="ds004504-heading">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{zh ? '新增临床队列 · OpenNeuro ds004504（CC0-1.0，n=88）' : 'Added clinical cohort · OpenNeuro ds004504 (CC0-1.0, n=88)'}</p>
+        <h2 id="ds004504-heading">{zh ? '阿尔茨海默病（AD）、额颞叶痴呆（FTD）与健康对照（附年龄性别基线）' : 'Alzheimer’s disease (AD), frontotemporal dementia (FTD), and healthy controls'}</h2>
+      </div>
+      <p>{zh ? '19 导联闭眼静息 EEG（AD 36 人、FTD 23 人、健康对照 29 人），与仅含年龄与性别的基线并列；仅作研究评测，不构成临床诊断。' : '19-channel eyes-closed resting EEG (36 AD, 23 FTD, 29 controls) beside an age-and-sex-only comparator; research-only, not a clinical diagnosis.'}</p>
+    </div>
+    <p class="protocol-note">
+      {zh
+        ? `在区分 AD 与健康对照（n=65，随机 50%）上，REVE Base（79.6%，AUROC 0.870，较年龄性别基线 +18.3 pp，95% 区间 [+2.9, +33.8] pp）与相对频谱线性模型（76.8%，AUROC 0.858，+15.6 pp，[+0.7, +30.5] pp）均超过人口学基线（61.3%）；但在三分类（n=88）中相对频谱（58.7%）高于所有冻结基础模型（PRATIBHA-2 52.2%、REVE Base 50.7%、LUNA Base 45.6%），而在 AD vs. FTD 二分类（n=59）上，没有任何 EEG 模型稳定超过年龄与性别基线（58.6%）。`
+        : `Separating AD from controls (n=65, chance 50%) resolves above age-and-sex demographics (61.3%) for REVE Base (79.6%, AUROC 0.870, +18.3 pp, 95% CI [+2.9, +33.8] pp) and relative spectral ridge (76.8%, AUROC 0.858, +15.6 pp, [+0.7, +30.5] pp). On 3-class AD/FTD/Healthy (n=88), relative spectral ridge (58.7%) leads all frozen foundation models (PRATIBHA-2 52.2%, REVE Base 50.7%, LUNA Base 45.6%), and on AD vs. FTD classification (n=59), no EEG model resolves above demographics alone (58.6%).`}
+    </p>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label="ds004504 AD/FTD/Healthy benchmark">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '模型' : 'Model'}</th>
+            <th scope="col">{zh ? '三分类 AD/FTD/健康 (n=88)' : '3-class AD/FTD/Ctrl (n=88)'}</th>
+            <th scope="col">{zh ? 'AD vs. 健康 (n=65, BA / AUROC)' : 'AD vs. Ctrl (n=65, BA / AUROC)'}</th>
+            <th scope="col">{zh ? 'AD vs. FTD (n=59, BA / AUROC)' : 'AD vs. FTD (n=59, BA / AUROC)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(['demographics_only', 'relative_spectral_ridge', 'riemann_ts', 'pratibha-2', 'reve-base', 'luna-base'] as const).map((mk) => {
+            const t3 = (cwData.studies.ds004504_dementia.tasks.ad_ftd_healthy_3class.models as Record<string, any>)[mk];
+            const tad = (cwData.studies.ds004504_dementia.tasks.ad_vs_healthy_2class.models as Record<string, any>)[mk];
+            const tft = (cwData.studies.ds004504_dementia.tasks.ad_vs_ftd_2class.models as Record<string, any>)[mk];
+            const lbl: Record<string, string> = {
+              demographics_only: zh ? '仅年龄与性别（无 EEG）' : 'Age & sex only (no EEG)',
+              relative_spectral_ridge: zh ? '相对频谱（5 频带，spectral ridge）' : 'Relative spectral ridge',
+              riemann_ts: zh ? '黎曼切空间（OAS）' : 'Riemannian TS (OAS)',
+              'pratibha-2': 'PRATIBHA-2 (92.8M)',
+              'reve-base': 'REVE Base (69.2M)',
+              'luna-base': 'LUNA Base',
+            };
+            return (
+              <tr>
+                <th scope="row">{lbl[mk]}</th>
+                <td class="num"><strong>{t3.balanced_accuracy_pct.toFixed(1)}%</strong> <small>[{t3.ci95_pct[0].toFixed(1)}, {t3.ci95_pct[1].toFixed(1)}]</small></td>
+                <td class="num"><strong>{tad.balanced_accuracy_pct.toFixed(1)}%</strong> <small>[{tad.ci95_pct[0].toFixed(1)}, {tad.ci95_pct[1].toFixed(1)}] · AUC {tad.auroc.toFixed(3)}</small></td>
+                <td class="num"><strong>{tft.balanced_accuracy_pct.toFixed(1)}%</strong> <small>[{tft.ci95_pct[0].toFixed(1)}, {tft.ci95_pct[1].toFixed(1)}] · AUC {tft.auroc.toFixed(3)}</small></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="topic-section" id="seizeit2-wearable-20261219" aria-labelledby="seizeit2-heading">
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{zh ? '穿戴临床监测 · SeizeIT2（OpenNeuro ds005873，CC0-1.0）' : 'Wearable clinical monitoring · SeizeIT2 (OpenNeuro ds005873, CC0-1.0)'}</p>
+        <h2 id="seizeit2-heading">{zh ? '耳后 2 通道 EEG 与同步 1 通道 ECG 癫痫监测及误报率审计' : 'Behind-the-ear 2-ch EEG + 1-ch ECG seizure monitoring & false-alarm audit'}</h2>
+      </div>
+      <p>{zh ? `来自前 15 个患者目录切片中含发作事件的 ${cwData.studies.seizeit2_wearable_epilepsy.dataset.n_patients_with_seizures} 名患者（${cwData.studies.seizeit2_wearable_epilepsy.dataset.runs_scanned} 段记录，${cwData.studies.seizeit2_wearable_epilepsy.dataset.ictal_10s_windows} 个发作 10 秒窗与 ${cwData.studies.seizeit2_wearable_epilepsy.dataset.background_10s_windows} 个背景窗，被试互斥 5 折）。` : `Patient-disjoint 5-fold audit across ${cwData.studies.seizeit2_wearable_epilepsy.dataset.n_patients_with_seizures} seizure-bearing patients from the first 15 patient folders (${cwData.studies.seizeit2_wearable_epilepsy.dataset.runs_scanned} runs, ${cwData.studies.seizeit2_wearable_epilepsy.dataset.ictal_10s_windows} ictal & ${cwData.studies.seizeit2_wearable_epilepsy.dataset.background_10s_windows} background 10s windows).`}</p>
+    </div>
+    <p class="protocol-note">
+      {zh
+        ? `耳后 2 通道 EEG 单独 AUROC 为 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_2ch.auroc.mean_pct.toFixed(1)}%，同步 1 通道 ECG 为 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_ecg_1ch.auroc.mean_pct.toFixed(1)}%，二者早期融合提升至 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.auroc.mean_pct.toFixed(1)}%（平衡准确率 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.balanced_accuracy.mean_pct.toFixed(1)}%）。但即便在 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.auroc.mean_pct.toFixed(1)}% AUROC 下，默认平衡阈值在连续监测中仍触发每小时 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.default_false_alarm_windows_per_hour.toFixed(1)} 次误报窗，将假阳性率收紧到 10% 时发作灵敏度降至 ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.sensitivity_at_10pct_fpr.mean_pct.toFixed(1)}%——表明只报 AUROC 会严重掩盖连续可穿戴临床监测的误报负担。另见 `
+        : `Behind-the-ear 2-ch EEG reaches ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_2ch.auroc.mean_pct.toFixed(1)}% AUROC, synchronized 1-ch ECG reaches ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_ecg_1ch.auroc.mean_pct.toFixed(1)}%, and early EEG+ECG fusion rises to ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.auroc.mean_pct.toFixed(1)}% AUROC (${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.balanced_accuracy.mean_pct.toFixed(1)}% BA). Yet even at ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.auroc.mean_pct.toFixed(1)}% AUROC, a default balanced threshold fires ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.default_false_alarm_windows_per_hour.toFixed(1)} false-alarm windows/hour, and tightening to 10% FPR drops sensitivity to ${cwData.studies.seizeit2_wearable_epilepsy.models.wearable_eeg_ecg_fusion.sensitivity_at_10pct_fpr.mean_pct.toFixed(1)}% — showing why AUROC alone hides clinical alarm burden. See also `}
+      <a href={hrefFor('/topics/cross-dataset-transfer/#bigp3bci-als-transfer', locale)}>{zh ? 'bigP3BCI 健康⇄ALS 临床 P300 迁移' : 'bigP3BCI Healthy ⇄ ALS clinical P300 transfer'}</a>
+      {' · '}
+      <a href="/data/clinical-wearable-20261219.json" download><code>clinical-wearable-20261219.json</code> ↓</a>
+    </p>
+    <p class="protocol-note" data-seizeit2-note="disclaimer">{copy.disclaimer ? <>{copy.disclaimer}<span class="protocol-note-original">{copy.disclaimerOriginal}<span lang="en">{clinical.medical_disclaimer}</span></span></> : clinical.medical_disclaimer}</p>
   </section>
 </TopicLayout>

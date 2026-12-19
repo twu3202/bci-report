@@ -29,7 +29,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import mvp from './mvp.json';
 import { registerServed } from './files';
-import { openRegister } from './releases';
+import { openRegister, tfmClarification, tfmPaperTitle } from './releases';
 import { site } from './site';
 import { datasetLadder, directoryText, hrefFor, modelLadder, registerCopy, registerCorrectionHref, topicCards, trackTitle, translatedPaths, type Locale } from './i18n';
 import { entityCopy } from './entity-copy';
@@ -206,6 +206,8 @@ const modelKindLabel: Record<string, T> = {
   decoding_model: { en: 'Decoding model', zh: '解码模型' },
   adaptation_method: { en: 'Adaptation method', zh: '适配方法' },
   classical_method: { en: 'Classical method', zh: '经典方法' },
+  classical: { en: 'Classical method', zh: '经典方法' },
+  compact_neural: { en: 'Compact neural model', zh: '紧凑神经网络模型' },
   trained_from_scratch: { en: 'Trained from scratch', zh: '从头训练' },
 };
 const signalLabel: Record<string, T> = {
@@ -213,9 +215,13 @@ const signalLabel: Record<string, T> = {
   human_ieeg: { en: 'human iEEG', zh: '人类颅内 EEG' },
   human_fmri: { en: 'human fMRI', zh: '人类 fMRI' },
   human_meg: { en: 'human MEG', zh: '人类 MEG' },
+  human_fnirs: { en: 'human fNIRS', zh: '人类 fNIRS' },
+  general_time_series: { en: 'general time series', zh: '通用时间序列' },
+  synthetic_time_series_control: { en: 'synthetic time-series control', zh: '合成时间序列对照' },
   mouse_calcium_imaging: { en: 'mouse calcium imaging', zh: '小鼠钙成像' },
   mouse_spiking: { en: 'mouse spiking', zh: '小鼠神经元放电' },
   ecg: { en: 'ECG', zh: 'ECG' }, ppg: { en: 'PPG', zh: 'PPG' }, emg: { en: 'EMG', zh: 'EMG' },
+  eog: { en: 'EOG', zh: 'EOG' }, imu: { en: 'IMU', zh: 'IMU' },
 };
 /** What a matches_metadata_of finding's fields name (register_findings.py METADATA_FIELDS). */
 const fieldLabel: Record<string, T> = {
@@ -719,7 +725,7 @@ if (register) {
 interface Cell { main: Part[][]; notes: Part[][] }
 /** A row's cells as escaped HTML, and the values the filter reads. */
 export interface RowView {
-  id: string; group: string; step: number; terms: boolean; gap: boolean;
+  id: string; group: string; step: number; status: string; terms: boolean; gap: boolean;
   name: string; signal: string; termsCell: string; checked: string; found: string;
 }
 
@@ -932,14 +938,30 @@ function cellHtml(c: Cell, locale: Locale): string {
   return main + c.notes.map(l => `<small>${html(l, locale)}</small>`).join('');
 }
 
+// Keep the dated provenance note for TFM-Tokenizer on the current register row as well.
+const hasTfmCorrection = (e: RegisterEntry) => e.id === 'r-model-tfm-tokenizer';
+
 export function rowView(e: RegisterEntry, locale: Locale): RowView {
   const c = checkedCell(e, locale), f = foundCell(e, locale);
+  const name = nameCell(e, locale), terms = termsCell(e, locale);
+  if (hasTfmCorrection(e)) {
+    const zh = locale === 'zh', when = longDate(tfmClarification.date, locale);
+    name.main = [[{ en: 'TFM-Tokenizer' }]];
+    name.notes.unshift([{ a: tfmClarification.sources[0].url, t: tfmPaperTitle, ext: true }]);
+    name.notes.push([zh ? '12 月 10 日文件中的名称为 ' : 'The 10 December file called it ', { en: e.name }, zh ? '。' : '.']);
+    const original = e.terms_by_part!;
+    const corrected = { ...original, code: { ...original.code, value: 'MIT' }, weights: { ...original.weights, value: 'MIT' } };
+    terms.main = termsCell({ ...e, terms_by_part: corrected }, locale).main;
+    terms.notes.push([zh ? `${when}核对。12 月 10 日文件将两项均列为 ` : `Checked ${when}. The 10 December file listed both as `,
+      { c: 'Apache-2.0' }, zh ? '。' : '. ',
+      { a: hrefFor(`/releases/#${tfmClarification.id}`, locale), t: zh ? '核验来源' : 'Sources' }]);
+  }
   const fix = `<a class="rg-fix" href="${esc(registerCorrectionHref(e.id))}">${esc(ui[locale].correct)}</a>`;
   return {
-    id: e.id, group: e.ladder === 'model' ? e.kind : e.group, step: e.level, terms: termsStated(e), gap: e.gaps.length > 0,
-    name: cellHtml(nameCell(e, locale), locale),
+    id: e.id, group: e.ladder === 'model' ? e.kind : e.group, step: e.level, status: e.status, terms: termsStated(e), gap: e.gaps.length > 0,
+    name: cellHtml(name, locale),
     signal: cellHtml(signalCell(e, locale), locale),
-    termsCell: cellHtml(termsCell(e, locale), locale),
+    termsCell: cellHtml(terms, locale),
     checked: `<span class="rg-badge rg-l${e.level}">${esc(c.badge)}</span>${c.lines.map(l => `<small>${html(l, locale)}</small>`).join('')}`,
     found: (f.items.length ? `<ul class="rg-list">${f.items.map(i => `<li>${html(i, locale)}</li>`).join('')}</ul>` : '')
       + `<p class="rg-links">${f.links.length ? `${html(f.links, locale)} · ` : ''}${fix}</p>`,
@@ -1057,7 +1079,7 @@ export function catalogRows(ladder: Ladder): { name: string; url?: string; descr
     const step = register!.level_definitions[ladder][String(e.level)].en;
     const where = ladder === 'dataset' ? `the ${site.name} open register (${groupName.get(e.group)})` : `the ${site.name} model register`;
     const description = `A row of ${where}, checked to step ${e.level} of 5: ${step}.`;
-    const name = markupName(e);
+    const name = hasTfmCorrection(e) ? 'TFM-Tokenizer' : markupName(e);
     need(![...registerNamespaces].some(u => new RegExp(`(?<![\\w.-])${u.replace(/[.]/g, '\\.')}/`).test(name.toLowerCase())), `${e.id}: a user name in the markup`);
     return url ? { name, url, description } : { name, description };
   });

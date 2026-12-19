@@ -364,7 +364,7 @@ export function checkModelRegister(distDir) {
 
     // 4. Each row.
     let fullRows = 0;
-    for (const m of table.matchAll(/<tr id="(r-[^"]+)" data-g="([^"]+)" data-step="(\d)" data-terms="([01])" data-gap="([01])">([\s\S]*?)<\/tr>/g)) {
+    for (const m of table.matchAll(/<tr id="(r-[^"]+)" data-g="([^"]+)" data-step="(\d)" data-terms="([01])" data-gap="([01])"(?: data-status="[^"]+")?>([\s\S]*?)<\/tr>/g)) {
       const [, id, g, step, , gap, tr] = m, e = byId.get(id), w = `${where}#${id}`, t = vis(tr);
       fullRows++;
       ok(/^r-model-[a-z0-9-]+$/.test(id), `${w}: an opaque id`);
@@ -462,8 +462,9 @@ export function checkModelRegister(distDir) {
           `${w}: one hold, no checkpoint found, printed`);
       }
       if (SURVEY_1106.includes(id)) {
-        ok(e.level === 2 && e.status === 'listed' && !e.venue && !e.findings.length && e.terms_by_part.code.state === 'stated' && e.terms_by_part.weights.state === 'stated',
-          `${w}: at step 2 with its code and weights terms, no venue and no hold`);
+        const promoted1219 = id === 'r-model-mendr' && R.release_id >= 'open-register-update-20261219';
+        ok((promoted1219 ? e.level === 4 && e.status === 'published' : e.level === 2 && e.status === 'listed') && !e.venue && !e.findings.length && e.terms_by_part.code.state === 'stated' && e.terms_by_part.weights.state === 'stated',
+          `${w}: at step ${promoted1219 ? 4 : 2} with its code and weights terms, no venue and no hold`);
       }
       if (IDENTIFIED[id]) {
         ok(e.level === 1 && !e.venue && JSON.stringify(e.findings) === JSON.stringify([{ code: 'hold', params: { reason_code: IDENTIFIED[id] } }]),

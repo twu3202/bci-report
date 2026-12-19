@@ -60,7 +60,7 @@ const structured = {
   '@type': 'Article',
   headline: c.docTitle,
   description: c.dek,
-  url: new URL('/start/', site.origin).href,
+  url: new URL(hrefFor('/start/', locale), site.origin).href,
   publisher: { '@type': 'Organization', name: site.name, url: site.origin },
 };
 ---
@@ -114,7 +114,7 @@ const structured = {
         <article class="paradigm-card">
           {p.id === 'ssvep' && (
             <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
-              <line x1="0" y1="18" x2="180" y2="18" stroke="#e7dccd" stroke-width="1" />
+              <line x1="0" y1="18" x2="180" y2="18" stroke="var(--line)" stroke-width="1" />
               <path
                 d="M2,18 Q9,4 16,18 T30,18 T44,18 T58,18 T72,18 T86,18 T100,18 T114,18 T128,18 T142,18 T156,18 T170,18"
                 fill="none"
@@ -125,8 +125,8 @@ const structured = {
           )}
           {p.id === 'erp' && (
             <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
-              <line x1="0" y1="22" x2="180" y2="22" stroke="#e7dccd" stroke-width="1" />
-              <line x1="48" y1="4" x2="48" y2="32" stroke="#2c5d75" stroke-width="1.2" stroke-dasharray="3 2" />
+              <line x1="0" y1="22" x2="180" y2="22" stroke="var(--line)" stroke-width="1" />
+              <line x1="48" y1="4" x2="48" y2="32" stroke="var(--chance)" stroke-width="1.2" stroke-dasharray="3 2" />
               <path
                 d="M4,22 L46,22 L58,24 L74,20 L92,5 L108,26 L124,20 L176,22"
                 fill="none"
@@ -137,22 +137,22 @@ const structured = {
           )}
           {p.id === 'mi' && (
             <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
-              <line x1="0" y1="18" x2="180" y2="18" stroke="#e7dccd" stroke-width="1" />
+              <line x1="0" y1="18" x2="180" y2="18" stroke="var(--line)" stroke-width="1" />
               <path
                 d="M4,18 Q12,5 20,18 T36,18 T52,18 T68,18 Q76,12 84,18 T100,18 T116,18 T132,18 Q140,6 148,18 T164,18 T176,18"
                 fill="none"
-                stroke="#5d4f43"
+                stroke="var(--fam-classical)"
                 stroke-width="2"
               />
             </svg>
           )}
           {p.id === 'sleep' && (
             <svg class="paradigm-motif" viewBox="0 0 180 36" aria-hidden="true">
-              <line x1="0" y1="28" x2="180" y2="28" stroke="#e7dccd" stroke-width="1" />
+              <line x1="0" y1="28" x2="180" y2="28" stroke="var(--line)" stroke-width="1" />
               <polyline
                 points="4,8 30,8 30,15 58,15 58,22 90,22 90,30 124,30 124,18 148,18 148,11 176,11"
                 fill="none"
-                stroke="#2c5d75"
+                stroke="var(--chance)"
                 stroke-width="2"
               />
             </svg>
@@ -350,6 +350,98 @@ const structured = {
     </div>
   </section>
 
+  {/* --- Section 5b: Interactive Setup Decision Workbench (no global ranking) --- */}
+  <section class="topic-section" id="setup-workbench" aria-labelledby="h-setup-workbench" data-setup-workbench>
+    <div class="topic-heading">
+      <div>
+        <p class="eyebrow">{zh ? '协议匹配工作台' : 'Setup workbench'}</p>
+        <h2 id="h-setup-workbench">{zh ? '哪种协议、基线与风险最贴近你的场景？' : 'Which protocol, baseline and failure mode fits your setup?'}</h2>
+      </div>
+      <p>{zh ? '按范式、通道预算与校准条件筛选对应的评测协议与经典基线；本站不设全局总排名。' : 'Filter by paradigm, channel budget, and calibration regime to jump to the matching protocol and classical baseline — never a global ranking.'}</p>
+    </div>
+
+    <div class="setup-wb">
+      <form class="setup-wb-controls" data-setup-wb-form hidden>
+        <label>
+          {zh ? '任务范式' : 'Paradigm'}
+          <select name="paradigm">
+            <option value="">{zh ? '全部范式' : 'All paradigms'}</option>
+            <option value="ssvep">{zh ? 'SSVEP 稳态视觉诱发' : 'SSVEP visual steady-state'}</option>
+            <option value="mi">{zh ? '运动想象 / 认知负荷' : 'Motor imagery / mental workload'}</option>
+            <option value="erp">{zh ? 'P300 / 语义 ERP' : 'P300 / semantic ERP'}</option>
+            <option value="sleep">{zh ? '睡眠分期 / 临床静息态' : 'Sleep staging / clinical resting'}</option>
+          </select>
+        </label>
+        <label>
+          {zh ? '电极与穿戴形态' : 'Channel & sensor budget'}
+          <select name="channels">
+            <option value="">{zh ? '全部通道数' : 'Any channel count'}</option>
+            <option value="low">{zh ? '少通道 / 耳周穿戴（2–8 ch）' : 'Low-channel / wearable (2–8 ch)'}</option>
+            <option value="standard">{zh ? '标准 10–20（16–32 ch）' : 'Standard 10–20 (16–32 ch)'}</option>
+            <option value="high">{zh ? '高密度（64+ ch）' : 'High-density (64+ ch)'}</option>
+          </select>
+        </label>
+        <label>
+          {zh ? '目标用户校准' : 'Target-user calibration'}
+          <select name="calibration">
+            <option value="">{zh ? '全部校准设置' : 'Any calibration budget'}</option>
+            <option value="zero">{zh ? '零样本（新被试无标签）' : 'Zero-shot (new person, 0 labels)'}</option>
+            <option value="few">{zh ? '少量校准 / 在线流式' : 'Few-shot / online streaming'}</option>
+          </select>
+        </label>
+        <div class="setup-wb-actions">
+          <button type="reset" class="button">{zh ? '重置筛选' : 'Reset'}</button>
+        </div>
+      </form>
+      <p class="rg-count" data-setup-wb-status data-tpl={zh ? '匹配 {shown} / {total} 个评测场景' : 'Showing {shown} of {total} matching setups'} aria-live="polite" hidden></p>
+      <p class="rg-empty" data-setup-wb-empty hidden>{zh ? '没有完全匹配该组合的场景卡；点击“重置筛选”查看全部四类协议，或放宽通道/校准条件。' : 'No setup card matches that exact combination; click Reset to view all four setups or relax the channel/calibration filter.'}</p>
+
+      <div class="next-routes">
+        <article class="setup-wb-card" data-setup-card data-paradigm="ssvep" data-channels="low,standard" data-calibration="zero,few">
+          <h3>{zh ? 'SSVEP（4–8 通道，新被试或少量校准）' : 'SSVEP (4–8 channels, zero-shot or calibrated)'}</h3>
+          <p>{zh ? '首选无需训练的滤波器组 CCA（FBCCA）或跨被试 TRCA/TDCA；冻结通用 EEG 编码器在高频相位锁定任务上落后显著。重点核查电极偏移与空闲误触发。' : 'Start with training-free filter-bank CCA (FBCCA) or cross-subject TRCA/TDCA; frozen general EEG encoders lag sharply on phase-locked frequencies. Watch cap-shift and idle false activations.'}</p>
+          <div class="setup-wb-links">
+            <a class="button" href={hrefFor('/protocols/beta-8ch/', locale)}>{zh ? 'BETA 8 通道协议' : 'BETA 8-ch protocol'}</a>
+            <a class="button" href={hrefFor('/topics/new-ssvep-frequencies/', locale)}>{zh ? '未见过频率专题' : 'Unseen frequencies'}</a>
+            <a class="button" href={hrefFor('/topics/when-not-to-act/', locale)}>{zh ? '空闲拒识专题' : 'When not to act'}</a>
+          </div>
+        </article>
+
+        <article class="setup-wb-card" data-setup-card data-paradigm="mi" data-channels="standard,high" data-calibration="few">
+          <h3>{zh ? '运动想象与心算负荷（16–64 通道，少量校准 / 流式）' : 'Motor imagery & mental workload (16–64 channels, calibrated / streaming)'}</h3>
+          <p>{zh ? '将黎曼切空间（TS+EA）与 5 频带对数功率岭回归作为必跑基线；跨设备/跨实验室零样本迁移在运动想象上极易跌回随机水平，因此通常需要目标被试少量校准或审慎的在线流式适配，并警惕连续块上的在线均值中心化抹除任务状态。' : 'Always pair Riemannian tangent space (TS+EA) and 5-band log-power ridge against foundation encoders. Cross-lab zero-shot motor imagery frequently collapses near chance, so plan for target calibration or guarded streaming adaptation while watching for causal EMA state erasure.'}</p>
+          <div class="setup-wb-links">
+            <a class="button" href={hrefFor('/protocols/mi-rest/', locale)}>{zh ? '运动想象协议' : 'MI & rest protocol'}</a>
+            <a class="button" href={hrefFor('/protocols/arithmetic-rest/', locale)}>{zh ? 'EEGMAT 心算协议' : 'EEGMAT protocol'}</a>
+            <a class="button" href={hrefFor('/topics/cross-dataset-transfer/', locale)}>{zh ? '跨数据集迁移' : 'Cross-dataset transfer'}</a>
+            <a class="button" href={hrefFor('/topics/identity-and-privacy/', locale)}>{zh ? '去标识与隐私' : 'Identity & privacy'}</a>
+          </div>
+        </article>
+
+        <article class="setup-wb-card" data-setup-card data-paradigm="erp" data-channels="standard,high" data-calibration="zero,few">
+          <h3>{zh ? 'P300 与语义 ERP（低信噪比事件诱发）' : 'P300 & semantic ERP (event-locked decoding)'}</h3>
+          <p>{zh ? '时间域滤波特征、xDAWN+LDA 与 ERP 协方差切空间是跨被试与跨健康/ALS 队列的强基线；关注多通道电极失效时的零掩码与脱落噪声脆弱性。' : 'Temporal ERP ridge, xDAWN+LDA, and ERP-covariance tangent space remain strong across healthy and clinical ALS cohorts; audit electrode pop-off noise and zero-masking sensitivity.'}</p>
+          <div class="setup-wb-links">
+            <a class="button" href={hrefFor('/protocols/p300-target/', locale)}>{zh ? 'P300 目标协议' : 'P300 protocol'}</a>
+            <a class="button" href={hrefFor('/topics/electrode-failure/', locale)}>{zh ? '电极脱落与恢复' : 'Electrode failure'}</a>
+            <a class="button" href={hrefFor('/topics/clinical-groups/', locale)}>{zh ? '临床队列专题' : 'Clinical groups'}</a>
+          </div>
+        </article>
+
+        <article class="setup-wb-card" data-setup-card data-paradigm="sleep" data-channels="low,standard" data-calibration="zero">
+          <h3>{zh ? '睡眠分期与临床静息态（零样本跨库 / 含耳周穿戴）' : 'Sleep staging & clinical resting EEG (zero-shot / wearables)'}</h3>
+          <p>{zh ? '跨实验室零样本睡眠分期是零重叠基础模型（如 PRATIBHA-2）展现清晰预训练净增益的主要场景，但临床队列必须并列年龄/性别基线，睡眠在线适配必须防范长阶段漂移（残差 EMA 可恢复）。' : 'Zero-shot cross-lab sleep staging is where zero-overlap foundation models (such as PRATIBHA-2) show clear pretraining lift, while clinical cohorts require age/sex controls and sleep adaptation requires residual EMA to avoid bout-age collapse.'}</p>
+          <div class="setup-wb-links">
+            <a class="button" href={hrefFor('/protocols/sleep-scalp/', locale)}>{zh ? '睡眠分期协议' : 'Sleep protocol'}</a>
+            <a class="button" href={hrefFor('/topics/sleep-staging/', locale)}>{zh ? '睡眠分期专题' : 'Sleep staging'}</a>
+            <a class="button" href={hrefFor('/topics/online-adaptation/', locale)}>{zh ? '在线适配专题' : 'Online adaptation'}</a>
+            <a class="button" href={hrefFor('/topics/readout-and-finetuning/', locale)}>{zh ? '读出与微调机制' : 'Readout & fine-tuning'}</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   {/* --- Section 6: Where to go next --- */}
   <section class="topic-section" id="where-next" aria-labelledby="h-where-next">
     <div class="topic-heading">
@@ -379,3 +471,4 @@ const structured = {
 <script type="application/json" is:inline data-glossary-json set:html={glossaryJson}></script>
 <script>import '../../../scripts/start-quiz';</script>
 <script>import '../../../scripts/glossary-ui';</script>
+<script>import '../../../scripts/setup-workbench';</script>

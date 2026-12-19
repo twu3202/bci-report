@@ -214,7 +214,7 @@ for (const L of ['en', 'zh']) {
   for (const d of html.matchAll(/<details\b[\s\S]*?<\/details>/g)) for (const t of d[0].matchAll(/<table\b[\s\S]*?<\/table>/g))
     ok((between(t[0], /<thead>/, '</thead>').match(/<th\b/g) || []).length >= 4, `${where}: a table inside <details> has at least four columns`);
   const cite = between(html, /<section class="cite-page"/, '</section>');
-  eq(sorted(cite.match(/data-releases="([^"]+)"/)[1].split(' ')), sorted([CL.release_id, X.release_id, ASEEG_RELEASE]), `${where}: the cite block names the three clinical releases`);
+  eq(sorted(cite.match(/data-releases="([^"]+)"/)[1].split(' ')), sorted([CL.release_id, X.release_id, ASEEG_RELEASE, 'clinical-wearable-20261219']), `${where}: the cite block names the four clinical releases`);
   // Markdown copy: the section's question, its caption, the boundary and every table figure.
   const m = md[L];
   ok(m.includes(L === 'zh' ? ZH.h2 : X.question) && m.includes(L === 'zh' ? ZH.caption : X.caption) && m.includes(L === 'zh' ? ZH.boundary : X.audit_boundary), `${where}: the Markdown copy carries the section`);

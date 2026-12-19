@@ -19,6 +19,8 @@ import mvp from './mvp.json';
 import cm from './core-matrix-20261106.json';
 import cm22 from './core-matrix-20261122.json';
 import fp22 from './foundation-probes-20261122.json';
+import fp1210 from './foundation-probes-20261210.json';
+import fp1219 from './foundation-probes-20261219.json';
 import { coreZhTable } from './core-matrix-zh';
 import { matrixTracks } from './core-matrix';
 import { coreExposure, fmRowsByProtocol } from './foundation-models';
@@ -993,6 +995,52 @@ function buildMethodMap(): MethodMapData {
         exposure: (m.exposure_by_protocol.idle ?? 'unknown') as ExposureState,
         sourceFile: 'foundation-probes-20261122.json',
       };
+    }
+  }
+
+  // Source 8: Wave 2 & Wave 3 zero-overlap foundation probes (2026-12-10 & 2026-12-19)
+  for (const [srcFile, payload] of [
+    ['foundation-probes-20261210.json', fp1210],
+    ['foundation-probes-20261219.json', fp1219],
+  ] as const) {
+    for (const [slug, m] of Object.entries((payload as any).models as Record<string, any>)) {
+      const rec = ensureMethod({
+        id: slug,
+        name: m.name,
+        family: 'foundation',
+        modeEn: 'Frozen encoder + ridge head',
+        sourceGroup: 'fc',
+      });
+      for (const pid of ACCURACY_PROTOCOL_IDS) {
+        const c = m.cells[pid];
+        if (!c || c.status === 'not_applicable' || c.balanced_accuracy_pct == null) continue;
+        const chance = chanceByProtocol.get(pid)!;
+        const ci = c.interval_95_pct ?? c.ci95_pct ?? [c.balanced_accuracy_pct, c.balanced_accuracy_pct];
+        addAccuracyCell(rec, {
+          protocol: pid,
+          ba: c.balanced_accuracy_pct,
+          lo: ci[0],
+          hi: ci[1],
+          z: (c.balanced_accuracy_pct - chance) / (100 - chance),
+          macroF1: c.macro_f1 ?? null,
+          exposure: (m.exposure_by_protocol?.[pid] ?? 'not_exposed') as ExposureState,
+          sourceFile: srcFile,
+        });
+      }
+      const ic = m.cells.idle;
+      if (ic && ic.detection_rate_pct != null) {
+        rec.idle = {
+          detectionPct: ic.detection_rate_pct,
+          falseActivationPct: ic.false_activation_pct,
+          commandsDetected: ic.commands_detected ?? null,
+          commandTrials: ic.command_trials ?? null,
+          falseActivations: ic.false_activations ?? null,
+          idleTrials: ic.idle_trials ?? null,
+          cohortSize: 4,
+          exposure: (m.exposure_by_protocol?.idle ?? 'not_exposed') as ExposureState,
+          sourceFile: srcFile,
+        };
+      }
     }
   }
 

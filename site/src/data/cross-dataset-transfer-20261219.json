@@ -1,0 +1,1166 @@
+{
+  "schema_version": "bci-report-cross-dataset-transfer-v1",
+  "release_id": "cross-dataset-transfer-20261219",
+  "release_date": "2026-12-19",
+  "scope": "Guaranteed-disjoint cross-lab and cross-amplifier zero-shot transfer comparing classical spectral/Riemannian baselines (with and without per-subject Euclidean Alignment) against coordinate-aware EEG foundation models (PRATIBHA-2, REVE Base, LUNA Base).",
+  "pairs": {
+    "sleep_boas_eesm19": {
+      "dataset_a": "BOAS (Bitbrain PSG, Spain, CC0)",
+      "dataset_b": "EESM19 (Aarhus scalp, Denmark, CC0-1.0)",
+      "n_participants_a": 50,
+      "n_participants_b": 20,
+      "n_windows_a": 7243,
+      "n_windows_b": 3000,
+      "n_channels": 6,
+      "chance_pct": 20.0,
+      "models": {
+        "logpower_raw": {
+          "within_a": {
+            "mean_pct": 65.99,
+            "ci95_pct": [
+              63.92,
+              67.99
+            ]
+          },
+          "within_b": {
+            "mean_pct": 65.07,
+            "ci95_pct": [
+              61.0,
+              68.93
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 63.93,
+            "ci95_pct": [
+              60.77,
+              66.97
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 62.94,
+            "ci95_pct": [
+              60.0,
+              65.65
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -1.13,
+            "ci95_pp": [
+              -3.6,
+              2.17
+            ],
+            "resolved": false,
+            "n_higher": 7,
+            "n_lower": 11
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -3.06,
+            "ci95_pp": [
+              -5.43,
+              -0.89
+            ],
+            "resolved": true,
+            "n_higher": 19,
+            "n_lower": 30
+          }
+        },
+        "logpower_zscore": {
+          "within_a": {
+            "mean_pct": 64.52,
+            "ci95_pct": [
+              62.09,
+              66.75
+            ]
+          },
+          "within_b": {
+            "mean_pct": 65.4,
+            "ci95_pct": [
+              63.13,
+              67.77
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 55.37,
+            "ci95_pct": [
+              52.37,
+              58.3
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 60.64,
+            "ci95_pct": [
+              58.16,
+              62.96
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -10.03,
+            "ci95_pp": [
+              -13.17,
+              -7.23
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 20
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -3.87,
+            "ci95_pp": [
+              -5.65,
+              -2.15
+            ],
+            "resolved": true,
+            "n_higher": 12,
+            "n_lower": 37
+          }
+        },
+        "riemann_ts_raw": {
+          "within_a": {
+            "mean_pct": 50.8,
+            "ci95_pct": [
+              48.61,
+              52.88
+            ]
+          },
+          "within_b": {
+            "mean_pct": 49.07,
+            "ci95_pct": [
+              45.77,
+              52.17
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 38.83,
+            "ci95_pct": [
+              37.4,
+              40.37
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 42.64,
+            "ci95_pct": [
+              40.43,
+              44.82
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -10.23,
+            "ci95_pp": [
+              -13.13,
+              -7.17
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 19
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -8.15,
+            "ci95_pp": [
+              -10.72,
+              -5.56
+            ],
+            "resolved": true,
+            "n_higher": 11,
+            "n_lower": 39
+          }
+        },
+        "riemann_ts_ea": {
+          "within_a": {
+            "mean_pct": 50.15,
+            "ci95_pct": [
+              47.58,
+              52.54
+            ]
+          },
+          "within_b": {
+            "mean_pct": 49.47,
+            "ci95_pct": [
+              45.97,
+              52.97
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 43.23,
+            "ci95_pct": [
+              40.3,
+              46.0
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 42.32,
+            "ci95_pct": [
+              38.68,
+              45.66
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -6.23,
+            "ci95_pp": [
+              -9.6,
+              -3.47
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 16
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -7.83,
+            "ci95_pp": [
+              -10.72,
+              -5.01
+            ],
+            "resolved": true,
+            "n_higher": 12,
+            "n_lower": 38
+          }
+        },
+        "pratibha-2": {
+          "within_a": {
+            "mean_pct": 80.59,
+            "ci95_pct": [
+              78.93,
+              82.1
+            ]
+          },
+          "within_b": {
+            "mean_pct": 80.17,
+            "ci95_pct": [
+              78.67,
+              81.73
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 69.9,
+            "ci95_pct": [
+              66.97,
+              72.8
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 70.66,
+            "ci95_pct": [
+              68.41,
+              72.7
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -10.27,
+            "ci95_pp": [
+              -13.0,
+              -7.6
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 20
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -9.93,
+            "ci95_pp": [
+              -11.97,
+              -7.98
+            ],
+            "resolved": true,
+            "n_higher": 4,
+            "n_lower": 46
+          }
+        },
+        "reve-base": {
+          "within_a": {
+            "mean_pct": 71.32,
+            "ci95_pct": [
+              68.92,
+              73.57
+            ]
+          },
+          "within_b": {
+            "mean_pct": 73.53,
+            "ci95_pct": [
+              71.3,
+              75.8
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 58.4,
+            "ci95_pct": [
+              55.8,
+              61.17
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 55.49,
+            "ci95_pct": [
+              53.24,
+              57.65
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -15.13,
+            "ci95_pp": [
+              -17.33,
+              -12.8
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 20
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -15.83,
+            "ci95_pp": [
+              -18.33,
+              -13.37
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 48
+          }
+        },
+        "luna-base": {
+          "within_a": {
+            "mean_pct": 68.95,
+            "ci95_pct": [
+              66.87,
+              70.9
+            ]
+          },
+          "within_b": {
+            "mean_pct": 68.37,
+            "ci95_pct": [
+              65.7,
+              70.93
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 56.33,
+            "ci95_pct": [
+              53.93,
+              58.77
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 57.22,
+            "ci95_pct": [
+              55.11,
+              59.37
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -12.03,
+            "ci95_pp": [
+              -14.93,
+              -9.23
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 19
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -11.72,
+            "ci95_pp": [
+              -13.58,
+              -9.88
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 48
+          }
+        }
+      }
+    },
+    "mi_openbmi_ds003810": {
+      "dataset_a": "OpenBMI (Korea Univ., BrainAmp)",
+      "dataset_b": "OpenNeuro ds003810 (Argentina, OpenBCI Cyton+Daisy, CC0-1.0)",
+      "n_participants_a": 51,
+      "n_participants_b": 10,
+      "n_windows_a": 8160,
+      "n_windows_b": 1200,
+      "n_channels": 15,
+      "chance_pct": 50.0,
+      "models": {
+        "logpower_raw": {
+          "within_a": {
+            "mean_pct": 69.01,
+            "ci95_pct": [
+              66.36,
+              71.75
+            ]
+          },
+          "within_b": {
+            "mean_pct": 56.42,
+            "ci95_pct": [
+              53.75,
+              59.25
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 51.67,
+            "ci95_pct": [
+              48.58,
+              55.25
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 46.7,
+            "ci95_pct": [
+              44.51,
+              48.92
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -4.75,
+            "ci95_pp": [
+              -6.75,
+              -2.67
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 9
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -22.3,
+            "ci95_pp": [
+              -25.91,
+              -18.7
+            ],
+            "resolved": true,
+            "n_higher": 3,
+            "n_lower": 46
+          }
+        },
+        "logpower_zscore": {
+          "within_a": {
+            "mean_pct": 71.02,
+            "ci95_pct": [
+              68.24,
+              73.85
+            ]
+          },
+          "within_b": {
+            "mean_pct": 57.33,
+            "ci95_pct": [
+              54.25,
+              60.5
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 50.83,
+            "ci95_pct": [
+              47.83,
+              53.67
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 55.59,
+            "ci95_pct": [
+              53.35,
+              57.82
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -6.5,
+            "ci95_pp": [
+              -9.92,
+              -2.33
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 9
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -15.43,
+            "ci95_pp": [
+              -18.17,
+              -12.77
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 49
+          }
+        },
+        "riemann_ts_raw": {
+          "within_a": {
+            "mean_pct": 68.37,
+            "ci95_pct": [
+              65.6,
+              71.32
+            ]
+          },
+          "within_b": {
+            "mean_pct": 55.58,
+            "ci95_pct": [
+              52.83,
+              58.58
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 50.83,
+            "ci95_pct": [
+              49.75,
+              52.33
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 54.34,
+            "ci95_pct": [
+              51.73,
+              56.95
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -4.75,
+            "ci95_pp": [
+              -7.67,
+              -2.17
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 8
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -14.03,
+            "ci95_pp": [
+              -16.88,
+              -11.11
+            ],
+            "resolved": true,
+            "n_higher": 6,
+            "n_lower": 45
+          }
+        },
+        "riemann_ts_ea": {
+          "within_a": {
+            "mean_pct": 75.0,
+            "ci95_pct": [
+              71.97,
+              78.06
+            ]
+          },
+          "within_b": {
+            "mean_pct": 56.25,
+            "ci95_pct": [
+              51.83,
+              60.83
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 50.5,
+            "ci95_pct": [
+              48.33,
+              52.58
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 54.45,
+            "ci95_pct": [
+              51.75,
+              57.16
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -5.75,
+            "ci95_pp": [
+              -10.0,
+              -1.58
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 8
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -20.55,
+            "ci95_pp": [
+              -23.86,
+              -17.25
+            ],
+            "resolved": true,
+            "n_higher": 3,
+            "n_lower": 48
+          }
+        },
+        "pratibha-2": {
+          "within_a": {
+            "mean_pct": 71.96,
+            "ci95_pct": [
+              69.22,
+              74.62
+            ]
+          },
+          "within_b": {
+            "mean_pct": 65.0,
+            "ci95_pct": [
+              61.0,
+              69.25
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 52.75,
+            "ci95_pct": [
+              51.08,
+              54.83
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 48.48,
+            "ci95_pct": [
+              46.81,
+              50.07
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -12.25,
+            "ci95_pp": [
+              -16.08,
+              -7.92
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 9
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -23.48,
+            "ci95_pp": [
+              -26.86,
+              -20.13
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 49
+          }
+        },
+        "reve-base": {
+          "within_a": {
+            "mean_pct": 71.31,
+            "ci95_pct": [
+              68.36,
+              74.24
+            ]
+          },
+          "within_b": {
+            "mean_pct": 66.17,
+            "ci95_pct": [
+              61.75,
+              70.58
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 51.83,
+            "ci95_pct": [
+              49.75,
+              53.83
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 50.69,
+            "ci95_pct": [
+              49.17,
+              52.29
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -14.33,
+            "ci95_pp": [
+              -19.58,
+              -9.25
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 10
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -20.62,
+            "ci95_pp": [
+              -23.68,
+              -17.4
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 49
+          }
+        },
+        "luna-base": {
+          "within_a": {
+            "mean_pct": 65.94,
+            "ci95_pct": [
+              62.99,
+              68.95
+            ]
+          },
+          "within_b": {
+            "mean_pct": 54.58,
+            "ci95_pct": [
+              52.42,
+              56.75
+            ]
+          },
+          "cross_a_to_b": {
+            "mean_pct": 49.67,
+            "ci95_pct": [
+              47.83,
+              51.92
+            ]
+          },
+          "cross_b_to_a": {
+            "mean_pct": 42.19,
+            "ci95_pct": [
+              39.99,
+              44.35
+            ]
+          },
+          "drop_a_to_b_vs_within_b": {
+            "delta_pp": -4.92,
+            "ci95_pp": [
+              -8.17,
+              -1.33
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 9
+          },
+          "drop_b_to_a_vs_within_a": {
+            "delta_pp": -23.75,
+            "ci95_pp": [
+              -28.58,
+              -18.91
+            ],
+            "resolved": true,
+            "n_higher": 5,
+            "n_lower": 46
+          }
+        }
+      }
+    },
+    "p300_healthy_vs_als_bigp3bci": {
+      "domain": "P300 Speller ERP (Healthy StudyA <-> Clinical ALS StudyM)",
+      "n_participants": 33,
+      "cohort_a": {
+        "name": "bigP3BCI StudyA (Healthy Adults, CC BY 4.0)",
+        "n_participants": 13,
+        "n_epochs": 3120
+      },
+      "cohort_b": {
+        "name": "bigP3BCI StudyM (ALS Patients, CC BY 4.0)",
+        "n_participants": 20,
+        "n_epochs": 4800
+      },
+      "shared_channels": [
+        "F3",
+        "Fz",
+        "F4",
+        "T7",
+        "C3",
+        "Cz",
+        "C4",
+        "T8",
+        "CP3",
+        "CP4",
+        "P3",
+        "Pz",
+        "P4",
+        "PO7",
+        "PO8",
+        "Oz"
+      ],
+      "n_channels": 16,
+      "chance_pct": 50.0,
+      "primary_metric": "AUROC (%)",
+      "models": {
+        "erp_temporal_ridge": {
+          "within_healthy_auroc": {
+            "mean_pct": 72.88,
+            "ci95_pct": [
+              68.5,
+              77.09
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 69.37,
+            "ci95_pct": [
+              65.71,
+              73.27
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 54.43,
+            "ci95_pct": [
+              51.61,
+              57.63
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 56.53,
+            "ci95_pct": [
+              53.28,
+              59.86
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -14.93,
+            "ci95_pp": [
+              -18.87,
+              -10.92
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 18
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -16.35,
+            "ci95_pp": [
+              -21.22,
+              -10.99
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 11
+          },
+          "within_healthy_ba": {
+            "mean_pct": 67.16,
+            "ci95_pct": [
+              63.12,
+              71.18
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 65.01,
+            "ci95_pct": [
+              62.17,
+              68.14
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 52.82,
+            "ci95_pct": [
+              50.46,
+              55.35
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 54.66,
+            "ci95_pct": [
+              52.33,
+              57.16
+            ]
+          }
+        },
+        "erpcov_ts_ridge": {
+          "within_healthy_auroc": {
+            "mean_pct": 69.49,
+            "ci95_pct": [
+              65.42,
+              73.69
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 64.84,
+            "ci95_pct": [
+              61.16,
+              68.52
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 57.16,
+            "ci95_pct": [
+              53.95,
+              60.59
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 48.8,
+            "ci95_pct": [
+              46.49,
+              51.07
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -7.68,
+            "ci95_pp": [
+              -11.82,
+              -3.7
+            ],
+            "resolved": true,
+            "n_higher": 5,
+            "n_lower": 15
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -20.69,
+            "ci95_pp": [
+              -25.45,
+              -15.76
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 13
+          },
+          "within_healthy_ba": {
+            "mean_pct": 64.15,
+            "ci95_pct": [
+              60.73,
+              67.76
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 59.72,
+            "ci95_pct": [
+              56.71,
+              62.78
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 53.75,
+            "ci95_pct": [
+              51.83,
+              55.85
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 48.78,
+            "ci95_pct": [
+              47.07,
+              50.43
+            ]
+          }
+        },
+        "pratibha-2": {
+          "within_healthy_auroc": {
+            "mean_pct": 65.27,
+            "ci95_pct": [
+              61.9,
+              68.55
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 55.44,
+            "ci95_pct": [
+              53.09,
+              57.84
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 52.32,
+            "ci95_pct": [
+              49.86,
+              55.04
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 54.49,
+            "ci95_pct": [
+              52.5,
+              56.41
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -3.12,
+            "ci95_pp": [
+              -5.8,
+              -0.35
+            ],
+            "resolved": true,
+            "n_higher": 6,
+            "n_lower": 14
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -10.78,
+            "ci95_pp": [
+              -14.44,
+              -7.18
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 13
+          },
+          "within_healthy_ba": {
+            "mean_pct": 60.28,
+            "ci95_pct": [
+              57.46,
+              62.97
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 54.33,
+            "ci95_pct": [
+              52.22,
+              56.4
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 51.31,
+            "ci95_pct": [
+              49.5,
+              53.26
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 53.23,
+            "ci95_pct": [
+              51.3,
+              54.96
+            ]
+          }
+        },
+        "reve-base": {
+          "within_healthy_auroc": {
+            "mean_pct": 62.53,
+            "ci95_pct": [
+              58.95,
+              65.98
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 53.59,
+            "ci95_pct": [
+              50.92,
+              56.36
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 50.51,
+            "ci95_pct": [
+              48.33,
+              52.63
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 51.13,
+            "ci95_pct": [
+              49.51,
+              52.66
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -3.09,
+            "ci95_pp": [
+              -6.55,
+              0.2
+            ],
+            "resolved": false,
+            "n_higher": 11,
+            "n_lower": 9
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -11.4,
+            "ci95_pp": [
+              -15.24,
+              -7.37
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 12
+          },
+          "within_healthy_ba": {
+            "mean_pct": 58.21,
+            "ci95_pct": [
+              55.64,
+              60.58
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 53.39,
+            "ci95_pct": [
+              51.72,
+              55.04
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 49.88,
+            "ci95_pct": [
+              48.26,
+              51.47
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 49.79,
+            "ci95_pct": [
+              47.95,
+              51.65
+            ]
+          }
+        },
+        "luna-base": {
+          "within_healthy_auroc": {
+            "mean_pct": 54.04,
+            "ci95_pct": [
+              52.35,
+              55.95
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 49.1,
+            "ci95_pct": [
+              46.94,
+              51.11
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 50.03,
+            "ci95_pct": [
+              48.07,
+              52.02
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 48.71,
+            "ci95_pct": [
+              46.16,
+              51.4
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": 0.93,
+            "ci95_pp": [
+              -1.77,
+              3.55
+            ],
+            "resolved": false,
+            "n_higher": 13,
+            "n_lower": 7
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -5.32,
+            "ci95_pp": [
+              -8.73,
+              -2.01
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 11
+          },
+          "within_healthy_ba": {
+            "mean_pct": 52.67,
+            "ci95_pct": [
+              51.11,
+              54.34
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 49.38,
+            "ci95_pct": [
+              47.99,
+              50.74
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 50.07,
+            "ci95_pct": [
+              48.51,
+              51.51
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 49.27,
+            "ci95_pct": [
+              46.94,
+              51.67
+            ]
+          }
+        }
+      }
+    }
+  },
+  "elapsed_s": 154.5,
+  "status": "frozen",
+  "rights": {
+    "weights_distributed": false,
+    "raw_eeg_distributed": false,
+    "note": "Cross-dataset zero-shot transfer across BOAS (CC0-1.0) <-> EESM19 (CC0-1.0), OpenBMI (CC0-1.0) <-> ds003810 (CC0-1.0), and bigP3BCI StudyA Healthy <-> StudyM ALS (CC BY 4.0). Cohort aggregates only."
+  }
+}

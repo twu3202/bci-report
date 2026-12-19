@@ -20,6 +20,8 @@ const t = chrome[locale];
   <a class="brand" href={hrefFor('/', locale)}>{site.name}</a>
   <p>{t.footerTagline}</p>
   {downloadHref && <a href={downloadHref} download>{t.downloadData}</a>}
+  <a href={hrefFor('/benchmark/', locale)}>{locale === 'zh' ? '运行评测' : 'Run a benchmark'}</a>
+  <a href={hrefFor('/publications/', locale)}>{locale === 'zh' ? '研究引用' : 'Publications & citations'}</a>
   <a href={hrefFor('/explore/', locale)}>{t.nav.explore}</a>
   <a href={hrefFor('/start/', locale)}>{t.nav.start}</a>
   <a href={hrefFor('/glossary/', locale)}>{t.nav.glossary}</a>

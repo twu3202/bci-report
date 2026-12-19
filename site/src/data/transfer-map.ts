@@ -43,6 +43,7 @@ import nlm from './neurolm-eegmat-update.json';
 import nrv from './neurorvq-update.json';
 import cap from './electrode-shift-update.json';
 import asg from './clinical-aseeg-update.json';
+import m2 from './cross-dataset-transfer-20261219.json';
 import { holds } from './releases';
 import { bingoReleased, handwritingReleased } from './pilot-switch';
 import { FM_JSON, fmAdaptation, fmAdaptationMeta, fmProtocols } from './foundation-models';
@@ -81,7 +82,7 @@ const DEP = 'deployment-topics.json', EVI = 'evidence-update.json', CLI = 'clini
       LSU = 'large-source-update.json', LTS = 'later-sessions-update.json', BSU = 'beyond-scalp-update.json',
       PSU = 'pilot-studies-update.json', DQF = 'data-quality-update.json', IESF = 'clinical-iesseeg-update.json',
       NSFF = 'new-ssvep-frequencies-update.json', NLMF = 'neurolm-eegmat-update.json', NRVF = 'neurorvq-update.json',
-      CAPF = 'electrode-shift-update.json', ASGF = 'clinical-aseeg-update.json';
+      CAPF = 'electrode-shift-update.json', ASGF = 'clinical-aseeg-update.json', M2F = 'cross-dataset-transfer-20261219.json';
 const count = (raw: number, src: string): Fig => ({ raw, fmt: 'count', src });
 
 /** The cohort sizes behind a deployment track (one regime, if given), largest first. */
@@ -294,13 +295,19 @@ export const mapRows: MapRow[] = [
         { key: 'sensor:cap-shift', label: { en: 'Cap shifted by one electrode spacing, BETA', zh: 'BETA，电极帽整体偏移一个电极间距' }, href: '/topics/fewer-electrodes/#cap-shift',
           n: [count(cap.cohort.people, CAPF)],
           note: { en: 'Simulated on the same recordings: decoders fitted at the original positions, tested with each electrode read one position over.', zh: '在同一批记录上模拟：在原位置拟合的解码器，用整体挪了一个位置的电极读数来测试。' } },
+        { key: 'sensor:headsets', label: { en: 'Cross-lab amplifier transfer (BOAS ⇄ EESM19, OpenBMI ⇄ ds003810)', zh: '跨实验室放大器迁移（BOAS ⇄ EESM19、OpenBMI ⇄ ds003810）' }, href: '/topics/cross-dataset-transfer/',
+          n: [
+            count(m2.pairs.sleep_boas_eesm19.n_participants_a, M2F),
+            count(m2.pairs.sleep_boas_eesm19.n_participants_b, M2F),
+            count(m2.pairs.mi_openbmi_ds003810.n_participants_a, M2F),
+            count(m2.pairs.mi_openbmi_ds003810.n_participants_b, M2F),
+          ],
+          with: { en: 'dataset and person', zh: '数据集与被试' },
+          note: { en: 'Different laboratories and EEG amplifiers aligned on exact shared scalp electrodes in sleep staging and motor imagery.', zh: '不同实验室与放大器在完全相同的共享头皮电极上做睡眠分期与运动想象双向零样本迁移。' } },
       ],
       status: [],
       held: [],
-      absent: [
-        { key: 'sensor:headsets', label: { en: 'From one headset or amplifier to another', zh: '从一款头戴设备或放大器换到另一款' },
-          note: { en: 'Every sensor change here is within one study’s own equipment.', zh: '这里的每一次传感器变化，都发生在同一项研究自己的设备之内。' } },
-      ],
+      absent: [],
     },
   },
   {
@@ -341,6 +348,18 @@ export const mapRows: MapRow[] = [
         { key: 'dataset:beta-to-wearable', label: { en: 'BETA to Wearable-102, SSVEP', zh: '从 BETA 到 Wearable-102，SSVEP' }, href: '/topics/new-ssvep-frequencies/#wearable-transfer',
           n: [count(nsf.wearable.people, NSFF)], with: { en: 'sensor', zh: '传感器' },
           note: { en: 'Models trained on BETA, run unchanged on Wearable-102’s dry and wet headbands; the documentation cannot rule out that some people are in both.', zh: '在 BETA 上训练的模型原样用于 Wearable-102 的干、湿两种头带；数据文档无法排除有些人同时出现在两个数据集里。' } },
+        { key: 'dataset:sleep-boas-eesm19', label: { en: 'BOAS ⇄ EESM19, sleep staging', zh: 'BOAS ⇄ EESM19，睡眠分期' }, href: '/topics/cross-dataset-transfer/#sleep-boas-eesm19',
+          n: [count(m2.pairs.sleep_boas_eesm19.n_participants_a, M2F), count(m2.pairs.sleep_boas_eesm19.n_participants_b, M2F)],
+          with: { en: 'sensor and person', zh: '传感器与被试' },
+          note: { en: 'Bidirectional zero-shot transfer across Spanish and Danish sleep laboratories on identical shared scalp channels.', zh: '西班牙与丹麦睡眠实验室在相同共享头皮通道上的双向零样本迁移。' } },
+        { key: 'dataset:mi-openbmi-ds003810', label: { en: 'OpenBMI ⇄ ds003810, motor imagery', zh: 'OpenBMI ⇄ ds003810，运动想象' }, href: '/topics/cross-dataset-transfer/#mi-openbmi-ds003810',
+          n: [count(m2.pairs.mi_openbmi_ds003810.n_participants_a, M2F), count(m2.pairs.mi_openbmi_ds003810.n_participants_b, M2F)],
+          with: { en: 'sensor and person', zh: '传感器与被试' },
+          note: { en: 'Bidirectional zero-shot motor-imagery transfer across Korean and Argentinian laboratories; collapses near chance across all tested decoders.', zh: '韩国与阿根廷实验室的双向零样本运动想象迁移，所有解码器均跌回随机附近。' } },
+        { key: 'dataset:bigp3bci-als', label: { en: 'Healthy ⇄ ALS patients, bigP3BCI P300', zh: '健康成人 ⇄ ALS 患者，bigP3BCI P300' }, href: '/topics/cross-dataset-transfer/#bigp3bci-als-transfer',
+          n: [count(m2.pairs.p300_healthy_vs_als_bigp3bci.cohort_a.n_participants, M2F), count(m2.pairs.p300_healthy_vs_als_bigp3bci.cohort_b.n_participants, M2F)],
+          with: { en: 'clinical group', zh: '临床人群' },
+          note: { en: 'Bidirectional zero-shot clinical P300 transfer between healthy adults and ALS patients on shared channels.', zh: '健康成人与渐冻症患者在共享通道上的双向零样本 P300 迁移。' } },
       ],
       status: [],
       held: [],

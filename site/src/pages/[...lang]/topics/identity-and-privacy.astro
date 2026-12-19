@@ -1,0 +1,236 @@
+---
+/**
+ * /topics/identity-and-privacy/
+ * M1: Online Causal De-Identification vs. State-Erasure Paradox across interleaved MI,
+ * contiguous mental arithmetic, and overnight sleep staging.
+ * Reads exclusively from site/src/data/causal-deid-20261219.json.
+ */
+import deidData from '../../../data/causal-deid-20261219.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['identity-and-privacy'];
+
+const mi = deidData.tasks['mi-rest'];
+const em = deidData.tasks['arithmetic-rest'];
+const sl = deidData.tasks['sleep-scalp'];
+
+const miReve = mi.representations['reve-large'].regimes;
+const emSt = em.representations['steegformer-large'].regimes;
+const slReve = sl.representations['reve-large'].regimes;
+const emSinglem = em.representations['singlem'].regimes;
+
+const fmtNum = (v: number, d = 1) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
+const fmtDelta = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const fmtCi = (ci: number[]) => `[${fmtNum(ci[0])}, ${fmtNum(ci[1])}]`;
+
+const repLabels: Record<string, { en: string; zh: string }> = {
+  H_logpower: { en: '5-band log power', zh: '5 频带对数功率' },
+  'reve-large': { en: 'REVE Large', zh: 'REVE Large' },
+  'steegformer-large': { en: 'ST-EEGFormer Large', zh: 'ST-EEGFormer Large' },
+  'steegformer-base': { en: 'ST-EEGFormer Base', zh: 'ST-EEGFormer Base' },
+  eegmamba: { en: 'EEGMamba', zh: 'EEGMamba' },
+  singlem: { en: 'SingLEM', zh: 'SingLEM' },
+};
+
+const regimeLabels: Record<string, { en: string; zh: string }> = {
+  raw: { en: 'Raw frozen features (no defense)', zh: '原始冻结特征（无防御）' },
+  offline_oracle: { en: 'Offline per-person mean-centering (non-causal oracle)', zh: '离线按人去均值（非因果理想上限）' },
+  causal_ema_native_a005: { en: 'Causal EMA centering (α = 0.05, native order)', zh: '因果 EMA 去均值（α = 0.05，原生顺序）' },
+  causal_ema_native_a010: { en: 'Causal EMA centering (α = 0.10, native order)', zh: '因果 EMA 去均值（α = 0.10，原生顺序）' },
+  causal_ema_shuffled_a010: { en: 'Causal EMA centering (α = 0.10, shuffled order)', zh: '因果 EMA 去均值（α = 0.10，打乱顺序）' },
+  causal_prefix_10w: { en: 'Fixed calibration-prefix centering (first 10–15 windows)', zh: '固定校准前缀中心化（前 10–15 窗）' },
+  train_only_subspace_leace_k10: { en: 'Zero-history training-only subspace erasure (LEACE-10)', zh: '零历史训练集子空间擦除（LEACE-10）' },
+  dp_gaussian_sigma1: { en: 'Feature-level Gaussian noise (σ = 1.0)', zh: '特征级高斯加噪（σ = 1.0）' },
+};
+
+const regimeOrder = [
+  'raw',
+  'offline_oracle',
+  'causal_ema_native_a005',
+  'causal_ema_native_a010',
+  'causal_ema_shuffled_a010',
+  'causal_prefix_10w',
+  'train_only_subspace_leace_k10',
+  'dp_gaussian_sigma1',
+] as const;
+
+const tasksList = [
+  { key: 'mi-rest', titleEn: 'Interleaved motor imagery (ds003810, n=10, re-ID chance 10.0%)', titleZh: '交替运动想象（ds003810，n=10，身份重识别随机水平 10.0%）', data: mi, primaryRep: 'reve-large' },
+  { key: 'arithmetic-rest', titleEn: 'Contiguous mental arithmetic (EEGMAT, n=36, re-ID chance 2.8%)', titleZh: '连续心算与静息（EEGMAT，n=36，身份重识别随机水平 2.8%）', data: em, primaryRep: 'steegformer-large' },
+  { key: 'sleep-scalp', titleEn: 'Overnight sleep staging (EESM19, n=20, re-ID chance 5.0%)', titleZh: '整夜睡眠分期（EESM19，n=20，身份重识别随机水平 5.0%）', data: sl, primaryRep: 'reve-large' },
+];
+
+// SVG comparing Re-ID (%) vs Task BA (%) on REVE Large across the three tasks for Raw / Causal EMA / Prefix / LEACE10
+const W = 680;
+const H = 260;
+const PL = 185;
+const PR = 44;
+const PT = 22;
+const PB = 34;
+const xOf = (pct: number) => PL + (Math.max(0, Math.min(100, pct)) / 100) * (W - PL - PR);
+const ticks = [0, 20, 40, 60, 80, 100];
+
+const chartRows = [
+  { en: 'MI · Raw (REVE-L)', zh: '运动想象 · 原始（REVE-L）', reid: miReve.raw.reid.mean_pct, task: miReve.raw.task.mean_pct },
+  { en: 'MI · Causal EMA (REVE-L)', zh: '运动想象 · 因果 EMA（REVE-L）', reid: miReve.causal_ema_native_a010.reid.mean_pct, task: miReve.causal_ema_native_a010.task.mean_pct },
+  { en: 'EEGMAT · Raw (ST-EEG-L)', zh: '心算 · 原始（ST-EEG-L）', reid: emSt.raw.reid.mean_pct, task: emSt.raw.task.mean_pct },
+  { en: 'EEGMAT · Causal EMA (ST-EEG-L)', zh: '心算 · 因果 EMA（ST-EEG-L）', reid: emSt.causal_ema_native_a010.reid.mean_pct, task: emSt.causal_ema_native_a010.task.mean_pct },
+  { en: 'Sleep · Raw (REVE-L)', zh: '睡眠 · 原始（REVE-L）', reid: slReve.raw.reid.mean_pct, task: slReve.raw.task.mean_pct },
+  { en: 'Sleep · Prefix (REVE-L)', zh: '睡眠 · 前缀中心化（REVE-L）', reid: slReve.causal_prefix_10w.reid.mean_pct, task: slReve.causal_prefix_10w.task.mean_pct },
+];
+
+const answer = zh
+  ? `不存在“一刀切”的因果 EEG 去标识方案：同一策略在不同时间结构下会产生相反结果。在交替运动想象（ds003810，[[${mi.n_participants}]] 人）上，因果 EMA（α=0.10）把 REVE Large 的被试重识别率从 [[${miReve.raw.reid.mean_pct.toFixed(1)}%]] 压低到 [[${miReve.causal_ema_native_a010.reid.mean_pct.toFixed(1)}%]]（随机水平 [[${mi.reid_chance_pct.toFixed(1)}%]]），同时任务平衡准确率提升 [[${fmtDelta(miReve.causal_ema_native_a010.task_vs_raw.delta_pp)}]]。但在连续分块的 EEGMAT（[[${em.n_participants}]] 人）上，同一因果 EMA 在把 ST-EEGFormer Large 重识别率从 [[${emSt.raw.reid.mean_pct.toFixed(1)}%]] 降到 [[${emSt.causal_ema_native_a010.reid.mean_pct.toFixed(1)}%]] 的同时，也让心算任务准确率变化 [[${fmtDelta(emSt.causal_ema_native_a010.task_vs_raw.delta_pp)}]]。更出人意料的是，减去固定前 10–15 窗校准均值反而制造了稳定的被试水印：在睡眠分期上把 REVE Large 的重识别率从 [[${slReve.raw.reid.mean_pct.toFixed(1)}%]] 推高至 [[${slReve.causal_prefix_10w.reid.mean_pct.toFixed(1)}%]]，在 EEGMAT 上把 SingLEM 从 [[${emSinglem.raw.reid.mean_pct.toFixed(1)}%]] 推高至 [[${emSinglem.causal_prefix_10w.reid.mean_pct.toFixed(1)}%]]。仅靠训练集子空间擦除（LEACE-10）无法泛化到未见被试。`
+  : `No single causal EEG de-identification rule removes user identity without side effects across task schedules. On interleaved motor imagery (ds003810, [[${mi.n_participants}]] people), causal EMA (α=0.10) cuts REVE Large participant re-identification from [[${miReve.raw.reid.mean_pct.toFixed(1)}%]] down to [[${miReve.causal_ema_native_a010.reid.mean_pct.toFixed(1)}%]] (chance [[${mi.reid_chance_pct.toFixed(1)}%]]) while lifting task balanced accuracy by [[${fmtDelta(miReve.causal_ema_native_a010.task_vs_raw.delta_pp)}]]. On contiguous EEGMAT arithmetic ([[${em.n_participants}]] people), the exact same causal EMA cuts ST-EEGFormer Large re-ID from [[${emSt.raw.reid.mean_pct.toFixed(1)}%]] to [[${emSt.causal_ema_native_a010.reid.mean_pct.toFixed(1)}%]] while shifting sustained task accuracy by [[${fmtDelta(emSt.causal_ema_native_a010.task_vs_raw.delta_pp)}]]. Fixed calibration-prefix centering backfires into a participant watermark, raising sleep re-ID on REVE Large from [[${slReve.raw.reid.mean_pct.toFixed(1)}%]] to [[${slReve.causal_prefix_10w.reid.mean_pct.toFixed(1)}%]] (and SingLEM on EEGMAT from [[${emSinglem.raw.reid.mean_pct.toFixed(1)}%]] to [[${emSinglem.causal_prefix_10w.reid.mean_pct.toFixed(1)}%]]). Zero-history training-only subspace erasure (LEACE-10) fails to generalize to unseen test people.`;
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/identity-and-privacy/"
+  eyebrow={card.kicker}
+  dek={zh
+    ? '在交替运动想象、连续心算与整夜睡眠三种时间结构上，系统对比 8 种在线/离线去标识机制对 6 种 EEG 表征的被试重识别率与下游任务平衡准确率的影响。'
+    : 'Auditing eight causal and offline de-identification mechanisms across six EEG representations and three temporal schedules: interleaved motor imagery, contiguous arithmetic, and overnight sleep.'}
+  activeSlug="identity-and-privacy"
+  dataFiles={['/data/causal-deid-20261219.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="privacy-paradox-overview">
+    <p class="r22-eyebrow">{zh ? '四重隐私 × 效用悖论 · 10,000 次配对被试重抽样' : 'Four-way privacy-utility paradox · 10,000-draw paired participant bootstrap'}</p>
+    <h2 class="r22-title">{zh ? '为什么同一因果策略在运动想象成功、在心算抹除状态、在前缀校准反而制造水印' : 'Why the same defense succeeds on interleaved MI, erases contiguous state, and watermarks under prefix centering'}</h2>
+
+    <figure class="r22-fig">
+      <svg
+        class="r22-svg"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={zh ? '三种任务上原始特征、因果 EMA 与前缀中心化的身份重识别率与任务准确率对比' : 'Comparison of participant re-identification accuracy and task balanced accuracy across raw, causal EMA, and prefix-centered features'}
+      >
+        {ticks.map((tk) => (
+          <g>
+            <line class="r22-chart-grid" x1={xOf(tk)} y1={PT - 6} x2={xOf(tk)} y2={H - PB} />
+            <text class="r22-chart-lbl" x={xOf(tk)} y={H - PB + 16} text-anchor="middle">{tk}%</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={PL} y1={H - PB} x2={W - PR} y2={H - PB} />
+        {chartRows.map((row, idx) => {
+          const y0 = PT + idx * 34 + 2;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={PL - 10} y={y0 + 16} text-anchor="end">{zh ? row.zh : row.en}</text>
+              <rect class="r22-bar-warn" x={PL} y={y0} width={(xOf(row.reid) - PL).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.reid) + 5} y={y0 + 9}>{row.reid.toFixed(1)}%</text>
+              <rect class="r22-bar-pos" x={PL} y={y0 + 12} width={(xOf(row.task) - PL).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.task) + 5} y={y0 + 21}>{row.task.toFixed(1)}%</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-warn"></span>{zh ? '被试重识别准确率（越低越隐私）' : 'Participant re-ID accuracy (lower = more private)'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '下游任务平衡准确率（越高越有用）' : 'Downstream task balanced accuracy (higher = more useful)'}</li>
+      </ul>
+      <figcaption>
+        {zh
+          ? '固定前缀中心化（Subtracting a fixed calibration-prefix mean）在每条窗口上叠加了一个被试专属常量 −μ_prefix；当记录跨状态漂移或睡眠切换时，该常量向量反倒成了高可分身份指纹。'
+          : 'Subtracting a fixed calibration-prefix mean injects a constant participant-specific offset (−μ_prefix) into every later window, turning an intended privacy filter into a high-SNR biometric watermark.'}
+      </figcaption>
+    </figure>
+  </section>
+
+  {tasksList.map((task) => {
+    const rep = task.data.representations[task.primaryRep];
+    return (
+      <section class="r22-panel" id={`task-${task.key}`}>
+        <p class="r22-eyebrow">{zh ? `表征：${repLabels[task.primaryRep].zh}` : `Primary encoder: ${repLabels[task.primaryRep].en}`}</p>
+        <h2 class="r22-title">{zh ? task.titleZh : task.titleEn}</h2>
+        <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? task.titleZh : task.titleEn}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{zh ? '去标识策略' : 'De-identification regime'}</th>
+                <th scope="col">{zh ? '身份重识别率' : 'Re-ID acc.'}</th>
+                <th scope="col">{zh ? '重识别 Δ vs. 原始' : 'Re-ID Δ vs. raw'}</th>
+                <th scope="col">{zh ? '任务平衡准确率' : 'Task BA'}</th>
+                <th scope="col">{zh ? '任务 Δ vs. 原始' : 'Task Δ vs. raw'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {regimeOrder.map((rk) => {
+                const cell = rep.regimes[rk];
+                if (!cell) return null;
+                return (
+                  <tr>
+                    <th scope="row">{zh ? regimeLabels[rk].zh : regimeLabels[rk].en}</th>
+                    <td class="num"><strong>{cell.reid.mean_pct.toFixed(1)}%</strong> <small>{fmtCi(cell.reid.ci95_pct)}</small></td>
+                    <td class="num">{cell.reid_vs_raw ? fmtDelta(cell.reid_vs_raw.delta_pp) : '—'}</td>
+                    <td class="num"><strong>{cell.task.mean_pct.toFixed(1)}%</strong> <small>{fmtCi(cell.task.ci95_pct)}</small></td>
+                    <td class="num">{cell.task_vs_raw ? fmtDelta(cell.task_vs_raw.delta_pp) : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="r22-panel" id="all-representations-summary">
+    <p class="r22-eyebrow">{zh ? '全表征横向核查 · EEGMAT（n=36）' : 'Cross-representation audit · EEGMAT (n=36)'}</p>
+    <h2 class="r22-title">{zh ? '六种表征在原始、因果 EMA 与前缀中心化下的表现' : 'All six representations under raw, causal EMA, and prefix centering on EEGMAT'}</h2>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '六种表征在 EEGMAT 上的去标识对照' : 'All six representations on EEGMAT'}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '表征' : 'Representation'}</th>
+            <th scope="col">{zh ? '原始 Re-ID / 任务' : 'Raw Re-ID / Task'}</th>
+            <th scope="col">{zh ? '因果 EMA (0.10) Re-ID / 任务' : 'Causal EMA Re-ID / Task'}</th>
+            <th scope="col">{zh ? '前缀中心化 Re-ID / 任务' : 'Prefix Re-ID / Task'}</th>
+            <th scope="col">{zh ? 'LEACE-10 Re-ID / 任务' : 'LEACE-10 Re-ID / Task'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.keys(repLabels).map((rk) => {
+            const regs = em.representations[rk]?.regimes;
+            if (!regs) return null;
+            return (
+              <tr>
+                <th scope="row">{zh ? repLabels[rk].zh : repLabels[rk].en}</th>
+                <td class="num">{regs.raw.reid.mean_pct.toFixed(1)}% / {regs.raw.task.mean_pct.toFixed(1)}%</td>
+                <td class="num">{regs.causal_ema_native_a010.reid.mean_pct.toFixed(1)}% / {regs.causal_ema_native_a010.task.mean_pct.toFixed(1)}%</td>
+                <td class="num">{regs.causal_prefix_10w.reid.mean_pct.toFixed(1)}% / {regs.causal_prefix_10w.task.mean_pct.toFixed(1)}%</td>
+                <td class="num">{regs.train_only_subspace_leace_k10.reid.mean_pct.toFixed(1)}% / {regs.train_only_subspace_leace_k10.task.mean_pct.toFixed(1)}%</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="citation-note">
+      {zh ? '参见前置诊断：' : 'See also: '}
+      <a href={hrefFor('/topics/neural-or-artifact/', locale)}>{zh ? '脑电信号还是伪迹捷径（离线身份指纹）' : 'Neural signal or artifact (offline identity shortcut)'}</a>
+      {' · '}
+      <a href={hrefFor('/topics/online-adaptation/', locale)}>{zh ? '在线自适应与状态抹除' : 'Online adaptation & state erasure'}</a>
+      {' · '}
+      <a href="/data/causal-deid-20261219.json" download><code>causal-deid-20261219.json</code> ↓</a>
+    </p>
+  </section>
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
+    <h2 class="r22-title">{zh ? '因果去标识协议与离线边界' : 'Causal de-identification scope and privacy bounds'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '所有因果去标识规则严格遵循“先预测、后更新”的无未来泄漏约束，在每个队列的原生时间序列顺序与固定重抽样折上评估重识别（Re-ID）与下游任务解码的同步权衡；离线每被试 z-score 仅作非因果参照。本页仅发布队列级聚合结果，且重识别下降不等于形式化差分隐私保证或不可逆匿名化。'
+        : 'All causal de-identification rules run strictly predict-first with zero future leakage along each cohort’s native chronological order on matched folds, measuring re-identification (Re-ID) and task utility jointly; offline per-person z-scoring is reported solely as a non-causal reference. Only cohort aggregates are published, and lower empirical Re-ID accuracy is not a formal differential-privacy guarantee or proof of irreversibility.'}
+    </p>
+  </section>
+</TopicLayout>

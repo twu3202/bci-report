@@ -1,0 +1,84 @@
+{
+  "schema_version": "bci-report-source-intake-v1",
+  "release_id": "source-intake-20261212",
+  "release_date": "2026-12-12",
+  "receipt_date": "2026-12-01",
+  "receipt_sha256": {
+    "scanlon-event-preflight.json": "97540a958cfcc88f12d0d9d29c93688880c0fda3d2a095e16e8efce2a0fadce3",
+    "wang-data-ready.json": "3202c5ec27fe66e3a064e1dcb82b51e15f3aa0dcc7d5d69d4b0a4edf0f5ad1df"
+  },
+  "scanlon": {
+    "source": {
+      "name": "Scanlon et al. · OpenNeuro ds004033",
+      "version": "1.0.0",
+      "licence": "CC0",
+      "record_url": "https://doi.org/10.18112/openneuro.ds004033.v1.0.0",
+      "readme_url": "https://github.com/OpenNeuroDatasets/ds004033/blob/590ffb9e5be7aa7692caeaa71326b2c976f3682e/README",
+      "study_url": "https://doi.org/10.1016/j.dib.2022.108847"
+    },
+    "checked": {
+      "participants": 18,
+      "event_tables": 36,
+      "event_rows": 292383,
+      "event_code_column": "value",
+      "trial_type": "n/a for every row",
+      "pilot_event_dictionary_field": "trial_type.Levels",
+      "tone_rows": 63678,
+      "standard_tones": 55247,
+      "deviant_tones": 8431,
+      "oddball_blocks": 216,
+      "blocks_per_condition": {
+        "standing": 72,
+        "walking_alone": 72,
+        "walking_together": 72
+      },
+      "walking_blocks_with_matching_markers": 144,
+      "pilot_participants": 2,
+      "pilot_recordings": 4,
+      "archive_headers_matched": 8,
+      "waveform_bytes_fetched": 0
+    },
+    "reported": {
+      "pilot_sidecar_eeg_channels": 64,
+      "pilot_sidecar_sampling_hz": 500,
+      "active_and_passive_electrodes_used_on_separate_visits": true
+    },
+    "untested": [
+      "waveform_event_alignment",
+      "decoding_performance"
+    ],
+    "waveform_score_computed": false
+  },
+  "wang": {
+    "source": {
+      "name": "Wang et al. · MI4",
+      "archive_revision": "nm000325/v1.0.1",
+      "licence": "ODC-BY",
+      "record_url": "https://huggingface.co/datasets/Jiaheng-Wang/ZJU-MI-EEG/blob/e60d6a740395cdedb18a621b8457aaf29f54037c/MI4/README.md",
+      "manifest_url": "https://data.nemar.org/nm000325/v1.0.1/manifest.json",
+      "study_url": "https://doi.org/10.1109/TNSRE.2025.3591254"
+    },
+    "checked": {
+      "participants": 15,
+      "days_per_participant": 2,
+      "mat_files": 60,
+      "indexed_files_matching_sha256_and_size": 60,
+      "total_indexed_bytes": 3809343840,
+      "montage_channels": 62,
+      "waveform_bytes_fetched": 0
+    },
+    "reported": {
+      "sampling_hz": 256,
+      "samples_per_epoch": 1280,
+      "calibration_trials_per_file": 240,
+      "feedback_trials_per_file": 160,
+      "cursor_trajectory_or_continuous_clock_declared": false
+    },
+    "untested": [
+      "mat_contents_and_trial_order",
+      "decoding_performance",
+      "online_cursor_replay"
+    ],
+    "waveform_score_computed": false
+  }
+}

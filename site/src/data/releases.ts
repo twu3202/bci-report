@@ -40,7 +40,17 @@ import register20261020 from './open-register-20261020.json';
 import register20261106 from './open-register-20261106.json';
 import register20261122 from './open-register-20261122.json';
 import register20261129 from './open-register-20261129.json';
-import registerNow from './open-register-20261210.json';
+import register20261210 from './open-register-20261210.json';
+import registerNow from './open-register-20261219.json';
+import causalDeid1219 from './causal-deid-20261219.json';
+import foundationProbes1219 from './foundation-probes-20261219.json';
+import crossDataset1219 from './cross-dataset-transfer-20261219.json';
+import electrodeFailure1219 from './electrode-failure-20261219.json';
+import readoutFinetune1219 from './readout-finetune-20261219.json';
+import clinicalWearable1219 from './clinical-wearable-20261219.json';
+import hmcSleepOrder1219 from './hmc-sleep-order-20261219.json';
+import eegDecoderTests1219 from './eeg-decoder-tests-20261219.json';
+import errata1219 from './errata-20261219.json';
 import errata from './errata-20261130.json';
 import protocolAudit from './protocol-audit-20261201.json';
 import cogBciAudit from './cog-bci-audit-20261201.json';
@@ -51,6 +61,9 @@ import identityShortcut1210 from './identity-shortcut-20261210.json';
 import onlineAdaptation1210 from './online-adaptation-20261210.json';
 import eegEcgFusion1210 from './eeg-ecg-fusion-20261210.json';
 import pediatricSsvep1210 from './pediatric-ssvep-20261210.json';
+import sourceIntake from './source-intake-20261212.json';
+import externalBenchmarks from './external-benchmarks-20261212.json';
+import threeStudies from './pursue-ke-wang-20261212.json';
 import mvp from './mvp.json';
 import coreMatrix from './core-matrix-20261106.json';
 import { coreZhTable } from './core-matrix-zh';
@@ -69,22 +82,23 @@ import { coreMatrixFiles, coreMatrixPaths, fcGiant, fcReveSmall, nspReleased, ri
  * listed. Any link to a register page is guarded on `openRegister.json` being served (files.ts `isServed`).
  */
 export const openRegister = {
-  release: 'open-register-update-20261210',
-  json: 'open-register-20261210.json',
-  csv: 'open-register-20261210.csv',
+  release: 'open-register-update-20261219',
+  json: 'open-register-20261219.json',
+  csv: 'open-register-20261219.csv',
 } as const;
 /**
  * The register's earlier versions, newest first. Each stays served byte for byte under its dated name (the served bytes
  * cite that release's hold ids) and is listed with its own release, which ships it.
  */
 export const earlierRegisters = [
+  { release: 'open-register-update-20261210', json: 'open-register-20261210.json', csv: 'open-register-20261210.csv' },
   { release: 'open-register-update-20261129', json: 'open-register-20261129.json', csv: 'open-register-20261129.csv' },
   { release: 'open-register-update-20261122', json: 'open-register-20261122.json', csv: 'open-register-20261122.csv' },
   { release: 'open-register-update-20261106', json: 'open-register-20261106.json', csv: 'open-register-20261106.csv' },
   { release: 'open-register-update-20261028', json: 'open-register-20261028.json', csv: 'open-register-20261028.csv' },
   { release: 'open-register-update-20261020', json: 'open-register-20261020.json', csv: 'open-register-20261020.csv' },
 ] as const;
-const [register1129, register1122, register1106, register1028, register1020] = earlierRegisters;
+const [register1210, register1129, register1122, register1106, register1028, register1020] = earlierRegisters;
 const errataFile = `${errata.release_id}.json`;
 
 // The pilots a switch holds (pilot-switch.ts), named as the release text names them; none while every switch releases.
@@ -98,6 +112,23 @@ const methodPages = ['eegnet', 'labram', 'cbramod', 'shallowfbcspnet', 'deep4net
 // The seven core datasets' pages, which carry a group per core protocol (EEGPT's since 2026-10-13).
 const coreDatasetPages = ['ds003810', 'eegmat', 'beta', 'ds006593', 'tmnred', 'eesm19', 'ds005342'].map(slug => `/datasets/${slug}/`);
 export const siteUpdates = [
+  {
+    date: '2026-12-19',
+    paths: ['/', '/explore/', '/start/', '/api/', '/releases/', '/data-use/', '/methods/', '/methods/register/', '/datasets/register/',
+            '/methods/eeg-decoder-tests/', '/topics/', '/topics/identity-and-privacy/', '/topics/cross-dataset-transfer/',
+            '/topics/electrode-failure/', '/topics/readout-and-finetuning/', '/topics/pretraining-exposure/',
+            '/topics/online-adaptation/', '/topics/clinical-groups/', '/topics/auditory-attention/', '/topics/eeg-ecg-fusion/'],
+  },
+  {
+    date: threeStudies.release_date,
+    paths: ['/', '/api/', '/releases/', '/methods/pursue-ke-wang/', '/methods/protocol-audit/',
+            '/topics/new-ssvep-frequencies/', '/topics/later-sessions/', '/protocols/p300-target/'],
+  },
+  {
+    date: sourceIntake.release_date,
+    paths: ['/', '/explore/', '/benchmark/', '/publications/', '/api/', '/releases/', '/methods/protocol-audit/', '/methods/register/', ...protocols.map(id => `/protocols/${id}/`), '/topics/data-quality/', '/topics/eeg-ecg-fusion/',
+            '/topics/pretraining-exposure/', '/topics/does-pretraining-help/'],
+  },
   {
     date: '2026-12-10',
     paths: ['/', '/explore/', '/api/', '/methods/', '/methods/protocol-audit/', '/methods/register/',
@@ -362,9 +393,12 @@ export interface Release {
     | 'onlineAdaptation20261129' | 'whoDoesNotRespond20261129' | 'realWorldMultimodal20261129'
     | 'errata' | 'realWorldMultimodal20261201' | 'protocolAudit' | 'cogBciAudit'
     | 'foundationProbes20261210' | 'foundationIncrement20261210' | 'identityShortcut20261210'
-    | 'onlineAdaptation20261210' | 'eegEcgFusion20261210' | 'pediatricSsvep20261210';
+    | 'onlineAdaptation20261210' | 'eegEcgFusion20261210' | 'pediatricSsvep20261210' | 'sourceIntake20261212' | 'externalBenchmarks20261212' | 'pursueKeWang20261212'
+    | 'causalDeid20261219' | 'foundationProbes20261219' | 'crossDatasetTransfer20261219' | 'electrodeFailure20261219'
+    | 'readoutFinetune20261219' | 'clinicalWearable20261219' | 'hmcSleepOrder20261219' | 'eegDecoderTests20261219' | 'errata20261219';
   files: string[];
   withdrawn?: { file: string; sha256: string; successor: string };
+  clarification?: Correction;
   pages: string[];
   summary: Text;
   notes: Text[];
@@ -977,10 +1011,179 @@ const r6Summary = (zh: boolean) => {
   return parts.join('');
 };
 
+export const tfmPaperTitle = 'Tokenizing Single-Channel EEG with Time-Frequency Motif Learning';
+export const tfmClarification = {
+  id: 'tfm-tokenizer-terms', date: '2026-12-12', files: ['open-register-20261210.json', 'open-register-20261210.csv'],
+  what: {
+    en: `The TFM-Tokenizer paper is titled “${tfmPaperTitle}”. The model card lists MIT for the released weights, and the code license is MIT. The 10 December register lists Apache-2.0 for both.`,
+    zh: `TFM-Tokenizer 的论文题为《${tfmPaperTitle}》。模型卡标注已发布权重采用 MIT，代码许可证也是 MIT。12 月 10 日登记册将两项均列为 Apache-2.0。`,
+  },
+  href: '/methods/register/#r-model-tfm-tokenizer',
+  sources: [
+    { label: { en: 'Paper', zh: '论文' }, url: 'https://proceedings.iclr.cc/paper_files/paper/2026/hash/3dc85735f6e2fcf093e67b134fa00d21-Abstract-Conference.html' },
+    { label: { en: 'Model card', zh: '模型卡' }, url: 'https://huggingface.co/Jathurshan/TFM-Tokenizer/blob/85c97ea4f85df27155db12ebd9d35fb34efaa5bd/README.md' },
+    { label: { en: 'Code license', zh: '代码许可证' }, url: 'https://github.com/Jathurshan0330/TFM-Tokenizer/blob/2d6da482b16dabbb2ebec808fa9f505fc6f367c4/LICENSE' },
+  ],
+} satisfies Correction;
+const exposureClarification: Correction = {
+  date: sourceIntake.release_date, files: ['foundation-probes-20261210.json'],
+  what: { en: 'The public pretraining lists for DIVER-1, BENDR and MIRepNet name no core dataset. Overlap at the recording or participant level remains unknown.',
+          zh: 'DIVER-1、BENDR 与 MIRepNet 的公开预训练清单均未列出核心数据集。记录或被试层面是否重合仍未知。' },
+  href: '/topics/pretraining-exposure/#wave2-probes-20261210',
+};
+const pulseReplay = eegEcgFusion1210.eegmat_pulse_and_fusion.unimodal_pulse_replay;
+const balancedAccuracy = (arm: { balanced_accuracy_pct: number }) => arm.balanced_accuracy_pct.toFixed(2) + '%';
+const ecgChange = '+' + pulseReplay.ecg_full_minus_fixed.delta_pp.toFixed(2) + ' pp';
+const ecgInterval = pulseReplay.ecg_full_minus_fixed.ci95_pp.map(n => n.toFixed(2)).join(', ');
+const sleepFusion = eegEcgFusion1210.ucddb_clinical_sleep_eeg_ecg;
+const fusionClarification: Correction = {
+  date: sourceIntake.release_date, files: ['eeg-ecg-fusion-20261210.json'],
+  what: {
+    en: `On EEGMAT, full-shuffle ECG adaptation (${balancedAccuracy(pulseReplay.ecg_full_shuffle)}) was compared with the fixed model (${balancedAccuracy(pulseReplay.ecg_fixed)}). The paired difference was ${ecgChange} (95% interval [${ecgInterval}] pp). Adaptation in recorded order scored ${balancedAccuracy(pulseReplay.ecg_ordered)}. On UCDDB, the EEG head used 12 EEG components (${balancedAccuracy(sleepFusion.eeg_frozen)}). The joint head used 6 EEG and 6 ECG components (${balancedAccuracy(sleepFusion.joint_frozen)}).`,
+    zh: `在 EEGMAT 上，全打乱 ECG 自适应（${balancedAccuracy(pulseReplay.ecg_full_shuffle)}）与静态模型（${balancedAccuracy(pulseReplay.ecg_fixed)}）的配对差为 ${ecgChange}（95% 区间 [${ecgInterval}] pp）。按原序自适应的准确率为 ${balancedAccuracy(pulseReplay.ecg_ordered)}。在 UCDDB 上，单模态模型使用 12 个 EEG 成分（${balancedAccuracy(sleepFusion.eeg_frozen)}），联合模型使用 6 个 EEG 成分和 6 个 ECG 成分（${balancedAccuracy(sleepFusion.joint_frozen)}）。`,
+  },
+  href: '/topics/eeg-ecg-fusion/#eegmat-pulse',
+};
+
 export const releases: Release[] = [
   {
-    id: openRegister.release, date: '2026-12-10', payload: 'openRegister',
+    id: openRegister.release, date: '2026-12-19', payload: 'openRegister',
     files: [openRegister.json, openRegister.csv],
+    pages: ['/datasets/register/', '/methods/register/'],
+    summary: {
+      en: `Seventh frozen open register (${registerNow.counts.rows.total} rows: ${registerNow.counts.rows.dataset} datasets and ${registerNow.counts.rows.model} models): promotes MENDR, TFM-Tokenizer, CuBiAAD, SeizeIT2, and Kalunga2016 to step 4; adds scored PRATIBHA-2, BrainCodes, Mantis-8M, ds004504, HMC v1.1, bigP3BCI, Scanlon, PURSUE, Ke, and Wang MI4 at step 4; and tracks newly verified 2026 open models and public leads.`,
+      zh: `第七版冻结开放登记册（${registerNow.counts.rows.total} 行：${registerNow.counts.rows.dataset} 个数据集与 ${registerNow.counts.rows.model} 个模型）：将 MENDR、TFM-Tokenizer、CuBiAAD、SeizeIT2 与 Kalunga2016 升阶至第 4 步；新增已评分的 PRATIBHA-2、BrainCodes、Mantis-8M、ds004504、HMC v1.1、bigP3BCI、Scanlon、PURSUE、Ke 与 Wang MI4 至第 4 步，并追踪最新核验的 2026 公开模型与线索。`,
+    },
+    notes: [
+      { en: 'open-register-20261210.json/.csv and all earlier dated register files stay served byte for byte.',
+        zh: 'open-register-20261210 及所有更早日期的登记册 JSON/CSV 均按原字节继续提供。' },
+    ],
+  },
+  {
+    id: causalDeid1219.release_id, date: '2026-12-19', payload: 'causalDeid20261219',
+    files: ['causal-deid-20261219.json'],
+    pages: ['/topics/identity-and-privacy/'],
+    summary: {
+      en: 'Online causal EEG de-identification versus state erasure across motor imagery, contiguous arithmetic, and sleep staging: shows how causal EMA succeeds on interleaved MI yet erases contiguous states, how calibration-prefix centering backfires into a participant watermark, and why training-only subspace erasure fails on unseen people.',
+      zh: '运动想象、连续心算与整夜睡眠上的在线因果去标识审计：揭示因果 EMA 在交替任务成功而在连续块抹除状态、固定校准前缀中心化反向制造身份水印，以及训练集子空间投影无法泛化到未见被试的四重悖论。',
+    },
+    notes: [],
+  },
+  {
+    id: foundationProbes1219.release_id, date: '2026-12-19', payload: 'foundationProbes20261219',
+    files: ['foundation-probes-20261219.json'],
+    pages: ['/topics/pretraining-exposure/', '/explore/'],
+    summary: {
+      en: 'Wave 3 frozen probes across all eight core protocols for PRATIBHA-2 (92.8M, Apache-2.0, 79.1% sleep / 68.6% EEGMAT), BrainCodes (MIT), MENDR (MIT), and general-domain time-series model Mantis-8M (Apache-2.0, 8.1M, 73.4% sleep) — none listing any core BCI Report dataset.',
+      zh: '第三波开放权重基础模型八项核心协议冻结探针（公开预训练清单均未列入核心数据集）：PRATIBHA-2（92.8M，Apache-2.0，睡眠 79.1% / 心算 68.6%）、BrainCodes（MIT）、MENDR（MIT）与通用时间序列模型 Mantis-8M（Apache-2.0，睡眠 73.4%）。',
+    },
+    notes: [],
+  },
+  {
+    id: crossDataset1219.release_id, date: '2026-12-19', payload: 'crossDatasetTransfer20261219',
+    files: ['cross-dataset-transfer-20261219.json'],
+    pages: ['/topics/cross-dataset-transfer/'],
+    summary: {
+      en: 'Bidirectional zero-shot cross-dataset and cross-device transfer on identical shared 10–20 channels: BOAS ⇄ EESM19 sleep staging, OpenBMI ⇄ ds003810 motor imagery (full collapse near chance), and bigP3BCI Healthy ⇄ ALS clinical P300 transfer.',
+      zh: '共享 10–20 电极上的双向零样本跨数据集与跨设备迁移：BOAS ⇄ EESM19 睡眠分期、OpenBMI ⇄ ds003810 运动想象（全线跌回随机）以及 bigP3BCI 健康成人 ⇄ ALS 患者 P300 迁移。',
+    },
+    notes: [],
+  },
+  {
+    id: electrodeFailure1219.release_id, date: '2026-12-19', payload: 'electrodeFailure20261219',
+    files: ['electrode-failure-20261219.json'],
+    pages: ['/topics/electrode-failure/'],
+    summary: {
+      en: 'Test-time electrode failure robustness across EEGMAT, ds003810 MI, and EESM19 sleep: genuine channel omission exceeds zero-masking by up to +19.1 pp on coordinate-aware foundation models, fixed-scale REVE Base collapses under unflagged 50 Hz pop-off noise, and spherical spline rescues band-power and foundation models while collapsing Riemannian tangent space via rank deficiency.',
+      zh: '测试时电极失效与球面样条恢复审计：坐标感知基础模型用真实通道省略比置零高出最多 +19.1 pp；固定幅值缩放的 REVE Base 在未标记 50 Hz 脱落噪声下崩塌；球面样条能救回频带功率与基础模型，却因秩亏摧毁黎曼切空间分类器。',
+    },
+    notes: [],
+  },
+  {
+    id: readoutFinetune1219.release_id, date: '2026-12-19', payload: 'readoutFinetune20261219',
+    files: ['readout-finetune-20261219.json'],
+    pages: ['/topics/readout-and-finetuning/'],
+    summary: {
+      en: 'Factorial readout and fine-tuning audit on zero-overlap PRATIBHA-2 (92.8M) comparing frozen mean-pool ridge, RHOP, 4-query attention pooling, rank-8 LoRA, and full fine-tuning (pretrained lr=5e-5 vs. random-init from scratch lr=2e-4).',
+      zh: '零重叠 PRATIBHA-2（92.8M）读出池化与端到端微调因素对照：比较冻结均值、RHOP、4 查询注意力池化、秩 8 LoRA 与全参数微调（预训练 lr=5e-5 对比随机初始化从头训练 lr=2e-4）。',
+    },
+    notes: [],
+  },
+  {
+    id: clinicalWearable1219.release_id, date: '2026-12-19', payload: 'clinicalWearable20261219',
+    files: ['clinical-wearable-20261219.json'],
+    pages: ['/topics/clinical-groups/', '/topics/auditory-attention/', '/topics/eeg-ecg-fusion/'],
+    summary: {
+      en: 'Clinical, wearable, and auditory follow-ups: OpenNeuro ds004504 AD/FTD/Healthy (n=88), SeizeIT2 behind-the-ear seizure EEG+ECG (81.3% fusion AUROC with hourly false-alarm burden audit), CuBiAAD spatial auditory attention (n=29), ds008302 digit span, and 5-site Pulse montage.',
+      zh: '临床、穿戴与听觉补充评测：ds004504 痴呆三分类（88 人）、SeizeIT2 耳后癫痫 EEG+ECG（融合 AUROC 81.3% 及每小时误报审计）、CuBiAAD 空间听觉注意（29 人）、ds008302 数字广度与五位点 Pulse 导联对比。',
+    },
+    notes: [],
+  },
+  {
+    id: hmcSleepOrder1219.release_id, date: '2026-12-19', payload: 'hmcSleepOrder20261219',
+    files: ['hmc-sleep-order-20261219.json'],
+    pages: ['/topics/online-adaptation/'],
+    summary: {
+      en: 'Large-cohort sleep order-mechanism verification on PhysioNet HMC v1.1 (n=150 recordings, 135,743 epochs) and UCDDB (n=25): 2×2 order factorial and stage-residualized EMA recovery (+25.11 pp over standard chronological EMA).',
+      zh: 'PhysioNet HMC v1.1（150 晚、135,743 帧）与 UCDDB（25 晚）睡眠顺序机制核验：2×2 顺序因子分解与阶段残差 EMA 恢复（较标准因果 EMA 挽回 +25.11 pp）。',
+    },
+    notes: [],
+  },
+  {
+    id: eegDecoderTests1219.release_id, date: '2026-12-19', payload: 'eegDecoderTests20261219',
+    files: ['eeg-decoder-tests-20261219.json'],
+    pages: ['/methods/eeg-decoder-tests/'],
+    summary: {
+      en: 'Completes the five-study evaluation suite with Scanlon mobile auditory oddball (ds004033, n=18, with accelerometer control) and zero-overlap EEGMAT 16-ch probes for MENDR and TFM-Tokenizer (+6.20 pp over random init, −6.99 pp vs. log power).',
+      zh: '补齐五项外部检验：Scanlon 移动听觉奇异刺激（ds004033，18 人，附加速度计对照）与 EEGMAT 16 导联上的 MENDR、TFM-Tokenizer 零重叠探针。',
+    },
+    notes: [],
+  },
+  {
+    id: errata1219.release_id, date: '2026-12-19', payload: 'errata20261219',
+    files: ['errata-20261219.json'],
+    pages: ['/releases/'],
+    summary: {
+      en: 'Provenance notes for core-matrix-20261122.json extending the BETA 7-fold split note to E1 rows and documenting verified EESM19 (20 people, 6 ch) and TMNRED (30 ch) runtime inputs; zero exported scores changed.',
+      zh: 'core-matrix-20261122.json 溯源勘误：将 BETA 7 折说明扩展至 E1 各行，并记录已核验的 EESM19（20 人、6 通道）与 TMNRED（30 通道）运行时输入；全部已发布分数不变。',
+    },
+    notes: [],
+  },
+  {
+    id: threeStudies.release_id, date: threeStudies.release_date, payload: 'pursueKeWang20261212',
+    files: ['pursue-ke-wang-20261212.json'], pages: ['/methods/pursue-ke-wang/'],
+    summary: {
+      en: 'Three paired EEG studies examine response timing in visual oddball trials, calibration for binocular flicker targets, and the training day for motor imagery.',
+      zh: '三项配对 EEG 评测分别检验视觉偏差刺激任务的反应时序、双眼闪烁目标的校准，以及运动想象模型的训练日期。',
+    },
+    notes: [],
+  },
+  {
+    id: externalBenchmarks.release_id, date: externalBenchmarks.release_date, payload: 'externalBenchmarks20261212',
+    files: ['external-benchmarks-20261212.json'],
+    pages: ['/methods/protocol-audit/#external-benchmarks'],
+    summary: {
+      en: 'Held-out EEG comparisons include frozen BrainCodes and harmonic features on cued SSVEP, temporal covariance on P300, and same-person and cross-person training on a later N-back visit. Each comparison includes its controls and uncertainty.',
+      zh: '外部 EEG 评测在指令式 SSVEP 中比较冻结 BrainCodes 和谐波特征，在 P300 中检验协方差约束，在后续 N-back 访视中比较本人训练和跨人训练，并给出各项对照与统计区间。',
+    },
+    notes: [],
+  },
+  {
+    id: sourceIntake.release_id, date: sourceIntake.release_date, payload: 'sourceIntake20261212',
+    files: ['source-intake-20261212.json'],
+    pages: ['/topics/data-quality/#source-intake'],
+    summary: {
+      en: 'Metadata checks identify the event codes for standard and deviant tones in Scanlon’s walking study and match the file sizes and SHA-256 values in the Wang MI4 archive indexes. This initial check covers metadata. The later two-person waveform checks are described in the external benchmark results.',
+      zh: '元数据核查确认了 Scanlon 步行研究中标准音和偏差音的事件编码，并比对了 Wang MI4 档案索引中的文件大小和 SHA-256 值。该次核查只覆盖元数据，随后完成的两人波形试读见外部评测结果。',
+    },
+    notes: [
+      { en: 'The EEGMAT page compares full-shuffle adaptation with the fixed model and the interaction model with additive fusion. The public pretraining lists for DIVER-1, BENDR and MIRepNet name no core dataset. Recording-level overlap remains unknown.',
+        zh: 'EEGMAT 页面注明了差值的参照条件。全打乱自适应与静态模型比较，交互融合与加性融合比较。DIVER-1、BENDR 和 MIRepNet 的公开预训练清单均未列出核心数据集，记录级重合情况仍未知。' },
+    ],
+  },
+  {
+    id: register1210.release, date: '2026-12-10', payload: 'openRegister', clarification: tfmClarification,
+    files: [register1210.json, register1210.csv],
     pages: ['/datasets/register/', '/methods/register/'],
     summary: {
       en: 'Sixth frozen open register (580 rows: 502 datasets and 78 models): promotes DIVER-1, BENDR, MIRepNet, Schrag2026Pediatric, PhysioNet EEGMMIDB and STEW to step 4; adds LingSante-Pulse-1.0, PhysioNet UCDDB, OpenNeuro ds008302, OpenNeuro ds007262, COG-BCI version 4, Meta Universal Brain, TFM-Tokenizer, CuBiAAD and SeizeIT2; and points three multimodal rows to real-world-multimodal-20261201.json.',
@@ -993,6 +1196,7 @@ export const releases: Release[] = [
   },
   {
     id: foundationProbes1210.release_id, date: '2026-12-10', payload: 'foundationProbes20261210',
+    clarification: exposureClarification,
     files: ['foundation-probes-20261210.json'],
     pages: ['/topics/pretraining-exposure/', '/topics/does-pretraining-help/', '/methods/'],
     summary: {
@@ -1033,6 +1237,7 @@ export const releases: Release[] = [
   },
   {
     id: eegEcgFusion1210.release_id, date: '2026-12-10', payload: 'eegEcgFusion20261210',
+    clarification: fusionClarification,
     files: ['eeg-ecg-fusion-20261210.json'],
     pages: ['/topics/eeg-ecg-fusion/'],
     summary: {
@@ -1953,7 +2158,10 @@ const hlReg22Total = hlFigure(register20261122.counts.rows.total);
 const hlSeeds22 = hlWord(3);
 const hlReg29Total = hlFigure(register20261129.counts.rows.total);
 const hlNew29 = hlWord(5);
-const hlReg1210Total = hlFigure(registerNow.counts.rows.total);
+const hlReg1210Total = hlFigure(register20261210.counts.rows.total);
+const hlReg1219Total = hlFigure(registerNow.counts.rows.total);
+const hlNew1219 = hlWord(4);
+const hlHmcNights = hlFigure(hmcSleepOrder1219.cohorts.hmc.n_recordings);
 const hlBeside = (zh: boolean) => {
   const fm = fcReveSmall ? (zh ? 'LaBraM at Scale 与 REVE Small' : 'LaBraM at Scale and REVE Small') : 'LaBraM at Scale';
   return zh
@@ -1966,8 +2174,30 @@ const hlBeside = (zh: boolean) => {
  * payloads). A day leaves the index when it is no longer among the newest LATEST_DAYS, and its entry here is unused.
  */
 export const highlights: Record<string, Change[]> = {
+  '2026-12-19': [
+    { text: { en: `${hlNew1219.En} new topics: [online causal de-identification], [cross-dataset & ALS transfer], electrode failure & spline recovery, and frozen probes vs. attention pooling, LoRA & full fine-tuning.`,
+              zh: `新增${hlNew1219.zh}个专题：[在线因果去标识]、[跨数据集与 ALS 迁移]、电极脱落与球面样条恢复，以及冻结探针与注意力池化、LoRA 与全微调。` },
+      links: ['/topics/identity-and-privacy/', '/topics/cross-dataset-transfer/'] },
+    { text: { en: `Further no-overlap probes ([PRATIBHA-2, BrainCodes, MENDR & Mantis-8M]) join /explore/, beside [HMC ${hlHmcNights}-night residual EMA recovery] and Scanlon & TFM-Tokenizer checks.`,
+              zh: `更多无重叠探针（[PRATIBHA-2、BrainCodes、MENDR 与 Mantis-8M]）加入探索页，并补齐 [HMC ${hlHmcNights} 晚残差 EMA 恢复]及 Scanlon 与 TFM-Tokenizer 核查。` },
+      links: ['/topics/pretraining-exposure/#wave3-probes-20261219', '/topics/online-adaptation/#hmc-order-mechanism-20261219'] },
+    { text: { en: `Clinical & wearable cohorts ([ds004504 dementia & SeizeIT2 epilepsy], CuBiAAD AAD), the frozen [open register] (${hlReg1219Total} rows), /start/ workbench, dark mode and BibTeX/RIS export.`,
+              zh: `临床与穿戴队列（[ds004504 痴呆与 SeizeIT2 癫痫]、CuBiAAD AAD）、冻结[开放登记册]（${hlReg1219Total} 行）、入门工作台、深色模式与 BibTeX/RIS 导出。` },
+      links: ['/topics/clinical-groups/#ds004504-dementia-20261219', '/datasets/register/'] },
+  ],
+  '2026-12-12': [
+    { text: { en: 'The [PURSUE, Ke and Wang studies] examine response timing, binocular targets and calibration day. The [earlier EEG comparisons] cover frozen features and P300 covariance.',
+              zh: '[PURSUE、Ke 与 Wang 评测]检验反应时序、双眼目标与校准日。[此前的 EEG 留出评测]涵盖冻结特征与 P300 协方差约束。' },
+      links: ['/methods/pursue-ke-wang/', '/methods/protocol-audit/#external-benchmarks'] },
+    { text: { en: 'The [source metadata checks] identify Scanlon’s oddball tone markers and compare the archive indexes for Wang MI4.',
+              zh: '[来源元数据核查]确认了 Scanlon 听觉实验的音调事件标记，并比对了 Wang MI4 的档案索引。' },
+      links: ['/topics/data-quality/#source-intake'] },
+    { text: { en: 'The [EEGMAT tables] name the reference for each replay and fusion comparison. The [pretraining evidence] describes which core datasets appear in public corpus lists.',
+              zh: '[EEGMAT 表格]注明各项回放与融合比较的参照条件，[预训练证据]说明公开语料清单列出了哪些核心数据集。' },
+      links: ['/topics/eeg-ecg-fusion/#eegmat-pulse', '/topics/pretraining-exposure/#wave2-probes-20261210'] },
+  ],
   '2026-12-10': [
-    { text: { en: 'Unexposed open encoders ([DIVER-1, BENDR and MIRepNet]) across core protocols, paired [frozen feature increments over log band power], and a subject-identity fingerprinting diagnostic.',
+    { text: { en: 'Frozen probes for [DIVER-1, BENDR and MIRepNet], whose public pretraining lists name no core dataset, paired [frozen feature increments over log band power], and a subject-identity fingerprinting diagnostic.',
               zh: '核心协议未列于预训练清单的开源编码器（[DIVER-1、BENDR 与 MIRepNet]）冻结探针、配对[对数频带功率叠加增量核查]与被试身份指纹诊断。' },
       links: ['/topics/pretraining-exposure/#wave2-probes-20261210', '/topics/does-pretraining-help/#foundation-increment-20261210'] },
     { text: { en: 'Gradient-free causal Riemannian TTA ([Bayesian prototype TTA and Log-Euclidean RPA]), replay-order mechanism cohorts on EEGMMIDB, STEW and UCDDB, and a [synchronized EEG+ECG fusion] topic.',
@@ -2302,6 +2532,8 @@ export const holds: Hold[] = [
 if (new Set(holds.map(h => h.id)).size !== holds.length) throw new Error('releases.ts: two holds share an id');
 
 export interface Correction {
+  id?: string;
+  sources?: { label: Text; url: string }[];
   date: string;
   /** The served files whose text the correction amends. Their bytes are not rewritten. */
   files: string[];
@@ -2329,6 +2561,15 @@ export const betaSplitErratum = {
  * shows it, not by editing the file.
  */
 export const corrections: Correction[] = [
+  {
+    date: '2026-12-19', files: ['core-matrix-20261122.json', 'beta-curves-20261122.json'],
+    what: { en: 'Extends the BETA 7-fold provenance note to E1 rows and records verified runtime inputs for EESM19 (20 people, 6 channels) and TMNRED (30 channels) in core-matrix-20261122.json; all exported scores reproduced unchanged.',
+            zh: '将 BETA 7 折溯源说明扩展至 E1 各行，并记录 core-matrix-20261122.json 中已核验的 EESM19（20 人、6 通道）与 TMNRED（30 通道）运行时输入；全部已导出分数未变。' },
+    href: '/releases/archive/#errata-20261219',
+  },
+  tfmClarification,
+  fusionClarification,
+  exposureClarification,
   {
     date: multimodalCorrection.release_date, files: [multimodalCorrection.correction.supersedes.file],
     what: { en: 'The original Brain Treebank results included a single-participant comparison and extrema for individual participant pairs. The site withdrew that download and published the corrected aggregate file.',

@@ -1,0 +1,264 @@
+{
+  "schema_version": "bci-report-eeg-decoder-tests-v1",
+  "release_id": "eeg-decoder-tests-20261219",
+  "release_date": "2026-12-19",
+  "status": "frozen",
+  "companion_file": "pursue-ke-wang-20261212.json",
+  "scanlon_mobile_oddball": {
+    "dataset": "Scanlon et al. Mobile Auditory Oddball (OpenNeuro ds004033 v1.0.0, CC0-1.0)",
+    "source_doi": "10.18112/openneuro.ds004033.v1.0.0",
+    "source_paper_doi": "10.1016/j.dib.2022.108847",
+    "n_participants": 18,
+    "n_recordings": 36,
+    "n_trials": 13920,
+    "channels": 64,
+    "metrics": {
+      "standing_to_standing": {
+        "auroc": 0.8207,
+        "auroc_ci95": [
+          0.7819,
+          0.8543
+        ],
+        "balanced_accuracy_pct": 74.07,
+        "balanced_accuracy_ci95_pct": [
+          71.08,
+          76.81
+        ],
+        "n_participants": 18
+      },
+      "standing_to_walking_alone": {
+        "auroc": 0.7161,
+        "auroc_ci95": [
+          0.6822,
+          0.7492
+        ],
+        "balanced_accuracy_pct": 66.54,
+        "balanced_accuracy_ci95_pct": [
+          64.25,
+          68.96
+        ],
+        "n_participants": 18
+      },
+      "standing_to_walking_together": {
+        "auroc": 0.7353,
+        "auroc_ci95": [
+          0.6952,
+          0.7741
+        ],
+        "balanced_accuracy_pct": 68.48,
+        "balanced_accuracy_ci95_pct": [
+          65.26,
+          71.63
+        ],
+        "n_participants": 18
+      },
+      "walking_alone_to_walking_alone": {
+        "auroc": 0.7269,
+        "auroc_ci95": [
+          0.6903,
+          0.7618
+        ],
+        "balanced_accuracy_pct": 67.5,
+        "balanced_accuracy_ci95_pct": [
+          65.25,
+          69.75
+        ],
+        "n_participants": 18
+      },
+      "walking_alone_to_standing": {
+        "auroc": 0.8003,
+        "auroc_ci95": [
+          0.7593,
+          0.8375
+        ],
+        "balanced_accuracy_pct": 72.27,
+        "balanced_accuracy_ci95_pct": [
+          69.18,
+          75.21
+        ],
+        "n_participants": 18
+      },
+      "accelerometer_control_standing": {
+        "auroc": 0.5103,
+        "auroc_ci95": [
+          0.4925,
+          0.5276
+        ],
+        "balanced_accuracy_pct": 50.29,
+        "balanced_accuracy_ci95_pct": [
+          48.78,
+          51.7
+        ],
+        "n_participants": 18
+      },
+      "accelerometer_control_walking_alone": {
+        "auroc": 0.499,
+        "auroc_ci95": [
+          0.4805,
+          0.5159
+        ],
+        "balanced_accuracy_pct": 49.91,
+        "balanced_accuracy_ci95_pct": [
+          48.65,
+          51.04
+        ],
+        "n_participants": 18
+      }
+    },
+    "paired_contrasts": {
+      "standing_test_standing_train_minus_walking_train": {
+        "auroc_delta": 0.0204,
+        "auroc_ci95": [
+          0.0089,
+          0.0315
+        ],
+        "ba_delta_pp": 1.81,
+        "ba_ci95_pp": [
+          0.56,
+          2.95
+        ]
+      },
+      "standing_train_walking_test_minus_standing_test": {
+        "auroc_delta": -0.1047,
+        "auroc_ci95": [
+          -0.1327,
+          -0.0756
+        ],
+        "ba_delta_pp": -7.53,
+        "ba_ci95_pp": [
+          -10.42,
+          -4.59
+        ]
+      },
+      "walking_test_walking_train_minus_standing_train": {
+        "auroc_delta": 0.0108,
+        "auroc_ci95": [
+          -0.0017,
+          0.0238
+        ],
+        "ba_delta_pp": 0.95,
+        "ba_ci95_pp": [
+          -0.39,
+          2.47
+        ]
+      },
+      "walking_together_test_walking_train_minus_standing_train": {
+        "auroc_delta": 0.0155,
+        "auroc_ci95": [
+          0.0037,
+          0.0274
+        ],
+        "ba_delta_pp": 1.25,
+        "ba_ci95_pp": [
+          -0.14,
+          2.57
+        ]
+      },
+      "walking_train_walking_test_minus_standing_test": {
+        "auroc_delta": -0.0735,
+        "auroc_ci95": [
+          -0.1046,
+          -0.0411
+        ],
+        "ba_delta_pp": -4.77,
+        "ba_ci95_pp": [
+          -7.24,
+          -2.23
+        ]
+      }
+    },
+    "limitations": [
+      "Source task uses standing, walking alone, and walking with an experimenter. No seated condition.",
+      "Pitch defines auditory target status within a recording; this contrast can reflect physical pitch and task processing.",
+      "Active/passive electrodes are tied to visits. No independent acoustic onset marker; SET and TSV can share a clock.",
+      "Adjacent stimulus exclusion concerns onset; lingering prior-tone activity, movement and environmental differences remain possible.",
+      "Equal-class matched trial subset and participant-level CV. Balanced accuracy is for the locked zero decision threshold, not a field operating prevalence."
+    ]
+  },
+  "zero_overlap_eegmat_probes": {
+    "dataset": "PhysioNet EEGMAT 1.0.0 (16 TUAB bipolar channels, n=36, 2,160 2s windows, ODC-BY 1.0)",
+    "mendr": {
+      "model": "mendr",
+      "n_participants": 36,
+      "n_windows": 2160,
+      "channels": 16,
+      "source_monopolar_channels": 19,
+      "pretrained_pct": 61.11,
+      "pretrained_ci95_pct": [
+        57.13,
+        65.28
+      ],
+      "random_mean_pct": 64.83,
+      "random_mean_ci95_pct": [
+        60.19,
+        69.27
+      ],
+      "bandpower_pct": 64.12,
+      "tangent_space_pct": 61.9,
+      "vs_random_pp": -3.72,
+      "vs_random_ci95_pp": [
+        -8.09,
+        0.77
+      ],
+      "vs_random_higher_tied_lower": [
+        12,
+        0,
+        24
+      ],
+      "vs_bandpower_pp": -3.01,
+      "vs_bandpower_ci95_pp": [
+        -7.92,
+        1.71
+      ],
+      "vs_tangent_space_pp": -0.79,
+      "vs_tangent_space_ci95_pp": [
+        -5.28,
+        3.75
+      ]
+    },
+    "tfm_tokenizer": {
+      "model": "tfm",
+      "n_participants": 36,
+      "n_windows": 2160,
+      "channels": 16,
+      "source_monopolar_channels": 19,
+      "pretrained_pct": 57.13,
+      "pretrained_ci95_pct": [
+        53.24,
+        61.02
+      ],
+      "random_mean_pct": 50.93,
+      "random_mean_ci95_pct": [
+        49.57,
+        52.25
+      ],
+      "bandpower_pct": 64.12,
+      "tangent_space_pct": 61.9,
+      "vs_random_pp": 6.2,
+      "vs_random_ci95_pp": [
+        2.67,
+        9.74
+      ],
+      "vs_random_higher_tied_lower": [
+        26,
+        0,
+        10
+      ],
+      "vs_bandpower_pp": -6.99,
+      "vs_bandpower_ci95_pp": [
+        -12.22,
+        -1.85
+      ],
+      "vs_tangent_space_pp": -4.77,
+      "vs_tangent_space_ci95_pp": [
+        -11.62,
+        1.9
+      ]
+    }
+  },
+  "rights": {
+    "weights_distributed": false,
+    "raw_eeg_distributed": false,
+    "note": "Completes the five-study evaluation suite begun in pursue-ke-wang-20261212.json with Scanlon mobile oddball (ds004033) and zero-overlap EEGMAT probes (MENDR and TFM-Tokenizer)."
+  }
+}

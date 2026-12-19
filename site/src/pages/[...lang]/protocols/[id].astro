@@ -183,6 +183,24 @@ const eegptLead = locale === 'zh' && coreContrasts(path).length > 0 ? c.eegptVsL
   cite={{ files: citeFiles, upstream: 'dataset' }}
 >
   {c.payloadNote && <p class="payload-note protocol-payload-note">{c.payloadNote}</p>}
+  {p.id === 'beta-8ch' && <section class="topic-section" aria-labelledby="run-your-method">
+    <h2 id="run-your-method">{locale === 'zh' ? '用自己的解码器跑 BETA 八导协议' : 'Run your decoder on the BETA eight-channel protocol'}</h2>
+    <p>{locale === 'zh'
+      ? '从原数据源取得 BETA 记录，按包内 README 运行。解码器须在评测前固定参数，逐窗预测，校准预算为零。评分器在相同试次上比较你的方法与 FBCCA 基线，导出全队列分数、配对差及按被试重抽样的区间。包内提供三谐波 CCA 示例。'
+      : 'Follow the README to obtain the BETA recordings and run a fixed decoder with zero BETA calibration. The scorer compares its window-by-window decisions with FBCCA on the same trials, exporting cohort scores, paired differences and participant-bootstrap intervals. The package includes a three-harmonic CCA example.'}</p>
+    <p><a href="/reproduce/bci-report-beta-8ch-20261212.zip" download>{locale === 'zh'
+      ? '下载评分器、示例和运行说明（ZIP）'
+      : 'Download the scorer, example and instructions (ZIP)'}</a></p>
+  </section>}
+  {p.id === 'arithmetic-rest' && <section class="topic-section" aria-labelledby="run-your-method">
+    <h2 id="run-your-method">{locale === 'zh' ? '在 EEGMAT 上训练和评测分类器' : 'Train and evaluate a classifier on EEGMAT'}</h2>
+    <p>{locale === 'zh'
+      ? '按人分成五折，每折只用训练被试拟合模型。评分器将每个两秒窗从 500 Hz 重采样到 250 Hz，在留出的被试上与频谱岭分类器逐窗配对。'
+      : 'Fit your model on training participants in each of five folds. The scorer resamples each two-second window from 500 Hz to 250 Hz and pairs your decisions with spectral ridge on the held-out participants.'}</p>
+    <p><a href="/reproduce/bci-report-eegmat-arithmetic-rest-20261212.zip" download>{locale === 'zh'
+      ? '下载 EEGMAT 评分器和训练示例（ZIP）' : 'Download the EEGMAT scorer and training example (ZIP)'}</a>
+      {' · '}<a href={hrefFor('/benchmark/#run-eegmat', locale)}>{locale === 'zh' ? '运行说明' : 'Run guide'}</a></p>
+  </section>}
   <section class="topic-section" aria-labelledby="glance-heading">
     <h2 id="glance-heading">{c.atAGlance}</h2>
     <dl class="protocol-facts">
@@ -231,7 +249,7 @@ const eegptLead = locale === 'zh' && coreContrasts(path).length > 0 ? c.eegptVsL
     <p class="citation-note">{c.computeNote}{hasAdded && <> {c.addedComputeNote}</>}</p>
     {/* The two blanks of the matrix, told apart (D64, M2): methods that do not apply here, with their reason, and methods not run here. */}
     {naGroups.length > 0 && <p class="protocol-note not-applicable" data-blank="na"><strong>{c.notApplicable}</strong>{locale === 'zh' ? '' : ' '}{naGroups.map((g, i) => <>{i > 0 && (locale === 'zh' ? '；' : '; ')}<span lang="en">{g.methods.map((m, k) => <>{k > 0 && (locale === 'zh' ? '、' : ', ')}{m.methodSlug ? <a href={hrefFor(`/methods/${m.methodSlug}/`, locale)}>{m.name}</a> : m.name}</>)}</span>{g.sentence ? <>{locale === 'zh' ? '。' : '. '}{tz(g.reason)}</> : <>{locale === 'zh' ? '（' : ' ('}{tz(g.reason)}{locale === 'zh' ? '）' : ')'}</>}</>)}{naGroups.at(-1)!.sentence ? '' : locale === 'zh' ? '。' : '.'}</p>}
-    {p.blank.notRun.length > 0 && <p class="protocol-note not-run" data-blank="not-run"><strong>{c.notRun}</strong>{locale === 'zh' ? '' : ' '}<span lang="en">{p.blank.notRun.map((m, i) => <>{i > 0 && (locale === 'zh' ? '、' : ', ')}{m.methodSlug ? <a href={hrefFor(`/methods/${m.methodSlug}/`, locale)}>{m.name}</a> : m.name}</>)}</span>{locale === 'zh' ? '。' : '. '}{c.notRunCaveat}</p>}
+    {p.blank.notRun.length > 0 && <p class="protocol-note not-run" data-blank="not-run"><strong>{c.notRun}</strong>{locale === 'zh' ? '' : ' '}<span lang="en">{p.blank.notRun.map((m, i) => <>{i > 0 && (locale === 'zh' ? '、' : ', ')}{m.methodSlug ? <a href={hrefFor(`/methods/${m.methodSlug}/`, locale)}>{m.name}</a> : m.name}</>)}</span>{locale === 'zh' ? '。' : '. '}<a href="#core-matrix-20261122">{c.notRunCaveat}</a></p>}
     {/* NeuroLM's frozen-feature pilot (owner decision D1, 2026-10-19): its own panel on the pilot studies page, outside the core matrix; this page points to it with no figure. */}
     {neurolmPointed && <p class="citation-note" data-neurolm-pointer="true"><a href={hrefFor(NEUROLM_PANEL_PATH, locale)}>{neurolmPointer[locale]}</a></p>}
     {/* Frozen-encoder probes with their own preprocessing (owner decisions D14 and D19, 2026-10-28): their own panels on the pilot studies page, outside the core matrix; no figure here. */}
@@ -384,6 +402,7 @@ const eegptLead = locale === 'zh' && coreContrasts(path).length > 0 ? c.eegptVsL
   <CoreMatrix20261122Panel protocol={p.id} locale={locale}/>
   {p.id === 'beta-8ch' && <BetaCurves locale={locale} mode="full"/>}
 
+  {p.id === 'p300-target' && <p class="roadmap-p"><a href={hrefFor('/methods/pursue-ke-wang/#pursue', locale)}>{locale === 'zh' ? 'PURSUE 视觉偏差刺激：响应前与延长窗口中的目标识别' : 'PURSUE visual oddball: target discrimination in early and extended windows'}</a></p>}
   <section class="topic-section" id="methods-and-limits" aria-labelledby="limits-heading">
     <h2 id="limits-heading">{c.limits}</h2>
     <p class="protocol-limitation" lang={payloadLang}>{p.limitation}</p>

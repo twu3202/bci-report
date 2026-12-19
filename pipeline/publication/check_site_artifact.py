@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 from zipfile import ZipFile
 
+import build_beta_benchmark_bundle as beta_bundle
+import build_eegmat_benchmark_bundle as eegmat_bundle
 from export_snapshot import validate_public
 from export_deployment_topics import serialized_export, EXPORT_AUDIT, OUTPUTS
 import export_evidence_update as evidence
@@ -37,6 +39,9 @@ from ssvep_followups import blocks_cca
 import nsp_guard
 import multimodal_successor as multimodal
 import export_cog_bci_audit as cog_bci
+import export_source_intake_20261212 as source_intake
+import export_external_benchmarks_20261212 as external_benchmarks
+import export_pursue_ke_wang_20261212 as three_studies
 import cohort_guard
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -160,7 +165,19 @@ RELEASE_1210_RESULTS = (
     'eeg-ecg-fusion-20261210.json',
     'pediatric-ssvep-20261210.json',
 )
-NEWEST_REGISTER_FILE = 'open-register-20261210.json'
+REVIEW_1219 = PROJECT/'research/publication_review_20261219'
+RELEASE_1219_RESULTS = (
+    'causal-deid-20261219.json',
+    'foundation-probes-20261219.json',
+    'cross-dataset-transfer-20261219.json',
+    'electrode-failure-20261219.json',
+    'readout-finetune-20261219.json',
+    'clinical-wearable-20261219.json',
+    'hmc-sleep-order-20261219.json',
+    'eeg-decoder-tests-20261219.json',
+    'errata-20261219.json',
+)
+NEWEST_REGISTER_FILE = 'open-register-20261219.json'
 WITHDRAWN_MULTIMODAL_LINK = re.compile(
     rf"(?<![\w./-])(?:https?://bci\.report)?/data/{re.escape(multimodal.OLD_FILE)}\b", re.I
 )
@@ -735,6 +752,17 @@ def check(root):
     assert cog_bci_bytes == cog_bci.serialized_export(), 'COG-BCI audit does not match its receipts'
     assert cog_bci_bytes == (PROJECT/'site/src/data'/cog_bci.FILENAME).read_bytes(), 'COG-BCI audit source/download drift'
     expected.add(cog_bci.FILENAME)
+    intake_bytes = (root/'data'/source_intake.FILENAME).read_bytes()
+    assert intake_bytes == source_intake.serialized_export(), 'Source intake differs from the metadata receipts'
+    assert intake_bytes == (PROJECT/'site/src/data'/source_intake.FILENAME).read_bytes(), 'Source intake source/download drift'
+    expected.add(source_intake.FILENAME)
+    benchmark_bytes = (root/'data'/external_benchmarks.FILENAME).read_bytes()
+    assert benchmark_bytes == external_benchmarks.serialized_export(), 'External benchmark results differ from the measured evidence'
+    assert benchmark_bytes == (PROJECT/'site/src/data'/external_benchmarks.FILENAME).read_bytes(), 'External benchmark source/download drift'
+    three_study_bytes = (root/'data'/three_studies.FILENAME).read_bytes()
+    assert three_study_bytes == three_studies.serialized_export(), 'Three-study download differs from the pinned evidence'
+    assert three_study_bytes == (PROJECT/'site/src/data'/three_studies.FILENAME).read_bytes(), 'Three-study source/download drift'
+    expected.update((external_benchmarks.FILENAME, three_studies.FILENAME))
     manifest_1210 = json.loads((REVIEW_1210/'manifest.json').read_text())
     for fname in RELEASE_1210_RESULTS:
         fbytes = (root/'data'/fname).read_bytes()
@@ -750,6 +778,24 @@ def check(root):
     for lang in ('', '/zh'):
         html = root/(lang + '/topics/eeg-ecg-fusion/').lstrip('/')/'index.html'
         assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261210: no page {lang}/topics/eeg-ecg-fusion/'
+    manifest_1219 = json.loads((REVIEW_1219/'manifest.json').read_text())
+    for fname in RELEASE_1219_RESULTS:
+        fbytes = (root/'data'/fname).read_bytes()
+        assert fbytes == (PROJECT/'site/src/data'/fname).read_bytes(), f'{fname}: source/download drift'
+        assert sha(root/'data'/fname) == manifest_1219['files'][fname]['sha256'], f'Unreviewed 2026-12-19 download {fname}'
+        cohort_guard.assert_valid_cohorts(json.loads(fbytes), label=fname)
+        expected.add(fname)
+    for reg_name in ('open-register-20261219.json', 'open-register-20261219.csv'):
+        assert sha(root/'data'/reg_name) == manifest_1219['files'][reg_name]['sha256'], f'Unreviewed 2026-12-19 register {reg_name}'
+        expected.add(reg_name)
+    assert (PROJECT/'site/src/data/open-register-20261219.json').read_bytes() == (root/'data/open-register-20261219.json').read_bytes(), 'Register 20261219 source/download drift'
+    assert json.loads((root/'data/open-register-20261219.json').read_text())['status'] == 'frozen', 'Register 20261219: not frozen'
+    for lang in ('', '/zh'):
+        for page in ('/topics/identity-and-privacy/', '/topics/cross-dataset-transfer/',
+                     '/topics/electrode-failure/', '/topics/readout-and-finetuning/',
+                     '/methods/eeg-decoder-tests/'):
+            html = root/(lang + page).lstrip('/')/'index.html'
+            assert html.is_file() and html.with_suffix('.md').is_file(), f'release 20261219: no page {lang}{page}'
     catalog_path = root/'catalog.json'
     assert catalog_path.is_file(), 'Missing generated /catalog.json'
     catalog = json.loads(catalog_path.read_text())
@@ -760,7 +806,7 @@ def check(root):
         fbytes = (root/'data'/entry['file']).read_bytes()
         assert entry['bytes'] == len(fbytes) and entry['sha256'] == hashlib.sha256(fbytes).hexdigest(), f"Catalog checksum mismatch: {entry['file']}"
     assert (root/'CITATION.cff').read_bytes() == (PROJECT/'CITATION.cff').read_bytes(), 'Root CITATION.cff mirror drift'
-    assert (root/'llms-summary.txt').is_file() and (root/'zh/llms.txt').is_file(), 'Missing llms-summary.txt or zh/llms.txt'
+    assert (root/'llms-summary.txt').is_file() and (root/'llms-core.txt').is_file() and (root/'zh/llms.txt').is_file() and (root/'zh/llms-summary.txt').is_file(), 'Missing llms summary/core/zh files'
     actual = {p.name for p in (root/'data').iterdir()}
     assert actual == expected, f'Download inventory differs: extra={sorted(actual - expected)}, missing={sorted(expected - actual)}'
     cli_zip = root/'reproduce/bci-report-protocol-audit-20261201.zip'
@@ -771,6 +817,15 @@ def check(root):
         assert sorted(bundle.namelist()) == sorted(cli_members), 'Unexpected protocol audit bundle member'
         for member in cli_members:
             assert bundle.read(member) == (PROJECT/member).read_bytes(), f'Protocol audit bundle drift: {member}'
+    checked_archives = {cli_zip}
+    for protocol, builder in (('beta-8ch', beta_bundle), ('arithmetic-rest', eegmat_bundle)):
+        archive = root/'reproduce'/builder.BUNDLE_NAME
+        assert archive.read_bytes() == builder.bundle_bytes(), f'Scorer archive drift: {archive}'
+        for prefix in ('', 'zh'):
+            for route in (f'protocols/{protocol}', 'benchmark'):
+                page = root/prefix/route/'index.html'
+                assert f'href="/reproduce/{archive.name}"' in page.read_text(), f'Scorer download missing: {page}'
+        checked_archives.add(archive)
     files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: str(p))
     # Path roots, not one machine's spellings. The list used to name this
     # operator's home directory and external volume, which made the check both
@@ -780,7 +835,7 @@ def check(root):
                  'train_subjects','test_subjects','y_true','y_pred']
     for path in files:
         assert not path.is_symlink(), f'symlink in payload: {path}'
-        if path == cli_zip:
+        if path in checked_archives:
             continue
         assert path.suffix in TEXT_SUFFIXES | BINARY_SUFFIXES or path.name in CONTROL_FILES, path
         if path.suffix in BINARY_SUFFIXES:
@@ -795,7 +850,7 @@ def check(root):
         assert not re.search(r'ICLR\s*2027', content, re.IGNORECASE), path      # D4: nothing tied to those submissions
         assert not re.search(r'\bsub-\d{2,}\b',content), path
         if path.suffix=='.json': validate_public(json.loads(content))
-    nsp_surfaces = nsp_guard_scan(root, [path for path in files if path != cli_zip])
+    nsp_surfaces = nsp_guard_scan(root, [path for path in files if path not in checked_archives])
     multimodal.verify_public_tree(root)
     for path in root.rglob('*.html'):
         for href in re.findall(r'href="(/[^"#]*)', path.read_text()):

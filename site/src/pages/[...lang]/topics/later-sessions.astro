@@ -605,6 +605,7 @@ const card = topicCards[locale]['later-sessions'];
 
   <section class="topic-section" id="related" aria-labelledby="related-heading">
     <div class="topic-heading"><div><h2 id="related-heading">{copy.relatedH2}</h2></div></div>
+    <p><a href={hrefFor('/methods/pursue-ke-wang/#wang', locale)}>{locale === 'zh' ? 'Wang 运动想象：同一批反馈试次，使用哪一天的校准数据训练？' : 'Wang motor imagery: which calibration day transfers to the same feedback trials?'}</a></p>
     <ul class="rd-rules" data-later-note="related">{copy.related.map(x => <li>{x.text}<a href={hrefFor(x.href, locale)}>{x.link}</a>{/[?？]$/.test(x.link) ? '' : zh ? '。' : '.'}</li>)}</ul>
   </section>
 </TopicLayout>

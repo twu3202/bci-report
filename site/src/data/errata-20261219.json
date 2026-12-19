@@ -1,0 +1,25 @@
+{
+  "schema_version": "bci-report-errata-v1",
+  "release_id": "errata-20261219",
+  "release_date": "2026-12-19",
+  "status": "frozen",
+  "items": [
+    {
+      "id": "core-matrix-20261122-e1-beta-folds",
+      "affected_files": [
+        "core-matrix-20261122.json",
+        "beta-curves-20261122.json"
+      ],
+      "summary": "Extends the 2026-11-30 BETA fold-count erratum to include E1 rows: all 28 BETA rows across E1, E2, E8, and E9 in core-matrix-20261122.json (and regime_note in beta-curves-20261122.json) were computed on the frozen 7-fold split (60 train / 10 test per fold), not 5-fold (56/14).",
+      "score_impact": "None. All 28 exported scores and intervals remain unchanged and were verified against saved fold predictions."
+    },
+    {
+      "id": "core-matrix-20261122-eesm19-tmnred-metadata",
+      "affected_files": [
+        "core-matrix-20261122.json"
+      ],
+      "summary": "Fixed exporter protocol metadata in E1/E8/E9 listed EESM19 Scalp Sleep as 19 participants / 17 channels and TMNRED Semantic Target as 26 channels; verified runtime arrays and saved predictions used 20 participants / 6 channels (3,000 30s epochs) for EESM19 and 30 participants / 30 channels (3,600 1s epochs) for TMNRED.",
+      "score_impact": "None. All 19 affected rows reproduced to < 1e-9 pp from saved predictions."
+    }
+  ]
+}

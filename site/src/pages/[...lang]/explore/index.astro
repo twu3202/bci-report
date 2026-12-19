@@ -19,6 +19,7 @@ import {
   type MethodFamily,
 } from '../../../data/method-map';
 import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import { eegptModel } from '../../../data/eegpt-core';
 import { site } from '../../../data/site';
 import { creator } from '../../../data/structured';
 import '../../../styles/fonts.css';
@@ -50,6 +51,8 @@ const familyCounts: Record<MethodFamily, number> = {
 const protoById = Object.fromEntries(data.accuracyProtocols.map(p => [p.id, p]));
 const pointById = Object.fromEntries(data.points.map(p => [p.id, p]));
 const methodById = Object.fromEntries(data.methods.map(m => [m.id, m]));
+const comparisonProtocols = ['beta-8ch', 'sleep-scalp'] as const;
+const comparisonMethods = ['cbramod', 'eegpt', 'labram', 'reve-base', 'reve-large'].map(id => methodById[id]);
 
 const flatNames = diag.flatProfileIds.map(id => methodById[id]?.name ?? id);
 
@@ -285,11 +288,52 @@ const structured = {
   mainClass="explore-page"
 >
   <nav class="explore-subnav" aria-label={copy.subnavLabel}>
+    <a href="#same-protocol-encoders">{zh ? '四个基础模型对照' : 'Four foundation models'}</a>
     <a href="#method-map">{copy.navMap}</a>
     <a href="#protocol-scatter">{copy.navScatter}</a>
     <a href="#protocol-agreement">{copy.navAgreement}</a>
     <a href="#pick-two">{copy.navPickTwo}</a>
   </nav>
+
+  <section class="explore-section" id="same-protocol-encoders" aria-labelledby="same-protocol-heading">
+    <h2 id="same-protocol-heading">{zh
+      ? '同一协议下，REVE、LaBraM、CBraMod 和 EEGPT 表现如何？'
+      : 'How do REVE, LaBraM, CBraMod and EEGPT compare under the same protocol?'}</h2>
+    <p>{zh
+      ? '同一列里的模型使用相同的评测窗口、被试划分和评分规则。编码器权重固定，岭分类器用训练折拟合。表中给出平衡准确率及按被试重抽样的描述性 95% 区间。'
+      : 'Within each column, the models share the evaluation windows, participant splits and scoring rule. The encoders are frozen and the ridge classifier is fitted on the training folds. Each cell gives balanced accuracy and a descriptive 95% participant-bootstrap interval.'}</p>
+    <div class="topic-table scroll" tabindex="0">
+      <table>
+        <thead><tr>
+          <th scope="col">{zh ? '模型版本' : 'Checkpoint'}</th>
+          {comparisonProtocols.map(id => <th scope="col">
+            <a href={hrefFor(protoById[id].pageHref, locale)}>{zh ? protoById[id].titleZh : protoById[id].titleEn}</a>
+            {' '}(n = {protoById[id].subjects})
+          </th>)}
+        </tr></thead>
+        <tbody>{comparisonMethods.map(m => <tr>
+          <th scope="row"><a href={hrefFor(m.pageHref!, locale)}>{m.id === 'labram' ? 'LaBraM-Base' : m.name}</a></th>
+          {comparisonProtocols.map(id => {
+            const cell = m.cells[id]!;
+            return <td>{fmt1(cell.ba)}% ({fmt1(cell.lo)}–{fmt1(cell.hi)}%)</td>;
+          })}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p>{zh
+      ? '在八导 BETA 视觉目标识别上，CBraMod 的点估计高于 EEGPT，到了头皮脑电睡眠分期，两者的顺序反过来。REVE Large 在两项任务上都高于 REVE Base，两者在睡眠分期上的区间有重叠。EEGPT 使用的权重文件是'
+      : 'CBraMod has the higher point estimate on eight-channel BETA visual target recognition, while EEGPT has the higher estimate on scalp sleep staging. REVE Large scores higher than REVE Base on both tasks, with overlapping intervals on sleep staging. The EEGPT checkpoint is '}
+      <code>{eegptModel.checkpointFile}</code>{zh ? '。在八导 BETA 上，' : '. On eight-channel BETA, '}
+      <a href={hrefFor('/protocols/beta-8ch/', locale) + '#eegpt'}>{zh
+        ? 'PO5 和 PO6 对应的通道嵌入在 EEGPT 预训练时未受过训练' : 'EEGPT uses channel embeddings for PO5 and PO6 that its pretraining never trained'}</a>{zh ? '。' : '.'}</p>
+    <p><a href="https://doi.org/10.1088/1741-2552/aebd1d">{zh ? 'Lee 等人的 ALBM 比较（表 10）' : 'Lee et al.’s ALBM comparison (Table 10)'}</a>{zh
+      ? '对这四个模型系列的代表模型做了全量微调，按被试做十折交叉验证，报告各任务的折间均值和标准差。该实验回答的是微调后的表现，本表衡量的是冻结编码器的表现。'
+      : ' fully fine-tuned models from all four families and reported each task’s mean and standard deviation across ten participant-disjoint folds. That experiment measures performance after fine-tuning. The scores above describe frozen encoders.'}</p>
+    <p><a href={hrefFor('/topics/pretraining-exposure/', locale) + '#reve-corpus-disclosure'}>{zh
+      ? 'EEGDash 对 REVE Base 的外部评测' : 'EEGDash’s external evaluation of REVE Base'}</a>{zh
+      ? '采用 OpenEEGBench 的任务划分，汇总七项任务经机会水平校正后的分数。与本表逐协议的平衡准确率直接合并，会混用指标和测试人群。'
+      : ' uses the OpenEEGBench splits and averages chance-adjusted scores across seven tasks. Pooling that mean with this table’s per-protocol scores would mix metrics and test populations.'}</p>
+  </section>
 
   {/* ========================================================================
       SECTION 1: 2D METHOD PROFILE MAP

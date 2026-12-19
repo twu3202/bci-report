@@ -238,7 +238,7 @@ for (const L of ['en', 'zh']) {
   ok(!/<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/(?:ld\+)?json")[^>]*>/.test(html), `${where}: no inline script`);
   for (const t of html.matchAll(/<table\b[\s\S]*?<\/table>/g)) ok(t[0].includes('<thead>'), `${where}: every table has a <thead>`);
   const cite = between(html, /<section class="cite-page"/, '</section>');
-  eq(sorted(cite.match(/data-releases="([^"]+)"/)[1].split(' ')), sorted([CL.release_id, IES.release_id, X.release_id]), `${where}: the cite block names the three clinical releases`);
+  eq(sorted(cite.match(/data-releases="([^"]+)"/)[1].split(' ')), sorted([CL.release_id, IES.release_id, X.release_id, 'clinical-wearable-20261219']), `${where}: the cite block names the four clinical releases`);
   const m = md[L];
   ok(m.includes(L === 'zh' ? ZH_H2 : X.question), `${where}: the Markdown copy carries the section`);
   for (const a of X.arms) for (const x of [fmt.pct2(a.balanced_accuracy), fmt.auc3(a.auroc)]) ok(m.includes(x), `${where}: the Markdown copy carries ${a.id} ${x}`);

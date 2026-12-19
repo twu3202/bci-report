@@ -24,6 +24,9 @@ import hashlib
 from export_snapshot import validate_public
 import multimodal_successor as multimodal
 import export_cog_bci_audit as cog_bci
+import export_source_intake_20261212 as source_intake
+import export_external_benchmarks_20261212 as external_benchmarks
+import export_pursue_ke_wang_20261212 as three_studies
 from export_deployment_topics import EXPORT_AUDIT
 import export_evidence_update as evidence_export
 import export_clinical_update as clinical_export
@@ -251,7 +254,7 @@ RELEASE_20261028 = (('ssvep-followups-update.json', followups_export, 'SSVEP fol
 # The open register's dated versions, each held to its own release's audit and manifest. Named here rather than read
 # from export_open_register, whose constants move to the newest date: the 20261020 files stay served byte for byte
 # beside the 20261028 ones (their bytes cite that release's hold ids), and both ship.
-REGISTER_VERSIONS = ('20261020', '20261028', '20261106', '20261122', '20261129', '20261210')
+REGISTER_VERSIONS = ('20261020', '20261028', '20261106', '20261122', '20261129', '20261210', '20261219')
 
 
 def register_review(date):
@@ -1445,8 +1448,9 @@ def release_20261210_payload(name):
 def release_20261210_section():
     reg = register_json('20261210')['counts']['rows']
     text = (
-        "`foundation-probes-20261210.json`: **three zero-core-overlap open-weight EEG foundation encoders** "
-        "(DIVER-1 1s Small, BENDR, MIRepNet) evaluated as frozen probes across all eight core protocols with "
+        "`foundation-probes-20261210.json`: **three open-weight EEG foundation encoders** "
+        "(DIVER-1 1s Small, BENDR, MIRepNet) whose public pretraining lists name no core dataset, "
+        "evaluated as frozen probes across all eight core protocols with "
         "3-seed random-initialization controls and warm 1-thread CPU latency.\n\n"
         "`foundation-increment-20261210.json`: **frozen feature increment audit** comparing 5-band log power "
         "plus pretrained features (H+P) against log power alone (H) and matched random-init concatenations (H+R_s) "
@@ -1464,6 +1468,74 @@ def release_20261210_section():
         "(n=47 ages 5–18, CC BY 4.0) with cued 10 Hz vs. baseline accuracy, contrast-versus-comfort curves, and a "
         "non-circular paired audit of standard black-white versus personalized online games (n=43).\n\n"
         f"`open-register-20261210.csv`: **sixth frozen open register** ({reg['total']} rows: {reg['dataset']} datasets "
+        f"and {reg['model']} models). The full register JSON with comparison findings stays on https://bci.report/datasets/register/ "
+        "and https://bci.report/methods/register/."
+    )
+    assert not nsp_guard.refused(text) and not MACHINE_WORD.search(text) and not re.search(r'(?i)ICLR\s*2027', text)
+    return text
+
+
+REVIEW_20261219 = PROJECT/'research/publication_review_20261219'
+RELEASE_20261219 = (
+    'causal-deid-20261219.json',
+    'foundation-probes-20261219.json',
+    'cross-dataset-transfer-20261219.json',
+    'electrode-failure-20261219.json',
+    'readout-finetune-20261219.json',
+    'clinical-wearable-20261219.json',
+    'hmc-sleep-order-20261219.json',
+    'eeg-decoder-tests-20261219.json',
+    'errata-20261219.json',
+)
+
+
+def release_20261219_payload(name):
+    manifest = json.loads((REVIEW_20261219/'manifest.json').read_text())
+    raw = (PUBLISHED/name).read_bytes()
+    assert raw == (PROJECT/'site/src/data'/name).read_bytes(), f'{name}: public and src differ'
+    assert hashlib.sha256(raw).hexdigest() == manifest['files'][name]['sha256'], f'{name}: manifest sha mismatch'
+    payload = json.loads(raw)
+    validate_public(payload)
+    return raw, payload
+
+
+def release_20261219_section():
+    reg = register_json('20261219')['counts']['rows']
+    text = (
+        "`causal-deid-20261219.json`: **online causal de-identification versus state erasure** across three "
+        "tasks (ds003810 MI n=10, EEGMAT n=36, EESM19 sleep n=20), comparing fixed calibration-prefix centering, "
+        "causal EMA centering and linear concept erasure (LEACE) on both participant re-identification and task "
+        "balanced accuracy.\n\n"
+        "`foundation-probes-20261219.json`: **four open-weight models whose public pretraining lists name no core "
+        "BCI Report dataset** across all eight core protocols — PRATIBHA-2 (Apache-2.0, 92.8M), BrainCodes "
+        "(+BioCodec, MIT, 5.0M), MENDR (MIT) and the general-domain time-series foundation model Mantis-8M "
+        "(Apache-2.0, 8.1M; pretrained on multi-domain public time-series archives including UCR/UEA/SleepEEG) — "
+        "with 3-seed random-init controls and warm 1-thread CPU latency.\n\n"
+        "`cross-dataset-transfer-20261219.json`: **zero-shot cross-dataset and cross-device transfer** across "
+        "sleep staging (BOAS n=50 ↔ EESM19 n=20, 6 ch), motor imagery (OpenBMI n=51 ↔ ds003810 n=10, 15 ch) and "
+        "clinical P300 healthy-to-ALS transfer (bigP3BCI Healthy n=13 ↔ ALS n=20, 16 ch).\n\n"
+        "`electrode-failure-20261219.json`: **test-time electrode failure and spherical spline recovery** on "
+        "19-channel arithmetic (EEGMAT n=36), 15-channel MI (ds003810 n=10) and 6-channel sleep (EESM19 n=20), "
+        "contrasting missing-channel omission against zero-masking, pop-off noise and MNE spherical-spline "
+        "interpolation across foundation encoders and classical baselines.\n\n"
+        "`readout-finetune-20261219.json`: **frozen pooling versus LoRA and full fine-tuning** on PRATIBHA-2 "
+        "(mean pooling, RHOP, attention pooling, rank-8 LoRA, full fine-tuning from pretrained and random init) "
+        "across EEGMAT (n=36), ds003810 MI (n=10) and EESM19 sleep (n=20).\n\n"
+        "`clinical-wearable-20261219.json`: **six permissive-license clinical, wearable, auditory and pulse study blocks** — "
+        "ds004504 dementia EEG (AD/FTD/Healthy, n=88, CC0-1.0) beside demographics-only controls, bigP3BCI clinical "
+        "healthy-to-ALS P300 transfer (Healthy n=13, ALS n=20, CC BY 4.0), SeizeIT2 "
+        "(ds005873, CC0-1.0) behind-the-ear 2-channel seizure EEG+ECG fusion with false-alarm rates per hour, "
+        "CuBiAAD (ds008892, n=29, CC0-1.0) spatial auditory attention, ds008302 digit span (n=24) and "
+        "EEGMAT 5-site pulse montage replay (n=36).\n\n"
+        "`hmc-sleep-order-20261219.json`: **replay-order mechanism factorial and residual EMA recovery** on "
+        "Haaglanden Medisch Centrum clinical sleep (HMC, n=150, 135,743 epochs) and UCDDB (n=25).\n\n"
+        "`eeg-decoder-tests-20261219.json`: **five-benchmark EEG decoder verification suite** covering "
+        "TFM-Tokenizer (MIT, zero overlap) with 3-seed random-init controls and Scanlon (ds004033, n=18, CC0-1.0) "
+        "standing-to-walking auditory ERP transfer beside a 3-axis accelerometer control.\n\n"
+        "`errata-20261219.json`: **metadata errata** extending the 7-fold BETA split record across E1/E2/E8/E9 "
+        "in `core-matrix-20261122.json` and `beta-curves-20261122.json` and correcting EESM19 (n=20, 6 ch) and "
+        "TMNRED (30 ch) protocol metadata with zero score changes.\n\n"
+        f"`open-register-20261219.csv`: **seventh frozen open register** ({reg['total']} rows: {reg['dataset']} datasets "
         f"and {reg['model']} models). The full register JSON with comparison findings stays on https://bci.report/datasets/register/ "
         "and https://bci.report/methods/register/."
     )
@@ -1624,7 +1696,7 @@ not belong in a table with rows from the other.
 | `core_matrix_rows` | {len(core_rows)} | rows run later under the core matrix's exact protocols | percent |
 | `core_matrix_contrasts` | {len(core_contrasts)} | their paired differences, with the comparator label | percentage points |
 | `core_matrix_20261122` | {len(core22_rows)} | 2026-11-22 zero-gap completion, 3-seed means & modern braindecode 2.0 rows | percent |
-| `register` | {n_register} | the sixth frozen open register (`open-register-{REGISTER_VERSIONS[-1]}.csv`) | verification step |
+| `register` | {n_register} | the seventh frozen open register (`open-register-{REGISTER_VERSIONS[-1]}.csv`) | verification step |
 
 Alongside: `protocols/` (full descriptor per protocol — preprocessing, split,
 budget, audit hashes), `snapshot.json` and `deployment-topics.json` (the reviewed
@@ -1794,6 +1866,16 @@ are not published.
 
 {release_20261210_section()}
 
+`source-intake-20261212.json` documents the [source metadata checks](https://bci.report/topics/data-quality/#source-intake)
+for Scanlon’s auditory event labels and the archive indexes for Wang MI4. Those checks covered metadata only.
+
+`external-benchmarks-20261212.json` contains the aggregate measurements and protocols for the
+[external EEG benchmarks](https://bci.report/methods/protocol-audit/#external-benchmarks).
+
+`pursue-ke-wang-20261212.json` contains the [three paired EEG studies](https://bci.report/methods/pursue-ke-wang/), with the conditions and cohort for each measurement.
+
+{release_20261219_section()}
+
 {scored} of {catalogued} catalogued methods have been scored ({models} in `results.csv`;
 {elsewhere}). A catalogued method
 with no row in any file has not been run, which is not the same as having
@@ -1929,6 +2011,15 @@ def build(output):
     cog_bci_audit = (PUBLISHED/cog_bci.FILENAME).read_bytes()
     assert cog_bci_audit == cog_bci.serialized_export(), 'COG-BCI audit does not match its receipts'
     assert cog_bci_audit == (PROJECT/'site/src/data'/cog_bci.FILENAME).read_bytes(), 'COG-BCI audit source/download drift'
+    intake_bytes = (PUBLISHED/source_intake.FILENAME).read_bytes()
+    assert intake_bytes == source_intake.serialized_export(), 'Source intake differs from the metadata receipts'
+    assert intake_bytes == (PROJECT/'site/src/data'/source_intake.FILENAME).read_bytes(), 'Source intake source/download drift'
+    benchmark_bytes = (PUBLISHED/external_benchmarks.FILENAME).read_bytes()
+    assert benchmark_bytes == external_benchmarks.serialized_export(), 'External benchmark results differ from the measured evidence'
+    assert benchmark_bytes == (PROJECT/'site/src/data'/external_benchmarks.FILENAME).read_bytes(), 'External benchmark source/download drift'
+    three_study_bytes = (PUBLISHED/three_studies.FILENAME).read_bytes()
+    assert three_study_bytes == three_studies.serialized_export(), 'Three-study download differs from the pinned evidence'
+    assert three_study_bytes == (PROJECT/'site/src/data'/three_studies.FILENAME).read_bytes(), 'Three-study source/download drift'
     snapshot = json.loads((PUBLISHED/'experiments.json').read_text())
     validate_public(snapshot)
 
@@ -2046,8 +2137,13 @@ def build(output):
     (output/ERRATA_20261130).write_bytes(errata_20261130_payload()[0])
     (output/PROTOCOL_AUDIT).write_bytes(protocol_audit)
     (output/cog_bci.FILENAME).write_bytes(cog_bci_audit)
+    (output/source_intake.FILENAME).write_bytes(intake_bytes)
+    (output/external_benchmarks.FILENAME).write_bytes(benchmark_bytes)
+    (output/three_studies.FILENAME).write_bytes(three_study_bytes)
     for name in RELEASE_20261210:
         (output/name).write_bytes(release_20261210_payload(name)[0])
+    for name in RELEASE_20261219:
+        (output/name).write_bytes(release_20261219_payload(name)[0])
     (output/'deployment-topics.json').write_text(
         json.dumps(topics, indent=2, ensure_ascii=False)+'\n')
     (output/'snapshot.json').write_text(json.dumps(snapshot, indent=2, ensure_ascii=False)+'\n')
@@ -2061,8 +2157,8 @@ def build(output):
     ordinary = {'pending', 'superseded', '0.55', '55%'}
     day = ({name for name, _, _ in RELEASE_20261028} | {name for name, _, _ in RELEASE_20261106}
            | {name for name, _, _ in RELEASE_20261122} | {name for name, _, _ in RELEASE_20261129}
-           | set(RELEASE_20261210)
-           | {multimodal.FILE, ERRATA_20261130, PROTOCOL_AUDIT, cog_bci.FILENAME, RANDOM_INIT,
+           | set(RELEASE_20261210) | set(RELEASE_20261219)
+           | {multimodal.FILE, ERRATA_20261130, PROTOCOL_AUDIT, cog_bci.FILENAME, source_intake.FILENAME, external_benchmarks.FILENAME, three_studies.FILENAME, RANDOM_INIT,
               'core-matrix-20261106.json', CORE_MATRIX, CORE_CONTRASTS, CORE_MATRIX_20261122, EEGPT_CORE, 'README.md'}
            | {f'open-register-{d}.csv' for d in REGISTER_VERSIONS[1:]})
     for path in output.rglob('*'):

@@ -15,9 +15,15 @@ function setup(form: HTMLFormElement) {
   const countEl = form.querySelector<HTMLElement>('[data-register-count]');
   const countTpl = countEl?.dataset.countTpl ?? 'Showing {shown} of {total} rows';
   const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody > tr[data-g]')];
+  const originalOrder = new Map<HTMLTableRowElement, number>(rows.map((tr, i) => [tr, i]));
   const haystacks = new Map<HTMLTableRowElement, string>(
     rows.map(tr => [tr, (tr.textContent ?? '').toLowerCase()])
   );
+  const nameKey = (tr: HTMLTableRowElement) => (tr.cells[0]?.textContent ?? '').trim().toLowerCase();
+  const stepNum = (tr: HTMLTableRowElement) => {
+    const m = (tr.dataset.step ?? '').match(/(\d+)/);
+    return m ? Number(m[1]) : 0;
+  };
 
   const value = (name: string) => {
     const field = form.elements.namedItem(name);
@@ -38,13 +44,17 @@ function setup(form: HTMLFormElement) {
     }
   };
 
+  let statusFilter = '';
+
   function restoreFromUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
-      for (const name of ['q', 'g', 'step', 'terms', 'gap']) {
+      for (const name of ['q', 'g', 'step', 'terms', 'gap', 'sort']) {
         const v = params.get(name);
         if (v !== null) setField(name, v);
       }
+      const st = params.get('status');
+      if (st === 'published') statusFilter = 'published';
     } catch {
       // Ignore URL parsing errors
     }
@@ -53,25 +63,43 @@ function setup(form: HTMLFormElement) {
   function syncUrl() {
     try {
       const url = new URL(window.location.href);
-      for (const name of ['q', 'g', 'step', 'terms', 'gap']) {
+      for (const name of ['q', 'g', 'step', 'terms', 'gap', 'sort']) {
         const v = value(name);
-        if (v) url.searchParams.set(name, v);
+        if (v && !(name === 'sort' && v === 'default')) url.searchParams.set(name, v);
         else url.searchParams.delete(name);
       }
+      if (statusFilter) url.searchParams.set('status', statusFilter);
+      else url.searchParams.delete('status');
       window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch {
       // Ignore history errors
     }
   }
 
+  function applySort() {
+    const mode = value('sort') || 'default';
+    for (const body of Array.from(table!.tBodies)) {
+      const groupRows = [...body.querySelectorAll<HTMLTableRowElement>(':scope > tr[data-g]')];
+      if (groupRows.length < 2) continue;
+      groupRows.sort((a, b) => {
+        if (mode === 'name') return nameKey(a).localeCompare(nameKey(b));
+        if (mode === 'step-desc') return stepNum(b) - stepNum(a) || nameKey(a).localeCompare(nameKey(b));
+        if (mode === 'step-asc') return stepNum(a) - stepNum(b) || nameKey(a).localeCompare(nameKey(b));
+        return (originalOrder.get(a) ?? 0) - (originalOrder.get(b) ?? 0);
+      });
+      for (const tr of groupRows) body.appendChild(tr);
+    }
+  }
+
   function apply(pushUrl = true) {
+    applySort();
     const q = value('q');
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const g = value('g'), step = value('step'), terms = value('terms'), gap = value('gap');
     let shown = 0;
     for (const tr of rows) {
       const d = tr.dataset;
-      let show = (!g || d.g === g) && (!step || d.step === step) && (!terms || d.terms === terms) && (!gap || d.gap === '1');
+      let show = (!g || d.g === g) && (!step || d.step === step) && (!statusFilter || d.status === statusFilter) && (!terms || d.terms === terms) && (!gap || d.gap === '1');
       if (show && tokens.length > 0) {
         const hay = haystacks.get(tr) ?? '';
         show = tokens.every(tok => hay.includes(tok));
@@ -90,11 +118,55 @@ function setup(form: HTMLFormElement) {
     if (pushUrl) syncUrl();
   }
 
+  const exportBtn = form.querySelector<HTMLButtonElement>('[data-register-export]');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const esc = (s: string) => `"${s.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`;
+      const headers = [...table!.querySelectorAll<HTMLTableCellElement>('thead th')].map(th => esc(th.textContent ?? ''));
+      const lines = [headers.join(',')];
+      for (const body of Array.from(table!.tBodies)) {
+        if (body.hidden) continue;
+        for (const tr of Array.from(body.querySelectorAll<HTMLTableRowElement>(':scope > tr[data-g]'))) {
+          if (tr.hidden) continue;
+          const cells = Array.from(tr.cells).map(td => esc(td.textContent ?? ''));
+          lines.push(cells.join(','));
+        }
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bci-report-register-${ladder ?? 'filtered'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
+  for (const presetBtn of Array.from(form.querySelectorAll<HTMLButtonElement>('[data-rg-preset]'))) {
+    presetBtn.addEventListener('click', () => {
+      const key = presetBtn.dataset.rgPreset;
+      form.reset();
+      statusFilter = '';
+      if (key === 'published') statusFilter = 'published';
+      else if (key === 'terms') setField('terms', '1');
+      else if (key === 'gaps') setField('gap', '1');
+      apply(true);
+    });
+  }
+
   function reveal() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id = '';
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
     const target = id ? document.getElementById(id) : null;
     if (!target || !table!.contains(target) || !target.closest('[hidden]')) return;
     form.reset();
+    statusFilter = '';
     apply(true);
     target.scrollIntoView();
   }
@@ -108,10 +180,15 @@ function setup(form: HTMLFormElement) {
     });
   }
 
-  form.addEventListener('change', () => apply(true));
+  form.addEventListener('change', (e) => {
+    const target = e.target;
+    if (target instanceof HTMLSelectElement && target.name === 'step') statusFilter = '';
+    apply(true);
+  });
   form.addEventListener('submit', e => e.preventDefault());
   // A reset changes the controls after the event; read them once it has.
   form.addEventListener('reset', () => {
+    statusFilter = '';
     window.clearTimeout(inputTimer);
     setTimeout(() => apply(true));
   });

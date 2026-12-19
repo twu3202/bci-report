@@ -124,7 +124,7 @@
   font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink);
 }
 .matrix .cell.none{background:repeating-linear-gradient(-45deg,#0000 0 6px,#f3ebe0 6px 7px)}
-.matrix .cell.none .num{color:#9a8976;font-weight:400}
+.matrix .cell.none a.num{display:inline-block;padding:6px;color:var(--accent-deep);text-decoration:underline}
 .matrix .cell.na{background:#f5efe6}
 .matrix .cell.na .num{color:#9a8976;font-weight:400}
 .matrix .cmark{
@@ -176,6 +176,8 @@
 .fm-ablation-home td:last-child{color:var(--muted)}
 .matrix-added{margin-top:12px;font-size:.84rem;max-width:900px;color:var(--muted)}
 .matrix-added a{color:var(--accent)}
+.matrix-coverage{margin:0 0 12px;max-width:96ch;font-size:.9rem;line-height:1.55}
+.matrix-coverage a{color:var(--accent-deep);text-decoration:underline}
 .fm-download{padding:10px 18px 0;font-size:.8rem}
 .fm-download a{color:var(--accent)}
 
@@ -213,4 +215,14 @@
   .matrix th.corner,.matrix th.rowhead{width:88px;padding-left:8px}
   .matrix .mname{font-size:.66rem}
   .matrix .num{font-size:.64rem;letter-spacing:-.06em}
+}
+@media(prefers-color-scheme:dark){
+  .matrix .cell{border-left-color:#352e27}
+  .matrix tbody tr:hover th.rowhead,.matrix tbody tr:hover .cell{background:#2c2620}
+  .matrix [data-col-hover],.matrix [data-col="active"]{background:#2c2620}
+  .matrix thead th[data-col-hover],.matrix thead th[data-col="active"]{background:#362f28;color:var(--ink)}
+  .matrix .cell.none{background:repeating-linear-gradient(-45deg,#0000 0 6px,#2a241e 6px 7px)}
+  .matrix .cell.na,.matrix-note .key i.na{background:#26211c}
+  .matrix .cell.na .num{color:#8c7d6e}
+  .matrix tr[data-family=classical]{--bar-fill:#5c5247;--bar-hover:#736658}
 }

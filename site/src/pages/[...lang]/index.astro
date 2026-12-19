@@ -10,6 +10,7 @@
  * external field notes live on /methods/ and /datasets/.
  */
 import data from '../../data/mvp.json';
+import coreSupplement from '../../data/core-matrix-20261122.json';
 import { corrections, holds, releases } from '../../data/releases';
 import { site } from '../../data/site';
 import { topicPages } from '../../data/topics';
@@ -255,16 +256,31 @@ const familyChips=[
 <div class="stat-block"><p class="stat-caption" id="stat-caption">{h.statsCaption}</p><dl class="stat-rail" aria-labelledby="stat-caption">{stats.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 <p class="stat-added"><a href={hrefFor('/methods/#foundation',locale)}>{h.statsAdded[0]}<span data-count="encoders">{counts.added}</span>{h.statsAdded[1]}</a></p>
 <p class="site-counts">{h.siteCountsLead} <a href={hrefFor('/topics/',locale)}><span data-count="questions">{siteCounts.questions}</span> {h.siteCounts.questions}</a> · <a href={hrefFor('/datasets/',locale)}><span data-count="datasets">{siteCounts.datasets}</span> {h.siteCounts.datasets}</a> · <a href={hrefFor('/methods/',locale)}><span data-count="methods">{siteCounts.methods}</span> {h.siteCounts.methods}</a></p></div></div>
+<p class="hero-meta" data-three-studies>{zh ? '三项 EEG 评测：' : 'Three EEG studies: '}
+  <a class="hero-inline-link" href={hrefFor('/methods/pursue-ke-wang/#pursue', locale)}>{zh ? 'PURSUE 反应时序' : 'PURSUE response timing'}</a> ·
+  <a class="hero-inline-link" href={hrefFor('/methods/pursue-ke-wang/#ke', locale)}>{zh ? 'Ke 双眼目标识别' : 'Ke binocular targets'}</a> ·
+  <a class="hero-inline-link" href={hrefFor('/methods/pursue-ke-wang/#wang', locale)}>{zh ? 'Wang 跨日运动想象' : 'Wang cross-day imagery'}</a>
+</p>
 <nav class="start-paths" aria-label={zh?'快速入口':'Start here'}>{startPaths.map(card=><a class="start-card" data-tone={card.tone} href={card.href}><span class="start-kicker">{card.kicker}</span><strong>{card.title}</strong><p>{card.body}</p><span class="start-cta">{card.cta}</span></a>)}</nav></section>
 
 <section id="overview" class="overview"><div class="section-heading"><div><p class="eyebrow">{h.matrixEyebrow}</p><h2>{h.matrixH2(counts)}</h2></div><p>{h.matrixLede}</p></div>
+<p class="matrix-coverage">
+  {zh ? `下表收录 ${counts.comparisons} 个结果。` : `This table shows ${counts.comparisons} results. `}
+  <a href={hrefFor(`/releases/#${coreSupplement.release_id}`,locale)}>{zh ? '11 月 22 日补充发布' : 'The November 22 supplement'}</a>{zh
+    ? `补上当时未运行的 ${matrixCounts.notRun} 个方法与协议组合。按组合计，${coreSupplement.matrix_status_after_e1.filled} 个已有结果，${coreSupplement.matrix_status_after_e1.not_applicable} 个不适用，${coreSupplement.matrix_status_after_e1.not_run} 个未运行。`
+    : ` reports the ${matrixCounts.notRun} method–protocol pairs left unrun here. That brings coverage to ${coreSupplement.matrix_status_after_e1.filled} with results, ${coreSupplement.matrix_status_after_e1.not_applicable} inapplicable and ${coreSupplement.matrix_status_after_e1.not_run} unrun. `}
+  {zh ? '两版导出的元数据在以下协议上有出入：' : 'The exports differ in their metadata for '}
+  <a href={hrefFor('/protocols/sleep-scalp/#core-matrix-20261122',locale)}>{zh ? '睡眠分期' : 'sleep staging'}</a>{zh ? '和' : ' and '}
+  <a href={hrefFor('/protocols/semantic-target/#core-matrix-20261122',locale)}>{zh ? '语义目标' : 'semantic targets'}</a>{zh ? '。' : '. '}
+  <a href="/data/core-matrix-20261122.json">{zh ? '补充数据（JSON）' : 'Supplement data (JSON)'}</a>
+</p>
 <div class="matrix-filters" role="group" aria-label={h.familyControl}>{familyChips.map(c=><button type="button" data-family-chip={c.id} data-matrix-family={c.id} aria-pressed={c.id==='all'?'true':'false'}>{c.id!=='all'&&<span class="chip-dot" aria-hidden="true"></span>}{c.label}</button>)}<span class="visually-hidden" id="matrix-filter-status" aria-live="polite"></span></div>
 <div class="matrix-frame"><div class="scroll" tabindex="0" role="region" aria-label={h.matrixRegion}><table class="matrix"><caption class="visually-hidden">{h.matrixCaption}</caption><thead><tr><th class="corner" scope="col">{h.corner}</th>{tracks.map(t=><th class="colhead" scope="col"><a href={hrefFor(`/protocols/${t.id}/`,locale)} data-jump={t.id}>{tt(t.title)}</a><small>n={t.subjects} · {chanceOf(t)===null?h.colDetection:h.colChance(chanceOf(t)!)}</small></th>)}</tr></thead>
 <tbody>{matrixRows.map(m=><tr data-family={m.family}><th class="rowhead" scope="row">{methodPage(m.id)?<a class="mname" href={methodPage(m.id)!}>{m.name}</a>:<span class="mname">{m.name}</span>}<small>{familyLabel(m.family,locale)} · {h.covered(m.covered,tracks.length)}</small></th>{tracks.map(t=>{
   const y=m.scores.get(t.id);
   if(y===undefined){const b=blankOf(t,m.name);return b.na
     ? <td class="cell na"><span class="num" title={h.notApplicableCell(m.name,tt(t.title),b.reason)}>–</span><span class="visually-hidden">{h.keyNotApplicable}</span></td>
-    : <td class="cell none"><span class="num" title={h.notRunCell(m.name,tt(t.title))}>·</span><span class="visually-hidden">{h.keyNotRun}</span></td>;}
+    : <td class="cell none"><a class="num" href={hrefFor(`/protocols/${t.id}/#core-matrix-20261122`,locale)} aria-label={h.notRunCell(m.name,tt(t.title))} title={h.notRunCell(m.name,tt(t.title))}>↗</a></td>;}
   const c=chanceOf(t);
   const below=c!==null&&y<=c;
   return <td class="cell" data-rank={below?'sub':null} title={`${m.name} · ${tt(t.title)}${h.colon}${y.toFixed(1)}% ${ml(t.yLabel).toLowerCase()}`}><span class="track"><span class={`bar w${Math.round(fill(t,y))}`}></span></span><span class="num">{y.toFixed(1)}</span>{below&&<span class="cmark">{h.atChance}</span>}</td>;
@@ -279,6 +295,8 @@ const familyChips=[
     <h3>{exploreBanner.title}</h3>
     <p>{exploreBanner.body}</p>
     <div class="topic-actions"><a class="button primary" href={hrefFor('/explore/',locale)}>{exploreBanner.cta}</a><a class="button" href={hrefFor('/methods/#foundation',locale)}>{exploreBanner.secondary}</a></div>
+    <p class="citation-note"><a href={hrefFor('/benchmark/',locale)}>{locale === 'zh' ? '用自己的解码器运行评测' : 'Run the benchmark with your own decoder'}</a>
+      {' · '}<a href={hrefFor('/publications/',locale)}>{locale === 'zh' ? '研究出版物和引用方式' : 'Publications and citation details'}</a></p>
   </div>
   <div class="explore-banner-aside" aria-hidden="true">
     <svg class="explore-banner-preview" viewBox="0 0 240 132" width="240" height="132">
@@ -324,7 +342,7 @@ const familyChips=[
 <div class="directory-grid">{directory.map(d=><a class="directory-card" id={oldAnchor[d.key]} href={d.href}>{d.key==='methods'&&<span id="news"></span>}<span class="family">{d.title}</span><strong class="directory-count"><span data-count={d.key}>{d.n}</span> {d.count}</strong><p>{d.body}</p></a>)}</div></section>
 
 <section id="methods" class="section methods"><div><p class="eyebrow">{h.methodsEyebrow}</p><h2>{h.methodsH2}</h2>{h.evidencePolicyLocal?<><p>{h.evidencePolicyLocal}</p><p class="note-original" lang="en">{data.evidencePolicy}</p></>:<p lang={payloadLang}>{data.evidencePolicy}</p>}<a class="button" href="/data/experiments.json" download>{h.downloadAll}</a></div><div class="method-grid">{h.principles.map(([title,body],i)=><article><span>0{i+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div></section>
-</main><footer><a class="brand" href={hrefFor('/',locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={hrefFor('/explore/',locale)}>{t.nav.explore}</a><a href={hrefFor('/start/',locale)}>{t.nav.start}</a><a href={hrefFor('/glossary/',locale)}>{t.nav.glossary}</a><a href={hrefFor('/api/',locale)}>{t.nav.api}</a><a href={hrefFor('/releases/',locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="/data-use/#corrections">{t.footerReport}{t.englishMark}</a><a href="#overview">{t.footerBack}</a><FooterElsewhere locale={locale}/></footer>
+</main><footer><a class="brand" href={hrefFor('/',locale)}>{site.name}</a><p>{t.footerTagline}</p><a href={hrefFor('/benchmark/',locale)}>{locale==='zh'?'运行评测':'Run a benchmark'}</a><a href={hrefFor('/publications/',locale)}>{locale==='zh'?'研究引用':'Publications & citations'}</a><a href={hrefFor('/explore/',locale)}>{t.nav.explore}</a><a href={hrefFor('/start/',locale)}>{t.nav.start}</a><a href={hrefFor('/glossary/',locale)}>{t.nav.glossary}</a><a href={hrefFor('/api/',locale)}>{t.nav.api}</a><a href={hrefFor('/releases/',locale)}>{t.footerReleases}</a><a href="/data-use/">{t.footerDataUse}{t.englishMark}</a><a href="/data-use/#corrections">{t.footerReport}{t.englishMark}</a><a href="#overview">{t.footerBack}</a><FooterElsewhere locale={locale}/></footer>
 <dialog id="detail-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="eyebrow">{h.dialogEyebrow}</p><button id="close-dialog" aria-label={h.closeDialog}>×</button></div><h2 id="dialog-title"></h2><div id="dialog-body"></div></dialog>
 <script type="application/json" id="fm-rows" is:inline set:html={fmJson}></script>
 <script>import '../../scripts/workbench';</script>

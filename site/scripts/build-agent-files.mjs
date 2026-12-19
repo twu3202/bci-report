@@ -363,11 +363,13 @@ ${apiFiles.join('\n')}
 
 ## Optional
 
+- [Ultra-compact core digest](${origin}/llms-core.txt): under-8-KB index of site scope, core protocol descriptions, and question titles.
 - [Compact summary](${origin}/llms-summary.txt): single-fetch digest of all ${topics.length} topic short answers, protocols, citations, and mirrors.
 - [Chinese index](${origin}/zh/llms.txt): Chinese-language index of all \`/zh/**/index.md\` pages with Chinese short answers.
+- [Chinese compact summary](${origin}/zh/llms-summary.txt): Chinese single-fetch digest of all ${topics.length} topic short answers.
 - [Full text](${origin}/llms-full.txt): every English page listed here, as Markdown in one file.
 ${line(home, home.description)}
-${['/explore/', '/start/', '/glossary/'].map(one).filter(Boolean).map(p => line(p, p.description)).join('\n')}
+${['/benchmark/', '/publications/', '/explore/', '/start/', '/glossary/'].map(one).filter(Boolean).map(p => line(p, p.description)).join('\n')}
 ${releaseLog.map(p => line(p, p.description)).join('\n')}
 ${line(one('/data-use/'), one('/data-use/').description)}
 `;
@@ -393,6 +395,8 @@ ${protocolPages.map(p => `- [${p.h1}](${mdUrl(p)}): ${p.description}`).join('\n'
 
 ${[
   ['Home & Core Matrix', home],
+  ['Run a benchmark', one('/benchmark/')],
+  ['Publications & citations', one('/publications/')],
   ['Interactive Explorer', one('/explore/')],
   ['Methods & Frozen Encoders', one('/methods/')],
   ['Datasets & Open Register', one('/datasets/')],
@@ -402,6 +406,31 @@ ${[
 ].filter(([, p]) => Boolean(p)).map(([label, p]) => `- [${label}](${mdUrl(p)}): ${p.description}`).join('\n')}
 `;
 writeFileSync(join(dist, 'llms-summary.txt'), summary);
+
+const trimSnippet = (raw, max = 220) => {
+  const s = (raw || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  const trimmed = sp > max * 0.6 ? cut.slice(0, sp) : cut;
+  return trimmed.replace(/[\s,.;:，。；：]+$/, '') + '…';
+};
+
+// --- llms-core.txt: ultra-compact < 8 KB digest for tight context windows --------------------
+const coreDigest = `# BCI Report — Core Digest
+
+> Public EEG decoding results (plus fNIRS & intracortical baselines), each tied to its protocol, cohort size, chance level, descriptive interval, and limits. No overall ranking.
+
+Version: \`${umbrella.version}\` (${umbrella.dateModified}) · DOI: ${umbrella.identifier}
+Full index: ${origin}/llms.txt · Summary: ${origin}/llms-summary.txt · Chinese: ${origin}/zh/llms.txt (${origin}/zh/llms-summary.txt) · Catalog: ${origin}/catalog.json
+
+## Core Protocols (${protocolPages.length})
+${protocolPages.map(p => `- [${p.h1}](${p.canonical}): ${trimSnippet(p.description, 140)}`).join('\n')}
+
+## Questions (${topics.length})
+${topics.map(p => `- [${p.h1}](${p.canonical})`).join('\n')}
+`;
+writeFileSync(join(dist, 'llms-core.txt'), coreDigest);
 
 // --- /zh/llms.txt: Chinese agent index ------------------------------------------------------
 const zhPages = pages.filter(p => p.lang === 'zh-Hans');
@@ -417,7 +446,7 @@ const zhLlms = `# BCI Report（中文索引）
 
 > 公开 EEG 解码评测结果（附 fNIRS 与皮层内脉冲基线），每个数字均附其协议：队列人数、通道数、评估划分、随机水平、描述性区间与已知局限。个人非商业研究项目；仅发布聚合结果，不含原始记录、个体分数或总排名。
 
-每个链接均为对应中文页面的 Markdown 副本；去掉 \`index.md\` 即为网页地址。英文总索引见 ${origin}/llms.txt，精简摘要见 ${origin}/llms-summary.txt，机读数据目录见 ${origin}/catalog.json。
+每个链接均为对应中文页面的 Markdown 副本；去掉 \`index.md\` 即为网页地址。中文精简摘要见 ${origin}/zh/llms-summary.txt，英文总索引见 ${origin}/llms.txt，机读数据目录见 ${origin}/catalog.json。
 
 ## 问题与专题
 
@@ -442,14 +471,41 @@ ${[zhOne('/zh/datasets/'), ...zhBy('/zh/datasets/')].filter(Boolean).map(p => li
 ${zhApi ? line(zhApi, zhApi.description) : ''}
 - [机读数据目录](${origin}/catalog.json): 列出 \`/data/\` 下全部可下载文件的体积、SHA-256 校验和、媒体类型与发布编号。
 - [CITATION.cff](${origin}/CITATION.cff): 机器可读引用文件（当前版本 \`${umbrella.version}\`，${umbrella.dateModified}，Zenodo 概念 DOI：${umbrella.identifier}）。
-${['/zh/', '/zh/explore/', '/zh/start/', '/zh/glossary/', '/zh/releases/', '/zh/releases/archive/'].map(zhOne).filter(Boolean).map(p => line(p, p.description)).join('\n')}
+${['/zh/', '/zh/benchmark/', '/zh/publications/', '/zh/explore/', '/zh/start/', '/zh/glossary/', '/zh/releases/', '/zh/releases/archive/'].map(zhOne).filter(Boolean).map(p => line(p, p.description)).join('\n')}
 `;
 mkdirSync(join(dist, 'zh'), { recursive: true });
 writeFileSync(join(dist, 'zh', 'llms.txt'), zhLlms);
 
+// --- /zh/llms-summary.txt: Chinese compact single-fetch digest ------------------------------
+const zhSummary = `# BCI Report — 中文精简证据摘要
+
+> 公开 EEG 解码评测结果（附 fNIRS 与皮层内脉冲基线），每个数字均附其协议、队列人数、随机水平、描述性区间与已知局限。不设全局总排名，仅在同一协议内横向比较。
+
+版本：\`${umbrella.version}\`（${umbrella.dateModified}） · Zenodo 概念 DOI：${umbrella.identifier}
+中文索引：${origin}/zh/llms.txt · 英文索引：${origin}/llms.txt · 机读目录：${origin}/catalog.json
+
+## 专题简答（共 ${zhTopics.length} 个问题）
+
+${zhTopics.map(p => `### ${p.h1}\n网址：${p.canonical}（Markdown：${mdUrl(p)}）\n${p.answerText || p.description}`).join('\n\n')}
+
+## 核心协议（${zhProtocols.length}）
+
+${zhProtocols.map(p => `- [${p.h1}](${mdUrl(p)}): ${p.description}`).join('\n')}
+`;
+writeFileSync(join(dist, 'zh', 'llms-summary.txt'), zhSummary);
+
 // --- /data/catalog.json & /CITATION.cff -----------------------------------------------------
 const dataDir = join(dist, 'data');
 if (existsSync(dataDir)) {
+  // Reverse index: which built English pages link to each served /data/<file>
+  const refsByFile = new Map();
+  for (const p of en) {
+    for (const m of p.md.matchAll(/\/data\/([A-Za-z0-9._-]+\.(?:json|csv))/g)) {
+      const f = m[1];
+      if (!refsByFile.has(f)) refsByFile.set(f, new Set());
+      refsByFile.get(f).add(p.path);
+    }
+  }
   const entries = readdirSync(dataDir)
     .filter(name => name !== 'catalog.json' && statSync(join(dataDir, name)).isFile())
     .sort()
@@ -464,6 +520,7 @@ if (existsSync(dataDir)) {
         sha256: createHash('sha256').update(buf).digest('hex'),
         release: info?.release ?? null,
         description: info?.description ?? null,
+        referenced_by: [...(refsByFile.get(name) ?? [])].sort(),
       };
     });
   const catalog = {
@@ -472,6 +529,13 @@ if (existsSync(dataDir)) {
     date_modified: umbrella.dateModified,
     concept_doi: umbrella.identifier,
     license: 'https://creativecommons.org/licenses/by/4.0/',
+    counts: {
+      files: entries.length,
+      topics: topics.length,
+      protocols: protocolPages.length,
+      methods: by('/methods/').length,
+      datasets: by('/datasets/').length,
+    },
     count: entries.length,
     files: entries,
   };
@@ -491,29 +555,42 @@ const kindOf = p => {
   if (cleanPath.startsWith('/datasets/') && cleanPath !== '/datasets/') return 'dataset';
   return 'page';
 };
-const trimSnippet = (raw, max = 220) => {
-  const s = (raw || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max - 1);
-  const sp = cut.lastIndexOf(' ');
-  const trimmed = sp > max * 0.6 ? cut.slice(0, sp) : cut;
-  return trimmed.replace(/[\s,.;:，。；：]+$/, '') + '…';
+const extractKeywords = md => {
+  const seen = new Set();
+  const terms = [];
+  for (const m of md.matchAll(/^#{2,3}\s+(.+)$/gm)) {
+    const t = m[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '').trim();
+    const low = t.toLowerCase();
+    if (t.length >= 2 && !seen.has(low)) { seen.add(low); terms.push(t); }
+  }
+  for (const m of md.matchAll(/^\|\s*(?:\[([^\]]+)\]\([^)]+\)|([^|]+?))\s*\|/gm)) {
+    const raw = (m[1] || m[2] || '').replace(/[*`]/g, '').trim();
+    if (!raw || raw === '---' || raw.length > 60) continue;
+    const low = raw.toLowerCase();
+    if (!seen.has(low)) { seen.add(low); terms.push(raw); }
+    if (terms.length >= 90) break;
+  }
+  return terms.join(' · ').slice(0, 900);
 };
 for (const [langCode, list, fname] of [
   ['en', en, 'search-index-en.js'],
   ['zh', zhPages, 'search-index-zh.js'],
 ]) {
-  const items = list.map(p => ({
-    u: p.path,
-    t: p.h1 || p.title,
-    k: kindOf(p.path),
-    d: trimSnippet(p.answerText || p.description || '', 220),
-  }));
+  const items = list.map(p => {
+    const kw = extractKeywords(p.md);
+    return {
+      u: p.path,
+      t: p.h1 || p.title,
+      k: kindOf(p.path),
+      d: trimSnippet(p.answerText || p.description || '', 220),
+      ...(kw ? { q: kw } : {}),
+    };
+  });
   writeFileSync(join(dist, fname), `export default ${JSON.stringify(items)};\n`);
 }
 
 // --- llms-full.txt: every English page in one file ------------------------------------------
-const full = [home, ...['/explore/', '/start/', '/glossary/'].map(one).filter(Boolean), one('/topics/'), ...topics, one('/jev-style/'), one('/datasets/'), ...by('/datasets/'), one('/methods/'), ...by('/methods/'), protocolsIndex, ...protocolPages, api, ...releaseLog, one('/data-use/')]
+const full = [home, ...['/benchmark/', '/publications/', '/explore/', '/start/', '/glossary/'].map(one).filter(Boolean), one('/topics/'), ...topics, one('/jev-style/'), one('/datasets/'), ...by('/datasets/'), one('/methods/'), ...by('/methods/'), protocolsIndex, ...protocolPages, api, ...releaseLog, one('/data-use/')]
   .map(p => p.md.trim()).join('\n\n');
 writeFileSync(join(dist, 'llms-full.txt'), `# BCI Report — full text\n\n> Every English page of ${origin} as Markdown, in the order of ${origin}/llms.txt.\n\n${full}\n`);
 

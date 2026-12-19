@@ -7,6 +7,7 @@
  */
 import oaData from '../../../data/online-adaptation-20261129.json';
 import oa1210 from '../../../data/online-adaptation-20261210.json';
+import hmcOrder from '../../../data/hmc-sleep-order-20261219.json';
 import TopicLayout from '../../../components/TopicLayout.astro';
 import ReplayProtocolAudit from '../../../components/ReplayProtocolAudit.astro';
 import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
@@ -85,7 +86,7 @@ const chunkOrders = ['chunk_1', 'chunk_2', 'chunk_5', 'chunk_10', 'chunk_15', 'c
   eyebrow={card.kicker}
   dek={zh ? '在平衡、偏斜和连续分块的数据流上，逐试次评测零标签、无反向传播的在线自适应（EMA-EA、累积 EA、切空间重中心、无约束自训练），并列出非因果离线批对齐参照与受损人数。' : 'Strictly causal trial-by-trial unsupervised adaptation (EMA-EA, cumulative EA, tangent-space recentering, unconstrained self-training) versus non-causal batch EA across balanced, skewed, and contiguous-state streams, reporting tail harm.'}
   activeSlug="online-adaptation"
-  dataFiles={['/data/online-adaptation-20261129.json', '/data/protocol-audit-20261201.json', '/data/online-adaptation-20261210.json']}
+  dataFiles={['/data/online-adaptation-20261129.json', '/data/protocol-audit-20261201.json', '/data/online-adaptation-20261210.json', '/data/hmc-sleep-order-20261219.json']}
   answer={answer}
 >
   <section class="r22-panel" id="order-mirage">
@@ -220,8 +221,8 @@ const chunkOrders = ['chunk_1', 'chunk_2', 'chunk_5', 'chunk_10', 'chunk_15', 'c
     <h2 class="r22-title">{zh ? '先验均衡、贝叶斯原型与对数欧氏 RPA 能缓解 EMA-EA 的崩塌吗？' : 'Can prior-balanced EA, Bayesian prototype TTA, or Log-Euclidean RPA prevent EMA-EA collapse?'}</h2>
     <p class="r22-lede">
       {zh
-        ? '在同一组黎曼切空间源分类器下对比四种严格因果、零目标标签、零反向传播规则：标准 EMA-EA（α=0.10）、先验均衡 EA（OSPDIM 思路）、熵门控贝叶斯原型混合（BTTA-DG 思路）与对数欧氏重中心+离散度拉伸（RPA 思路）。没有任何单一规则在所有流上占优：交错运动想象上标准 EMA-EA（+4.4 pp）与先验均衡 EA（+4.3 pp）最佳；EEGMAT 心算上贝叶斯原型 TTA 达到 +7.9 pp（高出 EMA-EA +6.0 pp，已分辨）；P300 与夜间睡眠上标准 EMA-EA 分别下跌 −4.5 pp 与 −8.3 pp，而贝叶斯原型 TTA 把这两项崩塌分别压到 −0.1 pp 与 −1.9 pp，对数欧氏 RPA 也在 P300（−0.7 pp）与 1:4 偏斜语义流（+1.5 pp）上避免了 EMA-EA 的负增益。'
-        : 'Comparing four strictly causal, zero-label, gradient-free rules on matched Riemannian tangent-space classifiers shows that no single rule dominates every stream. On interleaved MI, standard EMA-EA (+4.4 pp) and Prior-Balanced EA (+4.3 pp) lead; on EEGMAT arithmetic, entropy-gated Bayesian prototype TTA (BTTA-DG style) jumps +7.9 pp (beating EMA-EA by +6.0 pp, resolved). Where standard EMA-EA harms P300 (−4.5 pp) and overnight sleep (−8.3 pp), Bayesian prototype TTA holds P300 near zero (−0.1 pp) and cuts sleep collapse to −1.9 pp, while Log-Euclidean RPA avoids the P300 drop (−0.7 pp) and avoids EMA-EA’s drop on 1:4 skewed semantic ERP (+1.5 pp, interval spans zero).'}
+        ? '在同一组黎曼切空间源分类器下对比四种严格因果、零目标标签、零反向传播规则：标准 EMA-EA（α=0.10）、先验均衡 EA（OSPDIM 思路）、熵门控贝叶斯原型混合（BTTA-DG 思路）与对数欧氏重中心+离散度拉伸（RPA 思路）。没有任何单一规则在所有流上占优：交错运动想象上标准 EMA-EA（+4.4 pp）与先验均衡 EA（+4.3 pp）点估计最高；EEGMAT 心算上贝叶斯原型 TTA 达到 +7.9 pp（高出 EMA-EA +6.0 pp，已分辨）；P300 与夜间睡眠上标准 EMA-EA 分别下跌 −4.5 pp 与 −8.3 pp，而贝叶斯原型 TTA 把这两项崩塌分别压到 −0.1 pp 与 −1.9 pp，对数欧氏 RPA 也在 P300（−0.7 pp）与 1:4 偏斜语义流（+1.5 pp）上避免了 EMA-EA 的负增益。'
+        : 'Comparing four strictly causal, zero-label, gradient-free rules on matched Riemannian tangent-space classifiers shows that no single rule dominates every stream. On interleaved MI, standard EMA-EA (+4.4 pp) and Prior-Balanced EA (+4.3 pp) lead; on EEGMAT arithmetic, entropy-gated Bayesian prototype TTA (BTTA-DG style) jumps +7.9 pp (exceeding EMA-EA by +6.0 pp, resolved). Where standard EMA-EA harms P300 (−4.5 pp) and overnight sleep (−8.3 pp), Bayesian prototype TTA holds P300 near zero (−0.1 pp) and cuts sleep collapse to −1.9 pp, while Log-Euclidean RPA avoids the P300 drop (−0.7 pp) and avoids EMA-EA’s drop on 1:4 skewed semantic ERP (+1.5 pp, interval spans zero).'}
     </p>
 
     <figure class="r22-fig">
@@ -304,7 +305,7 @@ const chunkOrders = ['chunk_1', 'chunk_2', 'chunk_5', 'chunk_10', 'chunk_15', 'c
     <p class="r22-lede">
       {zh
         ? `在 PhysioNet EEGMMIDB（n=${rmech.eegmmidb_class_vs_run.n_participants}，${rmech.eegmmidb_class_vs_run.n_trials} 试次）中，将试次按文件/试次自然顺序回放时因果 EMA 提升至 ${rmech.eegmmidb_class_vs_run.orders.edf_onset_run_order.balanced_accuracy_pct.toFixed(1)}%（高于静态 ${rmech.eegmmidb_class_vs_run.fixed_balanced_accuracy_pct.toFixed(1)}%）；但把完全相同的试次改为按类别分组（class_grouped）后，得分立即跌至 ${rmech.eegmmidb_class_vs_run.orders.class_grouped.balanced_accuracy_pct.toFixed(1)}%（相对文件内匹配顺序下降 ${fmtPp(rmech.eegmmidb_class_vs_run.contrasts_pp.class_grouped_minus_matched_within_file.delta_pp, true)}），而先按 run 再按类（${rmech.eegmmidb_class_vs_run.orders.run_then_class.balanced_accuracy_pct.toFixed(1)}%）远高于先按类再按 run（${rmech.eegmmidb_class_vs_run.orders.class_then_run.balanced_accuracy_pct.toFixed(1)}%）。在 STEW 上做四相位无重叠稀疏采样后，全乱序仍比原分块高 +${rmech.stew_nonoverlapping_thinning.full_minus_native_blocked_pp.toFixed(1)} pp（排除滑动窗重叠假象）；而在整夜临床睡眠 PhysioNet UCDDB（n=${rmech.ucddb_overnight_sleep.n_participants} 合并队列）上，因果 EMA 在自然整夜时间顺序下从 ${rmech.ucddb_overnight_sleep.eeg_scores_pct.frozen.balanced_accuracy_pct.toFixed(1)}% 骤降至 ${rmech.ucddb_overnight_sleep.eeg_scores_pct.chronology.balanced_accuracy_pct.toFixed(1)}%（−${Math.abs(rmech.ucddb_overnight_sleep.chronology_minus_frozen_pp.delta_pp).toFixed(1)} pp），全乱序则虚高回 ${rmech.ucddb_overnight_sleep.eeg_scores_pct.full.balanced_accuracy_pct.toFixed(1)}%。`
-        : `On PhysioNet EEGMMIDB (n=${rmech.eegmmidb_class_vs_run.n_participants}, ${rmech.eegmmidb_class_vs_run.n_trials} trials), natural run-order replay lifts causal EMA to ${rmech.eegmmidb_class_vs_run.orders.edf_onset_run_order.balanced_accuracy_pct.toFixed(1)}% (vs. ${rmech.eegmmidb_class_vs_run.fixed_balanced_accuracy_pct.toFixed(1)}% frozen), whereas grouping the exact same trials by class drops accuracy to ${rmech.eegmmidb_class_vs_run.orders.class_grouped.balanced_accuracy_pct.toFixed(1)}% (${fmtPp(rmech.eegmmidb_class_vs_run.contrasts_pp.class_grouped_minus_matched_within_file.delta_pp, true)} vs. matched within-file order); run-then-class (${rmech.eegmmidb_class_vs_run.orders.run_then_class.balanced_accuracy_pct.toFixed(1)}%) beats class-then-run (${rmech.eegmmidb_class_vs_run.orders.class_then_run.balanced_accuracy_pct.toFixed(1)}%). Four-phase non-overlapping thinning on STEW preserves the full-shuffle inflation (+${rmech.stew_nonoverlapping_thinning.full_minus_native_blocked_pp.toFixed(1)} pp, ruling out window overlap), and on overnight clinical sleep (PhysioNet UCDDB, n=${rmech.ucddb_overnight_sleep.n_participants} pooled), chronological EMA collapses from ${rmech.ucddb_overnight_sleep.eeg_scores_pct.frozen.balanced_accuracy_pct.toFixed(1)}% to ${rmech.ucddb_overnight_sleep.eeg_scores_pct.chronology.balanced_accuracy_pct.toFixed(1)}% (−${Math.abs(rmech.ucddb_overnight_sleep.chronology_minus_frozen_pp.delta_pp).toFixed(1)} pp) while full shuffle masks it at ${rmech.ucddb_overnight_sleep.eeg_scores_pct.full.balanced_accuracy_pct.toFixed(1)}%.`}
+        : `On PhysioNet EEGMMIDB (n=${rmech.eegmmidb_class_vs_run.n_participants}, ${rmech.eegmmidb_class_vs_run.n_trials} trials), natural run-order replay lifts causal EMA to ${rmech.eegmmidb_class_vs_run.orders.edf_onset_run_order.balanced_accuracy_pct.toFixed(1)}% (vs. ${rmech.eegmmidb_class_vs_run.fixed_balanced_accuracy_pct.toFixed(1)}% frozen), whereas grouping the exact same trials by class drops accuracy to ${rmech.eegmmidb_class_vs_run.orders.class_grouped.balanced_accuracy_pct.toFixed(1)}% (${fmtPp(rmech.eegmmidb_class_vs_run.contrasts_pp.class_grouped_minus_matched_within_file.delta_pp, true)} vs. matched within-file order); run-then-class (${rmech.eegmmidb_class_vs_run.orders.run_then_class.balanced_accuracy_pct.toFixed(1)}%) exceeds class-then-run (${rmech.eegmmidb_class_vs_run.orders.class_then_run.balanced_accuracy_pct.toFixed(1)}%). Four-phase non-overlapping thinning on STEW preserves the full-shuffle inflation (+${rmech.stew_nonoverlapping_thinning.full_minus_native_blocked_pp.toFixed(1)} pp, ruling out window overlap), and on overnight clinical sleep (PhysioNet UCDDB, n=${rmech.ucddb_overnight_sleep.n_participants} pooled), chronological EMA collapses from ${rmech.ucddb_overnight_sleep.eeg_scores_pct.frozen.balanced_accuracy_pct.toFixed(1)}% to ${rmech.ucddb_overnight_sleep.eeg_scores_pct.chronology.balanced_accuracy_pct.toFixed(1)}% (−${Math.abs(rmech.ucddb_overnight_sleep.chronology_minus_frozen_pp.delta_pp).toFixed(1)} pp) while full shuffle masks it at ${rmech.ucddb_overnight_sleep.eeg_scores_pct.full.balanced_accuracy_pct.toFixed(1)}%.`}
     </p>
 
     <div class="r22-table-wrap">
@@ -335,6 +336,50 @@ const chunkOrders = ['chunk_1', 'chunk_2', 'chunk_5', 'chunk_10', 'chunk_15', 'c
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="r22-panel" id="hmc-order-mechanism-20261219">
+    <p class="r22-eyebrow">{zh ? '大队列睡眠顺序机制核验 · PhysioNet HMC v1.1（n=150）& UCDDB（n=25）' : 'Large-cohort sleep order-mechanism audit · PhysioNet HMC v1.1 (n=150) & UCDDB (n=25)'}</p>
+    <h2 class="r22-title">{zh ? '2×2 顺序分解与残差 EMA 恢复（n=150 整夜多导睡眠，135,743 个 30 秒帧）' : '2×2 order-mechanism factorial and stage-residualized EMA recovery (n=150 nights, 135,743 epochs)'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? `在 150 晚 PhysioNet HMC（CC BY 4.0）与 25 晚 UCDDB 上，按自然睡眠时间顺序运行标准因果 EMA 会分别造成 ${hmcOrder.cohorts.hmc.verified_summary_pp.native.toFixed(2)} pp 与 ${hmcOrder.cohorts.ucddb.verified_summary_pp.native.toFixed(2)} pp 的严重崩塌（长睡眠分期内部后期较早期在 HMC 上下降 ${hmcOrder.cohorts.hmc.verified_summary_pp.late_minus_early.toFixed(2)} pp，在 UCDDB 上下降 ${hmcOrder.cohorts.ucddb.verified_summary_pp.late_minus_early.toFixed(2)} pp）。2×2 因子对照证明，主导崩塌的是睡眠阶段连续驻留结构：在 HMC 上，仅打乱阶段内顺序（within-stage ${hmcOrder.cohorts.hmc.arms.joint.factorial_within_stage_only_pct.toFixed(2)}%）比仅保留阶段串顺序（stage-string ${hmcOrder.cohorts.hmc.arms.joint.factorial_stage_string_only_pct.toFixed(2)}%）高出 +${hmcOrder.cohorts.hmc.verified_summary_pp.within_minus_stage.toFixed(2)} pp（即阶段串连续驻留造成 −${hmcOrder.cohorts.hmc.verified_summary_pp.within_minus_stage.toFixed(2)} pp 跌幅）；采用阶段残差 EMA（Residual EMA）在两队列分别挽回 +${hmcOrder.cohorts.hmc.verified_summary_pp.residual_vs_standard.toFixed(2)} pp（HMC）与 +${hmcOrder.cohorts.ucddb.verified_summary_pp.residual_vs_standard.toFixed(2)} pp（UCDDB），几乎完全回到冻结基线水平（HMC 仅差 ${hmcOrder.cohorts.hmc.verified_summary_pp.residual_vs_frozen.toFixed(2)} pp，UCDDB 仅差 ${hmcOrder.cohorts.ucddb.verified_summary_pp.residual_vs_frozen.toFixed(2)} pp）。`
+        : `Across 150 overnight recordings in PhysioNet HMC v1.1 (CC BY 4.0) and 25 nights in UCDDB, native chronological EMA collapses by ${hmcOrder.cohorts.hmc.verified_summary_pp.native.toFixed(2)} pp and ${hmcOrder.cohorts.ucddb.verified_summary_pp.native.toFixed(2)} pp (with late-minus-early bout-age decay of ${hmcOrder.cohorts.hmc.verified_summary_pp.late_minus_early.toFixed(2)} pp on HMC and ${hmcOrder.cohorts.ucddb.verified_summary_pp.late_minus_early.toFixed(2)} pp on UCDDB). A 2×2 order factorial proves contiguous stage-string autocorrelation drives the collapse: on HMC, within-stage-only ordering (${hmcOrder.cohorts.hmc.arms.joint.factorial_within_stage_only_pct.toFixed(2)}%) exceeds stage-string-only ordering (${hmcOrder.cohorts.hmc.arms.joint.factorial_stage_string_only_pct.toFixed(2)}%) by +${hmcOrder.cohorts.hmc.verified_summary_pp.within_minus_stage.toFixed(2)} pp (a −${hmcOrder.cohorts.hmc.verified_summary_pp.within_minus_stage.toFixed(2)} pp drop from stage-string persistence), while stage-residualized EMA recovers +${hmcOrder.cohorts.hmc.verified_summary_pp.residual_vs_standard.toFixed(2)} pp (HMC) and +${hmcOrder.cohorts.ucddb.verified_summary_pp.residual_vs_standard.toFixed(2)} pp (UCDDB), restoring performance within ${hmcOrder.cohorts.hmc.verified_summary_pp.residual_vs_frozen.toFixed(2)} pp (HMC) and ${hmcOrder.cohorts.ucddb.verified_summary_pp.residual_vs_frozen.toFixed(2)} pp (UCDDB) of frozen baselines.`}
+    </p>
+    <div class="r22-table-wrap">
+      <table class="r22-table">
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '队列（联合特征，n）' : 'Cohort (joint arm, n)'}</th>
+            <th scope="col">{zh ? '冻结基线' : 'Frozen'}</th>
+            <th scope="col">{zh ? '标准因果 EMA（原序）' : 'Standard EMA (native)'}</th>
+            <th scope="col">{zh ? '残差 EMA（恢复）' : 'Residual EMA'}</th>
+            <th scope="col">{zh ? '残差 − 标准 EMA' : 'Residual − Standard'}</th>
+            <th scope="col">{zh ? '全乱序对照（F）' : 'Fully shuffled (F)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(['hmc', 'ucddb'] as const).map((ck) => {
+            const co = hmcOrder.cohorts[ck];
+            const j = co.arms.joint;
+            return (
+              <tr>
+                <th scope="row">{co.name} (n={co.n_recordings})</th>
+                <td class="r22-num">{j.frozen_pct.toFixed(2)}%</td>
+                <td class="r22-num r22-neg">{j.standard_ema_native_pct.toFixed(2)}%</td>
+                <td class="r22-num r22-pos"><strong>{j.residual_ema_pct.toFixed(2)}%</strong></td>
+                <td class="r22-num r22-pos"><strong>+{j.residual_minus_standard_pp.toFixed(2)} pp</strong></td>
+                <td class="r22-num">{j.factorial_fully_shuffled_pct.toFixed(2)}%</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="r22-note">
+      <a href="/data/hmc-sleep-order-20261219.json" download><code>hmc-sleep-order-20261219.json</code> ↓</a> ·
+      <a href={hrefFor('/topics/identity-and-privacy/', locale)}>{zh ? '延伸阅读：在线去标识与状态抹除悖论 →' : 'See also: Online de-identification & state erasure →'}</a>
+    </p>
   </section>
 
   <section class="r22-panel" id="methods-and-limits">

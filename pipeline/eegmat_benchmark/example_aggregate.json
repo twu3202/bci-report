@@ -1,0 +1,110 @@
+{
+  "schema": "bci-report-eegmat-paired-result-v1",
+  "benchmark_version": "eegmat-arithmetic-rest-external-v1",
+  "protocol_id": "parallel-fixed-subject-folds-v1/physionet-eegmat-1.0.0",
+  "protocol_sha256": "8c00dda506f0bfbe96e755359042bc089dc5691527a6ae38f41936ba6776219c",
+  "source_manifest_sha256": "85c71151495c8543e80fd48559cb62eca7b6c407ed5e96c8e490db7ecabf1fa0",
+  "split_sha256": "c33d35f974f9f1f6a9cb7e9f98905b49b2d571d49cf1503581883e9113b54830",
+  "epochs250_npy_sha256": "f55f055fbe28390b6c0069a2812baf531a70f6267fa0c49c846698aac714d070",
+  "participant_count": 36,
+  "trial_count": 2160,
+  "chance_pct": 50.0,
+  "reference": {
+    "name": "Spectral ridge",
+    "citation": "https://bci.report/data/arithmetic-rest-results.csv",
+    "correct": 1226,
+    "accuracy": 0.5675925925925925,
+    "ci95": [
+      0.5458333333333333,
+      0.5893518518518519
+    ],
+    "balanced_accuracy_pct": 56.75925925925925,
+    "ci95_pct": [
+      54.58333333333333,
+      58.93518518518519
+    ],
+    "mean_macro_f1": 0.5576696101150709
+  },
+  "method": {
+    "name": "TS+LR",
+    "version": "eegmat-ts-lr-v1",
+    "citation": "BCI Report, E5/P2 TS+LR, pyRiemann 0.12, https://bci.report/data/core-matrix-20261106-arithmetic-rest.csv",
+    "training_disclosure": "OAS, 4–40 Hz, tangent space and logistic regression fitted on the training people in each fold. No external weights.",
+    "weights_sha256": null,
+    "implementation_sha256": "78eb6b9570ab68e8911173047cecbab342f80e04e172d470a5e2898b37468808",
+    "correct": 1415,
+    "accuracy": 0.6550925925925924,
+    "ci95": [
+      0.5962962962962962,
+      0.7175925925925924
+    ],
+    "balanced_accuracy_pct": 65.50925925925924,
+    "ci95_pct": [
+      59.62962962962962,
+      71.75925925925924
+    ],
+    "mean_macro_f1": 0.5915122811344751
+  },
+  "evaluation": {
+    "contract": "Fit a fresh decoder on each training fold. Predict each held window independently. No cross-fold state, calibration, test-time adaptation, label or recording-order access, or tuning on held data.",
+    "test_fold": "Zero-based index in sorted participant order modulo 5. Keep both files together.",
+    "folds": 5,
+    "test_participants_per_fold": [
+      8,
+      7,
+      7,
+      7,
+      7
+    ],
+    "trials_per_participant": 60,
+    "pairing": "Identical verified participant, recording and two-second window.",
+    "shared_input": "First 60 s of each ICA-cleaned EDF, 30 disjoint 2 s windows. Convert to microvolts, center each channel within each window, cast to float32 and use resample_poly(1, 2) on each window.",
+    "baseline_recipe": "Welch log relative power at 0.5–45 Hz, training-only StandardScaler and balanced RidgeClassifier (alpha 100, Cholesky).",
+    "exposure_evidence": "Training history, weight identity and split compliance require method review.",
+    "status": "Local run. Attribution and review are self-reported."
+  },
+  "paired_comparison": {
+    "direction": "method minus Spectral ridge",
+    "metric": "balanced accuracy in percentage points",
+    "delta_pp": 8.75,
+    "ci95_pp": [
+      3.0092592592592577,
+      14.629629629629628
+    ]
+  },
+  "statistics": {
+    "metrics": "Equal-person mean balanced accuracy (percent) and mean two-class macro-F1 (fraction).",
+    "interval": "Descriptive 95% percentile intervals over 36 resampled people. Paired draws keep both methods together. Training sets overlap. No multiplicity adjustment.",
+    "draws": 10000,
+    "row_seed": 20260919,
+    "paired_seed": 20261105
+  },
+  "citation": "BCI Report, eegmat-arithmetic-rest-external-v1, https://bci.report/protocols/arithmetic-rest/ (historical rows: arithmetic-rest (2026-09-20), core-matrix-update-20261106 E5/P2, https://bci.report/data/arithmetic-rest-results.csv). Zyma I, Seleznov I, Popov A, Chernykh M, Shpenkov O. EEG During Mental Arithmetic Tasks, PhysioNet 1.0.0, doi:10.13026/C2JQ1P, Open Data Commons Attribution License 1.0. Zyma et al. (2019), doi:10.3390/data4010014. Pollard et al. (2026), doi:10.1038/s44360-026-00096-z. Candidate: BCI Report, E5/P2 TS+LR, pyRiemann 0.12, https://bci.report/data/core-matrix-20261106-arithmetic-rest.csv",
+  "provenance": {
+    "runner": "BCI Report internal acceptance (Codex)",
+    "reviewer": null,
+    "source_revision": "PhysioNet EEGMAT 1.0.0",
+    "prediction_source": "in-process plug-in",
+    "prediction_origin": {
+      "generator": "BCI Report internal acceptance (Codex)",
+      "entry_point": "example-ts-lr"
+    },
+    "input_prediction_file_sha256": null,
+    "completed_utc": "2026-12-12T03:18:30.651051+00:00",
+    "elapsed_seconds": 86.177,
+    "python": "3.12.16",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.0",
+    "pyriemann": "0.12",
+    "system": "Darwin",
+    "machine": "arm64",
+    "batch_size": 120,
+    "file_sha256": {
+      "runner.py": "09d181f5193fad8fe12d3f2354ed96d806e6e9c4c874231565e9a32b2f0f11b1",
+      "reference.py": "9085a45b69626aba35d61f5fbb27db8c640490fce427c54c5d31080b2f2cc932",
+      "source.py": "b9cceb671fa607191ffb130a3aa589dc6b361b3c225946191513db0c26c86da1",
+      "protocol.json": "8c00dda506f0bfbe96e755359042bc089dc5691527a6ae38f41936ba6776219c"
+    }
+  }
+}

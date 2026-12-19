@@ -1,0 +1,1101 @@
+{
+  "schema_version": "bci-report-external-benchmarks-v1",
+  "release_id": "external-benchmarks-20261212",
+  "release_date": "2026-12-12",
+  "input_sha256": {
+    "cog/aggregate.json": "ba86b0a77d1c1ab5513b73e7b58c6738f3808d51e5ebe072cb53cf5953ec5885",
+    "model_run/aggregate.json": "bc23896c147b4e22a0c44c5c97d365cb3ca2c556d52b1bd8b2e19ba11b8b2da8",
+    "kalunga/aggregate.json": "bb03bf270e84ad4187206f17ef84e482a69ef82c175e22f5a632b3ee8669353c",
+    "checkpoint/kalunga-results.json": "8f05167f289f5948f4a0b1dc16a3abed296f45daf7184a1742f0eda135361bb8",
+    "ear_mi/aggregate.json": "bafc4408a27e28fdb230ac815ed80aaef517b6fd5b9ccfc358dc02dc77212fea",
+    "toeplitz/aggregate.json": "cabe62066616654cf073d86e5ec04fbf9380d07bcd683fe08d319c86be87b09d",
+    "scanlon/technical-summary.json": "b9e3ff8d2ab73767feb490b08af067d3f1a86533d0ed5911ebe7046aa3c70456",
+    "wang/technical-summary.json": "8078575b3d5e78ed3c72519ea5bbc4df4311e076eb3302fbeb22cae3a703ecd9",
+    "reviews/braincodes-replay.json": "bfa434eeba047412c54e9f699176337f5bcb6b866c3684ee4cca80866f016eb4",
+    "reviews/toeplitz-replay.json": "df1814fa5d0c878b172913701000f75503f5d551a029d33412256bde12798c54",
+    "ear_mi/schedule.json": "6932facfd7c8b163a321b1421a0da06b0a962c89ae592fe34b0bfb581b0d3126",
+    "reviews/ear-replay.json": "5468346d53a6555d8a307786440478bbb9f2d2bf4326f9d924586cb3e461cef5",
+    "reviews/ear-schedule-support.json": "00a8f5188688885cdd3854fc12a31edfeeec6c48db49ca8166cdfeb2ac601379",
+    "pursue/technical-summary.json": "3c5ac929210c94b46e80601775184bc7b852ebb7ff05962f7ff4b91fe7e83863"
+  },
+  "studies": [
+    {
+      "id": "cog-bci-third-visit",
+      "n_participants": 17,
+      "n_test_windows": 7344,
+      "chance_pct": 33.333333333333336,
+      "title": "COG-BCI · predicting the assigned N-back condition at the third visit",
+      "design": "For 17 nominal participants, compare EEG, ECG and a schedule-only model on the same 7,344 one-second windows. All three predict the assigned 0-, 1- or 2-back condition. Training uses either the target’s first two visits (864 windows) or the other 16 people’s first two visits (13,824 windows).",
+      "rows": [
+        {
+          "label": "Same person · EEG",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 40.44117647058823,
+          "interval_95": [
+            35.198801742919386,
+            45.1797385620915
+          ]
+        },
+        {
+          "label": "Same person · ECG only",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 35.8115468409586,
+          "interval_95": [
+            33.67340686274509,
+            38.23529411764706
+          ]
+        },
+        {
+          "label": "Same person · schedule only",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 27.124183006535947,
+          "interval_95": [
+            15.454793028322442,
+            39.815495642701514
+          ]
+        },
+        {
+          "label": "Same person · EEG minus ECG",
+          "n_participants": 17,
+          "unit": "pp",
+          "estimate": 4.62962962962963,
+          "interval_95": [
+            -0.4901960784313715,
+            9.54520697167756
+          ]
+        },
+        {
+          "label": "Same person · EEG minus schedule",
+          "n_participants": 17,
+          "unit": "pp",
+          "estimate": 13.31699346405229,
+          "interval_95": [
+            0.48985566448801954,
+            25.599809368191707
+          ]
+        },
+        {
+          "label": "Other 16 people · EEG",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 38.820806100217865,
+          "interval_95": [
+            36.097494553376904,
+            41.42156862745098
+          ]
+        },
+        {
+          "label": "Other 16 people · ECG only",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 33.374183006535944,
+          "interval_95": [
+            31.998910675381264,
+            34.735838779956424
+          ]
+        },
+        {
+          "label": "Other 16 people · schedule only",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 34.17755991285403,
+          "interval_95": [
+            25.99366830065359,
+            42.197712418300654
+          ]
+        },
+        {
+          "label": "Other 16 people · EEG minus ECG",
+          "n_participants": 17,
+          "unit": "pp",
+          "estimate": 5.446623093681918,
+          "interval_95": [
+            2.2739651416122015,
+            8.701320806100213
+          ]
+        },
+        {
+          "label": "Other 16 people · EEG minus schedule",
+          "n_participants": 17,
+          "unit": "pp",
+          "estimate": 4.643246187363834,
+          "interval_95": [
+            -3.0504493464052294,
+            12.636165577342046
+          ]
+        },
+        {
+          "label": "Same person minus pooled other people",
+          "n_participants": 17,
+          "unit": "pp",
+          "estimate": 1.6203703703703696,
+          "interval_95": [
+            -4.684095860566449,
+            7.4346405228758154
+          ]
+        },
+        {
+          "label": "Same person minus average single donor, equal training volume",
+          "n_participants": 17,
+          "unit": "pp",
+          "estimate": 5.186206427015248,
+          "interval_95": [
+            -0.19763156998910852,
+            9.967341537309364
+          ]
+        },
+        {
+          "label": "Average single donor · EEG",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 35.25497004357299,
+          "interval_95": [
+            34.58348226443355,
+            35.955371732026144
+          ]
+        },
+        {
+          "label": "Same person · file-label permutation median",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 33.70778867102396,
+          "interval_95": null
+        },
+        {
+          "label": "Same person · permutation tail fraction (plus one)",
+          "n_participants": 17,
+          "unit": "tail fraction",
+          "estimate": 0.06060606060606061,
+          "interval_95": null
+        },
+        {
+          "label": "Other 16 people · file-label permutation median",
+          "n_participants": 17,
+          "unit": "%",
+          "estimate": 33.231209150326805,
+          "interval_95": null
+        },
+        {
+          "label": "Other 16 people · permutation tail fraction (plus one)",
+          "n_participants": 17,
+          "unit": "tail fraction",
+          "estimate": 0.030303030303030304,
+          "interval_95": null
+        }
+      ],
+      "training_label_controls": {
+        "later_visit_same_person": {
+          "draws": 32,
+          "at_or_above_observed": 1,
+          "plus_one_tail_fraction": 0.06060606060606061
+        },
+        "later_visit_new_person": {
+          "draws": 32,
+          "at_or_above_observed": 0,
+          "plus_one_tail_fraction": 0.030303030303030304
+        }
+      },
+      "bootstrap": {
+        "draws": 10000,
+        "seed": 20261201,
+        "unit": "target nominal person",
+        "confidence": 0.95
+      },
+      "training_windows_per_fold": {
+        "later_visit_same_person": 864,
+        "later_visit_new_person": 13824
+      },
+      "reading": "Both EEG training comparisons have paired intervals spanning zero, including the equal-volume comparison with individual donors. The 32 control draws shuffle condition labels across training files within each person and visit. Each condition occupies its own recording. S1 through S3 are the visit labels in the release. The calendar intervals are unknown.",
+      "source_version": "4",
+      "references": [
+        {
+          "label": "Hinss et al. · COG-BCI archive (CC BY 4.0)",
+          "url": "https://doi.org/10.5281/zenodo.7413650"
+        }
+      ]
+    },
+    {
+      "id": "eegmat-minirocket",
+      "n_participants": 36,
+      "n_test_windows": 2160,
+      "chance_pct": 50,
+      "title": "EEGMAT · can random convolution features improve the readout?",
+      "design": "The same 36 participants contribute two recordings each, one before the task and one during arithmetic. Both models use the same two-second windows, 19 electrodes and ridge classifier. Five folds hold out entire people. MiniRocket has 1,008 features and uses no pretrained weights. The comparator uses 95 channel-by-band log powers.",
+      "rows": [
+        {
+          "label": "MiniRocket + ridge",
+          "n_participants": 36,
+          "unit": "%",
+          "estimate": 62.17592592592594,
+          "interval_95": [
+            57.870370370370374,
+            66.62037037037038
+          ]
+        },
+        {
+          "label": "MiniRocket · training-label control",
+          "n_participants": 36,
+          "unit": "%",
+          "estimate": 50.8738425925926,
+          "interval_95": [
+            50.03182870370371,
+            51.695601851851855
+          ]
+        },
+        {
+          "label": "Log band power + ridge",
+          "n_participants": 36,
+          "unit": "%",
+          "estimate": 65.2314814814815,
+          "interval_95": [
+            60.46296296296296,
+            70.1388888888889
+          ]
+        },
+        {
+          "label": "Log band power · training-label control",
+          "n_participants": 36,
+          "unit": "%",
+          "estimate": 50.1388888888889,
+          "interval_95": [
+            49.10879629629631,
+            51.11979166666667
+          ]
+        },
+        {
+          "label": "MiniRocket minus log band power",
+          "n_participants": 36,
+          "unit": "pp",
+          "estimate": -3.0555555555555545,
+          "interval_95": [
+            -7.5,
+            1.203703703703704
+          ]
+        }
+      ],
+      "fit_counts": {
+        "minirocket_transforms": 5,
+        "feature_scalers_per_method": 5,
+        "true_label_heads_per_method": 5,
+        "control_repeats_per_fold": 16,
+        "control_heads_per_method": 80,
+        "minirocket_seeds_per_fold": 1
+      },
+      "bootstrap_replicates": 10000,
+      "reading": "MiniRocket scored below the spectral baseline. The paired interval also allows a small MiniRocket gain. The control swaps the two recording labels for approximately half the training subjects while retaining the true test labels. Results average 16 control fits per fold. The intervals condition on this cohort, feature seed and fitted folds. Differences between the task and rest recordings can also contribute to decoding.",
+      "references": [
+        {
+          "label": "Zyma et al. · PhysioNet EEGMAT 1.0.0 (ODC-By)",
+          "url": "https://physionet.org/content/eegmat/1.0.0/"
+        },
+        {
+          "label": "Dempster et al. · MiniRocket implementation",
+          "url": "https://github.com/angus924/minirocket/tree/0b1c245d9c9dbc50886f28bc7b32d5d45b5663d6"
+        }
+      ]
+    },
+    {
+      "id": "kalunga-frequency-and-fixation",
+      "n_participants": 12,
+      "n_test_windows": 704,
+      "class_counts": {
+        "0": 176,
+        "21": 176,
+        "17": 176,
+        "13": 176
+      },
+      "chance_pct": {
+        "active": 33.333333333333336,
+        "four_class": 25
+      },
+      "retained_runs": 22,
+      "permutation_controls": {
+        "four": {
+          "mean": 0.25132825586264657,
+          "p95": 0.28125,
+          "p_ge_observed": 0.005
+        },
+        "active": {
+          "mean": 0.3330192629815746,
+          "p95": 0.3663194444444444,
+          "p_ge_observed": 0.005
+        }
+      },
+      "decision_gates": {
+        "above_chance_active": true,
+        "above_chance_four": true,
+        "two_better_than_one": true,
+        "logreg_better_than_threshold": true,
+        "candidate_fixation_logreg": false,
+        "candidate_fixation_threshold": false
+      },
+      "cross_identity_md5_groups": 6,
+      "title": "Kalunga2016 · recognizing a flicker frequency and rejecting fixation",
+      "design": "Eight posterior EEG channels cover instructed fixation and three flicker frequencies (13, 17 and 21 Hz). Fixed-reference canonical correlation analysis (CCA) uses a two-second window on active trials. For the four-class task, the classifier and the separate fixation threshold use only the other participants’ recordings for calibration.",
+      "rows": [
+        {
+          "label": "Single-harmonic CCA · active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 73.95833333333334,
+          "interval_95": [
+            65.27777777777779,
+            82.63888888888889
+          ]
+        },
+        {
+          "label": "Two-harmonic CCA · active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 76.56249999999999,
+          "interval_95": [
+            67.70833333333334,
+            85.06944444444443
+          ]
+        },
+        {
+          "label": "Two minus one harmonic · active trials",
+          "n_participants": 12,
+          "unit": "pp",
+          "estimate": 2.604166666666666,
+          "interval_95": [
+            0.1736111111111105,
+            5.034722222222223
+          ]
+        },
+        {
+          "label": "Four-class logistic readout · balanced accuracy",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 72.52604166666666,
+          "interval_95": [
+            66.14583333333334,
+            79.16666666666666
+          ]
+        },
+        {
+          "label": "Peak-score threshold · four-class balanced accuracy",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 55.989583333333336,
+          "interval_95": [
+            47.91666666666667,
+            65.234375
+          ]
+        },
+        {
+          "label": "Logistic readout minus threshold · four-class balanced accuracy",
+          "n_participants": 12,
+          "unit": "pp",
+          "estimate": 16.536458333333336,
+          "interval_95": [
+            11.328125,
+            21.484375
+          ]
+        },
+        {
+          "label": "Logistic readout · false command on fixation",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 32.8125,
+          "interval_95": [
+            23.958333333333336,
+            42.70833333333333
+          ]
+        },
+        {
+          "label": "Peak-score threshold · false command on fixation",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 10.416666666666668,
+          "interval_95": [
+            4.166666666666666,
+            17.708333333333336
+          ]
+        },
+        {
+          "label": "Logistic readout · correct frequency on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 74.30555555555554,
+          "interval_95": [
+            65.2734375,
+            83.15972222222223
+          ]
+        },
+        {
+          "label": "Peak-score threshold · correct frequency on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 44.79166666666667,
+          "interval_95": [
+            34.72222222222223,
+            56.076388888888886
+          ]
+        },
+        {
+          "label": "Logistic readout · any command on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 83.85416666666666,
+          "interval_95": [
+            74.82638888888889,
+            91.66666666666669
+          ]
+        },
+        {
+          "label": "Peak-score threshold · any command on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 49.652777777777786,
+          "interval_95": [
+            39.58333333333333,
+            60.06944444444444
+          ]
+        },
+        {
+          "label": "Trial position alone · active balanced accuracy",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 94.79166666666666,
+          "interval_95": [
+            86.11111111111111,
+            100.0
+          ]
+        },
+        {
+          "label": "Trial position alone · four-class balanced accuracy",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 92.96875,
+          "interval_95": [
+            81.25,
+            100.0
+          ]
+        },
+        {
+          "label": "Active trials · shuffled-label mean",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 33.30192629815746,
+          "interval_95": null
+        },
+        {
+          "label": "Active trials · shuffled-label 95th percentile",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 36.63194444444444,
+          "interval_95": null
+        },
+        {
+          "label": "Active trials · permutation tail fraction (plus one)",
+          "n_participants": 12,
+          "unit": "tail fraction",
+          "estimate": 0.005,
+          "interval_95": null
+        },
+        {
+          "label": "Four classes · shuffled-label mean",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 25.132825586264655,
+          "interval_95": null
+        },
+        {
+          "label": "Four classes · shuffled-label 95th percentile",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 28.125,
+          "interval_95": null
+        },
+        {
+          "label": "Four classes · permutation tail fraction (plus one)",
+          "n_participants": 12,
+          "unit": "tail fraction",
+          "estimate": 0.005,
+          "interval_95": null
+        }
+      ],
+      "reading": "The trial-position control outscored both EEG decoders. The 199 within-run shuffles disrupt the recurring schedule. The active frequencies follow the same sequence across retained runs. Fixation placement varies between two schedules. A trial-position model learns this structure without reading EEG. Neither EEG operating point met both prespecified criteria of at most 10% false commands on fixation and at least 70% correct commands on active trials. Continuous idle time and physical device control were not measured.",
+      "references": [
+        {
+          "label": "Chevallier and Kalunga · original recordings (CC BY 4.0)",
+          "url": "https://doi.org/10.5281/zenodo.2392979"
+        },
+        {
+          "label": "MOABB · corrected event codes",
+          "url": "https://moabb.neurotechx.com/docs/generated/moabb.datasets.Kalunga2016.html"
+        }
+      ]
+    },
+    {
+      "id": "kalunga-braincodes",
+      "n_participants": 12,
+      "n_test_windows": 704,
+      "chance_pct": 25,
+      "title": "BrainCodes · frozen EEG features on the same Kalunga trials",
+      "design": "The released BioCodec tokenizer and BrainCodes encoder process the same two-second windows as the harmonic model. Each window gives a 128-dimensional mean embedding at 250 Hz. A balanced logistic head is trained on the other 11 people. A second arm uses the identical pretrained codec and a randomly initialized backbone.",
+      "rows": [
+        {
+          "label": "Pretrained BrainCodes",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 30.46875,
+          "interval_95": [
+            27.734375,
+            33.203125
+          ]
+        },
+        {
+          "label": "Random backbone with the same pretrained codec",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 30.729166666666668,
+          "interval_95": [
+            26.5625,
+            34.89583333333333
+          ]
+        },
+        {
+          "label": "Harmonic CCA + logistic readout",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 72.52604166666666,
+          "interval_95": [
+            66.14583333333334,
+            79.16666666666666
+          ]
+        },
+        {
+          "label": "Trial position only",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 92.96875,
+          "interval_95": [
+            81.25,
+            100.0
+          ]
+        },
+        {
+          "label": "Pretrained minus random backbone",
+          "n_participants": 12,
+          "unit": "pp",
+          "estimate": -0.26041666666666663,
+          "interval_95": [
+            -3.125,
+            2.473958333333333
+          ]
+        },
+        {
+          "label": "Pretrained minus harmonic model",
+          "n_participants": 12,
+          "unit": "pp",
+          "estimate": -42.05729166666667,
+          "interval_95": [
+            -47.39583333333333,
+            -36.71875
+          ]
+        },
+        {
+          "label": "Pretrained · false command on fixation",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 64.58333333333334,
+          "interval_95": [
+            54.166666666666664,
+            73.95833333333334
+          ]
+        },
+        {
+          "label": "Pretrained · correct frequency on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 28.819444444444443,
+          "interval_95": [
+            24.305555555555554,
+            33.50694444444444
+          ]
+        },
+        {
+          "label": "Random backbone · false command on fixation",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 65.625,
+          "interval_95": [
+            50.520833333333336,
+            79.6875
+          ]
+        },
+        {
+          "label": "Random backbone · correct frequency on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 29.51388888888889,
+          "interval_95": [
+            24.652777777777775,
+            34.54861111111111
+          ]
+        },
+        {
+          "label": "Harmonic model · false command on fixation",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 32.8125,
+          "interval_95": [
+            23.958333333333336,
+            42.70833333333333
+          ]
+        },
+        {
+          "label": "Harmonic model · correct frequency on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 74.30555555555554,
+          "interval_95": [
+            65.2734375,
+            83.15972222222223
+          ]
+        },
+        {
+          "label": "Trial position · false command on fixation",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 6.25,
+          "interval_95": [
+            0.0,
+            16.666666666666664
+          ]
+        },
+        {
+          "label": "Trial position · correct frequency on active trials",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 92.70833333333334,
+          "interval_95": [
+            80.55555555555557,
+            100.0
+          ]
+        },
+        {
+          "label": "Pretrained · shuffled-label mean",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 25.089640912897828,
+          "interval_95": null
+        },
+        {
+          "label": "Pretrained · shuffled-label 95th percentile",
+          "n_participants": 12,
+          "unit": "%",
+          "estimate": 27.864583333333332,
+          "interval_95": null
+        },
+        {
+          "label": "Pretrained · permutation tail fraction (plus one)",
+          "n_participants": 12,
+          "unit": "tail fraction",
+          "estimate": 0.01,
+          "interval_95": null
+        }
+      ],
+      "reading": "The paired interval comparing pretrained and random backbones spans zero. Both mean scores trail the harmonic model and the trial-position control. This eight-channel montage is outside the backbone’s reported 16–64 channel pretraining range. Results use mean pooling, one random backbone seed and the recorded stimulus schedules. The 199 within-run label shuffles break the link to stimulus order as well as to EEG. Recording-level overlap with pretraining has not been independently ruled out.",
+      "references": [
+        {
+          "label": "Microsoft · BrainCodes",
+          "url": "https://github.com/microsoft/BrainCodes/tree/b075ec094633f0cc5293681030d1e00dc1cb9e18"
+        },
+        {
+          "label": "BioCodec · tokenizer",
+          "url": "https://github.com/klean2050/BioCodec-release/tree/575bf6ea7ae14a34754b217d9b940597a16951bd"
+        },
+        {
+          "label": "Original Kalunga data",
+          "url": "https://doi.org/10.5281/zenodo.2392979"
+        }
+      ]
+    },
+    {
+      "id": "paired-ear-scalp-imagery",
+      "n_participants": 16,
+      "n_test_windows": 4778,
+      "chance_pct": 50,
+      "raw_schedule": {
+        "raw_trials_total": 4778,
+        "raw_blocks_total": 96,
+        "unique_ordered_whole_block_sequences": 4,
+        "distinct_sequences_observed_in_more_than_one_person": 1
+      },
+      "blocks_with_most_frequent_sequence": 92,
+      "schedule_position_support": {
+        "positions": 300,
+        "unanimous_positions": 229,
+        "positions_with_at_least_two_distinct_participants_for_each_code": 0
+      },
+      "title": "Ear and scalp EEG · separating two cued motor imagery conditions",
+      "design": "Sixteen people have simultaneous bilateral ear EEG, scalp EEG and wrist EMG. On identical trials, compare the two ear channels with C4 and C3. The classifier uses relative mu and beta power from a 1.5-second window. Each person is tested once after fitting on the other 15. The pre-cue and wrist controls use the same labels. The 96 blocks contained four distinct code sequences. One appeared in 92 blocks across all 16 people. Block and trial position alone gave the highest score, so these data cannot establish decoding of intended movement independently of the schedule.",
+      "rows": [
+        {
+          "label": "Raw schedule · block and trial position only",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 98.40539383561644,
+          "interval_95": [
+            95.21618150684932,
+            100.0
+          ]
+        },
+        {
+          "label": "Ear EEG · two channels",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 49.45896897052719,
+          "interval_95": [
+            48.2095887167912,
+            50.81249999999999
+          ]
+        },
+        {
+          "label": "Scalp EEG · C4 and C3",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 57.1793404939809,
+          "interval_95": [
+            52.38767382731424,
+            62.11704448163139
+          ]
+        },
+        {
+          "label": "Scalp EEG · C4, C3 and Cz",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 57.61856579493566,
+          "interval_95": [
+            52.27863740141137,
+            63.22936578974678
+          ]
+        },
+        {
+          "label": "Ear EEG · before cue",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 50.3331906392694,
+          "interval_95": [
+            48.77069063926941,
+            51.81249999999999
+          ]
+        },
+        {
+          "label": "Two scalp channels · before cue",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 49.65466739310918,
+          "interval_95": [
+            48.479166666666664,
+            50.90466739310917
+          ]
+        },
+        {
+          "label": "Wrist EMG · matched bands",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 50.42814705271898,
+          "interval_95": [
+            49.52083333333333,
+            51.400268848588624
+          ]
+        },
+        {
+          "label": "Wrist EMG · extended bands",
+          "n_participants": 16,
+          "unit": "%",
+          "estimate": 55.457191780821915,
+          "interval_95": [
+            53.28938356164383,
+            57.70607876712328
+          ]
+        },
+        {
+          "label": "Ear minus scalp · two channels each",
+          "n_participants": 16,
+          "unit": "pp",
+          "estimate": -7.720371523453714,
+          "interval_95": [
+            -12.795129592154423,
+            -2.553704856787047
+          ]
+        },
+        {
+          "label": "Ear EEG · imagery minus pre-cue",
+          "n_participants": 16,
+          "unit": "pp",
+          "estimate": -0.8742216687422157,
+          "interval_95": [
+            -2.8942766708177663,
+            1.2091116645911166
+          ]
+        },
+        {
+          "label": "Two scalp channels · imagery minus pre-cue",
+          "n_participants": 16,
+          "unit": "pp",
+          "estimate": 7.524673100871729,
+          "interval_95": [
+            2.3200835408883345,
+            12.712173100871732
+          ]
+        },
+        {
+          "label": "Scalp EEG · three minus two channels",
+          "n_participants": 16,
+          "unit": "pp",
+          "estimate": 0.43922530095475387,
+          "interval_95": [
+            -0.6874999999999996,
+            1.6875
+          ]
+        },
+        {
+          "label": "Extended-band wrist EMG minus ear EEG",
+          "n_participants": 16,
+          "unit": "pp",
+          "estimate": 5.9982228102947275,
+          "interval_95": [
+            3.3696240011415504,
+            8.895833333333334
+          ]
+        },
+        {
+          "label": "Matched-band wrist EMG minus ear EEG",
+          "n_participants": 16,
+          "unit": "pp",
+          "estimate": 0.9691780821917795,
+          "interval_95": [
+            -0.6666666666666689,
+            2.688356164383561
+          ]
+        }
+      ],
+      "reading": "At none of the 300 combinations of block and trial position did each code occur in at least two different participants. Two scalp channels outscored the two ear channels. The wrist EMG model with extended bands also exceeded chance. The schedule control predicts the most frequent training code for each block and trial position. The task labels are the two stored numeric codes. The paper and archive README disagree about the hand mapping for processed labels. Consistently exchanging both code names leaves balanced accuracy unchanged. Ear and scalp sensors also differ in location and reference. Wrist EMG covers only the recorded muscles.",
+      "references": [
+        {
+          "label": "Hosseini et al. · dataset (CC BY 4.0)",
+          "url": "https://doi.org/10.17605/OSF.IO/TQ4U8"
+        },
+        {
+          "label": "Data descriptor",
+          "url": "https://doi.org/10.1038/s41597-026-08763-2"
+        }
+      ]
+    },
+    {
+      "id": "p300-toeplitz-lda",
+      "n_participants": 21,
+      "n_test_windows": 2520,
+      "title": "Visual P300 · does sharing covariance across time lags help?",
+      "design": "Twenty-one people each contribute 60 target and 60 nontarget trials. Both classifiers use the same 19 electrodes and twenty 50 ms bins in the first second after the stimulus. Five folds hold out whole people. ToeplitzLDA constrains and tapers the time-lag covariance blocks. Its comparator uses the authors’ unstructured shrinkage LDA.",
+      "rows": [
+        {
+          "label": "ToeplitzLDA · AUROC",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.5319576719576719,
+          "interval_95": [
+            0.5201587301587302,
+            0.543915343915344
+          ]
+        },
+        {
+          "label": "Shrinkage LDA · AUROC",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.565952380952381,
+          "interval_95": [
+            0.5303435846560847,
+            0.6007539682539681
+          ]
+        },
+        {
+          "label": "Toeplitz minus shrinkage LDA · AUROC",
+          "n_participants": 21,
+          "unit": "delta AUROC",
+          "estimate": -0.03399470899470899,
+          "interval_95": [
+            -0.0665873015873016,
+            -0.001360780423280564
+          ]
+        },
+        {
+          "label": "ToeplitzLDA · shifted-label AUROC mean",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.49988025619604565,
+          "interval_95": null
+        },
+        {
+          "label": "ToeplitzLDA · shifted-label AUROC 95th percentile",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.5074589947089949,
+          "interval_95": null
+        },
+        {
+          "label": "Shrinkage LDA · shifted-label AUROC mean",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.5008744082428292,
+          "interval_95": null
+        },
+        {
+          "label": "Shrinkage LDA · shifted-label AUROC 95th percentile",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.5292645502645502,
+          "interval_95": null
+        },
+        {
+          "label": "ToeplitzLDA · balanced accuracy",
+          "n_participants": 21,
+          "unit": "%",
+          "estimate": 51.19047619047619,
+          "interval_95": [
+            50.11904761904762,
+            52.38095238095239
+          ]
+        },
+        {
+          "label": "Shrinkage LDA · balanced accuracy",
+          "n_participants": 21,
+          "unit": "%",
+          "estimate": 55.51587301587302,
+          "interval_95": [
+            53.13492063492063,
+            57.93650793650795
+          ]
+        },
+        {
+          "label": "Toeplitz minus shrinkage LDA · balanced accuracy",
+          "n_participants": 21,
+          "unit": "pp",
+          "estimate": -4.325396825396828,
+          "interval_95": [
+            -7.063492063492066,
+            -1.58730158730159
+          ]
+        },
+        {
+          "label": "ToeplitzLDA · shifted-label balanced accuracy mean",
+          "n_participants": 21,
+          "unit": "%",
+          "estimate": 49.97911445279867,
+          "interval_95": null
+        },
+        {
+          "label": "ToeplitzLDA · shifted-label balanced accuracy 95th percentile",
+          "n_participants": 21,
+          "unit": "%",
+          "estimate": 50.36111111111112,
+          "interval_95": null
+        },
+        {
+          "label": "Shrinkage LDA · shifted-label balanced accuracy mean",
+          "n_participants": 21,
+          "unit": "%",
+          "estimate": 50.05639097744362,
+          "interval_95": null
+        },
+        {
+          "label": "Shrinkage LDA · shifted-label balanced accuracy 95th percentile",
+          "n_participants": 21,
+          "unit": "%",
+          "estimate": 51.68253968253968,
+          "interval_95": null
+        },
+        {
+          "label": "Post hoc · later event onset as score",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.4945767195767195,
+          "interval_95": null
+        },
+        {
+          "label": "Post hoc · target fraction at selected trial position",
+          "n_participants": 21,
+          "unit": "AUROC",
+          "estimate": 0.5887301587301588,
+          "interval_95": null
+        }
+      ],
+      "controls": {
+        "n_participants": 21,
+        "training_label_shift_draws": 19,
+        "overlapping_adjacent_selected_windows": 329,
+        "adjacent_selected_pairs": 2499
+      },
+      "reading": "Both paired intervals favor unstructured shrinkage on this split. For the 19 negative controls, labels shift cyclically within training recordings and test labels stay fixed. Of 2,499 adjacent selected trial pairs, 329 share samples. A post hoc check predicts from the other 20 people’s target fraction at each position in the label-balanced subset. Deployment cannot recover that position without the labels. Neither EEG model used trial position, and this check cannot identify the cause of either score. Validation used the prepared epochs and original headers.",
+      "references": [
+        {
+          "label": "OpenNeuro ds006593 (CC0)",
+          "url": "https://doi.org/10.18112/openneuro.ds006593.v1.0.0"
+        },
+        {
+          "label": "ToeplitzLDA method",
+          "url": "https://doi.org/10.1088/1741-2552/ac9c98"
+        }
+      ]
+    }
+  ],
+  "intake_checks": [
+    {
+      "name": "Scanlon · ds004033",
+      "n_participants": 2,
+      "url": "https://doi.org/10.18112/openneuro.ds004033.v1.0.0",
+      "windows": 144,
+      "windows_with_another_tone": 63,
+      "overlapping_opposite_label_pairs": 12,
+      "finding": "Two readers agreed on all 144 EEG windows. Another tone fell inside 63 windows, and 12 pairs with opposite labels shared raw samples. The channels also had large offsets before baseline correction. A decoding split needs disjoint raw samples and timing controls."
+    },
+    {
+      "name": "Wang MI4",
+      "n_participants": 2,
+      "url": "https://doi.org/10.1109/TNSRE.2025.3591254",
+      "verified_mat_files": 6,
+      "calibration_trials_per_person": 240,
+      "feedback_trials_per_person": 160,
+      "finding": "All 6 original MAT files matched the author and archive checksums. The offline pipeline trained on 240 calibration trials per person and tested on the same 160 day-two feedback trials for both training days. A continuous cursor clock or trajectory has yet to be verified."
+    },
+    {
+      "name": "PURSUE P300 · ds007056",
+      "n_participants": 2,
+      "url": "https://doi.org/10.18112/openneuro.ds007056.v1.1.1",
+      "verified_set_bytes": 40086272,
+      "event_rows": 582,
+      "event_code_mismatches": 0,
+      "stimulus_windows": {
+        "rare_target": 56,
+        "frequent_nontarget": 227,
+        "total": 283
+      },
+      "windows_with_response_0_800ms": {
+        "rare_target": 56,
+        "frequent_nontarget": 225,
+        "total": 281
+      },
+      "epoch_ms": [
+        -200,
+        800
+      ],
+      "sampling_rate_hz": 500,
+      "physical_units_verified": false,
+      "total_sample_frames": 299050,
+      "embedded_data_dtype": "float32",
+      "channels_per_recording": 32,
+      "independent_mat_v5_samples_equal_to_scipy": true,
+      "mne_samples_equal_after_reader_scaling": true,
+      "mne_annotations_match_sidecars": true,
+      "finding": "Two verified SET files (40,086,272 bytes) contained 32 channels at 500 Hz. A byte-level MAT reader agreed with SciPy on every stored sample. MNE reproduced the values after its unit conversion, and embedded event codes and positions matched the event tables. Of 283 stimulus windows from −200 to 800 ms, 281 contained a response marker in the first 800 ms after onset. A future target decoder will need to account for response activity. The files do not establish the physical amplitude units."
+    }
+  ]
+}

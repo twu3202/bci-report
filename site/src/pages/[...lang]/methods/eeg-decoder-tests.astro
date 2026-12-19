@@ -1,0 +1,132 @@
+---
+/**
+ * /methods/eeg-decoder-tests/
+ * Complete 5-study evaluation companion page adding Scanlon mobile oddball (ds004033)
+ * and zero-overlap EEGMAT probes (MENDR and TFM-Tokenizer) alongside /methods/pursue-ke-wang/.
+ * Reads exclusively from site/src/data/eeg-decoder-tests-20261219.json.
+ */
+import EntityLayout from '../../../components/EntityLayout.astro';
+import testsData from '../../../data/eeg-decoder-tests-20261219.json';
+import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const path = '/methods/eeg-decoder-tests/';
+const title = zh ? '五项 EEG 解码器检验：Scanlon 移动奇异刺激与零重叠探针' : 'Five EEG decoder tests: Scanlon mobile oddball and zero-overlap probes';
+const description = zh
+  ? '补齐五项外部检验：Scanlon 户外站立／行走听觉奇异刺激（ds004033，n=18，附三轴加速度计对照）以及 EEGMAT 上的 MENDR 与 TFM-Tokenizer 零重叠随机初始化对照。'
+  : 'Completes the five-study evaluation package with Scanlon mobile auditory oddball (ds004033, n=18, with 3-axis accelerometer control) and zero-overlap EEGMAT probes for MENDR and TFM-Tokenizer.';
+
+const sc = testsData.scanlon_mobile_oddball;
+const mendr = testsData.zero_overlap_eegmat_probes.mendr;
+const tfm = testsData.zero_overlap_eegmat_probes.tfm_tokenizer;
+
+const fmtDelta = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)} pp`;
+const fmtCi = (ci: number[], d = 1) => `[${ci[0].toFixed(d)}, ${ci[1].toFixed(d)}]`;
+---
+
+<EntityLayout
+  locale={locale}
+  path={path}
+  active="methods"
+  documentTitle={title}
+  h1={title}
+  description={description}
+  eyebrow={zh ? '评测方法 · 五项研究补全' : 'Evaluation methods · Five-study suite'}
+  dek={description}
+  cite={{ files: ['/data/eeg-decoder-tests-20261219.json'], upstream: 'page' }}
+  crumbs={[
+    { label: zh ? '首页' : 'Home', href: hrefFor('/', locale) },
+    { label: zh ? '方法' : 'Methods', href: hrefFor('/methods/', locale) },
+    { label: title },
+  ]}
+>
+  <p class="citation-note">
+    {zh ? '本页与前序三项研究（PURSUE、Ke、Wang）共同构成完整的五项检验：' : 'Companion to the first three studies (PURSUE, Ke, Wang): '}
+    <a href={hrefFor('/methods/pursue-ke-wang/', locale)}>{zh ? 'PURSUE、Ke 与 Wang 三项 EEG 评测 →' : 'PURSUE, Ke and Wang EEG studies →'}</a>
+    {' · '}
+    <a href="/data/eeg-decoder-tests-20261219.json" download><code>eeg-decoder-tests-20261219.json</code> ↓</a>
+  </p>
+
+  <section class="r22-panel" id="scanlon-mobile-oddball">
+    <p class="r22-eyebrow">{zh ? '研究 4 · 移动听觉奇异刺激 · OpenNeuro ds004033（CC0-1.0，n=18）' : 'Study 4 · Mobile auditory oddball · OpenNeuro ds004033 (CC0-1.0, n=18)'}</p>
+    <h2 class="r22-title">{zh ? '站立、独自户外行走与结伴行走的跨状态迁移（附加速度计对照）' : 'Standing, walking alone, and walking together (with accelerometer control)'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? `在 18 名被试、64 通道、13,920 个试次的移动奇异刺激任务中，站立训练→站立测试达到 AUROC ${sc.metrics.standing_to_standing.auroc.toFixed(3)}（平衡准确率 ${sc.metrics.standing_to_standing.balanced_accuracy_pct.toFixed(1)}%），迁移至独自户外行走为 AUROC ${sc.metrics.standing_to_walking_alone.auroc.toFixed(3)}（${sc.metrics.standing_to_walking_alone.balanced_accuracy_pct.toFixed(1)}%），三轴加速度计对照始终停留在随机水平（AUROC ${sc.metrics.accelerometer_control_standing.auroc.toFixed(3)} / ${sc.metrics.accelerometer_control_walking_alone.auroc.toFixed(3)}）。`
+        : `Across 18 participants, 64 channels, and 13,920 trials, standing-to-standing decoding reaches ${sc.metrics.standing_to_standing.auroc.toFixed(3)} AUROC (${sc.metrics.standing_to_standing.balanced_accuracy_pct.toFixed(1)}% BA) and transfers to walking alone at ${sc.metrics.standing_to_walking_alone.auroc.toFixed(3)} AUROC (${sc.metrics.standing_to_walking_alone.balanced_accuracy_pct.toFixed(1)}% BA), while the 3-axis accelerometer control stays at chance (${sc.metrics.accelerometer_control_standing.auroc.toFixed(3)} / ${sc.metrics.accelerometer_control_walking_alone.auroc.toFixed(3)}).`}
+    </p>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label="Scanlon mobile oddball transfer results">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '训练 → 测试条件' : 'Train → Test condition'}</th>
+            <th scope="col">{zh ? '人数' : 'People'}</th>
+            <th scope="col">AUROC (95% CI)</th>
+            <th scope="col">{zh ? '平衡准确率 (95% CI)' : 'Balanced accuracy (95% CI)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['standing_to_standing', zh ? '站立 → 站立（EEG）' : 'Standing → Standing (EEG)'],
+            ['standing_to_walking_alone', zh ? '站立 → 独自户外行走（EEG）' : 'Standing → Walking alone (EEG)'],
+            ['standing_to_walking_together', zh ? '站立 → 结伴行走（EEG）' : 'Standing → Walking together (EEG)'],
+            ['walking_alone_to_walking_alone', zh ? '独自户外行走 → 独自户外行走（EEG）' : 'Walking alone → Walking alone (EEG)'],
+            ['walking_alone_to_standing', zh ? '独自户外行走 → 站立（EEG）' : 'Walking alone → Standing (EEG)'],
+            ['accelerometer_control_standing', zh ? '三轴加速度计对照 · 站立' : 'Accelerometer control · Standing'],
+            ['accelerometer_control_walking_alone', zh ? '三轴加速度计对照 · 独自户外行走' : 'Accelerometer control · Walking alone'],
+          ].map(([key, label]) => {
+            const row = (sc.metrics as Record<string, any>)[key];
+            return (
+              <tr>
+                <th scope="row">{label}</th>
+                <td class="num">{row.n_participants}</td>
+                <td class="num"><strong>{row.auroc.toFixed(3)}</strong> <small>{fmtCi(row.auroc_ci95, 3)}</small></td>
+                <td class="num"><strong>{row.balanced_accuracy_pct.toFixed(1)}%</strong> <small>{fmtCi(row.balanced_accuracy_ci95_pct, 1)}</small></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="zero-overlap-probes">
+    <p class="r22-eyebrow">{zh ? '研究 5 · EEGMAT 16 导联双极零重叠冻结探针（n=36，2,160 窗）' : 'Study 5 · Zero-overlap frozen probes on EEGMAT 16-ch bipolar (n=36, 2,160 windows)'}</p>
+    <h2 class="r22-title">{zh ? 'MENDR 与 TFM-Tokenizer：预训练权重对比 3 种子随机初始化与经典基线' : 'MENDR and TFM-Tokenizer: pretrained vs. 3-seed random init and classical baselines'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? `在完全未出现在两者预训练清单中的 EEGMAT（16 导联 TUAB 双极通道）上：TFM-Tokenizer 预训练权重相对 3 种子随机初始化取得明确正增益（${tfm.pretrained_pct.toFixed(2)}% vs ${tfm.random_mean_pct.toFixed(2)}%，${fmtDelta(tfm.vs_random_pp)}，26/36 人更高），但仍落后 5 频带对数功率 ${Math.abs(tfm.vs_bandpower_pp).toFixed(2)} pp（${tfm.bandpower_pct.toFixed(2)}%）；MENDR 预训练为 ${mendr.pretrained_pct.toFixed(2)}%，低于自身随机初始化均值（${mendr.random_mean_pct.toFixed(2)}%，${fmtDelta(mendr.vs_random_pp)}）。`
+        : `On 16-channel TUAB bipolar EEGMAT (absent from both models’ public pretraining lists), TFM-Tokenizer gains ${fmtDelta(tfm.vs_random_pp)} over its 3-seed random initialization (${tfm.pretrained_pct.toFixed(2)}% vs. ${tfm.random_mean_pct.toFixed(2)}%, 26/36 higher) yet sits ${Math.abs(tfm.vs_bandpower_pp).toFixed(2)} pp below 5-band log power (${tfm.bandpower_pct.toFixed(2)}%), while MENDR scores ${mendr.pretrained_pct.toFixed(2)}% (${fmtDelta(mendr.vs_random_pp)} vs. its random-init mean ${mendr.random_mean_pct.toFixed(2)}%).`}
+    </p>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label="Zero-overlap EEGMAT probes for MENDR and TFM-Tokenizer">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '模型（MIT，零重叠）' : 'Model (MIT, zero overlap)'}</th>
+            <th scope="col">{zh ? '预训练探针' : 'Pretrained'}</th>
+            <th scope="col">{zh ? '3 种子随机初始化' : '3-seed random init'}</th>
+            <th scope="col">{zh ? '预训练 − 随机（95% CI）' : 'Pretrained − random (95% CI)'}</th>
+            <th scope="col">{zh ? '预训练 − 5 频带对数功率' : 'Pretrained − log power'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ['TFM-Tokenizer (MIT)', tfm],
+            ['MENDR (MIT)', mendr],
+          ].map(([label, row]: [string, any]) => (
+            <tr>
+              <th scope="row" lang="en">{label}</th>
+              <td class="num"><strong>{row.pretrained_pct.toFixed(2)}%</strong> <small>{fmtCi(row.pretrained_ci95_pct, 2)}</small></td>
+              <td class="num">{row.random_mean_pct.toFixed(2)}% <small>{fmtCi(row.random_mean_ci95_pct, 2)}</small></td>
+              <td class="num"><strong>{fmtDelta(row.vs_random_pp)}</strong> <small>{fmtCi(row.vs_random_ci95_pp, 2)}</small></td>
+              <td class="num">{fmtDelta(row.vs_bandpower_pp)} <small>{fmtCi(row.vs_bandpower_ci95_pp, 2)}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</EntityLayout>

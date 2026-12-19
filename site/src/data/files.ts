@@ -246,9 +246,21 @@ const newNamed: Record<string, Text> = {
     en: 'Corrected aggregate download for five pure-CPU hardware and multimodal suites: OpenNeuro ds009136 dry-EEG daily movements with synchronized IMU, OpenNeuro ds007554 simultaneous EEG + fNIRS + ECG, Compact EEGNet INT8 quantization, Brain Treebank sEEG movie speech, and FALCON H2 intracortical drift and overlap.',
     zh: '五组纯 CPU 硬件与多模态实证的修正汇总文件，包括 OpenNeuro ds009136 日常运动干电极与同步 IMU、OpenNeuro ds007554 同步 EEG+fNIRS+ECG、紧凑 EEGNet 的 INT8 量化、Brain Treebank sEEG 自然电影语音，以及 FALCON H2 皮层内信号漂移与数据重叠。',
   },
+  'pursue-ke-wang-20261212.json': {
+    en: 'PURSUE visual oddball, Ke binocular SSVEP and Wang motor imagery. Includes each cohort, paired estimates, controls, source versions and intervals.',
+    zh: 'PURSUE 视觉偏差刺激、Ke 双眼 SSVEP 与 Wang 运动想象的队列、配对结果、对照、来源版本和区间。',
+  },
+  'external-benchmarks-20261212.json': {
+    en: 'Aggregate EEG benchmark measurements on external datasets, with source versions, evaluation protocols and their limitations.',
+    zh: '外部 EEG 数据集的聚合评测结果，附数据版本、评测协议与适用范围。',
+  },
+  'source-intake-20261212.json': {
+    en: 'Source metadata checks for Scanlon’s auditory oddball event markers and Wang MI4’s motor imagery file indexes, with source versions, checked counts and untested waveform questions.',
+    zh: 'Scanlon 听觉偏差刺激事件标记与 Wang MI4 运动想象文件索引的元数据核查，含来源版本、核实的数量和待检验的波形问题。',
+  },
   'foundation-probes-20261210.json': {
-    en: 'Frozen probes across all eight core protocols for three zero-core-overlap open-weight EEG foundation encoders (DIVER-1 1s Small, BENDR, MIRepNet), with 3-seed random-initialization controls on motor imagery, arithmetic and sleep plus warm 1-thread CPU latency.',
-    zh: '三个核心协议零预训练重合的开源权重 EEG 基础编码器（DIVER-1 1s Small、BENDR、MIRepNet）在全部八项核心协议上的冻结探针结果，附运动想象、心算与睡眠上的三随机种子随机初始化对照及单线程热启动 CPU 延迟。',
+    en: 'Frozen probes across all eight core protocols for three open-weight EEG foundation encoders whose public pretraining lists name no core dataset (DIVER-1 1s Small, BENDR, MIRepNet), with 3-seed random-initialization controls on motor imagery, arithmetic and sleep plus warm 1-thread CPU latency.',
+    zh: 'DIVER-1 1s Small、BENDR 与 MIRepNet 的公开预训练清单均未列出核心数据集。文件给出三个开放权重 EEG 基础编码器在全部八项核心协议上的冻结探针结果，附运动想象、心算与睡眠上的三随机种子随机初始化对照及单线程热启动 CPU 延迟。',
   },
   'foundation-increment-20261210.json': {
     en: 'Frozen feature increment audit across five foundation encoders on motor imagery, mental arithmetic and sleep staging: paired contrasts of 5-band log power plus pretrained features (H+P) against 5-band log power alone (H) and matched random-initialization concatenations (H+R_s).',
@@ -269,6 +281,42 @@ const newNamed: Record<string, Text> = {
   'pediatric-ssvep-20261210.json': {
     en: 'Pediatric SSVEP benchmark on Schrag2026Pediatric (n=47 children ages 5–18, CC BY 4.0): cued 10 Hz vs. baseline accuracy and non-responder counts across three age bands, stimulus contrast-versus-comfort curves, and a non-circular paired audit of standard black-white versus personalized online games (n=43).',
     zh: 'Schrag2026Pediatric 儿童青少年 SSVEP 评测（47 名 5–18 岁被试，CC BY 4.0）：三个年龄段的 10 Hz 提示对照静息准确率与无响应计数、刺激对比度与舒适度权衡曲线，以及标准黑白对比个性化在线游戏的无循环配对核查（43 人）。',
+  },
+  'causal-deid-20261219.json': {
+    en: 'Online causal EEG de-identification versus state erasure across motor imagery (n=10), mental arithmetic (n=36), and sleep staging (n=20): eight regimes (raw, offline oracle, causal EMA native/shuffled, fixed calibration-prefix centering, training-only LEACE-10, and Gaussian noise) across six representations with 10,000-draw paired CIs.',
+    zh: '运动想象（10 人）、心算（36 人）与睡眠分期（20 人）上的在线因果 EEG 去标识与状态抹除对照：6 种表征在 8 种因果与离线策略下的身份重识别率与下游任务平衡准确率配对区间。',
+  },
+  'foundation-probes-20261219.json': {
+    en: 'Wave 3 frozen probes across all eight core protocols for four open-weight models whose public pretraining lists name no core BCI Report dataset (PRATIBHA-2 92.8M Apache-2.0, BrainCodes MIT, MENDR MIT, and the general-domain time-series model Mantis-8M Apache-2.0), with 3-seed random-initialization controls and warm 1-thread CPU latency.',
+    zh: '第三波四个开放权重编码器（公开预训练清单均未列入本站 8 项核心数据集：PRATIBHA-2、BrainCodes、MENDR 与通用时间序列模型 Mantis-8M）在全部八项核心协议上的冻结探针、三随机种子对照与单线程 CPU 延迟。',
+  },
+  'cross-dataset-transfer-20261219.json': {
+    en: 'Bidirectional zero-shot cross-dataset and cross-device EEG transfer on identical shared 10–20 electrodes: BOAS (n=50) vs. EESM19 (n=20) sleep staging, OpenBMI (n=51) vs. ds003810 (n=10) motor imagery, and bigP3BCI Healthy StudyA (n=13) vs. ALS StudyM (n=20) P300 ERP transfer.',
+    zh: '共享 10–20 电极上的双向零样本跨数据集与跨设备 EEG 迁移：BOAS 与 EESM19 睡眠分期、OpenBMI 与 ds003810 运动想象，以及 bigP3BCI 健康成人与 ALS 患者 P300 迁移。',
+  },
+  'electrode-failure-20261219.json': {
+    en: 'Test-time electrode failure robustness for clean-trained classical and coordinate-aware foundation decoders across EEGMAT, ds003810 MI, and EESM19 sleep: genuine channel omission, zero-masking, unflagged 50 Hz pop-off noise, and MNE spherical spline recovery.',
+    zh: '干净数据训练的经典方法与坐标感知基础模型在测试时电极失效下的鲁棒性：真实通道省略、通道置零、未标记 50 Hz 脱落噪声与球面样条插值恢复对照。',
+  },
+  'readout-finetune-20261219.json': {
+    en: 'Factorial readout and fine-tuning audit on zero-overlap PRATIBHA-2 (92.8M, Apache-2.0) across EEGMAT, ds003810 MI, and EESM19 sleep: frozen mean-pool ridge, RHOP, 4-query attention pooling, rank-8 LoRA, and full fine-tuning (pretrained lr=5e-5 vs. random-init from scratch lr=2e-4).',
+    zh: '零重叠 PRATIBHA-2（92.8M）在三项核心协议上的读出与微调因素对照：冻结均值岭回归、黎曼高阶池化（RHOP）、4 查询注意力池化、秩 8 LoRA 与全参数微调（预训练 lr=5e-5 对比随机初始化从头训练 lr=2e-4）。',
+  },
+  'clinical-wearable-20261219.json': {
+    en: 'Permissive clinical, wearable, auditory, and multimodal follow-ups: OpenNeuro ds004504 AD/FTD/Healthy (n=88), bigP3BCI Healthy/ALS P300, SeizeIT2 behind-the-ear seizure EEG+ECG with hourly false-alarm audit, CuBiAAD spatial auditory attention (n=29), ds008302 digit span, and 5-site Pulse montage.',
+    zh: '开放许可临床、穿戴、听觉与多模态补充评测：ds004504 痴呆静息态（88 人）、bigP3BCI 健康/ALS、SeizeIT2 耳后癫痫 EEG+ECG 与每小时误报审计、CuBiAAD 空间听觉注意（29 人）、ds008302 数字广度与五位点 Pulse 导联对比。',
+  },
+  'hmc-sleep-order-20261219.json': {
+    en: 'Large-cohort sleep order-mechanism factorial and stage-residualized EMA recovery on PhysioNet HMC v1.1 (n=150 recordings, 135,743 epochs) and UCDDB (n=25 recordings).',
+    zh: 'PhysioNet HMC v1.1（150 晚、135,743 帧）与 UCDDB（25 晚）睡眠分期 2×2 顺序机制分解与阶段残差 EMA 恢复结果。',
+  },
+  'eeg-decoder-tests-20261219.json': {
+    en: 'Companion five-study completion adding Scanlon mobile auditory oddball (ds004033, n=18, with accelerometer control) and zero-overlap EEGMAT 16-ch probes for MENDR and TFM-Tokenizer.',
+    zh: '补齐五项外部检验：Scanlon 移动听觉奇异刺激（ds004033，18 人，附加速度计对照）与 EEGMAT 16 导联上的 MENDR、TFM-Tokenizer 零重叠冻结探针。',
+  },
+  'errata-20261219.json': {
+    en: 'Provenance notes for core-matrix-20261122.json extending the BETA 7-fold split note to E1 rows and documenting verified EESM19 (20 people, 6 channels) and TMNRED (30 channels) runtime inputs.',
+    zh: 'core-matrix-20261122.json 的溯源勘误：将 BETA 7 折说明扩展至 E1 各行，并记录已核验的 EESM19（20 人、6 通道）与 TMNRED（30 通道）运行时输入。',
   },
 };
 Object.assign(named, newNamed);
@@ -308,7 +356,7 @@ export function describeFile(file: string): Text {
       zh: `${zhTrack[core[2]]}：本文件的各行，列与单位同核心结果 CSV，其后为发布、配方、角色、后端与协议说明。`,
     };
   }
-  if (/^open-register-(?:202611(?:22|29)|20261210)\.csv$/.test(file)) return combinedRegisterCsv;
+  if (/^open-register-(?:202611(?:22|29)|202612(?:10|19))\.csv$/.test(file)) return combinedRegisterCsv;
   const register = file.match(/^open-register-\d{8}\.(json|csv)$/);
   if (register) return registerFile[register[1] as 'json' | 'csv'];
   // The v9 batch's per-protocol CSVs (releases.ts foundationModelFiles).

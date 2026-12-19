@@ -160,7 +160,7 @@ const crumbLd = JSON.stringify({
       <div class="topic-table scroll" tabindex="0" role="region" aria-label={copy.correctionsRegion}>
         <table>
           <thead><tr><th scope="col">{copy.colDate}</th><th scope="col">{copy.colFiles}</th><th scope="col">{copy.colCorrection}</th></tr></thead>
-          <tbody>{corrections.map(c => <tr><th scope="row"><time datetime={c.date}>{date(c.date, locale)}</time></th><td>{c.files.map((f, i) => <>{i > 0 && ' · '}<code>{f}</code></>)}</td><td>{c.what[locale]}{c.href && <> <a href={hrefFor(c.href, locale)}>{copy.seePage}</a></>}</td></tr>)}</tbody>
+          <tbody>{corrections.map(c => <tr><th scope="row"><time datetime={c.date}>{date(c.date, locale)}</time></th><td>{c.files.map((f, i) => <>{i > 0 && ' · '}<code>{f}</code></>)}</td><td>{c.id && <span id={c.id}/>} {c.what[locale]}{c.sources?.map(s => <> · <a href={s.url}>{s.label[locale]}</a></>)}{c.href && <> <a href={hrefFor(c.href, locale)}>{copy.seePage}</a></>}</td></tr>)}</tbody>
         </table>
       </div>
     </section>

@@ -1,0 +1,91 @@
+{
+  "release_date": "2026-12-19",
+  "files": {
+    "causal-deid-20261219.json": {
+      "bytes": 143056,
+      "sha256": "07251e9a48b0e120e842f684903a1c79d53ae724b6d5b1f82688f99c0e35d1c1",
+      "cohort_guard": "pass"
+    },
+    "foundation-probes-20261219.json": {
+      "bytes": 17359,
+      "sha256": "4249129146bfcec5280c724ec295bbd104cbb6a39b3facf35ca56b411bc7c906",
+      "cohort_guard": "pass"
+    },
+    "cross-dataset-transfer-20261219.json": {
+      "bytes": 27182,
+      "sha256": "6bb6e2ba16a8fe2334a1f2ec5e37f106bf1e1ccaf72c9a77081386d22930df70",
+      "cohort_guard": "pass"
+    },
+    "electrode-failure-20261219.json": {
+      "bytes": 58585,
+      "sha256": "37eee344250e77cadcadb38c5ba7f23e4f61a9be583144e7542e5f22c88e7852",
+      "cohort_guard": "pass"
+    },
+    "readout-finetune-20261219.json": {
+      "bytes": 9211,
+      "sha256": "db69130fce822aaa7de758c2ad8d53880b86c2b47e84e14901e6553262b768b5",
+      "cohort_guard": "pass"
+    },
+    "clinical-wearable-20261219.json": {
+      "bytes": 28284,
+      "sha256": "04f821daa8d1627513a45a53284b561bec16de59ce2048757fb4ca33826ce405",
+      "cohort_guard": "pass"
+    },
+    "hmc-sleep-order-20261219.json": {
+      "bytes": 5440,
+      "sha256": "f84ae378efab3d2c3bf36687b98139e299b905192d71ee339dda5ad18ba891b3",
+      "cohort_guard": "pass"
+    },
+    "eeg-decoder-tests-20261219.json": {
+      "bytes": 6743,
+      "sha256": "2deb1f2a931af3bcca9c6700a292151311544c3d482a5325c5cd427a556b9596",
+      "cohort_guard": "pass"
+    },
+    "errata-20261219.json": {
+      "bytes": 1339,
+      "sha256": "77ff2fa5e1bb2df9f15b84686d70a057f228cf3ccafc81e36dc717564ac4468f",
+      "cohort_guard": "pass"
+    },
+    "open-register-20261219.json": {
+      "bytes": 1907872,
+      "sha256": "11d5c274d38f90b2eee356e8a11a45a37fc8ed1e2feceb70f1fb671ff9ed182f"
+    },
+    "open-register-20261219.csv": {
+      "bytes": 51894,
+      "sha256": "669722c333264e5cbf3379a8367683b6e1c63a6ad205746b590cb60662396ab9"
+    }
+  },
+  "register_counts": {
+    "total": 598,
+    "dataset": 509,
+    "model": 89,
+    "dataset_by_group": {
+      "corpus": 6,
+      "eegdash": 1,
+      "hf": 293,
+      "moabb": 135,
+      "site": 74
+    },
+    "dataset_by_level": {
+      "1": 434,
+      "2": 3,
+      "3": 9,
+      "4": 56,
+      "5": 7
+    },
+    "model_by_level": {
+      "1": 27,
+      "2": 13,
+      "3": 1,
+      "4": 36,
+      "5": 12
+    },
+    "by_status": {
+      "listed": 478,
+      "planned": 1,
+      "published": 108,
+      "score_held": 4,
+      "status_only": 7
+    }
+  }
+}

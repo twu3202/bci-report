@@ -39,6 +39,7 @@ import pilot from './pilot-studies-update.json';
 // The open-register release's four result files (owner decision D1).
 import ssvepFollowUps from './new-ssvep-frequencies-update.json';
 import dataQuality from './data-quality-update.json';
+import sourceIntake from './source-intake-20261212.json';
 import clinicalIesseeg from './clinical-iesseeg-update.json';
 import neurolmEegmat from './neurolm-eegmat-update.json';
 // The 2026-10-28 round's four result files (owner decisions D14–D29).
@@ -235,7 +236,9 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                    { file: '/data/deployment-checks-20261122.json', release: 'deployment-checks-update-20261122',
                      generated: '2026-11-22T06:30:00Z', metrics: ['pooled_fault_window_share'] },
                    { file: '/data/cog-bci-audit-20261201.json', release: 'cog-bci-audit-20261201',
-                     generated: '2026-12-01', metrics: ['file_coverage_counts', 'exact_waveform_repeat_groups'] }],
+                     generated: '2026-12-01', metrics: ['file_coverage_counts', 'exact_waveform_repeat_groups'] },
+                   { file: '/data/source-intake-20261212.json', release: sourceIntake.release_id,
+                     generated: sourceIntake.release_date, metrics: ['event_rows', 'indexed_files_matching_sha256_and_size'] }],
   // Beyond scalp EEG (owner decision, 2026-10-12): its own export only — human fNIRS, one macaque's intracortical
   // spiking and an fNIRS coverage check, each its own species, signal and metric; two sources status only.
   // Since 2026-11-29 also hybrid EEG+fNIRS+ECG (ds007554), Brain Treebank sEEG, and FALCON H2 diagnostics.
@@ -294,6 +297,8 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                              generated: '2026-11-22T06:30:00Z', metrics: ['balanced_accuracy', 'macro_f1'] },
                            { file: '/data/foundation-probes-20261210.json', release: 'foundation-probes-20261210',
                              generated: '2026-12-10', metrics: ['balanced_accuracy', 'macro_f1', 'cpu_latency_ms'] },
+                           { file: '/data/foundation-probes-20261219.json', release: 'foundation-probes-20261219',
+                             generated: '2026-12-19', metrics: ['balanced_accuracy', 'macro_f1', 'cpu_latency_ms'] },
                            { file: '/data/errata-20261130.json', release: 'errata-20261130',
                              generated: '2026-11-30', metrics: [] },
                            ...fmExports([], false), fcExport],
@@ -323,11 +328,26 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
                         { file: '/data/protocol-audit-20261201.json', release: 'protocol-audit-20261201',
                           generated: '2026-12-01', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
                         { file: '/data/online-adaptation-20261210.json', release: 'online-adaptation-20261210',
-                          generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
-  'auditory-attention': { file: '/data/auditory-attention-20261129.json', release: 'auditory-attention-20261129',
-                          generated: '2026-11-29T00:00:00Z', metrics: ['decoding_accuracy', 'pearson_r'] },
-  'eeg-ecg-fusion': { file: '/data/eeg-ecg-fusion-20261210.json', release: 'eeg-ecg-fusion-20261210',
-                      generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'inter_block_gap_seconds'] },
+                          generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+                        { file: '/data/hmc-sleep-order-20261219.json', release: 'hmc-sleep-order-20261219',
+                          generated: '2026-12-19', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
+  'auditory-attention': [{ file: '/data/auditory-attention-20261129.json', release: 'auditory-attention-20261129',
+                           generated: '2026-11-29T00:00:00Z', metrics: ['decoding_accuracy', 'pearson_r'] },
+                         { file: '/data/clinical-wearable-20261219.json', release: 'clinical-wearable-20261219',
+                           generated: '2026-12-19', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] }],
+  'eeg-ecg-fusion': [{ file: '/data/eeg-ecg-fusion-20261210.json', release: 'eeg-ecg-fusion-20261210',
+                       generated: '2026-12-10', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'inter_block_gap_seconds'] },
+                     { file: '/data/clinical-wearable-20261219.json', release: 'clinical-wearable-20261219',
+                       generated: '2026-12-19', metrics: ['balanced_accuracy', 'auroc'] }],
+  // 2026-12-19 Plan C four new flagship topics
+  'identity-and-privacy': { file: '/data/causal-deid-20261219.json', release: 'causal-deid-20261219',
+                            generated: '2026-12-19', metrics: ['reidentification_accuracy', 'balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+  'cross-dataset-transfer': { file: '/data/cross-dataset-transfer-20261219.json', release: 'cross-dataset-transfer-20261219',
+                              generated: '2026-12-19', metrics: ['balanced_accuracy', 'auroc', 'paired_difference_balanced_accuracy'] },
+  'electrode-failure': { file: '/data/electrode-failure-20261219.json', release: 'electrode-failure-20261219',
+                         generated: '2026-12-19', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy'] },
+  'readout-and-finetuning': { file: '/data/readout-finetune-20261219.json', release: 'readout-finetune-20261219',
+                              generated: '2026-12-19', metrics: ['balanced_accuracy', 'paired_difference_balanced_accuracy', 'trainable_parameters'] },
   'who-does-not-respond': [{ file: '/data/who-does-not-respond-20261129.json', release: 'who-does-not-respond-20261129',
                              generated: '2026-11-29T00:00:00Z', metrics: ['non_responder_share', 'balanced_accuracy', 'paired_rescue_count'] },
                            { file: '/data/pediatric-ssvep-20261210.json', release: 'pediatric-ssvep-20261210',
@@ -356,7 +376,9 @@ const LATER_EXPORTS: Record<string, LaterExport | LaterExport[]> = {
   'clinical-groups': [{ file: '/data/clinical-update.json', release: clinical.release_id,
                         generated: clinical.generated_at,
                         metrics: ['balanced_accuracy', 'macro_f1', 'auroc'] },
-                      iesseegExport, aseegExport],
+                      iesseegExport, aseegExport,
+                      { file: '/data/clinical-wearable-20261219.json', release: 'clinical-wearable-20261219',
+                        generated: '2026-12-19', metrics: ['balanced_accuracy', 'auroc', 'false_alarm_windows_per_hour'] }],
 };
 
 /**

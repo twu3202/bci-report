@@ -27,6 +27,14 @@ const region = zh ? `${C[ladder === 'dataset' ? 'datasets' : 'methods'].title}�
 const rowsWord = (n: number) => (zh ? ` ${C.rows}` : n === 1 ? ' row' : ` ${C.rows}`);
 const searchLabel = zh ? '按名称搜索' : 'Search by name';
 const searchPlaceholder = zh ? '输入名称、别名、任务或条款…' : 'Name, alias, task or terms…';
+const sortLabel = zh ? '排序' : 'Sort';
+const sortOptions = zh
+  ? [['default', '默认（按分组）'], ['name', '名称 A–Z'], ['step-desc', '步骤（已发布优先）'], ['step-asc', '步骤（从低到高）']]
+  : [['default', 'Default (by group)'], ['name', 'Name A–Z'], ['step-desc', 'Step (published first)'], ['step-asc', 'Step (lowest first)']];
+const presets = zh
+  ? [['published', '已发布（第 4 步）'], ['terms', '条款已明确'], ['gaps', '存在已知缺口']]
+  : [['published', 'Published (step 4)'], ['terms', 'Stated terms'], ['gaps', 'Known gaps']];
+const exportLabel = zh ? '导出当前筛选行 (.csv)' : 'Export visible (.csv)';
 const countTpl = zh ? '显示 {shown} / {total} 行' : 'Showing {shown} of {total} rows';
 ---
 <form class="rg-filter" data-register-filter={ladder} hidden>
@@ -36,9 +44,14 @@ const countTpl = zh ? '显示 {shown} / {total} 行' : 'Showing {shown} of {tota
     <label>{U.filter.group}<select name="g"><option value="">{U.filter.all}</option>{choices.groups.map(o => <option value={o.value}>{o.label}</option>)}</select></label>
     <label>{U.filter.step}<select name="step"><option value="">{U.filter.all}</option>{choices.steps.map(o => <option value={o.value}>{o.label}</option>)}</select></label>
     <label>{U.filter.terms}<select name="terms"><option value="">{U.filter.all}</option><option value="1">{U.filter.stated}</option><option value="0">{U.filter.unstated}</option></select></label>
+    <label>{sortLabel}<select name="sort">{sortOptions.map(([val, lbl]) => <option value={val}>{lbl}</option>)}</select></label>
     <label class="rg-check"><input type="checkbox" name="gap" value="1"/>{U.filter.gap}</label>
     <button type="reset" class="button">{U.filter.reset}</button>
+    <button type="button" class="button" data-register-export>{exportLabel}</button>
   </fieldset>
+  <div class="rg-presets" role="group" aria-label={zh ? '快速筛选预设' : 'Quick filter presets'}>
+    {presets.map(([key, lbl]) => <button type="button" class="rg-preset-btn" data-rg-preset={key}>{lbl}</button>)}
+  </div>
   <p class="rg-count" data-register-count data-count-tpl={countTpl} aria-live="polite" hidden></p>
   <p class="rg-empty" data-register-empty hidden>{U.filter.empty}</p>
 </form>
@@ -47,7 +60,7 @@ const countTpl = zh ? '显示 {shown} / {total} 行' : 'Showing {shown} of {tota
     <thead><tr>{columns.map(c => <th scope="col">{c}</th>)}</tr></thead>
     {groups.map(g => <tbody id={`group-${g.key}`} data-rg-group={g.key}>
       <tr class="rg-group"><th colspan="5" scope="rowgroup"><strong>{g.name}</strong>{g.count && <> · <span data-fig={`${g.count.src}|${g.count.fmt}|${g.count.raw}`} class="num">{formatFig(g.count)}</span>{rowsWord(g.count.raw)}</>}<small class="rg-note">{g.note}</small></th></tr>
-      {g.rows.map(r => <tr id={r.id} data-g={r.group} data-step={r.step} data-terms={r.terms ? '1' : '0'} data-gap={r.gap ? '1' : '0'}>
+      {g.rows.map(r => <tr id={r.id} data-g={r.group} data-step={r.step} data-terms={r.terms ? '1' : '0'} data-gap={r.gap ? '1' : '0'} data-status={r.status}>
         <th scope="row" set:html={r.name}/>
         <td set:html={r.signal}/>
         <td set:html={r.termsCell}/>

@@ -1,0 +1,96 @@
+---
+import Parts from './Parts.astro';
+import { hrefFor, type Locale } from '../data/i18n';
+import intake from '../data/source-intake-20261212.json';
+
+const { locale } = Astro.props as { locale: Locale };
+const zh = locale === 'zh';
+const file = `${intake.release_id}.json`;
+const n = (raw: number) => ({ raw, fmt: 'count' as const, src: file });
+const dateFormat = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const dateLabel = (value: string) => dateFormat.format(new Date(value + 'T00:00:00Z'));
+const scan = intake.scanlon, wang = intake.wang;
+const sc = scan.checked, sr = scan.reported, wc = wang.checked, wr = wang.reported;
+const untested = {
+  waveform_event_alignment: zh ? '波形与事件的实际对齐' : 'alignment of the tones to the recorded EEG',
+  decoding_performance: zh ? '解码表现' : 'decoding performance',
+  mat_contents_and_trial_order: zh ? 'MAT 内部数组和试次顺序' : 'MAT array contents and trial order',
+  online_cursor_replay: zh ? '在线光标轨迹回放' : 'replay of online cursor movement',
+};
+const list = new Intl.ListFormat(zh ? 'zh-CN' : 'en', { type: 'conjunction' });
+const labels = (keys: string[]) => list.format(keys.map(key => {
+  if (!Object.hasOwn(untested, key)) throw new Error(`Unknown intake check: ${key}`);
+  return untested[key as keyof typeof untested];
+}));
+if (scan.waveform_score_computed || wang.waveform_score_computed
+    || sc.waveform_bytes_fetched !== 0 || wc.waveform_bytes_fetched !== 0
+    || sc.trial_type !== 'n/a for every row' || !sr.active_and_passive_electrodes_used_on_separate_visits
+    || wr.cursor_trajectory_or_continuous_clock_declared) {
+  throw new Error('Review the source intake copy against the new receipts');
+}
+---
+<section class="topic-section" id="source-intake" aria-labelledby="source-intake-title">
+  <div class="topic-heading">
+    <div><h2 id="source-intake-title">{zh ? 'Scanlon 与 Wang MI4 的数据接入核查' : 'Source intake for Scanlon and Wang MI4'}</h2>
+      <p class="citation-note">{zh ? '核查日期 ' : 'Checked '}<time datetime={intake.receipt_date}>{dateLabel(intake.receipt_date)}</time>{zh ? ' · 版本日期 ' : ' · Release dated '}<time datetime={intake.release_date}>{dateLabel(intake.release_date)}</time></p>
+    </div>
+    <p>{zh ? '核查覆盖 Scanlon 的事件表和 Wang 的运动想象数据文件清单。两项核查均未读取 EEG 波形，也未计算解码分数。' : 'We checked Scanlon’s event tables and Wang’s motor imagery file inventories. Neither check read EEG waveforms or computed a decoding score.'}</p>
+  </div>
+
+  <h3 class="roadmap-h3">{zh ? 'Scanlon 听觉偏差刺激实验' : 'Scanlon auditory oddball experiment'}</h3>
+  <dl class="intake-findings">
+    <dt>{zh ? '已核查' : 'Checked'}</dt>
+    <dd>
+      <p><Parts p={zh
+        ? [n(sc.participants), ' 名被试的 ', n(sc.event_tables), ' 张事件表共含 ', n(sc.event_rows), ' 行。']
+        : [n(sc.event_tables), ' event tables from ', n(sc.participants), ' participants contain ', n(sc.event_rows), ' rows.']}/>
+        {zh ? '事件代码在 ' : ' The event codes are in '}<code>{sc.event_code_column}</code>{zh ? ' 列，' : '. '}
+        <code>trial_type</code>{zh ? ' 列各行均为 ' : ' contains '}<code>n/a</code>{zh ? '。抽查记录的事件说明文件在 ' : ' in every row. The pilot event sidecars define the tone codes under '}<code>{sc.pilot_event_dictionary_field}</code>{zh ? ' 中给出音调代码的含义。' : '.'}</p>
+      <p><Parts p={zh
+        ? ['在站立、独走和结伴步行三种条件下，', n(sc.oddball_blocks), ' 个刺激块共包含 ', n(sc.standard_tones), ' 次标准音和 ', n(sc.deviant_tones), ' 次偏差音。', n(sc.walking_blocks_with_matching_markers), ' 个步行块均与显式起止标记吻合。']
+        : ['Across standing, walking alone and walking together, ', n(sc.oddball_blocks), ' blocks contain ', n(sc.standard_tones), ' standard tones and ', n(sc.deviant_tones), ' deviants. All ', n(sc.walking_blocks_with_matching_markers), ' walking blocks matched explicit start and end markers.']}/></p>
+    </dd>
+    <dt>{zh ? '来源声明' : 'Source reports'}</dt>
+    <dd><Parts p={zh
+      ? ['抽查的 ', n(sc.pilot_recordings), ' 份记录中，侧车文件均列出 ', n(sr.pilot_sidecar_eeg_channels), ' 个 EEG 通道和 ', n(sr.pilot_sidecar_sampling_hz), ' Hz 采样率。']
+      : ['Sidecars for the ', n(sc.pilot_recordings), ' pilot recordings list ', n(sr.pilot_sidecar_eeg_channels), ' EEG channels and a sampling rate of ', n(sr.pilot_sidecar_sampling_hz), ' Hz.']}/>
+      {zh ? '同一被试在不同访视使用主动和被动电极，因此跨配置比较同时包含访视差异。' : ' Each participant used active and passive electrodes on separate visits, so a comparison between configurations also includes differences between visits.'}</dd>
+    <dt>{zh ? '该次元数据核查未检验' : 'Outside this metadata check'}</dt><dd>{labels(scan.untested)}{zh ? '。' : '.'}</dd>
+  </dl>
+  <p class="citation-note">
+    <a href={scan.source.record_url}>OpenNeuro ds004033 v{scan.source.version} ({scan.source.licence})</a>{' · '}
+    <a href={scan.source.readme_url}>{zh ? '固定版数据集说明' : 'Versioned dataset README'}</a>{' · '}
+    <a href={scan.source.study_url}>{zh ? 'Scanlon 等人的数据论文' : 'Scanlon et al., data paper'}</a>
+  </p>
+
+  <h3 class="roadmap-h3">{zh ? 'Wang MI4 跨天运动想象实验' : 'Wang MI4 cross-day motor imagery experiment'}</h3>
+  <dl class="intake-findings">
+    <dt>{zh ? '已核查' : 'Checked'}</dt>
+    <dd><Parts p={zh
+      ? ['核对作者文件索引、NEMAR 清单和来源记录后，全部 ', n(wc.indexed_files_matching_sha256_and_size), ' 个 MAT 文件条目的 SHA-256 和大小均一致，覆盖 ', n(wc.participants), ' 名被试，每人 ', n(wc.days_per_participant), ' 天。电极布局文件列出 ', n(wc.montage_channels), ' 个通道。']
+      : ['The author index, NEMAR manifest and provenance record agree on the SHA-256 and size of all ', n(wc.indexed_files_matching_sha256_and_size), ' MAT entries for ', n(wc.participants), ' participants across ', n(wc.days_per_participant), ' days each. The montage lists ', n(wc.montage_channels), ' channels.']}/></dd>
+    <dt>{zh ? '来源声明' : 'Source reports'}</dt>
+    <dd><Parts p={zh
+      ? ['作者列出的采样率为 ', n(wr.sampling_hz), ' Hz，每个试次 ', n(wr.samples_per_epoch), ' 个采样点，每个校准文件 ', n(wr.calibration_trials_per_file), ' 个试次，每个反馈文件 ', n(wr.feedback_trials_per_file), ' 个试次。数据字典未列出光标轨迹或原始连续时钟。']
+      : ['The authors specify ', n(wr.sampling_hz), ' Hz, ', n(wr.samples_per_epoch), ' samples per epoch, ', n(wr.calibration_trials_per_file), ' trials per calibration file and ', n(wr.feedback_trials_per_file), ' per feedback file. The dictionary lists neither a cursor trajectory nor the original continuous clock.']}/></dd>
+    <dt>{zh ? '该次元数据核查未检验' : 'Outside this metadata check'}</dt><dd>{labels(wang.untested)}{zh ? '。' : '.'}</dd>
+  </dl>
+  <p class="citation-note">
+    <a href={wang.source.record_url}>{zh ? 'Wang 等人的 MI4 数据说明' : 'Wang et al., MI4 data dictionary'} ({wang.source.licence})</a>{' · '}
+    <a href={wang.source.manifest_url}>NEMAR {wang.source.archive_revision}</a>{' · '}
+    <a href={wang.source.study_url}>{zh ? '原始研究' : 'Original study'}</a>
+  </p>
+  <p><a href={hrefFor('/methods/protocol-audit/#waveform-pilots', locale)}>{zh ? '查看后续两人波形试读' : 'Read the subsequent two-person waveform checks'}</a></p>
+  <p class="citation-note"><a href={'/data/' + file} download>{zh ? '下载两项核查的聚合数据（JSON）' : 'Download both aggregate intake checks (JSON)'}</a></p>
+</section>
+
+<style>
+  .intake-findings { display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 76ch); gap: .55rem 1.25rem; margin: 0; font-size: .92rem; line-height: 1.6; }
+  .intake-findings dt { font-weight: 650; }
+  .intake-findings dd, .intake-findings p { margin: 0; }
+  .intake-findings dd p + p { margin-top: .35rem; }
+  @media (max-width: 44rem) {
+    .intake-findings { grid-template-columns: 1fr; gap: .15rem; }
+    .intake-findings dt:not(:first-child) { margin-top: .55rem; }
+  }
+</style>

@@ -1,0 +1,99 @@
+{
+  "schema": "bci-report-beta-paired-result-v1",
+  "benchmark_version": "beta-8ch-external-v1",
+  "protocol_id": "beta-ssvep-2s-posterior4and8-subject7fold-v1/posterior8",
+  "protocol_sha256": "827f024af96259764d388367edf9fdfafdaf6d81346330ee3743558e3309dea8",
+  "source_manifest_sha256": "6659bfd5c3f75204808c6756defdabd83c77aca1addfa73c2df57be745cce40d",
+  "participant_count": 70,
+  "trial_count": 11200,
+  "chance_pct": 2.5,
+  "reference": {
+    "name": "FBCCA-M3-N7-H5",
+    "citation": "Chen et al. (2015), doi:10.1088/1741-2560/12/4/046008.",
+    "correct": 8858,
+    "accuracy": 0.7908928571428571,
+    "ci95": [
+      0.7507142857142858,
+      0.8281250000000001
+    ],
+    "balanced_accuracy_pct": 79.08928571428571,
+    "ci95_pct": [
+      75.07142857142858,
+      82.81250000000001
+    ],
+    "mean_macro_f1": 0.7886702585944437
+  },
+  "method": {
+    "name": "Standard CCA (H3)",
+    "version": "beta-8ch-example-v1",
+    "citation": "BCI Report, Standard CCA (3 harmonics), https://bci.report/protocols/beta-8ch/",
+    "training_disclosure": "Analytic standard CCA. No training data or weights.",
+    "weights_sha256": null,
+    "implementation_sha256": "9545dc1ec5fcb463bf52c536a45ec9095f8cc8a128031bffd0cbcd1af9f7b949",
+    "correct": 7069,
+    "accuracy": 0.6311607142857143,
+    "ci95": [
+      0.5724062499999999,
+      0.6896428571428572
+    ],
+    "balanced_accuracy_pct": 63.11607142857143,
+    "ci95_pct": [
+      57.24062499999999,
+      68.96428571428572
+    ],
+    "mean_macro_f1": 0.6262284336377374
+  },
+  "evaluation": {
+    "contract": "Fixed window-wise prediction. All participants are test cases. No BETA fitting, calibration, test-time adaptation, use of other test windows, or use of held labels.",
+    "test_fold": "(one-based subject number - 1) modulo 7",
+    "folds": 7,
+    "test_participants_per_fold": 10,
+    "trials_per_participant": 160,
+    "pairing": "Identical verified participant, block and native condition for every comparison.",
+    "exposure_evidence": "Training history and weight identity are supplied by the method author. Scoring does not independently establish pretraining or split compliance.",
+    "status": "Local run; attribution and review are self-reported."
+  },
+  "paired_comparison": {
+    "direction": "method minus FBCCA",
+    "metric": "balanced accuracy in percentage points",
+    "delta_pp": -15.973214285714286,
+    "ci95_pp": [
+      -19.642857142857142,
+      -12.5
+    ]
+  },
+  "statistics": {
+    "metrics": "Equal-participant mean balanced accuracy (percent) and mean 40-class macro-F1 (fraction, zero division = 0).",
+    "interval": "Nominal 95% percentile intervals, resample 70 participants with replacement; paired differences use the same participant in each method.",
+    "draws": 10000,
+    "row_seed": 20260912,
+    "paired_seed": 20261105
+  },
+  "citation": "BCI Report, beta-8ch-external-v1, https://bci.report/protocols/beta-8ch/ (historical row: core-matrix-update-20261106, https://bci.report/data/core-matrix-20261106-beta-8ch.csv). Liu et al. (2020), doi:10.3389/fnins.2020.00627. BETA Figshare 12264401 v3, doi:10.6084/m9.figshare.12264401.v3. FBCCA: Chen et al. (2015), doi:10.1088/1741-2560/12/4/046008. Candidate: BCI Report, Standard CCA (3 harmonics), https://bci.report/protocols/beta-8ch/",
+  "provenance": {
+    "runner": "BCI Report internal acceptance",
+    "reviewer": null,
+    "source_revision": "d4290c0200db8a104e0f557349dc49f90ba79506",
+    "prediction_source": "in-process plug-in",
+    "prediction_origin": {
+      "generator": "BCI Report internal acceptance",
+      "entry_point": "example-cca"
+    },
+    "input_prediction_file_sha256": null,
+    "completed_utc": "2026-12-12T02:40:56.899524+00:00",
+    "elapsed_seconds": 327.112,
+    "python": "3.10.12",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "system": "Linux",
+    "machine": "x86_64",
+    "batch_size": 32,
+    "file_sha256": {
+      "runner.py": "3667c59ac2c849b521a1181ff9387ce2c287954af02b80058f8f5d29a4362dd5",
+      "reference.py": "1d1bccd926b2eb7d380ae7651718c8fdb86a204d71cd4691bf455f7fe2b1adad",
+      "fbcca_core.py": "7aba57f66d56dd19898a48d6c692cb0ec44c94306e9fe9066d2a180fd0454384",
+      "source.py": "d9bef3932fef82c51bd09d3f77fb8ec9bc7a3587473cc2c9e3acb6fb099d1c2a",
+      "protocol.json": "827f024af96259764d388367edf9fdfafdaf6d81346330ee3743558e3309dea8"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+---
+import EntityLayout from '../../../components/EntityLayout.astro';
+import Fig from '../../../components/Fig.astro';
+import type { Fig as Figure } from '../../../data/entities';
+import { hrefFor, localeOf, localeParams } from '../../../data/i18n';
+import data from '../../../data/pursue-ke-wang-20261212.json';
+import translated from '../../../data/pursue-ke-wang-zh-20261212.json';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const words: Record<string, string> = translated;
+function local(english: string) {
+  if (zh && !Object.hasOwn(words, english)) throw new Error('Missing study translation for ' + english);
+  return zh ? words[english] : english;
+}
+const path = '/methods/pursue-ke-wang/';
+const file = data.release_id + '.json';
+const title = zh ? 'PURSUE、Ke 与 Wang 三项 EEG 评测' : 'EEG decoding in PURSUE, Ke and Wang';
+const description = zh
+  ? '在视觉偏差刺激、双眼闪烁和跨日运动想象中，检查反应时序、校准条件和排程如何影响解码。'
+  : 'How response timing, calibration and trial order affect decoding in visual oddball, binocular flicker and cross-day motor imagery.';
+const formats: Record<string, Figure['fmt']> = { '%': 'pct2raw', pp: 'ppr2', 'AUROC': 'auc3', 'delta AUROC': 'sgn3', 'tail fraction': 'num3', dB: 'num3' };
+function fig(value: number, unit: string): Figure {
+  const fmt = unit === 'people' ? 'count' : formats[unit];
+  if (!fmt) throw new Error('Unknown result unit ' + unit);
+  return { raw: value, fmt, src: file };
+}
+---
+<EntityLayout locale={locale} path={path} active="methods" documentTitle={title} h1={title}
+  description={description} eyebrow={zh ? '评测方法' : 'Evaluation methods'} dek={description}
+  cite={{ files: ['/data/' + file], upstream: 'page' }}
+  crumbs={[{label: zh ? '首页' : 'Home', href: hrefFor('/', locale)}, {label: zh ? '方法' : 'Methods', href: hrefFor('/methods/', locale)}, {label: title}]}>
+  <div id="paired-studies">
+    <nav class="study-nav" aria-label={zh ? '本页研究' : 'Studies on this page'}>
+      {data.studies.map(study => <a href={'#' + study.id}>{local(study.short_title)}</a>)}
+      <a href={'/data/' + file} download>{zh ? '下载三项结果（JSON）' : 'Download results (JSON)'}</a>
+    </nav>
+    <p class="citation-note">{zh ? '百分比差值以 pp（百分点）表示。' : 'Differences between percentages are in percentage points (pp).'}</p>
+    {data.studies.map(study => <section class="topic-section" id={study.id} aria-labelledby={study.id + '-title'}>
+      <h2 id={study.id + '-title'}>{local(study.title)}</h2>
+      <p><strong>{local(study.finding)}</strong></p>
+      <p>{local(study.design)}</p>
+      <p>{local(study.limitations)}</p>
+      {study.groups.map((group, i) => <details class="comparison" open={i === 0}>
+        <summary><h3>{local(group.title)}</h3></summary><p>{local(group.note)}</p>
+        <div class="topic-table scroll" tabindex="0" role="region" aria-label={local(group.title)}>
+          <table><thead><tr><th scope="col">{zh ? '条件或比较' : 'Condition or comparison'}</th>
+            <th scope="col">{zh ? '人数' : 'People'}</th><th scope="col">{zh ? '估计值' : 'Estimate'}</th>
+            <th scope="col">{zh ? '95% 被试重抽样区间' : '95% participant-bootstrap interval'}</th></tr></thead>
+          <tbody>{group.rows.map(row => <tr><th scope="row">{local(row.label)}</th>
+            <td><Fig f={fig(row.n_participants, 'people')} cls="fig"/></td>
+            <td><Fig f={fig(row.estimate, row.unit)} cls="fig"/></td>
+            <td>{row.interval_95 ? <><Fig f={fig(row.interval_95[0], row.unit)} cls="fig"/>{zh ? ' 至 ' : ' to '}<Fig f={fig(row.interval_95[1], row.unit)} cls="fig"/></> : (zh ? '未估计' : 'Not estimated')}</td>
+          </tr>)}</tbody></table>
+        </div>
+      </details>)}
+      <p class="citation-note">{study.references.map((ref, i) => <>{i > 0 && ' · '}<a href={ref.url}>{local(ref.label)}</a></>)}</p>
+    </section>)}
+  </div>
+</EntityLayout>
+<style>
+  .study-nav { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-block: 1.25rem 2rem; }
+  .study-nav a, .citation-note a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
+  .topic-section > p { margin-top: .8rem; max-width: 80ch; }
+  .topic-section > p:first-of-type strong { color: var(--ink); }
+  .comparison { margin: 1.1rem 0; }
+  .comparison > p { margin: .25rem 0 .65rem; }
+  .comparison .scroll { overflow-x: auto; }
+  .comparison td:nth-child(2), .comparison td:nth-child(3) { text-align: right; min-width: 5rem; }
+  .comparison th[scope="col"]:nth-child(2), .comparison th[scope="col"]:nth-child(3) { text-align: right; min-width: 5rem; }
+  .comparison summary { cursor: pointer; padding: .45rem 0; }
+  .comparison summary h3 { display: inline; margin: 0; font-size: 1.04rem; }
+  .comparison summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .comparison th[scope="row"] { font-weight: 500; }
+  .comparison td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>

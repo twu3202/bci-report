@@ -1,0 +1,182 @@
+---
+/**
+ * /topics/electrode-failure/
+ * M3: Test-Time Electrode Failure Robustness & Spherical Spline Recovery across
+ * EEGMAT (19 ch, k=1/2/4), ds003810 MI (15 ch, k=1/2/4), and EESM19 Scalp Sleep (6 ch, k=1/2).
+ * Reads exclusively from site/src/data/electrode-failure-20261219.json.
+ */
+import m3Data from '../../../data/electrode-failure-20261219.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['electrode-failure'];
+
+const em = m3Data.protocols['arithmetic-rest'];
+const mi = m3Data.protocols['mi-rest'];
+const sl = m3Data.protocols['sleep-scalp'];
+
+const fmtDelta = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const fmtNum = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
+const fmtCi = (ci: number[]) => `[${fmtNum(ci[0])}, ${fmtNum(ci[1])}]`;
+
+const modelLabels: Record<string, { en: string; zh: string }> = {
+  logpower_ridge: { en: '5-band log power ridge', zh: '5 频带对数功率岭回归' },
+  riemann_ts: { en: 'Riemannian TS (OAS)', zh: '黎曼切空间（OAS）' },
+  'pratibha-2': { en: 'PRATIBHA-2 (92.8M, z-scored)', zh: 'PRATIBHA-2（92.8M，通道 z-score）' },
+  'reve-base': { en: 'REVE Base (69.2M, uV/100)', zh: 'REVE Base（69.2M，固定幅值 uV/100）' },
+  'luna-base': { en: 'LUNA Base (channel z-score)', zh: 'LUNA Base（通道 z-score）' },
+};
+
+const W = 680;
+const H = 265;
+const PL = 185;
+const PR = 44;
+const PT = 22;
+const PB = 34;
+const xOf = (pct: number) => PL + (Math.max(0, Math.min(85, pct)) / 85) * (W - PL - PR);
+const ticks = [0, 15, 30, 45, 60, 75];
+
+const slRows = [
+  { key: 'pratibha-2', en: 'PRATIBHA-2 (k=2/6)', zh: 'PRATIBHA-2（坏 2/6 导）' },
+  { key: 'reve-base', en: 'REVE Base (k=2/6)', zh: 'REVE Base（坏 2/6 导）' },
+  { key: 'luna-base', en: 'LUNA Base (k=2/6)', zh: 'LUNA Base（坏 2/6 导）' },
+  { key: 'logpower_ridge', en: 'LogPower Ridge (k=2/6)', zh: '对数功率岭回归（坏 2/6 导）' },
+  { key: 'riemann_ts', en: 'Riemann TS (k=2/6)', zh: '黎曼切空间（坏 2/6 导）' },
+];
+
+const slP = sl.models['pratibha-2'];
+const slR = sl.models['reve-base'];
+const slU = sl.models['luna-base'];
+const slL = sl.models['logpower_ridge'];
+const slT = sl.models['riemann_ts'];
+const miR = mi.models['reve-base'];
+
+const answer = zh
+  ? `在测试时面对坏电极，怎么处理缺失通道与模型架构同等关键。在 6 通道睡眠分期坏掉 2 根电极时：坐标感知基础模型用真实通道省略显著优于传统的置零掩码——PRATIBHA-2 保持 [[${slP.known_omission_k2.mean_pct.toFixed(1)}%]] 对 [[${slP.zero_mask_k2.mean_pct.toFixed(1)}%]]（高出 [[+${(slP.known_omission_k2.mean_pct - slP.zero_mask_k2.mean_pct).toFixed(1)} pp]]），REVE Base 保持 [[${slR.known_omission_k2.mean_pct.toFixed(1)}%]] 对 [[${slR.zero_mask_k2.mean_pct.toFixed(1)}%]]，LUNA Base 保持 [[${slU.known_omission_k2.mean_pct.toFixed(1)}%]] 对 [[${slU.zero_mask_k2.mean_pct.toFixed(1)}%]]（在 15 通道运动想象上，LUNA 省略略低于置零）。遇到未标记的 50 Hz 脱落噪声时，依赖固定幅值缩放（uV/100）的 REVE Base 发生灾难性崩溃（睡眠 [[${slR.clean.mean_pct.toFixed(1)}%]] → [[${slR.popoff_noise_k2.mean_pct.toFixed(1)}%]]，接近 20% 随机水平；运动想象 [[${miR.clean.mean_pct.toFixed(1)}%]] → [[${miR.popoff_noise_k4.mean_pct.toFixed(1)}%]]）。MNE 球面样条插值几乎完全救回对数功率（[[${slL.clean.mean_pct.toFixed(1)}%]] → [[${slL.spline_recovery_k2.mean_pct.toFixed(1)}%]]）与三款基础模型（PRATIBHA-2 [[${slP.spline_recovery_k2.mean_pct.toFixed(1)}%]]，REVE Base [[${slR.spline_recovery_k2.mean_pct.toFixed(1)}%]]，LUNA Base [[${slU.spline_recovery_k2.mean_pct.toFixed(1)}%]]），却因插值通道线性相关导致协方差矩阵秩亏，把黎曼切空间分类器从 [[${slT.clean.mean_pct.toFixed(1)}%]] 摧毁至 [[${slT.spline_recovery_k2.mean_pct.toFixed(1)}%]]。`
+  : `How a pipeline handles failed electrodes at test time matters as much as the decoder itself. When 2 of 6 sleep electrodes fail, genuine channel omission exceeds zero-masking on every coordinate-aware foundation model: PRATIBHA-2 holds [[${slP.known_omission_k2.mean_pct.toFixed(1)}%]] vs. [[${slP.zero_mask_k2.mean_pct.toFixed(1)}%]] ([[+${(slP.known_omission_k2.mean_pct - slP.zero_mask_k2.mean_pct).toFixed(1)} pp]]), REVE Base holds [[${slR.known_omission_k2.mean_pct.toFixed(1)}%]] vs. [[${slR.zero_mask_k2.mean_pct.toFixed(1)}%]], and LUNA Base holds [[${slU.known_omission_k2.mean_pct.toFixed(1)}%]] vs. [[${slU.zero_mask_k2.mean_pct.toFixed(1)}%]] (on 15-ch MI, LUNA omission sits below zero-masking). Under unflagged 50 Hz pop-off noise, fixed-scale REVE Base (uV/100) collapses to near chance (sleep [[${slR.clean.mean_pct.toFixed(1)}%]] → [[${slR.popoff_noise_k2.mean_pct.toFixed(1)}%]], MI [[${miR.clean.mean_pct.toFixed(1)}%]] → [[${miR.popoff_noise_k4.mean_pct.toFixed(1)}%]]). Spherical spline interpolation restores log-power ridge ([[${slL.clean.mean_pct.toFixed(1)}%]] → [[${slL.spline_recovery_k2.mean_pct.toFixed(1)}%]]) and all three foundation models (PRATIBHA-2 [[${slP.spline_recovery_k2.mean_pct.toFixed(1)}%]], REVE Base [[${slR.spline_recovery_k2.mean_pct.toFixed(1)}%]], LUNA Base [[${slU.spline_recovery_k2.mean_pct.toFixed(1)}%]]), yet catastrophically destroys Riemannian tangent space ([[${slT.clean.mean_pct.toFixed(1)}%]] → [[${slT.spline_recovery_k2.mean_pct.toFixed(1)}%]]) because interpolated channels create rank-deficient covariance matrices.`;
+
+const protocols = [
+  { key: 'sleep-scalp', k: 'k2', titleEn: 'EESM19 Scalp Sleep (n=20, 6 ch → 2 electrodes failed, chance 20.0%)', titleZh: 'EESM19 头皮睡眠分期（n=20，6 导联坏 2 根，随机 20.0%）', data: sl },
+  { key: 'mi-rest', k: 'k4', titleEn: 'ds003810 Motor Imagery (n=10, 15 ch → 4 electrodes failed, chance 50.0%)', titleZh: 'ds003810 运动想象（n=10，15 导联坏 4 根，随机 50.0%）', data: mi },
+  { key: 'arithmetic-rest', k: 'k4', titleEn: 'EEGMAT Mental Arithmetic (n=36, 19 ch → 4 electrodes failed, chance 50.0%)', titleZh: 'EEGMAT 心算与静息（n=36，19 导联坏 4 根，随机 50.0%）', data: em },
+];
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/electrode-failure/"
+  eyebrow={card.kicker}
+  dek={zh
+    ? '全部解码器只在干净数据上训练，测试时分别承受真实通道省略、通道置零、未标记 50 Hz + 10× RMS 脱落噪声与球面样条插值恢复。'
+    : 'All decoders trained strictly on clean data and stress-tested under genuine channel omission, zero-masking, unflagged 50 Hz + 10× RMS pop-off noise, and MNE spherical spline recovery.'}
+  activeSlug="electrode-failure"
+  dataFiles={['/data/electrode-failure-20261219.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="sleep-failure-chart">
+    <p class="r22-eyebrow">{zh ? '6 导联睡眠分期 · 2 根电极失效（33% 通道损失）' : '6-channel sleep staging · 2 failed electrodes (33% channel loss)'}</p>
+    <h2 class="r22-title">{zh ? '干净、省略、置零、脱落噪声与球面样条插值的反差' : 'Clean, omission, zero-masking, pop-off noise, and spherical spline recovery'}</h2>
+
+    <figure class="r22-fig">
+      <svg class="r22-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? '睡眠分期坏 2 导联下五种模型的干净、脱落与插值表现' : 'Clean, pop-off noise, and spherical spline accuracy across five decoders on 6-channel sleep staging with 2 failed electrodes'}>
+        {ticks.map((tk) => (
+          <g>
+            <line class="r22-chart-grid" x1={xOf(tk)} y1={PT - 6} x2={xOf(tk)} y2={H - PB} />
+            <text class="r22-chart-lbl" x={xOf(tk)} y={H - PB + 16} text-anchor="middle">{tk}%</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={PL} y1={H - PB} x2={W - PR} y2={H - PB} />
+        <line class="r22-chart-chance" x1={xOf(20)} y1={PT - 4} x2={xOf(20)} y2={H - PB} />
+        {slRows.map((row, idx) => {
+          const mv = sl.models[row.key];
+          const y0 = PT + idx * 42 + 2;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={PL - 10} y={y0 + 18} text-anchor="end">{zh ? row.zh : row.en}</text>
+              <rect class="r22-bar-base" x={PL} y={y0} width={(xOf(mv.clean.mean_pct) - PL).toFixed(1)} height="9" rx="2" />
+              <text class="r22-chart-num" x={xOf(mv.clean.mean_pct) + 5} y={y0 + 8}>{mv.clean.mean_pct.toFixed(1)}%</text>
+              <rect class="r22-bar-warn" x={PL} y={y0 + 11} width={(xOf(mv.popoff_noise_k2.mean_pct) - PL).toFixed(1)} height="9" rx="2" />
+              <text class="r22-chart-num" x={xOf(mv.popoff_noise_k2.mean_pct) + 5} y={y0 + 19}>{mv.popoff_noise_k2.mean_pct.toFixed(1)}%</text>
+              <rect class="r22-bar-pos" x={PL} y={y0 + 22} width={(xOf(mv.spline_recovery_k2.mean_pct) - PL).toFixed(1)} height="9" rx="2" />
+              <text class="r22-chart-num" x={xOf(mv.spline_recovery_k2.mean_pct) + 5} y={y0 + 30}>{mv.spline_recovery_k2.mean_pct.toFixed(1)}%</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zh ? '干净测试' : 'Clean test'}</li>
+        <li><span class="r22-swatch sw-warn"></span>{zh ? '未标记 50 Hz 脱落噪声' : 'Unflagged 50 Hz pop-off noise'}</li>
+        <li><span class="r22-swatch sw-pos"></span>{zh ? '球面样条插值恢复（注意黎曼切空间崩塌）' : 'Spherical spline recovery (note Riemannian TS collapse)'}</li>
+      </ul>
+    </figure>
+  </section>
+
+  {protocols.map((p) => (
+    <section class="r22-panel" id={`proto-${p.key}`}>
+      <p class="r22-eyebrow">{zh ? `最大测试损坏：${p.k.toUpperCase()} 根坏电极` : `Severe failure slice: ${p.k.toUpperCase()} failed channels`}</p>
+      <h2 class="r22-title">{zh ? p.titleZh : p.titleEn}</h2>
+      <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? p.titleZh : p.titleEn}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{zh ? '模型' : 'Model'}</th>
+              <th scope="col">{zh ? '干净基线' : 'Clean'}</th>
+              <th scope="col">{zh ? '真实省略' : 'Known omission'}</th>
+              <th scope="col">{zh ? '置零掩码' : 'Zero-mask'}</th>
+              <th scope="col">{zh ? '脱落噪声' : 'Pop-off noise'}</th>
+              <th scope="col">{zh ? '球面样条恢复' : 'Spherical spline'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(p.data.models).map(([mk, mv]: [string, any]) => {
+              const omit = mv[`known_omission_${p.k}`];
+              const zero = mv[`zero_mask_${p.k}`];
+              const pop = mv[`popoff_noise_${p.k}`];
+              const spl = mv[`spline_recovery_${p.k}`];
+              return (
+                <tr>
+                  <th scope="row">{zh ? (modelLabels[mk]?.zh ?? mk) : (modelLabels[mk]?.en ?? mk)}</th>
+                  <td class="num"><strong>{mv.clean.mean_pct.toFixed(1)}%</strong> <small>{fmtCi(mv.clean.ci95_pct)}</small></td>
+                  <td class="num">{omit ? <><strong>{omit.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(omit.vs_clean.delta_pp)}</small></> : '—'}</td>
+                  <td class="num">{zero ? <><strong>{zero.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(zero.vs_clean.delta_pp)}</small></> : '—'}</td>
+                  <td class="num"><strong>{pop.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(pop.vs_clean.delta_pp)}</small></td>
+                  <td class="num"><strong>{spl.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(spl.vs_clean.delta_pp)}</small></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {p.key === 'sleep-scalp' && (
+        <p class="citation-note">
+          {zh
+            ? `睡眠 6 导联坏 2 根时，真实通道省略相对置零掩码的差值：PRATIBHA-2 +${(slP.known_omission_k2.mean_pct - slP.zero_mask_k2.mean_pct).toFixed(1)} pp（${slP.known_omission_k2.mean_pct.toFixed(1)}% vs. ${slP.zero_mask_k2.mean_pct.toFixed(1)}%），REVE Base +${(slR.known_omission_k2.mean_pct - slR.zero_mask_k2.mean_pct).toFixed(1)} pp。`
+            : `On 6-channel sleep with 2 failed electrodes, genuine omission minus zero-masking is +${(slP.known_omission_k2.mean_pct - slP.zero_mask_k2.mean_pct).toFixed(1)} pp on PRATIBHA-2 (${slP.known_omission_k2.mean_pct.toFixed(1)}% vs. ${slP.zero_mask_k2.mean_pct.toFixed(1)}%) and +${(slR.known_omission_k2.mean_pct - slR.zero_mask_k2.mean_pct).toFixed(1)} pp on REVE Base.`}
+        </p>
+      )}
+    </section>
+  ))}
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
+    <h2 class="r22-title">{zh ? '干净训练前提、脱落噪声配方与球面样条秩亏说明' : 'Clean-trained scope, pop-off noise recipe, and spherical-spline rank deficiency'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '本页测试所有解码器在完整干净数据上完成 5 折被试互斥训练后，于测试阶段遭遇电极失效的鲁棒性：零掩蔽（保留零值通道）、真实通道省略（仅适用于坐标感知基础模型）、未标记 50 Hz 高幅脱落噪声（5× 标准差叠加 50 Hz 干扰）以及 MNE 球面样条插值恢复。球面样条插值使损坏通道成为其余电极的线性组合，从而导致协方差矩阵秩亏并摧毁黎曼切空间解码器；实际硬件脱落故障可能包含非线性接触阻抗漂移与伪迹传导，需另行做通道质量检测。'
+        : 'Every decoder is trained cleanly on intact 5-fold participant-disjoint splits and stressed only at test time under zero-masking, genuine channel omission (coordinate-aware foundation models), unflagged 50 Hz high-amplitude pop-off noise (5× SD plus 50 Hz interference), and MNE spherical-spline interpolation. Because spherical-spline interpolation replaces dropped channels with linear combinations of surviving electrodes, the resulting sample covariance matrices become rank-deficient and collapse Riemannian tangent-space classifiers; real hardware electrode pop-offs can also involve nonlinear impedance drift and coupled artifacts.'}
+    </p>
+  </section>
+
+  <p class="citation-note">
+    {zh ? '参见：' : 'See also: '}
+    <a href={hrefFor('/topics/fewer-electrodes/', locale)}>{zh ? '更少的电极与电极帽偏移' : 'Fewer electrodes & cap shift'}</a>
+    {' · '}
+    <a href="/data/electrode-failure-20261219.json" download><code>electrode-failure-20261219.json</code> ↓</a>
+  </p>
+</TopicLayout>

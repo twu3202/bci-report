@@ -1,0 +1,53 @@
+{
+  "candidate": "source-intake-20261212",
+  "state": "local_candidate",
+  "production_release_checked": "2026-12-10",
+  "checked_at": "2026-12-12T10:09:07+08:00",
+  "git_base": "c07c8ca6316866c7d021ae1bc1380b57ce65b689",
+  "candidate_file_list_sha256": "f1fe9f6d1a89f63db5474edba12dd4e66444d5a8ff4b2a8fc439ae1921cc4674",
+  "download_sha256": "a36497e664e5810e91fec9b06032d5fede598e0e344dc590f9a184ec9df27109",
+  "baseline_http": {
+    "audited_urls": 38,
+    "matched_release_build": 37,
+    "withdrawn_response": 404,
+    "december_10_release_files_verified": 8
+  },
+  "candidate_checks": {
+    "clean_build": "Git base archive plus candidate file list; existing locked dependencies copied locally; no raw EEG or private research inputs added",
+    "html_pages": 208,
+    "markdown_companions": 207,
+    "identical_files_in_independent_builds": 583,
+    "existing_downloads_verified_unchanged": 107,
+    "catalog_downloads": 108,
+    "source_intake_derived_from_pinned_receipts": true,
+    "full_workbench_exit": 0,
+    "clean_artifact_check_exit": 0,
+    "internal_href_occurrences_checked": 17219,
+    "unresolved_internal_links_or_fragments": 0,
+    "headless_browser_checks": [
+      {
+        "language": "zh",
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "language": "en",
+        "viewport": [
+          1280,
+          900
+        ]
+      }
+    ],
+    "browser_scope": "Localized intake panel fits, methods jump resolves, all 17 matrix supplement links present, first supplement link followed.",
+    "offline_node_test_files_passed": 2,
+    "hf_builder_test_cases_passed": 48,
+    "candidate_repo_files_scanned": 34,
+    "candidate_repo_scan_findings": 0,
+    "expected_response_checks_on_next_deploy": 534,
+    "additional_withdrawn_url_check": "404 or 410",
+    "production_verification_for_candidate": "dry-run only"
+  },
+  "research_scope": "Previously collected source metadata; no new waveform decoding, external publication or model training."
+}

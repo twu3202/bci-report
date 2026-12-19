@@ -220,7 +220,7 @@ export function checkOpenRegister(distDir) {
     // 3. Each row.
     const defs = R.level_definitions.dataset, items = R.item_definitions.dataset;
     let fullRows = 0;
-    for (const m of table.matchAll(/<tr id="(r-[^"]+)" data-g="([^"]+)" data-step="(\d)" data-terms="([01])" data-gap="([01])">([\s\S]*?)<\/tr>/g)) {
+    for (const m of table.matchAll(/<tr id="(r-[^"]+)" data-g="([^"]+)" data-step="(\d)" data-terms="([01])" data-gap="([01])"(?: data-status="[^"]+")?>([\s\S]*?)<\/tr>/g)) {
       const [, id, g, step, terms, gap, tr] = m, e = byId.get(id), w = `${where}#${id}`;
       fullRows++;
       ok(/^r-(?:hf-\d{4}|moabb-\d{4}|corpus-[a-z0-9-]+|site-[a-z0-9-]+)$/.test(id), `${w}: an opaque id`);

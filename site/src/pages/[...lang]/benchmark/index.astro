@@ -1,0 +1,99 @@
+---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import example from '../../../../../pipeline/beta_benchmark/example_aggregate.json';
+import arithmetic from '../../../../../pipeline/eegmat_benchmark/example_aggregate.json';
+import EntityLayout from '../../../components/EntityLayout.astro';
+import { hrefFor, localeOf, localeParams, trackTitle } from '../../../data/i18n';
+import { protocols } from '../../../data/protocols';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const link = (path: string) => hrefFor(path, locale);
+const title = zh ? '用自己的解码器参加 EEG 评测' : 'Benchmark your EEG decoder';
+const intro = zh ? '在本机用同一批试次比较自己的解码器和参考方法。BETA 适合参数固定的视觉刺激解码器，EEGMAT 适合按训练折拟合的分类器。' : 'Compare your decoder with a reference on the same trials locally. Choose BETA for a fixed visual stimulus decoder or EEGMAT for a classifier fitted on training participants.';
+const bundle = '/reproduce/bci-report-beta-8ch-20261212.zip';
+const arithmeticBundle = '/reproduce/bci-report-eegmat-arithmetic-rest-20261212.zip';
+const digest = (path: string) => createHash('sha256').update(readFileSync(resolve('public', path.slice(1)))).digest('hex');
+const guides: Record<string, string> = { 'beta-8ch': '#run-beta', 'arithmetic-rest': '#run-eegmat' };
+const n = (value: number) => value.toLocaleString('en-US');
+const commands = [
+  'python3 -m venv .venv', '. .venv/bin/activate', 'python -m pip install numpy scipy',
+  'python -m unittest pipeline.beta_benchmark.test_runner',
+  'mkdir -p run', 'python -m pipeline.beta_benchmark.source download --data-dir ../beta-recordings',
+  'python -m pipeline.beta_benchmark run --data ../beta-recordings --method example-cca ' +
+    '--runner "$RUNNER" --output run/cca.json --table run/cca.csv',
+].join('\n');
+const arithmeticCommands = [
+  'python3.12 -m venv .venv', '. .venv/bin/activate',
+  'python -m pip install numpy==2.5.3 scipy==1.18.1 scikit-learn==1.9.0 pyriemann==0.12',
+  'python -m unittest pipeline.eegmat_benchmark.test_runner',
+  'mkdir -p run', 'python -m pipeline.eegmat_benchmark.source download --data-dir ../eegmat-1.0.0',
+  'python -m pipeline.eegmat_benchmark run --data ../eegmat-1.0.0 --method example-ts-lr ' +
+    '--runner "$RUNNER" --output run/ts-lr.json --table run/ts-lr.csv',
+].join('\n');
+---
+<EntityLayout locale={locale} path="/benchmark/" active="benchmark" documentTitle={title} h1={title}
+  eyebrow={zh ? 'EEG 评测' : 'EEG benchmark'} description={intro} dek={intro}
+  crumbs={[{label: zh ? '首页' : 'Home', href: link('/')}, {label: zh ? '评测' : 'Benchmark'}]}>
+  <p><a href="#run-beta">{zh ? 'BETA 八导视觉目标识别' : 'BETA visual targets'}</a>
+    {' · '}<a href="#run-eegmat">{zh ? 'EEGMAT 心算与静息' : 'EEGMAT arithmetic and rest'}</a>
+    {' · '}<a href="#available-protocols">{zh ? '所有协议' : 'All protocols'}</a></p>
+  <section class="topic-section" aria-labelledby="run-beta">
+    <h2 id="run-beta">{zh ? '运行 BETA 八导示例' : 'Run the eight-channel BETA example'}</h2>
+    <p><a href={bundle} download>{zh ? '下载评分器、完整 README 和示例（ZIP）' : 'Download the scorer, full README and example (ZIP)'}</a></p>
+    <p>SHA-256 <code>{digest(bundle)}</code></p>
+    <p>{zh
+      ? '解压后在包的根目录执行下列 POSIX shell 命令。使用 Python 3.10 或更高版本，为原始 MAT 文件预留约 5.28 GB 和额外的临时空间。先将环境变量 RUNNER 设为实际运行者的姓名或团队名。下载命令会按锁定版本逐个校验文件。'
+      : 'Extract the ZIP and run these POSIX shell commands from its root. Use Python 3.10 or later and reserve about 5.28 GB for the original MAT files, plus temporary space. Set the RUNNER environment variable to the name of the person or team executing the run. The download command verifies every file against the pinned revision.'}</p>
+    <pre class="code"><code>{commands}</code></pre>
+    <p>{zh
+      ? `对照包内 example_aggregate.json 检查完整队列。共 ${n(example.participant_count)} 人、${n(example.trial_count)} 个试次，CCA 答对 ${n(example.method.correct)} 次，FBCCA 答对 ${n(example.reference.correct)} 次。输出 JSON 记录两种方法的平衡准确率、配对差和按被试重抽样的区间，CSV 是可放入论文表格的一行结果。`
+      : `Check your run against the bundled example_aggregate.json. Across ${n(example.participant_count)} people and ${n(example.trial_count)} trials, CCA had ${n(example.method.correct)} correct decisions and FBCCA had ${n(example.reference.correct)}. The JSON includes both balanced accuracies, their paired difference and its participant-bootstrap interval. The CSV gives one row for a results table.`}</p>
+    <p><a href={link('/protocols/beta-8ch/#run-your-method')}>{zh ? '查看八导协议和已发表的结果行' : 'Inspect the eight-channel protocol and released rows'}</a>
+      {' · '}<a href="https://doi.org/10.6084/m9.figshare.12264401.v3">{zh ? 'BETA 原始数据（Figshare 第三版）' : 'BETA recordings (third Figshare release)'}</a></p>
+  </section>
+  <section class="topic-section" aria-labelledby="own-decoder">
+    <h2 id="own-decoder">{zh ? '接入自己的 BETA 解码器' : 'Run your own BETA decoder'}</h2>
+    <p>{zh
+      ? '按 README 在本地模块实现 predict(windows, *, frequencies, sample_rate)，把示例命令中的 --method example-cca 换成 --method my_decoder:predict，并提供 --method-name、--method-version 和 --method-citation。窗口形状为（批量，8，500），每个窗口独立返回一个目标索引，索引顺序与传入的 frequencies 一致。'
+      : 'Implement predict(windows, *, frequencies, sample_rate) in a local module as described in the README. Replace --method example-cca with --method my_decoder:predict and supply --method-name, --method-version and --method-citation. Each window has eight channels and 500 samples. Predict each window independently and return its target index in the supplied frequency order.'}</p>
+    <p>{zh
+      ? '在评测前固定参数，报告训练数据及可能的 BETA 暴露。该协议的测试校准预算为零。正文引用 BETA 数据版本、解码器、FBCCA 和本次评分器版本，留存模型与代码标识、配对区间和运行者信息。'
+      : 'Fix the parameters before evaluation and disclose training data and any BETA exposure. This protocol allows zero test calibration. Cite the BETA data version, decoder, FBCCA and scorer version, and retain the model and code identifiers, paired interval and operator in the run record.'}
+      {' '}<a href={link('/publications/#beta-citations')}>{zh ? 'BETA 引用资料' : 'BETA citation details'}</a></p>
+  </section>
+  <section class="topic-section" aria-labelledby="run-eegmat">
+    <h2 id="run-eegmat">{zh ? '运行 EEGMAT 心算与静息分类示例' : 'Run the EEGMAT arithmetic and rest example'}</h2>
+    <p><a href={arithmeticBundle} download>{zh ? '下载五折评分器、训练示例和说明（ZIP）' : 'Download the five-fold scorer, training example and instructions (ZIP)'}</a></p>
+    <p>SHA-256 <code>{digest(arithmeticBundle)}</code></p>
+    <p>{zh
+      ? '将评分包解压到单独目录，在目录内设置 RUNNER 为实际运行者或团队的名称。下载命令会核验 PhysioNet 的 72 份 EDF 文件，约 184 MB。五折均按人划分，每折重新训练。'
+      : 'Extract into a separate folder and set RUNNER to the name of the person or team running the example. The download verifies 72 EDF files from PhysioNet (about 184 MB). Each of five participant-disjoint folds trains a fresh classifier.'}</p>
+    <pre class="code"><code>{arithmeticCommands}</code></pre>
+    <p>{zh
+      ? `在 ${arithmetic.participant_count} 人的 ${n(arithmetic.trial_count)} 个两秒窗中，切空间特征加逻辑回归预测正确 ${n(arithmetic.method.correct)} 次，频谱岭分类器预测正确 ${n(arithmetic.reference.correct)} 次。静息总是先录，心算总是后录，结果也可能受记录顺序影响。`
+      : `Across ${arithmetic.participant_count} participants and ${n(arithmetic.trial_count)} two-second windows, tangent-space features with logistic regression gave ${n(arithmetic.method.correct)} correct predictions and spectral ridge gave ${n(arithmetic.reference.correct)}. Rest always preceded arithmetic, so recording order could contribute to discrimination.`}</p>
+    <p>{zh ? '接入新方法时，按说明实现 ' : 'For your own decoder, implement '}<code>fit(windows, labels, *, sample_rate, channels, seed)</code>{zh
+      ? '，返回逐窗分类函数。将示例方法替换为 my_decoder:fit，并按 README 提供版本、引用和训练信息。'
+      : ' and return a window-wise predictor. Use my_decoder:fit with the version, citation and training details specified in the README.'}</p>
+    <p><a href={link('/protocols/arithmetic-rest/#run-your-method')}>{zh ? '心算与静息协议' : 'Arithmetic and rest protocol'}</a>
+      {' · '}<a href={link('/publications/#eegmat-citations')}>{zh ? 'EEGMAT 引用资料' : 'EEGMAT citation details'}</a></p>
+  </section>
+  <section class="topic-section" aria-labelledby="available-protocols">
+    <h2 id="available-protocols">{zh ? '哪些协议可以运行自己的方法？' : 'Which protocols accept a new decoder?'}</h2>
+    <p>{zh ? '各协议页列出任务、数据划分、指标和已有结果。' : 'Each protocol page gives its task, split, metrics and released results.'}</p>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label={zh ? '协议支持情况' : 'Protocol support'}>
+      <table>
+        <thead><tr><th scope="col">{zh ? '协议' : 'Protocol'}</th><th scope="col">{zh ? '可用材料' : 'Available materials'}</th></tr></thead>
+        <tbody>{protocols.map(p => <tr><th scope="row"><a href={link('/protocols/' + p.id + '/')}>{trackTitle(p.title, locale)}</a></th>
+          <td>{guides[p.id] ? <a href={guides[p.id]}>{zh ? '运行手册、评分器及已发布结果' : 'Run guide, scorer and published results'}</a> : zh ? '协议及已发布结果' : 'Protocol and published results'}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p><a href={link('/#overview')}>{zh ? '完整结果矩阵' : 'Full results matrix'}</a>{' · '}
+      <a href={link('/explore/#same-protocol-encoders')}>{zh ? '比较四个基础模型' : 'Compare four foundation models'}</a>{' · '}
+      <a href={link('/methods/protocol-audit/')}>{zh ? '审计评测协议' : 'Audit an evaluation protocol'}</a></p>
+  </section>
+</EntityLayout>

@@ -40,7 +40,11 @@
   Content-Type: text/plain; charset=utf-8
 /llms-summary.txt
   Content-Type: text/plain; charset=utf-8
+/llms-core.txt
+  Content-Type: text/plain; charset=utf-8
 /zh/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/zh/llms-summary.txt
   Content-Type: text/plain; charset=utf-8
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
@@ -73,3 +77,6 @@
   Link: </data/errata-20261130.json>; rel="describedby"
 /data/core-matrix-20261122.json
   Link: </data/errata-20261130.json>; rel="describedby"
+  Link: </data/errata-20261219.json>; rel="describedby"
+/data/beta-curves-20261122.json
+  Link: </data/errata-20261219.json>; rel="describedby"

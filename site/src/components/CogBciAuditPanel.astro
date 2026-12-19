@@ -1,6 +1,6 @@
 ---
 import Fig from './Fig.astro';
-import { type Locale } from '../data/i18n';
+import { hrefFor, type Locale } from '../data/i18n';
 import evidence from '../data/cog-bci-audit-20261201.json';
 
 const { locale } = Astro.props as { locale: Locale };
@@ -38,10 +38,11 @@ const audit = evidence.nback;
     {zh ? ' 组 N-back 重复，本次复现这批结果并发现另一对发布编号之间的重复。' : ' N-back repeat groups. We reproduced those matches and found more repeats between another pair of release IDs.'}
   </p>
   <p class="roadmap-p">{zh
-    ? '0-back、1-back 和 2-back 是实验设定。访视内顺序由发布头与采集记录交叉核对，实际访视间隔仍待核实。此处只发布文件审计，解码评估有待单独验证。'
-    : 'The 0-back, 1-back and 2-back labels are assigned task conditions. Within-visit order is inferred from the released headers and notebook. The actual intervals between visits remain unverified. The results here describe file intake. Decoding still needs a separate evaluation.'}</p>
+    ? '0-back、1-back 和 2-back 是实验设定。访视内顺序由发布头与采集记录交叉核对，实际访视间隔仍待核实。本节汇总文件核查结果。'
+    : 'The 0-back, 1-back and 2-back labels are assigned task conditions. Within-visit order is inferred from the released headers and notebook. The actual intervals between visits remain unverified. This section reports the file audit.'}</p>
   <p class="citation-note">
-    <a href={evidence.source.archive_url}>{zh ? 'Hinss 等，源归档及许可' : 'Hinss et al., source archive and licence'} ↗</a>
+    <a href={hrefFor('/methods/protocol-audit/#external-benchmarks', locale)}>{zh ? '查看外部数据集的评测协议与结果' : 'See evaluation protocols and results for external datasets'}</a>
+    {' · '}<a href={evidence.source.archive_url}>{zh ? 'Hinss 等，源归档及许可' : 'Hinss et al., source archive and licence'} ↗</a>
     {' · '}<a href={evidence.source.descriptor_url}>{zh ? '数据说明' : 'Data descriptor'} ↗</a>
     {' · '}<a href={evidence.source.prior_audit_url}>{zh ? 'Kaleli 等的重复记录审计' : 'Kaleli et al.’s duplicate audit'} ↗</a>
     {' · '}<a href={'/data/' + src} download>{zh ? '下载聚合核查记录' : 'Download the aggregate audit'}</a>

@@ -102,6 +102,10 @@ const entries = records();
           <p class="release-summary">{r.summary[locale]}</p>
           <p class="release-meta"><strong>{copy.added}</strong> {r.pages.map((p, i) => <>{i > 0 && ' · '}<a href={hrefFor(p, locale)}>{pageTitle(p, locale)}</a></>)}</p>
           {r.notes.map(n => <p class="release-meta"><strong>{copy.notes}</strong> {n[locale]}</p>)}
+          {r.clarification && <p class="release-meta">
+            <strong><a href={hrefFor(r.clarification.href ?? '/releases/#corrections', locale)}>{locale === 'zh' ? '更正' : 'Correction'} · {date(r.clarification.date, locale)}</a></strong>
+            {' '}{r.clarification.what[locale]}
+          </p>}
           {r.manifest && <p class="release-meta"><strong>{copy.manifest}</strong> <code class="hash">{r.manifest}</code></p>}
           {r.withdrawn && <p class="release-meta">
             <strong>{locale === 'zh' ? '本站已撤回' : 'Withdrawn from this site'}</strong>

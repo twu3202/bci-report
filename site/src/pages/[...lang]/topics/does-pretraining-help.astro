@@ -419,12 +419,12 @@ const wave2RiModels = ['diver-1-1s-small', 'bendr', 'mirepnet'] as const;
       </table>
     </div>
 
-    <h3 class="r22-title">{zhInc ? '三个零重合开源编码器的三随机种子初始化对照（DIVER-1、BENDR、MIRepNet）' : 'Three-seed random-init controls for zero-overlap open encoders (DIVER-1, BENDR, MIRepNet)'}</h3>
+    <h3 class="r22-title">{zhInc ? 'DIVER-1、BENDR 和 MIRepNet 的随机初始化对照（三个随机种子）' : 'Three-seed random-initialization controls for DIVER-1, BENDR and MIRepNet'}</h3>
     <div class="r22-table-wrap">
       <table class="r22-table">
         <thead>
           <tr>
-            <th>{zhInc ? '编码器（预训练重合）' : 'Encoder (core overlap)'}</th>
+            <th>{zhInc ? '编码器' : 'Encoder'}</th>
             <th>{zhInc ? '运动想象 P − R' : 'MI P − R'}</th>
             <th>{zhInc ? '心算 P − R' : 'Arithmetic P − R'}</th>
             <th>{zhInc ? '睡眠分期 P − R' : 'Sleep P − R'}</th>
@@ -441,7 +441,7 @@ const wave2RiModels = ['diver-1-1s-small', 'bendr', 'mirepnet'] as const;
             const mi = fmtCell('mi-rest'), ar = fmtCell('arithmetic-rest'), sl = fmtCell('sleep-scalp');
             return (
               <tr>
-                <th scope="row">{m.name} <small>(0/8)</small></th>
+                <th scope="row">{m.name}</th>
                 <td class={`r22-num ${mi.cls}`}>{mi.text}</td>
                 <td class={`r22-num ${ar.cls}`}>{ar.text}</td>
                 <td class={`r22-num ${sl.cls}`}>{sl.text}</td>
@@ -467,6 +467,7 @@ const wave2RiModels = ['diver-1-1s-small', 'bendr', 'mirepnet'] as const;
     <p class="citation-note" data-later-pointer="true">{copy.laterPointer[0]}<a href={hrefFor('/topics/later-sessions/#wbcic-shu', locale)}>{topicCards[locale]['later-sessions'].question}</a>{copy.laterPointer[1]}</p>
     {/* One low-key pointer (owner decision 1, 2026-10-12): frozen EEGPT in the pilot studies, with no figure of it here. */}
     <p class="citation-note" data-pilot-pointer="true">{copy.pilotPointer[0]}<a href={hrefFor('/topics/pilot-studies/#orthosis', locale)}>{topicCards[locale]['pilot-studies'].question}</a>{copy.pilotPointer[1]}</p>
+    <p class="citation-note"><a href={hrefFor('/methods/protocol-audit/#kalunga-braincodes', locale)}>{locale === 'zh' ? 'Kalunga 指令试次上的 BrainCodes、随机骨干与谐波模型比较' : 'BrainCodes, a random backbone and a harmonic decoder on the same cued Kalunga trials'}</a></p>
     <LogpowerPointer locale={locale}/>
     {nspReleased && <NspPointer which="supplement" locale={locale}/>}
     <div class="citation-list">

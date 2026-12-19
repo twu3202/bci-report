@@ -1,0 +1,1106 @@
+{
+  "schema_version": "bci-report-clinical-wearable-v1",
+  "release_id": "clinical-wearable-20261219",
+  "release_date": "2026-12-19",
+  "status": "frozen",
+  "studies": {
+    "ds004504_dementia": {
+      "schema_version": "bci-report-clinical-dementia-v1",
+      "release_id": "clinical-dementia-20261219",
+      "release_date": "2026-12-19",
+      "dataset": "OpenNeuro ds004504 (AD / FTD / Healthy Controls, CC0-1.0)",
+      "license": "CC0-1.0",
+      "n_participants": 88,
+      "group_counts": {
+        "healthy": 29,
+        "ad": 36,
+        "ftd": 23
+      },
+      "tasks": {
+        "ad_ftd_healthy_3class": {
+          "n_participants": 88,
+          "n_classes": 3,
+          "chance_pct": 33.33,
+          "models": {
+            "demographics_only": {
+              "balanced_accuracy_pct": 43.46,
+              "ci95_pct": [
+                33.33,
+                53.84
+              ]
+            },
+            "relative_spectral_ridge": {
+              "balanced_accuracy_pct": 58.7,
+              "ci95_pct": [
+                48.46,
+                68.75
+              ],
+              "vs_demographics": {
+                "delta_pp": 15.24,
+                "ci95_pp": [
+                  1.36,
+                  28.67
+                ],
+                "resolved": true
+              }
+            },
+            "riemann_ts": {
+              "balanced_accuracy_pct": 48.32,
+              "ci95_pct": [
+                37.73,
+                58.89
+              ],
+              "vs_demographics": {
+                "delta_pp": 4.87,
+                "ci95_pp": [
+                  -9.45,
+                  19.29
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -10.38,
+                "ci95_pp": [
+                  -24.08,
+                  3.17
+                ],
+                "resolved": false
+              }
+            },
+            "pratibha-2": {
+              "balanced_accuracy_pct": 52.18,
+              "ci95_pct": [
+                42.01,
+                62.32
+              ],
+              "vs_demographics": {
+                "delta_pp": 8.72,
+                "ci95_pp": [
+                  -5.56,
+                  22.29
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -6.53,
+                "ci95_pp": [
+                  -17.13,
+                  3.81
+                ],
+                "resolved": false
+              }
+            },
+            "reve-base": {
+              "balanced_accuracy_pct": 50.73,
+              "ci95_pct": [
+                40.61,
+                60.8
+              ],
+              "vs_demographics": {
+                "delta_pp": 7.27,
+                "ci95_pp": [
+                  -6.57,
+                  20.43
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -7.98,
+                "ci95_pp": [
+                  -17.95,
+                  1.67
+                ],
+                "resolved": false
+              }
+            },
+            "luna-base": {
+              "balanced_accuracy_pct": 45.6,
+              "ci95_pct": [
+                35.58,
+                55.83
+              ],
+              "vs_demographics": {
+                "delta_pp": 2.15,
+                "ci95_pp": [
+                  -13.81,
+                  17.59
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -13.1,
+                "ci95_pp": [
+                  -26.52,
+                  0.0
+                ],
+                "resolved": false
+              }
+            }
+          }
+        },
+        "ad_vs_healthy_2class": {
+          "n_participants": 65,
+          "n_classes": 2,
+          "chance_pct": 50.0,
+          "models": {
+            "demographics_only": {
+              "balanced_accuracy_pct": 61.25,
+              "ci95_pct": [
+                49.14,
+                73.32
+              ],
+              "auroc": 0.5728
+            },
+            "relative_spectral_ridge": {
+              "balanced_accuracy_pct": 76.82,
+              "ci95_pct": [
+                65.76,
+                86.55
+              ],
+              "auroc": 0.8582,
+              "vs_demographics": {
+                "delta_pp": 15.57,
+                "ci95_pp": [
+                  0.71,
+                  30.49
+                ],
+                "resolved": true
+              }
+            },
+            "riemann_ts": {
+              "balanced_accuracy_pct": 76.48,
+              "ci95_pct": [
+                65.94,
+                86.34
+              ],
+              "auroc": 0.8161,
+              "vs_demographics": {
+                "delta_pp": 15.23,
+                "ci95_pp": [
+                  -1.37,
+                  31.74
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -0.34,
+                "ci95_pp": [
+                  -13.83,
+                  13.1
+                ],
+                "resolved": false
+              }
+            },
+            "pratibha-2": {
+              "balanced_accuracy_pct": 76.82,
+              "ci95_pct": [
+                66.08,
+                86.55
+              ],
+              "auroc": 0.8218,
+              "vs_demographics": {
+                "delta_pp": 15.57,
+                "ci95_pp": [
+                  -0.39,
+                  31.14
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": 0.0,
+                "ci95_pp": [
+                  -11.25,
+                  11.06
+                ],
+                "resolved": false
+              }
+            },
+            "reve-base": {
+              "balanced_accuracy_pct": 79.6,
+              "ci95_pct": [
+                69.05,
+                89.18
+              ],
+              "auroc": 0.8697,
+              "vs_demographics": {
+                "delta_pp": 18.34,
+                "ci95_pp": [
+                  2.87,
+                  33.77
+                ],
+                "resolved": true
+              },
+              "vs_spectral": {
+                "delta_pp": 2.78,
+                "ci95_pp": [
+                  -7.86,
+                  13.51
+                ],
+                "resolved": false
+              }
+            },
+            "luna-base": {
+              "balanced_accuracy_pct": 58.48,
+              "ci95_pct": [
+                46.02,
+                70.5
+              ],
+              "auroc": 0.7079,
+              "vs_demographics": {
+                "delta_pp": -2.78,
+                "ci95_pp": [
+                  -19.43,
+                  13.75
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -18.34,
+                "ci95_pp": [
+                  -29.29,
+                  -7.91
+                ],
+                "resolved": true
+              }
+            }
+          }
+        },
+        "ad_vs_ftd_2class": {
+          "n_participants": 59,
+          "n_classes": 2,
+          "chance_pct": 50.0,
+          "models": {
+            "demographics_only": {
+              "balanced_accuracy_pct": 58.64,
+              "ci95_pct": [
+                45.79,
+                71.74
+              ],
+              "auroc": 0.6425
+            },
+            "relative_spectral_ridge": {
+              "balanced_accuracy_pct": 59.42,
+              "ci95_pct": [
+                46.76,
+                71.93
+              ],
+              "auroc": 0.6111,
+              "vs_demographics": {
+                "delta_pp": 0.79,
+                "ci95_pp": [
+                  -17.68,
+                  19.28
+                ],
+                "resolved": false
+              }
+            },
+            "riemann_ts": {
+              "balanced_accuracy_pct": 64.55,
+              "ci95_pct": [
+                51.44,
+                77.12
+              ],
+              "auroc": 0.6401,
+              "vs_demographics": {
+                "delta_pp": 5.92,
+                "ci95_pp": [
+                  -12.74,
+                  24.16
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": 5.13,
+                "ci95_pp": [
+                  -9.9,
+                  19.79
+                ],
+                "resolved": false
+              }
+            },
+            "pratibha-2": {
+              "balanced_accuracy_pct": 58.64,
+              "ci95_pct": [
+                45.7,
+                71.21
+              ],
+              "auroc": 0.5761,
+              "vs_demographics": {
+                "delta_pp": 0.0,
+                "ci95_pp": [
+                  -18.91,
+                  18.73
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -0.79,
+                "ci95_pp": [
+                  -14.5,
+                  12.76
+                ],
+                "resolved": false
+              }
+            },
+            "reve-base": {
+              "balanced_accuracy_pct": 57.25,
+              "ci95_pct": [
+                44.38,
+                69.82
+              ],
+              "auroc": 0.5918,
+              "vs_demographics": {
+                "delta_pp": -1.39,
+                "ci95_pp": [
+                  -20.29,
+                  17.35
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -2.17,
+                "ci95_pp": [
+                  -14.24,
+                  9.89
+                ],
+                "resolved": false
+              }
+            },
+            "luna-base": {
+              "balanced_accuracy_pct": 54.47,
+              "ci95_pct": [
+                40.95,
+                67.29
+              ],
+              "auroc": 0.4783,
+              "vs_demographics": {
+                "delta_pp": -4.17,
+                "ci95_pp": [
+                  -24.02,
+                  14.82
+                ],
+                "resolved": false
+              },
+              "vs_spectral": {
+                "delta_pp": -4.95,
+                "ci95_pp": [
+                  -23.1,
+                  12.41
+                ],
+                "resolved": false
+              }
+            }
+          }
+        }
+      },
+      "caveat": "Single-center eyes-closed resting EEG benchmark (research-only; neither EEG nor demographics constitutes a clinical diagnosis).",
+      "elapsed_s": 25.6
+    },
+    "bigp3bci_als_transfer": {
+      "schema_version": "bci-report-bigp3bci-als-v1",
+      "release_id": "bigp3bci-als-20261219",
+      "release_date": "2026-12-19",
+      "dataset": {
+        "name": "bigP3BCI (PhysioNet 1.0.0)",
+        "license": "CC BY 4.0",
+        "url": "https://physionet.org/content/bigp3bci/1.0.0/",
+        "shared_channels": [
+          "F3",
+          "Fz",
+          "F4",
+          "T7",
+          "C3",
+          "Cz",
+          "C4",
+          "T8",
+          "CP3",
+          "CP4",
+          "P3",
+          "Pz",
+          "P4",
+          "PO7",
+          "PO8",
+          "Oz"
+        ],
+        "n_channels": 16,
+        "study_a_healthy_participants": 13,
+        "study_a_epochs": 3120,
+        "study_m_als_participants": 20,
+        "study_m_epochs": 4800
+      },
+      "models": {
+        "erp_temporal_ridge": {
+          "within_healthy_auroc": {
+            "mean_pct": 72.88,
+            "ci95_pct": [
+              68.5,
+              77.09
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 69.37,
+            "ci95_pct": [
+              65.71,
+              73.27
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 54.43,
+            "ci95_pct": [
+              51.61,
+              57.63
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 56.53,
+            "ci95_pct": [
+              53.28,
+              59.86
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -14.93,
+            "ci95_pp": [
+              -18.87,
+              -10.92
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 18
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -16.35,
+            "ci95_pp": [
+              -21.22,
+              -10.99
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 11
+          },
+          "within_healthy_ba": {
+            "mean_pct": 67.16,
+            "ci95_pct": [
+              63.12,
+              71.18
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 65.01,
+            "ci95_pct": [
+              62.17,
+              68.14
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 52.82,
+            "ci95_pct": [
+              50.46,
+              55.35
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 54.66,
+            "ci95_pct": [
+              52.33,
+              57.16
+            ]
+          }
+        },
+        "erpcov_ts_ridge": {
+          "within_healthy_auroc": {
+            "mean_pct": 69.49,
+            "ci95_pct": [
+              65.42,
+              73.69
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 64.84,
+            "ci95_pct": [
+              61.16,
+              68.52
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 57.16,
+            "ci95_pct": [
+              53.95,
+              60.59
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 48.8,
+            "ci95_pct": [
+              46.49,
+              51.07
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -7.68,
+            "ci95_pp": [
+              -11.82,
+              -3.7
+            ],
+            "resolved": true,
+            "n_higher": 5,
+            "n_lower": 15
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -20.69,
+            "ci95_pp": [
+              -25.45,
+              -15.76
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 13
+          },
+          "within_healthy_ba": {
+            "mean_pct": 64.15,
+            "ci95_pct": [
+              60.73,
+              67.76
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 59.72,
+            "ci95_pct": [
+              56.71,
+              62.78
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 53.75,
+            "ci95_pct": [
+              51.83,
+              55.85
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 48.78,
+            "ci95_pct": [
+              47.07,
+              50.43
+            ]
+          }
+        },
+        "pratibha-2": {
+          "within_healthy_auroc": {
+            "mean_pct": 65.27,
+            "ci95_pct": [
+              61.9,
+              68.55
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 55.44,
+            "ci95_pct": [
+              53.09,
+              57.84
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 52.32,
+            "ci95_pct": [
+              49.86,
+              55.04
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 54.49,
+            "ci95_pct": [
+              52.5,
+              56.41
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -3.12,
+            "ci95_pp": [
+              -5.8,
+              -0.35
+            ],
+            "resolved": true,
+            "n_higher": 6,
+            "n_lower": 14
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -10.78,
+            "ci95_pp": [
+              -14.44,
+              -7.18
+            ],
+            "resolved": true,
+            "n_higher": 0,
+            "n_lower": 13
+          },
+          "within_healthy_ba": {
+            "mean_pct": 60.28,
+            "ci95_pct": [
+              57.46,
+              62.97
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 54.33,
+            "ci95_pct": [
+              52.22,
+              56.4
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 51.31,
+            "ci95_pct": [
+              49.5,
+              53.26
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 53.23,
+            "ci95_pct": [
+              51.3,
+              54.96
+            ]
+          }
+        },
+        "reve-base": {
+          "within_healthy_auroc": {
+            "mean_pct": 62.53,
+            "ci95_pct": [
+              58.95,
+              65.98
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 53.59,
+            "ci95_pct": [
+              50.92,
+              56.36
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 50.51,
+            "ci95_pct": [
+              48.33,
+              52.63
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 51.13,
+            "ci95_pct": [
+              49.51,
+              52.66
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": -3.09,
+            "ci95_pp": [
+              -6.55,
+              0.2
+            ],
+            "resolved": false,
+            "n_higher": 11,
+            "n_lower": 9
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -11.4,
+            "ci95_pp": [
+              -15.24,
+              -7.37
+            ],
+            "resolved": true,
+            "n_higher": 1,
+            "n_lower": 12
+          },
+          "within_healthy_ba": {
+            "mean_pct": 58.21,
+            "ci95_pct": [
+              55.64,
+              60.58
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 53.39,
+            "ci95_pct": [
+              51.72,
+              55.04
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 49.88,
+            "ci95_pct": [
+              48.26,
+              51.47
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 49.79,
+            "ci95_pct": [
+              47.95,
+              51.65
+            ]
+          }
+        },
+        "luna-base": {
+          "within_healthy_auroc": {
+            "mean_pct": 54.04,
+            "ci95_pct": [
+              52.35,
+              55.95
+            ]
+          },
+          "within_als_auroc": {
+            "mean_pct": 49.1,
+            "ci95_pct": [
+              46.94,
+              51.11
+            ]
+          },
+          "healthy_to_als_auroc": {
+            "mean_pct": 50.03,
+            "ci95_pct": [
+              48.07,
+              52.02
+            ]
+          },
+          "als_to_healthy_auroc": {
+            "mean_pct": 48.71,
+            "ci95_pct": [
+              46.16,
+              51.4
+            ]
+          },
+          "drop_healthy_to_als_auroc": {
+            "delta_pp": 0.93,
+            "ci95_pp": [
+              -1.77,
+              3.55
+            ],
+            "resolved": false,
+            "n_higher": 13,
+            "n_lower": 7
+          },
+          "drop_als_to_healthy_auroc": {
+            "delta_pp": -5.32,
+            "ci95_pp": [
+              -8.73,
+              -2.01
+            ],
+            "resolved": true,
+            "n_higher": 2,
+            "n_lower": 11
+          },
+          "within_healthy_ba": {
+            "mean_pct": 52.67,
+            "ci95_pct": [
+              51.11,
+              54.34
+            ]
+          },
+          "within_als_ba": {
+            "mean_pct": 49.38,
+            "ci95_pct": [
+              47.99,
+              50.74
+            ]
+          },
+          "healthy_to_als_ba": {
+            "mean_pct": 50.07,
+            "ci95_pct": [
+              48.51,
+              51.51
+            ]
+          },
+          "als_to_healthy_ba": {
+            "mean_pct": 49.27,
+            "ci95_pct": [
+              46.94,
+              51.67
+            ]
+          }
+        }
+      },
+      "elapsed_s": 25.2,
+      "n_participants": 33
+    },
+    "seizeit2_wearable_epilepsy": {
+      "schema_version": "bci-report-seizeit2-wearable-v1",
+      "release_id": "seizeit2-wearable-20261219",
+      "release_date": "2026-12-19",
+      "dataset": {
+        "name": "SeizeIT2 (OpenNeuro ds005873, CC0-1.0)",
+        "license": "CC0-1.0",
+        "url": "https://openneuro.org/datasets/ds005873",
+        "slice_note": "Patient-disjoint cohort slice from the first 15 patient folders (runs 01-03), retaining patients with >= 2 ictal 10s windows and synchronized BTE EEG + ECG.",
+        "n_patients_with_seizures": 9,
+        "runs_scanned": 41,
+        "seizure_events_covered": 25,
+        "ictal_10s_windows": 315,
+        "background_10s_windows": 1380
+      },
+      "models": {
+        "wearable_eeg_2ch": {
+          "auroc": {
+            "mean_pct": 74.96,
+            "ci95_pct": [
+              65.86,
+              84.53
+            ]
+          },
+          "balanced_accuracy": {
+            "mean_pct": 69.08,
+            "ci95_pct": [
+              59.13,
+              78.88
+            ]
+          },
+          "sensitivity_at_10pct_fpr": {
+            "mean_pct": 42.65,
+            "ci95_pct": [
+              17.42,
+              69.05
+            ]
+          },
+          "default_false_alarm_windows_per_hour": 83.7
+        },
+        "wearable_ecg_1ch": {
+          "auroc": {
+            "mean_pct": 75.97,
+            "ci95_pct": [
+              62.58,
+              88.37
+            ]
+          },
+          "balanced_accuracy": {
+            "mean_pct": 68.25,
+            "ci95_pct": [
+              59.14,
+              77.84
+            ]
+          },
+          "sensitivity_at_10pct_fpr": {
+            "mean_pct": 19.98,
+            "ci95_pct": [
+              3.72,
+              42.2
+            ]
+          },
+          "default_false_alarm_windows_per_hour": 97.3
+        },
+        "wearable_eeg_ecg_fusion": {
+          "auroc": {
+            "mean_pct": 81.31,
+            "ci95_pct": [
+              72.48,
+              90.09
+            ]
+          },
+          "balanced_accuracy": {
+            "mean_pct": 74.15,
+            "ci95_pct": [
+              65.36,
+              82.83
+            ]
+          },
+          "sensitivity_at_10pct_fpr": {
+            "mean_pct": 42.53,
+            "ci95_pct": [
+              21.82,
+              65.28
+            ]
+          },
+          "default_false_alarm_windows_per_hour": 76.7,
+          "vs_eeg_only_auroc": {
+            "delta_pp": 6.35,
+            "ci95_pp": [
+              0.06,
+              13.27
+            ],
+            "resolved": true,
+            "n_higher": 5,
+            "n_lower": 4
+          },
+          "vs_ecg_only_auroc": {
+            "delta_pp": 5.33,
+            "ci95_pp": [
+              -4.75,
+              15.43
+            ],
+            "resolved": false,
+            "n_higher": 5,
+            "n_lower": 4
+          }
+        }
+      },
+      "caveat": "Research-only wearable screening audit on a 15-patient download slice; default balanced-accuracy thresholds produce high false-alarm rates per hour on continuous monitoring and are not clinically deployable.",
+      "elapsed_s": 90.1,
+      "n_participants": 9
+    },
+    "cubiaad_auditory_attention": {
+      "schema_version": "bci-report-cubiaad-aad-v1",
+      "release_id": "cubiaad-aad-20261219",
+      "release_date": "2026-12-19",
+      "dataset": {
+        "name": "CuBiAAD (OpenNeuro ds008892, CC0-1.0)",
+        "license": "CC0-1.0",
+        "url": "https://openneuro.org/datasets/ds008892",
+        "n_participants_eeg": 29,
+        "n_channels": 32,
+        "n_sessions_scored": 346,
+        "n_windows_10s": 2076,
+        "task": "Spatial auditory attention decoding (Left vs. Right speaker, 2-class, chance 50.0%)"
+      },
+      "cross_subject_5fold": {
+        "logpower_ridge": {
+          "mean_pct": 55.03,
+          "ci95_pct": [
+            50.86,
+            59.35
+          ]
+        },
+        "riemann_ts_raw": {
+          "mean_pct": 57.06,
+          "ci95_pct": [
+            54.23,
+            60.03
+          ]
+        },
+        "riemann_ts_ea": {
+          "mean_pct": 62.4,
+          "ci95_pct": [
+            58.53,
+            66.01
+          ],
+          "vs_logpower": {
+            "delta_pp": 7.37,
+            "ci95_pp": [
+              3.13,
+              11.77
+            ],
+            "resolved": true,
+            "n_higher": 20,
+            "n_lower": 6
+          }
+        }
+      },
+      "within_subject_cross_session": {
+        "n_participants_eligible": 29,
+        "logpower_ridge": {
+          "mean_pct": 57.59,
+          "ci95_pct": [
+            50.94,
+            64.37
+          ]
+        },
+        "riemann_ts_raw": {
+          "mean_pct": 50.82,
+          "ci95_pct": [
+            43.01,
+            58.98
+          ],
+          "vs_logpower": {
+            "delta_pp": -6.77,
+            "ci95_pp": [
+              -11.03,
+              -2.76
+            ],
+            "resolved": true,
+            "n_higher": 10,
+            "n_lower": 19
+          }
+        }
+      },
+      "elapsed_s": 17.6,
+      "n_participants": 29
+    },
+    "ds008302_pulse_digit_span": {
+      "dataset": "OpenNeuro ds008302 v1.0.3 (CC0-1.0)",
+      "task": "Digit span 6 vs. 7 digits during silent fixation retention (chance 50.0%)",
+      "n_participants": 24,
+      "n_windows": 2734,
+      "model": "LingSante-Pulse-1.0 (frozen, MIT)",
+      "arms": {
+        "eeg_only": {
+          "balanced_accuracy_pct": 51.01,
+          "ci95_pct": [
+            49.44,
+            52.35
+          ],
+          "auroc": 0.5203
+        },
+        "ecg_only": {
+          "balanced_accuracy_pct": 51.51,
+          "ci95_pct": [
+            48.92,
+            54.29
+          ],
+          "auroc": 0.5011
+        },
+        "joint_eeg_ecg": {
+          "balanced_accuracy_pct": 50.75,
+          "ci95_pct": [
+            48.71,
+            53.02
+          ],
+          "auroc": 0.5151
+        }
+      },
+      "note": "Near-chance across EEG, ECG, and joint embeddings on fine-grained 6-vs-7 digit retention."
+    },
+    "pulse_5site_montage_followup": {
+      "dataset": "PhysioNet EEGMAT 1.0.0 (ODC-BY 1.0)",
+      "n_participants": 36,
+      "model": "LingSante-Pulse-1.0 (frozen, MIT)",
+      "cz_single_site": {
+        "channels": [
+          "CZ"
+        ],
+        "eeg16_pct": 58.7,
+        "eeg16_ci95_pct": [
+          54.86,
+          62.41
+        ],
+        "ecg16_pct": 66.06,
+        "ecg16_ci95_pct": [
+          59.54,
+          72.5
+        ],
+        "joint16_pct": 67.13,
+        "joint16_ci95_pct": [
+          61.06,
+          73.19
+        ]
+      },
+      "five_site_fz_cz_pz_o1_o2": {
+        "channels": [
+          "FZ",
+          "CZ",
+          "PZ",
+          "O1",
+          "O2"
+        ],
+        "eeg16_pct": 60.65,
+        "eeg16_ci95_pct": [
+          55.83,
+          65.14
+        ],
+        "ecg16_pct": 66.06,
+        "ecg16_ci95_pct": [
+          59.54,
+          72.5
+        ],
+        "joint16_pct": 67.36,
+        "joint16_ci95_pct": [
+          61.44,
+          73.29
+        ]
+      },
+      "note": "Expanding LingSante-Pulse-1.0 from single-channel Cz to five sites (Fz, Cz, Pz, O1, O2) raises EEG-only balanced accuracy by +1.95 pp (58.70% to 60.65%) while joint accuracy changes by only +0.23 pp (67.13% to 67.36%), confirming ECG remains the dominant contributor."
+    }
+  },
+  "rights": {
+    "weights_distributed": false,
+    "raw_eeg_distributed": false,
+    "note": "All studies use permissive-license public datasets (CC0-1.0, CC BY 4.0, ODC-BY 1.0). Strictly cohort-level aggregates; research-only, not clinical diagnostics."
+  }
+}

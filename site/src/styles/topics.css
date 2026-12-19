@@ -549,3 +549,8 @@ tr[data-forenzo-secondary] td{min-width:120px}
 .data-use-source table small{display:block;font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.42}
 .data-use-source table a{color:var(--accent)}
 .data-use-source code{overflow-wrap:anywhere;word-break:break-all}
+@media(prefers-color-scheme:dark){
+  .button.primary{background:#b94e16;border-color:#b94e16;color:#fff}
+  .button.primary:hover{background:#cf5b1d;border-color:#cf5b1d;color:#fff}
+  .topic-table .subhead th{background:#2c2620;color:var(--accent-deep)}
+}

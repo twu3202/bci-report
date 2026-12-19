@@ -6,6 +6,7 @@ interface SearchItem {
   t: string;
   k: 'topic' | 'protocol' | 'method' | 'dataset' | 'page';
   d: string;
+  q?: string;
 }
 
 const KIND_LABELS: Record<'en' | 'zh', Record<SearchItem['k'], string>> = {
@@ -38,7 +39,7 @@ function initSiteSearch(): void {
       const modUrl = locale === 'zh' ? '/search-index-zh.js' : '/search-index-en.js';
       const mod = await import(/* @vite-ignore */ modUrl);
       items = (mod.default ?? []) as SearchItem[];
-      haystacks = items.map(it => `${it.t} ${it.d} ${it.u} ${KIND_LABELS[locale][it.k]}`.toLowerCase());
+      haystacks = items.map(it => `${it.t} ${it.d} ${it.q ?? ''} ${it.u} ${KIND_LABELS[locale][it.k]}`.toLowerCase());
     } catch {
       items = [];
       status.textContent = locale === 'zh' ? '索引加载失败。' : 'Could not load search index.';

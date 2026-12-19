@@ -53,6 +53,29 @@ function wireCopyButton(btn: HTMLButtonElement): void {
   });
 }
 
+function wireDownloadButton(btn: HTMLButtonElement): void {
+  if (btn.dataset.downloadWired === '1') return;
+  btn.dataset.downloadWired = '1';
+  btn.addEventListener('click', () => {
+    const text = btn.dataset.downloadText ?? '';
+    const filename = btn.dataset.downloadFilename ?? 'bci-report-citation.txt';
+    const mime = btn.dataset.downloadMime ?? 'text/plain;charset=utf-8';
+    if (!text) return;
+    const blob = new Blob([text + '\n'], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+
 for (const el of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-text], [data-copy-target]'))) {
   wireCopyButton(el);
+}
+for (const el of Array.from(document.querySelectorAll<HTMLButtonElement>('[data-download-text]'))) {
+  wireDownloadButton(el);
 }

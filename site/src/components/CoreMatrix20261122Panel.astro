@@ -36,24 +36,35 @@ const expTag = (exp: string) => {
 {(rows.length > 0 || e8Rows.length > 0) && (
   <section class="r22-panel" id="core-matrix-20261122">
     <p class="r22-eyebrow">
-      {zh ? '核心矩阵扩展 · 零空缺补齐、现代架构与三随机种子均值' : 'Core-matrix additions · Zero-gap completion, modern architectures & 3-seed means'}
+      {zh ? '核心矩阵补充结果 · 2026 年 11 月 22 日' : 'Core matrix supplement · November 22, 2026'}
     </p>
     {errata.beta_split.protocols.includes(protocol) && (
       <p class="r22-note">
         {zh
-          ? `BETA 的 E2、E8 与 E9 使用被试不重叠的 ${errata.beta_split.folds} 折划分，每折训练 ${errata.beta_split.train_participants_per_fold} 人、测试 ${errata.beta_split.test_participants_per_fold} 人。原始下载的部分 mode 字段误写为 5 折。`
-          : `BETA runs E2, E8 and E9 use ${errata.beta_split.folds} participant-disjoint folds, with ${errata.beta_split.train_participants_per_fold} participants for training and ${errata.beta_split.test_participants_per_fold} for testing in each fold. Some mode fields in the original download give an incorrect fold count.`}
-        {' '}<a href="/data/errata-20261130.json">{zh ? '勘误数据' : 'Erratum JSON'}</a>
+          ? `补充实验 E1、E2、E8、E9 都使用 BETA 的 ${errata.beta_split.folds} 折被试划分，每折训练 ${errata.beta_split.train_participants_per_fold} 人、测试 ${errata.beta_split.test_participants_per_fold} 人。11 月 22 日 JSON 的 mode 字段误写为 5 折。`
+          : `BETA runs E1, E2, E8 and E9 used ${errata.beta_split.folds} participant-disjoint folds, with ${errata.beta_split.train_participants_per_fold} people in training and ${errata.beta_split.test_participants_per_fold} in testing per fold. The November 22 JSON labels these rows as five-fold.`}
+        {' '}<a href={`/data/${protocol}-protocol.json`}>{zh ? 'BETA 原协议' : 'BETA protocol'}</a> ·
+        {' '}<a href="/data/errata-20261130.json">{zh ? 'E2、E8、E9 的 11 月 30 日勘误' : 'November 30 erratum for E2, E8 and E9'}</a>
       </p>
     )}
     <h2 class="r22-title">
-      {zh ? '本协议新增解码器与三随机种子复验' : 'New decoders and 3-seed means on this protocol'}
+      {protocol === 'idle'
+        ? (zh ? 'spectral ridge 的指令检出与空闲误触发' : 'Command detection and idle false activations with spectral ridge')
+        : (zh ? '本协议新增解码器与三随机种子复验' : 'New decoders and 3-seed means on this protocol')}
     </h2>
     <p class="r22-lede">
-      {zh
-        ? '以下各行在完全相同的核心矩阵数据划分、时间窗与 10,000 次被试级自助法 95% 区间下计算。原 14 方法网格的全部 17 个空缺已补齐（not_run = 0）。多随机种子模型遵循 D46，仅随表列出各方法跨协议汇总的单一随机种子间标准差。'
-        : 'Computed under the exact core-matrix splits, windows, and 10,000-draw participant-bootstrap 95% intervals. All 17 previously not-run cells in the 14-method grid are now filled (not_run = 0). Multi-seed neural models follow D46 (3-seed mean plus one pooled between-seed SD per method).'}
+      {protocol === 'idle'
+        ? (zh ? '两个百分比分别以指令试次和空闲试次为分母。' : 'The two percentages use different denominators, command trials and idle trials respectively.')
+        : (zh ? '准确率行给出平衡准确率与被试级 95% 区间。三随机种子模型报告均值，每种方法的种子间标准差跨协议汇总。' : 'Accuracy rows report balanced accuracy and a participant-level 95% interval. Three-seed runs report a mean, with one between-seed standard deviation pooled across protocols per method.')}
     </p>
+    {(protocol === 'sleep-scalp' || protocol === 'semantic-target') && (
+      <p class="r22-note">
+        {protocol === 'sleep-scalp'
+          ? (zh ? 'E1、E8、E9 使用原协议的 6 通道睡眠记录，共 20 人。已用保存的预测复算这 10 行的平衡准确率。11 月 22 日导出文件误标为 19 人、17 通道。' : 'E1, E8 and E9 used the original six-channel sleep recordings from 20 participants. The saved predictions reproduce balanced accuracy for all 10 rows. The November 22 export lists 19 participants and 17 channels.')
+          : (zh ? 'E1、E8、E9 使用原协议的 30 通道语义目标记录，共 30 人。已用保存的预测复算这 9 行的平衡准确率。11 月 22 日导出文件误标为 26 通道。' : 'E1, E8 and E9 used the original 30-channel semantic-target recordings from 30 participants. The saved predictions reproduce balanced accuracy for all nine rows. The November 22 export lists 26 channels.')}
+        {' '}<a href={`/data/${protocol}-protocol.json`}>{zh ? '原协议（JSON）' : 'Original protocol (JSON)'}</a>
+      </p>
+    )}
 
     {rows.length > 0 && (
       <div class="r22-table-wrap">

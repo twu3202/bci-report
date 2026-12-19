@@ -1,0 +1,220 @@
+---
+/**
+ * /topics/cross-dataset-transfer/
+ * M2: Bidirectional zero-shot cross-dataset & cross-device transfer across:
+ *   1. Sleep staging: BOAS (Spain, n=50) <-> EESM19 (Denmark, n=20), 6 shared channels
+ *   2. Motor imagery: OpenBMI (Korea, n=51) <-> ds003810 (Argentina, n=10), 15 shared channels
+ *   3. P300 ERP clinical transfer: bigP3BCI Healthy StudyA (n=13) <-> ALS StudyM (n=20), 16 shared channels
+ * Reads exclusively from site/src/data/cross-dataset-transfer-20261219.json.
+ */
+import m2Data from '../../../data/cross-dataset-transfer-20261219.json';
+import TopicLayout from '../../../components/TopicLayout.astro';
+import { hrefFor, localeOf, localeParams, topicCards } from '../../../data/i18n';
+import '../../../styles/release-20261122.css';
+
+export const getStaticPaths = localeParams;
+const locale = localeOf(Astro.params.lang);
+const zh = locale === 'zh';
+const card = topicCards[locale]['cross-dataset-transfer'];
+
+const sleep = m2Data.pairs.sleep_boas_eesm19;
+const mi = m2Data.pairs.mi_openbmi_ds003810;
+const als = m2Data.pairs.p300_healthy_vs_als_bigp3bci;
+
+const fmtNum = (v: number, d = 1) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
+const fmtDelta = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} pp`;
+const fmtCi = (ci: number[]) => `[${fmtNum(ci[0])}, ${fmtNum(ci[1])}]`;
+
+const modelNames: Record<string, { en: string; zh: string }> = {
+  logpower_raw: { en: '5-band log power (raw)', zh: '5 频带对数功率（未标准化）' },
+  logpower_zscore: { en: '5-band log power (window z-score)', zh: '5 频带对数功率（窗内 z-score）' },
+  riemann_ts_raw: { en: 'Riemannian TS (raw)', zh: '黎曼切空间（未对齐）' },
+  riemann_ts_ea: { en: 'Riemannian TS + EA', zh: '黎曼切空间 + 欧氏对齐' },
+  erp_temporal_ridge: { en: 'ERP temporal ridge (0.5–20 Hz)', zh: 'ERP 时域岭回归（0.5–20 Hz）' },
+  erpcov_ts_ridge: { en: 'ERPCov + Riemannian TS', zh: 'ERPCov 协方差切空间' },
+  'pratibha-2': { en: 'PRATIBHA-2 (92.8M, Apache-2.0)', zh: 'PRATIBHA-2（92.8M，Apache-2.0）' },
+  'reve-base': { en: 'REVE Base (69.2M)', zh: 'REVE Base（69.2M）' },
+  'luna-base': { en: 'LUNA Base', zh: 'LUNA Base' },
+};
+
+const W = 680;
+const H = 260;
+const PL = 195;
+const PR = 44;
+const PT = 22;
+const PB = 34;
+const xOf = (pct: number) => PL + (Math.max(0, Math.min(90, pct)) / 90) * (W - PL - PR);
+const ticks = [0, 15, 30, 45, 60, 75, 90];
+
+const chartRows = [
+  { en: 'Sleep · PRATIBHA-2 (BA)', zh: '睡眠 · PRATIBHA-2（BA）', within: sleep.models['pratibha-2'].within_b.mean_pct, cross: sleep.models['pratibha-2'].cross_a_to_b.mean_pct, chance: 20 },
+  { en: 'Sleep · LogPower Raw (BA)', zh: '睡眠 · 原始对数功率（BA）', within: sleep.models.logpower_raw.within_b.mean_pct, cross: sleep.models.logpower_raw.cross_a_to_b.mean_pct, chance: 20 },
+  { en: 'MI · PRATIBHA-2 (BA)', zh: '运动想象 · PRATIBHA-2（BA）', within: mi.models['pratibha-2'].within_b.mean_pct, cross: mi.models['pratibha-2'].cross_a_to_b.mean_pct, chance: 50 },
+  { en: 'MI · Riemann TS+EA (BA)', zh: '运动想象 · 黎曼 TS+EA（BA）', within: mi.models.riemann_ts_ea.within_b.mean_pct, cross: mi.models.riemann_ts_ea.cross_a_to_b.mean_pct, chance: 50 },
+  { en: 'ALS P300 · ERP Ridge (AUROC)', zh: 'ALS P300 · 时域岭回归（AUROC）', within: als.models.erp_temporal_ridge.within_als_auroc.mean_pct, cross: als.models.erp_temporal_ridge.healthy_to_als_auroc.mean_pct, chance: 50 },
+  { en: 'ALS P300 · PRATIBHA-2 (AUROC)', zh: 'ALS P300 · PRATIBHA-2（AUROC）', within: als.models['pratibha-2'].within_als_auroc.mean_pct, cross: als.models['pratibha-2'].healthy_to_als_auroc.mean_pct, chance: 50 },
+];
+
+const answer = zh
+  ? `即使强制对齐到完全相同的 10–20 共享电极，零样本跨实验室／跨设备迁移在三大脑电范式上仍呈现截然不同的命运。睡眠分期（BOAS n=50 ⇄ EESM19 n=20，6 导联）能够成功迁移：零重叠的 PRATIBHA-2 虽从库内 [[${sleep.models['pratibha-2'].within_b.mean_pct.toFixed(1)}%]] 降至跨库 [[${sleep.models['pratibha-2'].cross_a_to_b.mean_pct.toFixed(1)}%]]（[[${fmtDelta(sleep.models['pratibha-2'].drop_a_to_b_vs_within_b.delta_pp)}]]），仍高于原始 5 频带对数功率的库内上限（[[${sleep.models.logpower_raw.within_b.mean_pct.toFixed(1)}%]]，跨库变化 [[${fmtDelta(sleep.models.logpower_raw.drop_a_to_b_vs_within_b.delta_pp)}]]）。运动想象（OpenBMI n=51 ⇄ ds003810 n=10，15 导联）则全线崩塌：所有经典模型与基础模型跨库均跌回随机水平附近（PRATIBHA-2 [[${mi.models['pratibha-2'].cross_a_to_b.mean_pct.toFixed(1)}%]]／[[${mi.models['pratibha-2'].cross_b_to_a.mean_pct.toFixed(1)}%]]，黎曼 TS+EA [[${mi.models.riemann_ts_ea.cross_a_to_b.mean_pct.toFixed(1)}%]]）。在 bigP3BCI 健康成人（n=13）⇄ ALS 患者（n=20）的 16 导联 P300 迁移上，ERP 时域岭回归从 ALS 库内 AUROC [[${als.models.erp_temporal_ridge.within_als_auroc.mean_pct.toFixed(1)}%]] 跌至零样本 [[${als.models.erp_temporal_ridge.healthy_to_als_auroc.mean_pct.toFixed(1)}%]]（[[${fmtDelta(als.models.erp_temporal_ridge.drop_healthy_to_als_auroc.delta_pp)}]]），冻结基础模型跌至 [[${als.models['pratibha-2'].healthy_to_als_auroc.mean_pct.toFixed(1)}%]]–[[${als.models['reve-base'].healthy_to_als_auroc.mean_pct.toFixed(1)}%]]。`
+  : `Even on identical shared 10–20 electrodes, zero-shot cross-dataset transfer splits sharply by paradigm. Sleep staging transfers cleanly across BOAS (n=50) and EESM19 (n=20, 6 channels): zero-overlap PRATIBHA-2 drops from [[${sleep.models['pratibha-2'].within_b.mean_pct.toFixed(1)}%]] within-dataset to [[${sleep.models['pratibha-2'].cross_a_to_b.mean_pct.toFixed(1)}%]] zero-shot ([[${fmtDelta(sleep.models['pratibha-2'].drop_a_to_b_vs_within_b.delta_pp)}]]), yet still exceeds raw log-power’s within-dataset ceiling ([[${sleep.models.logpower_raw.within_b.mean_pct.toFixed(1)}%]], cross-lab delta [[${fmtDelta(sleep.models.logpower_raw.drop_a_to_b_vs_within_b.delta_pp)}]]). Motor imagery collapses across OpenBMI (n=51) and ds003810 (n=10, 15 channels): every classical baseline and foundation model falls near 50% chance (PRATIBHA-2 [[${mi.models['pratibha-2'].cross_a_to_b.mean_pct.toFixed(1)}%]] / [[${mi.models['pratibha-2'].cross_b_to_a.mean_pct.toFixed(1)}%]], Riemannian TS+EA [[${mi.models.riemann_ts_ea.cross_a_to_b.mean_pct.toFixed(1)}%]]). On bigP3BCI clinical P300 transfer (Healthy n=13 ⇄ ALS n=20, 16 channels), ERP temporal ridge drops from [[${als.models.erp_temporal_ridge.within_als_auroc.mean_pct.toFixed(1)}%]] within-ALS AUROC to [[${als.models.erp_temporal_ridge.healthy_to_als_auroc.mean_pct.toFixed(1)}%]] zero-shot ([[${fmtDelta(als.models.erp_temporal_ridge.drop_healthy_to_als_auroc.delta_pp)}]]), and frozen foundation models fall to [[${als.models['pratibha-2'].healthy_to_als_auroc.mean_pct.toFixed(1)}%]]–[[${als.models['reve-base'].healthy_to_als_auroc.mean_pct.toFixed(1)}%]].`;
+---
+
+<TopicLayout
+  locale={locale}
+  title={card.title}
+  description={card.summary}
+  path="/topics/cross-dataset-transfer/"
+  eyebrow={card.kicker}
+  dek={zh
+    ? '在完全相同的共享头皮电极上实测跨实验室、跨放大器与健康→临床（ALS）双向零样本迁移，填补迁移覆盖图谱中“跨设备／跨数据集”的长期空白。'
+    : 'Bidirectional zero-shot transfer across labs, amplifiers, and healthy-to-ALS clinical cohorts on exact shared 10–20 electrodes — closing the cross-headset and cross-dataset evidence gap.'}
+  activeSlug="cross-dataset-transfer"
+  dataFiles={['/data/cross-dataset-transfer-20261219.json']}
+  answer={answer}
+>
+  <section class="r22-panel" id="transfer-overview">
+    <p class="r22-eyebrow">{zh ? '三大范式库内 vs. 零样本跨库对比' : 'Within-dataset vs. zero-shot cross-dataset across three paradigms'}</p>
+    <h2 class="r22-title">{zh ? '睡眠分期可迁移，运动想象全线归零，健康→ALS P300 衰减显著' : 'Sleep transfers, motor imagery collapses, and healthy-to-ALS P300 drops sharply'}</h2>
+
+    <figure class="r22-fig">
+      <svg class="r22-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? '睡眠、运动想象与 ALS P300 上库内与跨库零样本表现对比' : 'Within-dataset versus zero-shot cross-dataset scores across sleep, motor imagery, and ALS P300'}>
+        {ticks.map((tk) => (
+          <g>
+            <line class="r22-chart-grid" x1={xOf(tk)} y1={PT - 6} x2={xOf(tk)} y2={H - PB} />
+            <text class="r22-chart-lbl" x={xOf(tk)} y={H - PB + 16} text-anchor="middle">{tk}%</text>
+          </g>
+        ))}
+        <line class="r22-chart-axis" x1={PL} y1={H - PB} x2={W - PR} y2={H - PB} />
+        {chartRows.map((row, idx) => {
+          const y0 = PT + idx * 34 + 2;
+          return (
+            <g>
+              <text class="r22-chart-lbl-strong" x={PL - 10} y={y0 + 16} text-anchor="end">{zh ? row.zh : row.en}</text>
+              <line class="r22-chart-chance" x1={xOf(row.chance)} y1={y0 - 2} x2={xOf(row.chance)} y2={y0 + 24} />
+              <rect class="r22-bar-base" x={PL} y={y0} width={(xOf(row.within) - PL).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.within) + 5} y={y0 + 9}>{row.within.toFixed(1)}%</text>
+              <rect class="r22-bar-warn" x={PL} y={y0 + 12} width={(xOf(row.cross) - PL).toFixed(1)} height="10" rx="2" />
+              <text class="r22-chart-num" x={xOf(row.cross) + 5} y={y0 + 21}>{row.cross.toFixed(1)}%</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ul class="r22-legend">
+        <li><span class="r22-swatch sw-base"></span>{zh ? '目标队列库内 5 折交叉验证' : 'Target cohort within-dataset 5-fold CV'}</li>
+        <li><span class="r22-swatch sw-warn"></span>{zh ? '源队列训练 → 目标队列零样本测试' : 'Source trained → target zero-shot transfer'}</li>
+        <li>{zh ? '短虚线 = 任务随机水平（睡眠 20%，MI/P300 50%）' : 'Short dashed tick = chance (20% sleep, 50% MI/P300)'}</li>
+      </ul>
+    </figure>
+  </section>
+
+  <section class="r22-panel" id="sleep-boas-eesm19">
+    <p class="r22-eyebrow">{zh ? '配对 1 · 5 期睡眠分期 · 6 个共享电极（F3/F4/C3/C4/O1/O2）' : 'Pair 1 · 5-stage sleep staging · 6 shared channels (F3/F4/C3/C4/O1/O2)'}</p>
+    <h2 class="r22-title">{zh ? 'BOAS（西班牙，n=50）⇄ EESM19（丹麦，n=20）' : 'BOAS (Spain, n=50) ⇄ EESM19 (Denmark, n=20)'}</h2>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label="BOAS and EESM19 cross-dataset transfer">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '模型' : 'Model'}</th>
+            <th scope="col">{zh ? 'BOAS 库内' : 'Within BOAS'}</th>
+            <th scope="col">{zh ? 'EESM19 库内' : 'Within EESM19'}</th>
+            <th scope="col">{zh ? 'BOAS → EESM19（Δ vs 库内）' : 'BOAS → EESM19 (Δ vs within)'}</th>
+            <th scope="col">{zh ? 'EESM19 → BOAS（Δ vs 库内）' : 'EESM19 → BOAS (Δ vs within)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(sleep.models).map(([mk, mv]: [string, any]) => (
+            <tr>
+              <th scope="row">{zh ? (modelNames[mk]?.zh ?? mk) : (modelNames[mk]?.en ?? mk)}</th>
+              <td class="num">{mv.within_a.mean_pct.toFixed(1)}% <small>{fmtCi(mv.within_a.ci95_pct)}</small></td>
+              <td class="num">{mv.within_b.mean_pct.toFixed(1)}% <small>{fmtCi(mv.within_b.ci95_pct)}</small></td>
+              <td class="num"><strong>{mv.cross_a_to_b.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(mv.drop_a_to_b_vs_within_b.delta_pp)}</small></td>
+              <td class="num"><strong>{mv.cross_b_to_a.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(mv.drop_b_to_a_vs_within_a.delta_pp)}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="mi-openbmi-ds003810">
+    <p class="r22-eyebrow">{zh ? '配对 2 · 运动想象 · 15 个共享电极' : 'Pair 2 · Motor imagery · 15 shared channels'}</p>
+    <h2 class="r22-title">{zh ? 'OpenBMI（韩国，n=51）⇄ ds003810（阿根廷 OpenBCI，n=10）' : 'OpenBMI (Korea, n=51) ⇄ ds003810 (Argentina, OpenBCI, n=10)'}</h2>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label="OpenBMI and ds003810 cross-dataset transfer">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '模型' : 'Model'}</th>
+            <th scope="col">{zh ? 'OpenBMI 库内' : 'Within OpenBMI'}</th>
+            <th scope="col">{zh ? 'ds003810 库内' : 'Within ds003810'}</th>
+            <th scope="col">{zh ? 'OpenBMI → ds003810' : 'OpenBMI → ds003810'}</th>
+            <th scope="col">{zh ? 'ds003810 → OpenBMI' : 'ds003810 → OpenBMI'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(mi.models).map(([mk, mv]: [string, any]) => (
+            <tr>
+              <th scope="row">{zh ? (modelNames[mk]?.zh ?? mk) : (modelNames[mk]?.en ?? mk)}</th>
+              <td class="num">{mv.within_a.mean_pct.toFixed(1)}% <small>{fmtCi(mv.within_a.ci95_pct)}</small></td>
+              <td class="num">{mv.within_b.mean_pct.toFixed(1)}% <small>{fmtCi(mv.within_b.ci95_pct)}</small></td>
+              <td class="num"><strong>{mv.cross_a_to_b.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(mv.drop_a_to_b_vs_within_b.delta_pp)}</small></td>
+              <td class="num"><strong>{mv.cross_b_to_a.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(mv.drop_b_to_a_vs_within_a.delta_pp)}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="r22-panel" id="bigp3bci-als-transfer">
+    <p class="r22-eyebrow">{zh ? '配对 3 · 临床 P300 拼写器 · 16 个共享电极 · 指标：AUROC (%)' : 'Pair 3 · Clinical P300 speller · 16 shared channels · Metric: AUROC (%)'}</p>
+    <h2 class="r22-title">{zh ? 'bigP3BCI：健康成人 StudyA（n=13）⇄ 渐冻症（ALS）患者 StudyM（n=20）' : 'bigP3BCI: Healthy StudyA (n=13) ⇄ ALS patients StudyM (n=20)'}</h2>
+    <div class="topic-table scroll" tabindex="0" role="region" aria-label="bigP3BCI Healthy and ALS transfer">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '模型' : 'Model'}</th>
+            <th scope="col">{zh ? '健康库内 AUROC' : 'Within Healthy'}</th>
+            <th scope="col">{zh ? 'ALS 库内 AUROC' : 'Within ALS'}</th>
+            <th scope="col">{zh ? '健康 → ALS（Δ vs 库内）' : 'Healthy → ALS (Δ)'}</th>
+            <th scope="col">{zh ? 'ALS → 健康（Δ vs 库内）' : 'ALS → Healthy (Δ)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(als.models).map(([mk, mv]: [string, any]) => (
+            <tr>
+              <th scope="row">{zh ? (modelNames[mk]?.zh ?? mk) : (modelNames[mk]?.en ?? mk)}</th>
+              <td class="num">{mv.within_healthy_auroc.mean_pct.toFixed(1)}% <small>{fmtCi(mv.within_healthy_auroc.ci95_pct)}</small></td>
+              <td class="num">{mv.within_als_auroc.mean_pct.toFixed(1)}% <small>{fmtCi(mv.within_als_auroc.ci95_pct)}</small></td>
+              <td class="num"><strong>{mv.healthy_to_als_auroc.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(mv.drop_healthy_to_als_auroc.delta_pp)}</small></td>
+              <td class="num"><strong>{mv.als_to_healthy_auroc.mean_pct.toFixed(1)}%</strong> <small>{fmtDelta(mv.drop_als_to_healthy_auroc.delta_pp)}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="citation-note">
+      {zh ? '参见：' : 'See also: '}
+      <a href={hrefFor('/topics/clinical-groups/', locale)}>{zh ? '临床分组专题' : 'Clinical groups'}</a>
+      {' · '}
+      <a href={hrefFor('/topics/later-sessions/', locale)}>{zh ? '跨会话迁移' : 'Later sessions'}</a>
+      {' · '}
+      <a href="/data/cross-dataset-transfer-20261219.json" download><code>cross-dataset-transfer-20261219.json</code> ↓</a>
+    </p>
+    <p class="protocol-note">
+      {zh
+        ? '研究边界声明：bigP3BCI 临床 P300 迁移指标仅用于公开研究基准比较，不构成医疗器械评估、临床验证或任何诊疗建议。'
+        : 'Research scope: bigP3BCI clinical P300 transfer metrics are research-only benchmark comparisons, not medical-device validation, clinical clearance, or medical advice.'}
+    </p>
+  </section>
+
+  <section class="r22-panel" id="methods-and-limits">
+    <p class="r22-eyebrow">{zh ? '方法与局限' : 'Methods & limitations'}</p>
+    <h2 class="r22-title">{zh ? '共享电极对齐范围与跨库迁移边界' : 'Shared-channel alignment scope and transfer limits'}</h2>
+    <p class="r22-lede">
+      {zh
+        ? '三组配对均严格限定在两个数据集共有的 10–20 头皮电极与统一采样率／带通预处理下进行零样本双向迁移（无目标队列微调、无测试时标签）。库内对照采用 5 折被试互斥交叉验证并附 10,000 次配对重抽样 95% 区间。这些数字刻画零样本跨实验室／跨放大器／跨临床群体的基线行为，不排除有监督少量校准或特定设备重标定带来的提升。'
+        : 'All three pairs enforce identical shared 10–20 scalp electrodes, matched resampling, and matched bandpass preprocessing under strict zero-shot transfer (no target fine-tuning and no target labels). Within-dataset comparators use 5-fold participant-disjoint CV with 10,000-draw paired bootstrap 95% intervals. These scores measure zero-shot cross-lab, cross-amplifier, and cross-cohort transfer; supervised target calibration or device-specific recalibration is out of scope here.'}
+    </p>
+  </section>
+</TopicLayout>

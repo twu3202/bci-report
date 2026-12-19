@@ -1574,3 +1574,39 @@
     transition: none;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  .explore-page,
+  .picktwo-card {
+    --exp-paper: #171412;
+    --exp-ivory: #201c18;
+    --exp-ink: #f2ece4;
+    --exp-umber: #b7aa9b;
+    --exp-line: #352e27;
+    --exp-rule: #4d4339;
+    --exp-soft: #29241f;
+    --fam-foundation: #e27b43;
+    --fam-foundation-soft: #362217;
+    --fam-compact: #4da695;
+    --fam-compact-soft: #1a2f2b;
+    --fam-classical: #b7a999;
+    --fam-classical-soft: #2d2722;
+    --ref-slate: #6ba7c4;
+    --exp-amber: #ebb369;
+    --exp-amber-soft: #332514;
+  }
+  .story-bar {
+    background: linear-gradient(180deg, #241f1a 0%, #2c231b 100%);
+    border-color: #5a422f;
+  }
+  .mds-frame {
+    fill: #1c1814;
+    stroke: #352e27;
+  }
+  .mds-axis-line {
+    stroke: #3e362e;
+  }
+  .mds-axis-end {
+    fill: #b7aa9b;
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "release_id": "open-register-update-20261219",
+  "export_sha256": "11d5c274d38f90b2eee356e8a11a45a37fc8ed1e2feceb70f1fb671ff9ed182f",
+  "csv_sha256": "669722c333264e5cbf3379a8367683b6e1c63a6ad205746b590cb60662396ab9",
+  "manifest_sha256": "df5ee976a312bba897e2eea3de6406b0fa06fdbc18939ff8efc264b312eb8541",
+  "previous_version": {
+    "release_id": "open-register-update-20261210",
+    "served_unchanged": true,
+    "json_sha256": "35642217bebc1237f72f699e84070348d8c2d9a0fa08b944ef9cc4b4566c9bc8",
+    "csv_sha256": "a55b7d5aeaa5f67763acbbada33c127c838618a8c0480f3d2a51c9421d9e8fec"
+  }
+}

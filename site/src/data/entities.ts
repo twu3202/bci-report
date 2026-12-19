@@ -2129,7 +2129,7 @@ export const unmeasuredModels: { name: string; family: string; status: string; u
       // An overridden status keeps the released one and its check date beside it.
       ({ name: m.name, family: m.family, status: shown.status, url: m.url ?? undefined,
          released: shown.override?.released, checked: shown.override?.checked, page: shown.override?.page })),
-  ...fmDirectory.filter(e => !e.models.length).map(e => ({ name: e.name, family: 'foundation', status: e.status })),
+  ...fmDirectory.filter(e => !e.models.length && e.name !== 'MIRepNet').map(e => ({ name: e.name, family: 'foundation', status: e.status })),
 ];
 
 /**

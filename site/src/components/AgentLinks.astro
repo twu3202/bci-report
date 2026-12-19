@@ -13,7 +13,8 @@ import { site } from '../data/site';
 interface Props { href: string }
 const { href } = Astro.props;
 const md = `${href.replace(/\/$/, '/index')}.md`.replace(/\/index\/index\.md$/, '/index.md');
+const llmsHref = href.startsWith('/zh/') || href === '/zh' ? '/zh/llms.txt' : '/llms.txt';
 ---
 <link rel="alternate" type="text/markdown" href={md}/>
-<link rel="describedby" href="/llms.txt"/>
+<link rel="describedby" href={llmsHref}/>
 <link rel="alternate" type="application/atom+xml" title={`${site.name} releases`} href="/releases.xml"/>

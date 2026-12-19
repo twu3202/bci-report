@@ -402,6 +402,12 @@
 .r22-swatch.sw-neg { background: #b3450e; }
 .r22-swatch.sw-base { background: #1e6091; }
 .r22-swatch.sw-muted { background: #8c7a6b; }
+.r22-swatch.sw-warn { background: #c1692c; }
+.r22-pos { color: var(--good, #1b6b3a); }
+.r22-neg { color: #a53018; }
+@media (prefers-color-scheme: dark) {
+  .r22-neg { color: #ff9c82; }
+}
 
 .r22-stem { stroke: var(--rule); stroke-width: 2; }
 .r22-bar-pos { fill: #2d6a4f; }

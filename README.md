@@ -27,15 +27,28 @@ chance level, training budget and known limitations that produced each number �
 and refuses to collapse them into one ranking, because the protocols do not
 share a scale.
 
-The core matrix scores 14 baseline methods on eight fixed protocols drawn from
-seven public datasets with zero remaining unrun cells (86 filled, 26 not
-applicable, 0 not run), extended with cross-subject Group eTRCA and TDCA,
+The homepage shows the November 6, 2026 core matrix, with 69 results across
+14 methods and eight protocols from seven public datasets. The November 22
+supplement reports results for all 17 method–protocol pairs left unrun in that
+snapshot, bringing coverage to 86 pairs with results, 26 inapplicable and 0
+unrun. Each pair counts one method on one protocol. In the supplement, the E1,
+E8 and E9 sleep runs used six channels from 20 participants, and the semantic
+target runs used 30 channels from 30 participants. The download labels sleep
+as 19 participants and 17 channels and semantic targets as 26 channels. Its
+BETA rows also say five folds. Those runs used seven participant-disjoint folds.
+[Browse the matrix](https://bci.report/#overview) ·
+[Download the supplement](https://bci.report/data/core-matrix-20261122.json)
+
+Further evaluations include cross-subject Group eTRCA and TDCA on BETA,
 three-seed means for core compact networks, six modern supervised architectures
 from `braindecode 2.0.0`, and frozen EEG foundation encoders including
 PhysioWave-T and the four-size ST-EEGFormer ladder. The pretraining exposure map
 covers 17 selected checkpoints and links to disclosures for further checkpoints.
-Around the matrix, twenty-five
-bilingual questions each read their own reviewed export: deployment conditions,
+Around the matrix, thirty
+bilingual questions each read their own reviewed export: cross-dataset &
+cross-device zero-shot transfer, causal online de-identification & state
+erasure, test-time electrode failure & spherical-spline recovery, readout
+pooling & fine-tuning on zero-overlap PRATIBHA-2, deployment conditions,
 within-family model scaling ladders, neural-vs-artifact shortcut audits, causal
 online adaptation & state erasure, three-cohort auditory attention (n=82),
 participant-level non-responder shares, causal online streaming & INT8
@@ -82,7 +95,11 @@ What each file holds, loading examples and how to cite a release:
 | Sleep staging | EESM19 | 20 | 20% |
 | Idle false activation | ds005342 | 4 | — |
 
-Twenty-five questions sit alongside, each with its own protocol:
+Thirty questions sit alongside, each with its own protocol:
+[cross-dataset & cross-device transfer](https://bci.report/topics/cross-dataset-transfer/) ·
+[causal online de-identification & privacy](https://bci.report/topics/identity-and-privacy/) ·
+[test-time electrode failure](https://bci.report/topics/electrode-failure/) ·
+[readout pooling & fine-tuning](https://bci.report/topics/readout-and-finetuning/) ·
 [dry vs. wet electrodes](https://bci.report/topics/dry-vs-wet/) ·
 [screen to VR](https://bci.report/topics/screen-to-vr/) ·
 [fewer electrodes](https://bci.report/topics/fewer-electrodes/) ·
@@ -107,6 +124,7 @@ Twenty-five questions sit alongside, each with its own protocol:
 [auditory attention across hearing cohorts](https://bci.report/topics/auditory-attention/) ·
 [what the files show when checked end to end](https://bci.report/topics/data-quality/) ·
 [beyond scalp EEG](https://bci.report/topics/beyond-scalp-eeg/) ·
+[synchronized EEG and ECG](https://bci.report/topics/eeg-ecg-fusion/) ·
 [what a small pilot can show](https://bci.report/topics/pilot-studies/)
 
 Every dataset and every method also has its own page, gathering each figure

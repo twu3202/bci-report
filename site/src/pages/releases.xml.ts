@@ -29,11 +29,12 @@ export const GET: APIRoute = ({ site: origin }) => {
   const abs = (p: string) => new URL(p, base).href;
   const entries = releases.map(r => {
     const files = r.files.map(fileFacts);
-    const updated = r.withdrawn ? releases.find(next => next.id === r.withdrawn?.successor)?.date : r.date;
+    const updated = r.withdrawn ? releases.find(next => next.id === r.withdrawn?.successor)?.date : r.clarification?.date ?? r.date;
     if (!updated || updated < r.date) throw new Error('Invalid successor date for ' + r.id);
     const content =
       `<p>${esc(r.summary.en)}</p>` +
       r.notes.map(n => `<p>${esc(n.en)}</p>`).join('') +
+      (r.clarification ? `<p><a href="${abs(r.clarification.href ?? '/releases/#corrections')}">Correction · ${r.clarification.date}</a>. ${esc(r.clarification.what.en)}</p>` : '') +
       (r.withdrawn ? `<p>${esc(r.withdrawn.file)} was withdrawn from the site. <a href="${abs(`/releases/archive/#${r.withdrawn.successor}`)}">Corrected release</a>.</p>` : '') +
       `<p>Pages: ${r.pages.map(p => `<a href="${abs(p)}">${esc(pageName(p))}</a>`).join(' · ')}</p>` +
       `<ul>${files.map(f => `<li><a href="${abs(`/data/${f.file}`)}">${f.file}</a> — ${f.bytes} bytes, SHA-256 of the file as served <code>${f.sha}</code></li>`).join('')}</ul>`;
@@ -46,7 +47,7 @@ export const GET: APIRoute = ({ site: origin }) => {
       ...files.map(f => `    <link rel="enclosure" type="${typeOf(f.file)}" length="${f.bytes}" href="${abs(`/data/${f.file}`)}"/>`),
       `    <published>${stamp(r.date)}</published>`,
       `    <updated>${stamp(updated)}</updated>`,
-      `    <summary>${esc(r.summary.en)}</summary>`,
+      `    <summary>${esc(r.clarification ? r.clarification.what.en : r.summary.en)}</summary>`,
       `    <content type="html">${esc(content)}</content>`,
       '  </entry>',
     ].join('\n');
